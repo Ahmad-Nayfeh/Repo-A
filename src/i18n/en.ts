@@ -1,5 +1,6 @@
 export const en = {
-  title: 'Grid Shift',
+  title: 'Tayyar',
+  brandTag: '13.8 kV grid control room',
   subtitle: 'A realistic 13.8 kV distribution control game',
   tagline: 'A cable fails at 2 a.m. Find it, keep people safe, and bring every customer back.',
   nightShift: 'Night Shift',
@@ -322,4 +323,17 @@ export const en = {
   rv_right: 'Correct review', rv_wrongAns: 'Not quite', rv_clean: 'This drawing matches the current SEC configuration: approving it was right.', rv_incident: 'You approved a faulty drawing. It is now installed in the city, and an incident will come back to your inbox.', rv_falseMarks: 'Marked but fine: {list}', rv_consequence: 'In the network:',
   ins_plate: 'Nameplate (SEC 32-SDMS-01)', ins_type: 'Type', ins_rating: 'Rating', ins_currents: 'Currents', ins_currentsV: 'ring 400 A · transformer CB 200 A', ins_tx: 'Transformer', ins_ctrl: 'Control', ins_sld: 'Functional units', ins_quiz: 'Inspection questions', ins_pass: 'Inspection passed.', ins_fail: 'Inspection done with mistakes: read the cards and try another RMU.', ins_next: 'Inspect {id}', ins_job: 'Routine inspection of RMU {id}', ins_jobD: 'Walk up to it, read it, answer 3 questions',
   sbo_k: 'select before execute', sbo_title: 'Point selected — execute?', sbo_rtu: 'RTU', sbo_point: 'Point', sbo_cmd: 'Command', sbo_now: 'Present state', sbo_note: 'Real SCADA control takes two steps: select the point, check it is the right one, then execute (SEC smart RMU: one point at a time, operated within 3 s).', sbo_exec: 'Execute',
+  // app shell, settings, progress transfer
+  nav_main: 'Main navigation', nav_home: 'Home', nav_codex: 'Codex', nav_settings: 'Settings',
+  st_display: 'Language & display', st_digitsNote: 'Applies to Arabic text', st_sound: 'Sound', st_soundFx: 'Sound effects', st_voice: 'Lesson 1 narration (Arabic)',
+  st_map: 'Map', st_mapDefault: 'Default map view', mapCity: '3D city', mapDiagram: 'Diagram (2D)', st_q3d: '3D quality', q_auto: 'Automatic', q_low: 'Low (lighter)', q_high: 'High',
+  st_about: 'About', st_version: 'Engine version {v}',
+  tr_title: 'Move your progress', tr_desc: 'No account needed: export a code on this device, then import it on the other one.',
+  tr_export: 'Export progress', tr_codeLabel: 'Your progress code', tr_copy: 'Copy', tr_copied: 'Copied', tr_share: 'Share', tr_shareTitle: 'Tayyar progress code',
+  tr_import: 'Import progress', tr_paste: 'Paste a progress code', tr_check: 'Check code',
+  tr_err_empty: 'Paste a code first.', tr_err_prefix: 'This is not a Tayyar progress code (it starts with TY1.).', tr_err_corrupt: 'The code is incomplete or damaged. Copy it again in full.', tr_err_unsupported: 'This browser cannot open this code. Try a newer browser.',
+  tr_confirmTitle: 'Replace the progress on this device?', tr_now: 'On this device now', tr_incoming: 'From the code',
+  tr_xp: 'Experience points', tr_cards: 'Codex cards', tr_jobs: 'Jobs done', tr_stars: 'Lesson stars',
+  tr_warn: 'Everything saved on this device is replaced, settings included (language, theme, sound). This cannot be undone.', tr_tip: 'Tip: export this device\'s code first if you may want it back.',
+  tr_confirm: 'Replace and reload',
 };

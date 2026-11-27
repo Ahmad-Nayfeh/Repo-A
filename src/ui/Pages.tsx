@@ -1,10 +1,9 @@
 import { useState } from 'preact/hooks';
-import { t, lang, setLang, digits, setDigits, fmt } from '../i18n/i18n';
+import { t, lang, fmt } from '../i18n/i18n';
 import { SIMPLIFICATIONS } from './notes';
 import * as P from '../data/params';
 import { dailyResult, todayUTC, ENGINE_VERSION, dailyCondition } from './session';
 import type { Difficulty } from '../engine/scenario/district';
-import { isMuted, setMuted } from '../audio/synth';
 import { store } from '../i18n/i18n';
 import { Icon } from './icons';
 import { Hub } from '../career/Hub';
@@ -14,17 +13,16 @@ import { profile } from '../career/store';
 /** Project documents are published with the game (scripts/build_docs.mjs, D-022); the source repository is private. */
 const DOCS = './docs';
 
-export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: string; setTheme: (t: string) => void }) {
+export function Home({ go }: { go: (h: string) => void }) {
   const [diff, setDiff] = useState<Difficulty>('normal');
   const [seed, setSeed] = useState(() => String(1 + Math.floor(Math.random() * 99999)));
-  const [muted, setM] = useState(isMuted());
   const daily = dailyResult();
   const trainingStars = [0, 1, 2].map((i) => Number(store.get(`gs.training.${i}`) ?? 0));
   const tutDone = store.get('gs.tutorial') === '1' || profile.value.done.includes('lesson1');
   const nextLesson = !tutDone ? 0 : trainingStars.findIndex((x) => x === 0) + 1; // 0 = lesson 1 (tutorial); -1+1 = all done
   const lessonHref = (n: number) => (n === 0 ? '#/tutorial' : `#/training?t=${n - 1}`);
   return (
-    <div class="home">
+    <div class="home screen">
       <header class="hero2">
         <div class="hero-text">
           <p class="eyebrow">{t('subtitle')}</p>
@@ -69,19 +67,6 @@ export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: 
           <button class="primary" onClick={() => go(`#/play?v=${ENGINE_VERSION}&s=${seed || '1'}&d=${diff}`)}>{t('play')}</button>
         </article>
       </section>
-      <section class="settings card">
-        <h2>{t('settings')}</h2>
-        <div class="row">
-          <label>{t('language')} <select value={lang.value} onChange={(e) => setLang((e.target as HTMLSelectElement).value as 'en' | 'ar')}><option value="ar">العربية</option><option value="en">English</option></select></label>
-          <label>{t('digitsLabel')} <select value={digits.value} onChange={(e) => setDigits((e.target as HTMLSelectElement).value as 'latn' | 'arab')}><option value="latn">{t('digitsLatn')}</option><option value="arab">{t('digitsArab')}</option></select></label>
-          <label>{t('theme')} <select value={theme} onChange={(e) => setTheme((e.target as HTMLSelectElement).value)}><option value="dark">{t('themeDark')}</option><option value="light">{t('themeLight')}</option></select></label>
-          <label class="toggle"><input type="checkbox" checked={!muted} onChange={(e) => { const m = !(e.target as HTMLInputElement).checked; setMuted(m); setM(m); }} /> {t('soundLabel')}</label>
-        </div>
-      </section>
-      <nav class="links">
-        <a href="#/notes">{t('modelNotes')}</a> · <a href="#/glossary">{t('glossary')}</a> · <a href="#/about">{t('about')}</a>
-      </nav>
-      <footer class="muted">{t('footer')}</footer>
     </div>
   );
 }
@@ -105,8 +90,8 @@ export function ModelNotes({ go }: { go: (h: string) => void }) {
   add('SYSTEM', P.SYSTEM); add('SOURCE', P.SOURCE); add('SUBSTATION_LOAD', P.SUBSTATION_LOAD); add('COLD_LOAD', P.COLD_LOAD);
   add('PROTECTION', P.PROTECTION); add('FPI', P.FPI); add('OPERATIONS', P.OPERATIONS); add('FAULT_WEIGHTS', P.FAULT_WEIGHTS);
   return (
-    <div class="page">
-      <button class="ghost" onClick={() => go('#/')}>← {t('back')}</button>
+    <div class="page screen">
+      <button class="ghost" onClick={() => go('#/settings')}>← {t('back')}</button>
       <h1>{t('modelNotes')}</h1>
       <p>{t('rulesetNote')}</p>
       <ul class="notes">
@@ -148,8 +133,8 @@ const GLOSSARY: { en: string; ar: string; def_en: string; def_ar: string }[] = [
 
 export function Glossary({ go }: { go: (h: string) => void }) {
   return (
-    <div class="page">
-      <button class="ghost" onClick={() => go('#/')}>← {t('back')}</button>
+    <div class="page screen">
+      <button class="ghost" onClick={() => go('#/settings')}>← {t('back')}</button>
       <h1>{t('glossary')}</h1>
       <p class="muted">{lang.value === 'ar'
         ? 'المصطلحات العربية مختارة وفق الاستخدام الشائع في قطاع الكهرباء السعودي، ولم تُراجَع بندًا بندًا مقابل معجم مصطلحات الطاقة (مجمع الملك سلمان العالمي للغة العربية ووزارة الطاقة). نرحب بالتصويب.'
@@ -166,8 +151,8 @@ export function Glossary({ go }: { go: (h: string) => void }) {
 
 export function About({ go }: { go: (h: string) => void }) {
   return (
-    <div class="page">
-      <button class="ghost" onClick={() => go('#/')}>← {t('back')}</button>
+    <div class="page screen">
+      <button class="ghost" onClick={() => go('#/settings')}>← {t('back')}</button>
       <h1>{t('about')}</h1>
       <p>{lang.value === 'ar'
         ? 'لعبة مجانية ومفتوحة المصدر عن تشغيل شبكات التوزيع. سريان القدرة وتيارات القصر ومنحنيات الحماية ومؤشرات الموثوقية في محركها مُتحقَّق منها مقابل أمثلة منشورة، ومنطق مؤشرات مرور العطل مُختبَر مقابل قاعدة التأشير الموثقة. لا تستخدم أي بيانات خاصة؛ كل قيمة لها مصدر عام أو موسومة كافتراض.'

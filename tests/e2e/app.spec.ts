@@ -64,7 +64,7 @@ test('complete a shift through the UI session and see the shift report with star
   });
   await expect(page.getByRole('heading', { name: 'Shift report' })).toBeVisible();
   await expect(page.locator('.stars')).toContainText('★');
-  await expect(page.locator('.share')).toContainText('Grid Shift');
+  await expect(page.locator('.share')).toContainText('Tayyar');
 });
 
 test('keyboard: RMUs are reachable by Tab and selectable with Enter; switch list includes feeder breakers (G-02)', async ({ page }) => {
@@ -216,4 +216,42 @@ test('career: control room inbox, a design review with feedback, an inspection, 
   await expect(page.locator('.points').first()).toBeVisible();
   await page.goto('/#/codex');
   expect(await page.locator('.cx-card:not(.locked)').count()).toBeGreaterThan(3);
+});
+
+test('settings: tab bar reaches settings; a progress code exported on one device imports on another (round trip)', async ({ browser }) => {
+  const a = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await a.addInitScript(() => {
+    localStorage.setItem('gs.lang', 'en');
+    if (!localStorage.getItem('gs.career')) localStorage.setItem('gs.career', JSON.stringify({ xp: 30, codex: ['loop', 'rmu-role'], done: ['lesson1', 'lesson2'], incidents: [] }));
+    localStorage.setItem('gs.training.0', '3');
+  });
+  const pa = await a.newPage();
+  await pa.goto('/#/');
+  await pa.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Settings' }).click();
+  await expect(pa.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(pa.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
+  const axe = await new AxeBuilder({ page: pa } as never).analyze();
+  expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  await pa.getByRole('button', { name: 'Export progress' }).click();
+  const code = await pa.locator('#tr-code').inputValue();
+  expect(code).toMatch(/^TY1\.[zp]\.[A-Za-z0-9_-]+$/);
+  await a.close();
+
+  const b = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await b.addInitScript(() => localStorage.setItem('gs.lang', 'en'));
+  const pb = await b.newPage();
+  await pb.goto('/#/settings');
+  await pb.locator('#tr-paste').fill('not a code');
+  await pb.getByRole('button', { name: 'Check code' }).click();
+  await expect(pb.getByRole('alert')).toContainText('TY1.');
+  await pb.locator('#tr-paste').fill(code);
+  await pb.getByRole('button', { name: 'Check code' }).click();
+  const dlg = pb.getByRole('dialog', { name: /Replace the progress/ });
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('tr', { hasText: 'Experience points' })).toContainText('30');
+  await dlg.getByRole('button', { name: 'Replace and reload' }).click();
+  await expect(pb.locator('.hub-top h2')).toContainText('30 XP');
+  const stored = await pb.evaluate(() => [localStorage.getItem('gs.training.0'), JSON.parse(localStorage.getItem('gs.career') ?? '{}').codex.length]);
+  expect(stored).toEqual(['3', 2]);
+  await b.close();
 });
