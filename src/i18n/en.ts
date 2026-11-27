@@ -296,4 +296,8 @@ export const en = {
   loading3d: 'Loading the 3D district…', error3d: 'The 3D view could not start on this device; use the diagram view.', viewAll: 'Show the whole district',
   view3d: '3D city', view2d: 'Diagram', lg3Live: 'live cable (glowing, current flowing)', lg3Fault: 'faulty cable (as located)', lg3Earth: 'earthed cable', lg3Homes: 'windows and street lights go dark without power',
   voiceOn: 'Turn the voice on', voiceOff: 'Turn the voice off',
+  ws_title: 'RMU Workshop', ws_promo: 'Where an RMU sits in the whole system, what every part does, how to check a customer SLD, and what the RTU sends to SCADA.', ws_open: 'Open the workshop',
+  ws_c1: 'The big picture', ws_c2: 'Inside the RMU', ws_c3: 'Is this SLD right?', ws_c4: 'RTU and SCADA signals',
+  ws_youAreHere: 'your product', ws_what: 'What it is', ws_why: 'Why it matters', ws_source: 'Source', ws_lblV: 'verified', ws_lblS: 'snippet-only source', ws_lblA: 'general engineering, not a specific source',
+  ws_note: 'Built from published standards and utility documents only (research/15). It is a learning aid, not a design tool or a utility rule-set.',
 };

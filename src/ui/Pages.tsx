@@ -46,6 +46,14 @@ export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: 
           ))}
         </ol>
       </section>
+      <section class="card ws-promo">
+        <div>
+          <span class="badge">{t('newBadge')}</span>
+          <h2>{t('ws_title')}</h2>
+          <p>{t('ws_promo')}</p>
+        </div>
+        <button class="primary" onClick={() => go('#/workshop?c=1')}><Icon name="rmu" size={18} /> {t('ws_open')}</button>
+      </section>
       <h2 class="section-h">{t('moreModes')}</h2>
       <section class="cards">
         <article class="card">
