@@ -98,7 +98,10 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
     if (typeof data.crew === 'number') data.crew = data.crew + 1;
     setToast({ text: t(key) !== key ? t(key, data) : t(`err_${r.reason}`), kind: 'bad' });
   };
-  const run = (act: Action) => {
+  // select-before-execute for remote commands (SEC smart RMU: one point selected at a time, R15-03 §5.1.4–5.1.6)
+  const [sbo, setSbo] = useState<Action | null>(null);
+  const run = (act: Action, executed = false) => {
+    if (!tutorial && !executed && act.kind === 'remote' && !('justification' in act && act.justification)) { setSbo(act); sfx('read'); return; }
     // lesson gate: one action at a time, explained — never a silent no-op (research/13 §1)
     if (step) {
       if (step.act === null || actOf(act) !== step.act) { setToast({ text: t('tut_notNow'), kind: 'info' }); sfx('blocked'); if (lang.value === 'ar') voice('l1_notNow'); return; }
@@ -200,12 +203,40 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
           )}
         </aside>
       </div>
+      {sbo && sbo.kind === 'remote' && <Sbo act={sbo} s={s} onCancel={() => setSbo(null)} onExecute={() => { const a = sbo; setSbo(null); run(a, true); }} />}
       {check && <Checklist s={s} c={check} onCancel={() => setCheck(null)} onConfirm={(j) => {
         const act = { ...check.action, justification: j } as Action;
         setCheck(null);
         run(act);
       }} />}
       <p class="ruleset-note">{t('rulesetNote')}</p>
+    </div>
+  );
+}
+
+function Sbo({ act, s, onCancel, onExecute }: { act: Extract<Action, { kind: 'remote' }>; s: GameSession; onCancel: () => void; onExecute: () => void }) {
+  const sw = s.sim.net.switches.find((x) => x.id === act.switch)!;
+  useEffect(() => {
+    (document.querySelector('.modal.sbo button.primary') as HTMLElement | null)?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const circuit = sw.id.endsWith('-L') ? 'rtu_c1' : sw.id.endsWith('-R') ? 'rtu_c3' : sw.kind === 'CB' ? 'breakerName' : 'rtu_c2';
+  return (
+    <div class="modal-back" role="dialog" aria-modal="true" aria-labelledby="sbo-title">
+      <div class="modal sbo">
+        <span class="goal-k">SCADA · {t('sbo_k')}</span>
+        <h3 id="sbo-title">{t('sbo_title')}</h3>
+        <table class="points"><tbody>
+          <tr><th>{t('sbo_rtu')}</th><td><bdi>{sw.site}</bdi></td></tr>
+          <tr><th>{t('sbo_point')}</th><td><bdi>{sw.id}</bdi> · {t(circuit)}</td></tr>
+          <tr><th>{t('sbo_cmd')}</th><td><b>{act.op === 'open' ? t('actOpen') : t('actClose')}</b> (DO)</td></tr>
+          <tr><th>{t('sbo_now')}</th><td>{sw.closed ? t('closed') : t('open')}</td></tr>
+        </tbody></table>
+        <p class="muted small">{t('sbo_note')}</p>
+        <div class="btns"><button onClick={onCancel}>{t('cancel')}</button><button class="primary" onClick={onExecute}>{t('sbo_exec')}</button></div>
+      </div>
     </div>
   );
 }

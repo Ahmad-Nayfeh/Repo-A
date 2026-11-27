@@ -37,7 +37,7 @@ export class CityView {
   private composer: EffectComposer;
   private clock = new THREE.Clock();
   private raf = 0;
-  private groups = new Map<string, { win: THREE.MeshStandardMaterial; lamps: THREE.MeshStandardMaterial; pools: THREE.MeshBasicMaterial; halos?: THREE.PointsMaterial; level: number; target: number }>();
+  private groups = new Map<string, { win: THREE.MeshStandardMaterial; lamps: THREE.MeshStandardMaterial; pools: THREE.MeshBasicMaterial; halos?: THREE.PointsMaterial; signs?: THREE.MeshStandardMaterial; cones?: THREE.MeshBasicMaterial; level: number; target: number }>();
   private cables = new Map<string, { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }>();
   private sites = new Map<string, { pos: THREE.Vector3; lamp: THREE.MeshStandardMaterial; label: HTMLElement; kerb: THREE.Vector3; flags: (THREE.MeshStandardMaterial | undefined)[] }>();
   /** one truck per crew; drives along the street grid (x then z) to its target, real-time animation only */
@@ -232,6 +232,7 @@ export class CityView {
     const perGroupWalls = new Map<string, THREE.BufferGeometry[]>(), perGroupWin = new Map<string, THREE.BufferGeometry[]>(), roofs: THREE.BufferGeometry[] = [];
     const reserved = new Set([...pos.values()].map((p) => `${p.x},${p.z}`));
     const gsPos = [pos.get('GA')!, pos.get('GB')!];
+    const perGroupSigns = new Map<string, THREE.BufferGeometry[]>();
     const mosques: { x: number; z: number; g: string }[] = [], parks: { x: number; z: number }[] = [], emptyLots: THREE.BufferGeometry[] = [];
     const palms: THREE.Matrix4[] = [], tanks: THREE.Matrix4[] = [], acs: THREE.Matrix4[] = [], cars: { m: THREE.Matrix4; c: THREE.Color }[] = [];
     const lampPos = new Map<string, V2[]>();
@@ -263,6 +264,21 @@ export class CityView {
         // rooftop clutter (white water tanks, split-AC condensers) and villa boundary walls
         for (let k = 0, n = apt ? 4 : 1 + rng.int(0, 1); k < n; k++) tanks.push(new THREE.Matrix4().makeTranslation(x + (rng.next() - 0.5) * fw * 0.6, h + 0.2, z + (rng.next() - 0.5) * fd * 0.6));
         for (let k = 0, n = apt ? 8 : 3; k < n; k++) acs.push(new THREE.Matrix4().makeTranslation(x + (rng.next() - 0.5) * fw * 0.8, h + 0.2, z + (rng.next() - 0.5) * fd * 0.8));
+        if (apt) {
+          // balconies (front and back) and a ground-floor shop band with lit Arabic signs (research/17 §6.6)
+          const bal = tint.clone().multiplyScalar(1.08);
+          for (let f = 1; f < floors; f++) for (const sx of [-0.27, 0.27]) for (const side of [1, -1]) {
+            const bx = x + sx * fw, bz = z + side * (fd / 2 + 0.65), by = 0.18 + f * 3.4;
+            (perGroupWalls.get(g.id)!).push(boxUV(fw * 0.26, 0.18, 1.3, bx, by, bz, 3.4, bal), boxUV(fw * 0.26, 1.0, 0.1, bx, by + 0.55, bz + side * 0.6, 3.4, bal));
+          }
+          for (const side of [1, -1]) for (const sx of [-0.3, 0, 0.3]) {
+            const sg = new THREE.PlaneGeometry(fw * 0.26, 1.0); if (side < 0) sg.rotateY(Math.PI);
+            sg.translate(x + sx * fw, 3.5, z + side * (fd / 2 + 0.14));
+            const cell = rng.int(0, SHOPS.length - 1), uv = sg.attributes.uv!;
+            for (let k = 0; k < uv.count; k++) uv.setXY(k, (cell + uv.getX(k)) / SHOPS.length, uv.getY(k));
+            (perGroupSigns.get(g.id) ?? perGroupSigns.set(g.id, []).get(g.id)!).push(sg.toNonIndexed());
+          }
+        }
         if (!apt) { const lw = size + 2.6, ld = size + 2.6; for (const [px, pz, pw, pd] of [[x, z - ld / 2, lw, 0.25], [x, z + ld / 2, lw, 0.25], [x - lw / 2, z, 0.25, ld], [x + lw / 2, z, 0.25, ld]] as [number, number, number, number][]) (perGroupWalls.get(g.id)!).push(boxUV(pw, 2.6, pd, px, 1.3 + 0.18, pz, 3.4, tint.clone().multiplyScalar(0.9))); }
         if (!apt && rng.next() < 0.55) palms.push(new THREE.Matrix4().makeTranslation(x + (dx > 0 ? 1 : -1) * (fw / 2 + 1.8), 0, z + (dz > 0 ? 1 : -1) * (fd / 2 + 1.5)));
       }
@@ -286,6 +302,12 @@ export class CityView {
       win.receiveShadow = true;
       scene.add(win);
     }
+    const atlas = signAtlas();
+    for (const [id, gs] of perGroupSigns) {
+      const m = new THREE.MeshStandardMaterial({ map: atlas, emissiveMap: atlas, emissive: 0xffffff, emissiveIntensity: 1.3, roughness: 0.6 });
+      this.groups.get(id)!.signs = m;
+      scene.add(new THREE.Mesh(mergeGeometries(gs), m));
+    }
     const roofMesh = new THREE.Mesh(mergeGeometries(roofs), roof); roofMesh.castShadow = roofMesh.receiveShadow = true; scene.add(roofMesh);
     scene.add(...rooftops(tanks, acs), parkedCars(cars));
     if (emptyLots.length) { const m = new THREE.Mesh(mergeGeometries(emptyLots), pbr('sand', 1, { color: 0x6e604c })); m.receiveShadow = true; scene.add(m); }
@@ -303,6 +325,7 @@ export class CityView {
     const poolGeo = new THREE.PlaneGeometry(24, 24); poolGeo.rotateX(-Math.PI / 2); poolGeo.translate(0.6, 0.06, 0);
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x5a5f66, metalness: 0.6, roughness: 0.5 });
     const halo = haloTexture();
+    const coneGeo = new THREE.ConeGeometry(5.5, 8.6, 20, 1, true); coneGeo.translate(0, 4.3, 0);
     for (const [id, ps] of lampPos) {
       const gr = this.groups.get(id)!;
       gr.pools.vertexColors = false; gr.lamps.vertexColors = false;
@@ -320,7 +343,12 @@ export class CityView {
       const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
       const hm = new THREE.PointsMaterial({ map: halo, size: 3.2, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending });
       gr.halos = hm;
-      poles.castShadow = true; scene.add(poles, heads, pools, new THREE.Points(hg, hm));
+      // faint light cone under each lamp: the dusty-air haze of a desert city at night (research/17 §6.4)
+      const cm = new THREE.MeshBasicMaterial({ color: 0xfff1dc, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      gr.cones = cm;
+      const cones = new THREE.InstancedMesh(coneGeo, cm, ps.length);
+      ps.forEach((p, i) => cones.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x + 0.6, 0, p.z)));
+      poles.castShadow = true; scene.add(poles, heads, pools, new THREE.Points(hg, hm), ...(this.opts.quality === 'low' ? [] : [cones]));
     }
 
     // network: cable routes along the streets (overlay at street level), RMUs + kiosks, grid stations
@@ -445,7 +473,7 @@ export class CityView {
       s.label.setAttribute('aria-label', `${id}`);
       s.label.innerHTML = site.kind === 'gs'
         ? `<b>${site.label === 'A' ? 'A' : 'B'}</b>${this.sc.rings.map((r) => { const cb = sim.net.switches.find((x) => x.id === (id === 'GA' ? r.ringSwitches[0] : r.ringSwitches[r.ringSwitches.length - 1]))!; const tr = sim.relayRecords.some((q) => q.cb === cb.id) && !cb.closed; return `<i data-id="sw:${cb.id}" class="${cb.closed ? 'c' : 'o'}${tr ? ' t' : ''}"></i>`; }).join('')}`
-        : `${glyph(sw('L'))}<b>${id}</b>${glyph(sw('R'))}${opts.nop.has(id) ? '<em>NOP</em>' : ''}${opts.flags.has(id) ? '<span class="flag"></span>' : ''}<small>${cust}</small>${crews ? '<span class="crew"></span>' : ''}`;
+        : `${glyph(sw('L'))}<b data-short="${id.split('-')[1]}">${id}</b>${glyph(sw('R'))}${opts.nop.has(id) ? '<em>NOP</em>' : ''}${opts.flags.has(id) ? '<span class="flag"></span>' : ''}<small>${cust}</small>${crews ? '<span class="crew"></span>' : ''}`;
     }
   }
 
@@ -463,11 +491,17 @@ export class CityView {
         g.level += Math.sign(g.target - g.level) * Math.min(Math.abs(g.target - g.level), dt * 1.6);
         // flicker on the way down: lights do not fade evenly in a blackout
         const l = g.target < g.level && g.level > 0.15 ? g.level * (0.75 + 0.25 * Math.sin(t * 40)) : g.level;
-        g.win.emissiveIntensity = 2.4 * l; g.lamps.emissiveIntensity = 6 * l; g.pools.opacity = 0.5 * l; if (g.halos) g.halos.opacity = 0.7 * l;
+        g.win.emissiveIntensity = 2.4 * l; g.lamps.emissiveIntensity = 6 * l; g.pools.opacity = 0.5 * l; if (g.halos) g.halos.opacity = 0.7 * l; if (g.signs) g.signs.emissiveIntensity = 1.3 * l; if (g.cones) g.cones.userData.level = l;
       }
     }
     for (const b of this.beacons) b.emissiveIntensity = Math.sin(t * 9) > 0 ? 6 : 0.2;
     this.moveTraffic(Math.min(0.1, raw));
+    this.probe(raw);
+    // lamp haze only when the camera is close (from far away it reads as white rings)
+    const near = THREE.MathUtils.clamp((260 - this.camera.position.distanceTo(this.controls.target)) / 180, 0, 1);
+    for (const g of this.groups.values()) if (g.cones) g.cones.opacity = 0.06 * near * (g.cones.userData.level ?? 1);
+    // label level of detail: far away only the RMU number shows, so labels never pile up (owner feedback)
+    this.labels.domElement.classList.toggle('far', this.camera.position.distanceTo(this.controls.target) > 330);
     for (const tr of this.trucks) {
       const next = tr.path[0]; if (!next) continue;
       const d = next.clone().sub(tr.obj.position); const len = d.length();
@@ -481,6 +515,20 @@ export class CityView {
     this.labels.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this.loop);
   };
+
+  private probeN = 0; private probeT = 0; private probed = false;
+  /** Frame-time probe (research/17 §6.10): if the first ~2 s average over 45 ms, fall back to the light tier. */
+  private probe(raw: number) {
+    if (this.probed || this.opts.quality === 'low') return;
+    this.probeN++; this.probeT += raw;
+    if (this.probeT < 2.5) return;
+    this.probed = true;
+    if (this.probeT / this.probeN > 0.045) {
+      for (const p of this.composer.passes) if (p instanceof GTAOPass) p.enabled = false;
+      this.renderer.shadowMap.enabled = false;
+      this.renderer.setPixelRatio(1); this.resize();
+    }
+  }
 
   private down = { x: 0, y: 0 };
   private onDown = (e: PointerEvent) => { this.down = { x: e.clientX, y: e.clientY }; };
@@ -624,6 +672,21 @@ function flowTexture(): THREE.CanvasTexture {
     c.fillStyle = g; c.fillRect(0, 0, 256, 16);
   });
 }
+const SHOPS = ['بقالة', 'صيدلية', 'مطعم', 'مخبز', 'حلاق', 'قهوة', 'خياط', 'مغسلة'];
+/** Shop-sign atlas: one lit sign per cell, Arabic names, varied colours (drawn here, no fonts embedded). */
+function signAtlas(): THREE.CanvasTexture {
+  const cols = ['#0f6e3a', '#b3121f', '#123f8a', '#7a4a12', '#0d5c63', '#5b1f7a', '#8a6d0f', '#1d3557'];
+  return canvasTex(256 * SHOPS.length, 96, (c) => {
+    SHOPS.forEach((name, i) => {
+      const x = i * 256;
+      c.fillStyle = cols[i]!; c.fillRect(x, 0, 256, 96);
+      c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x + 6, 6, 244, 84);
+      c.fillStyle = '#fff'; c.font = 'bold 54px "Noto Sans Arabic", "IBM Plex Sans Arabic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.direction = 'rtl'; c.fillText(name, x + 128, 52);
+    });
+  });
+}
+
 function haloTexture(): THREE.CanvasTexture {
   return canvasTex(64, 64, (c) => {
     const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.15, 'rgba(255,255,255,0.55)'); g.addColorStop(0.5, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');

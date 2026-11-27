@@ -36,7 +36,8 @@ test('game: relay record shown, no critical a11y issues, checklist appears when 
   const gs = rec.endsWith('CBA') ? 'GA' : 'GB';
   await page.locator(`.net .gs[aria-label*="${gs === 'GA' ? 'A' : 'B'}"]`).first().click();
   await page.getByRole('button', { name: /Close · remote/ }).first().click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog')).toContainText('execute'); // select-before-execute first
+  await page.getByRole('button', { name: 'Execute' }).click();
   await expect(page.getByText(/Pre-switching checklist/)).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

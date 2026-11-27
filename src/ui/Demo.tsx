@@ -6,6 +6,8 @@ import type { Action } from '../engine/sim';
 import { t, fmt, clock } from '../i18n/i18n';
 import { Icon } from './icons';
 import { useSpotlight } from './spotlight';
+import { ThreeView, webglOk } from './ThreeView';
+import { store } from '../i18n/i18n';
 
 /**
  * "Watch the solution" (D-019, research/13 §5 — Nintendo Super Guide pattern): the reference strategy plays the
@@ -110,6 +112,10 @@ export function DemoPlayer({ base, onClose, onTakeOver }: { base: GameSession; o
     return () => window.removeEventListener('keydown', onKey);
   }, [i]);
   const cur = i >= 0 ? steps[i]!.a : null;
+  // cinematic camera: in the 3D city the camera flies to the site of each step (research/14 §7.4)
+  const use3d = store.get('gs.view') !== '2d' && webglOk();
+  const tg = cur ? targetOf(cur, view.s)[0] : undefined;
+  const focusSite = tg ? (tg.startsWith('sw:') ? view.s.sim.net.switches.find((x) => x.id === tg.slice(3))?.site : tg.startsWith('cable:') ? view.s.sim.switchesBounding(tg.slice(6))[0]?.site : tg) : undefined;
   useSpotlight('.demo', cur ? targetOf(cur, view.s) : []);
   const sim = view.s.sim;
   const done = i >= steps.length - 1;
@@ -123,7 +129,9 @@ export function DemoPlayer({ base, onClose, onTakeOver }: { base: GameSession; o
         <button class="ghost" onClick={onClose} aria-label={t('close')}><Icon name="x" /></button>
       </header>
       <div class="demo-stage">
-        <NetworkView s={view.s} selection={null} onSelect={() => {}} ringFilter={narrow ? (view.s.scenario.rings.find((r) => r.cables.includes(view.s.scenario.fault.cable))!.id) : null} vertical={narrow} />
+        {use3d
+          ? <ThreeView s={view.s} selection={focusSite ? { kind: 'site', id: focusSite } : null} onSelect={() => {}} />
+          : <NetworkView s={view.s} selection={null} onSelect={() => {}} ringFilter={narrow ? (view.s.scenario.rings.find((r) => r.cables.includes(view.s.scenario.fault.cable))!.id) : null} vertical={narrow} />}
       </div>
       <div class="demo-caption" aria-live="polite">
         <bdi class="step-n" dir="ltr">{i < 0 ? '0' : fmt(i + 1)} / {fmt(steps.length)}</bdi>

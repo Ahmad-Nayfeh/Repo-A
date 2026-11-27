@@ -3,7 +3,7 @@
 _Last updated: 2026-11-13 (session 1)_
 
 ## Current phase
-v2 player experience shipped (D-019): Lesson 1, goal line, tiered hints, solution player, readable mimic. Next: Arabic narrated explainer video (owner request), then phase 2 (3D view, research/14).
+v3 shipped (D-019…D-029): realistic 3D night city (default), one integrated career (control room, work orders, SLD design review, RMU inspection, SCADA/RTU points, codex, certifications), lesson voice, select-before-execute. Published at https://ahmadnayfeh.com/apps/grid-shift/app/. Not done: engine depth (3-position switches, tee-off CB relay and transformer faults, SF6 states, ATS automaton), re-recording the explainer video, pedestrians.
 
 ## What exists (evidence)
 - **Night Shift** (training ×3, daily, free play easy/normal/hard) and **Grading** (relay chain, TCC chart, reference grading), AR/EN, desktop + phone.

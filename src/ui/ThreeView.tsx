@@ -32,7 +32,7 @@ export function ThreeView({ s, selection, onSelect, close = false }: { s: GameSe
       setState('ready');
     }).catch(() => setState('error'));
     return () => { dead = true; view.current?.dispose(); view.current = null; };
-  }, [s]);
+  }, [`${s.scenario.seed}|${s.scenario.difficulty}|${s.scenario.rings.length}|${s.scenario.spec.rmusPerRing.join(',')}|${s.mode}`]); // rebuild the city only when the district changes (demo steps swap sessions)
 
   // sync game state → scene after every action
   useEffect(() => {

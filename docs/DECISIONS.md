@@ -158,3 +158,10 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - Flat diagram v3: one clear card per RMU with both ring switches inside it as large indicators (filled = closed, hollow orange = open, green ring = earthed), one house + count per RMU, no squares on the cable, no cable labels.
 - Everyone who had switched to the diagram is moved back to the 3D city once (`gs.viewV3`); the diagram stays one tap away.
 - Cable overlay in 3D made thinner and lower (it read as a large glowing pipe up close).
+
+## D-029 — Finishing pass (2026-11-27)
+- Solution player in the 3D city: the camera flies to the site of every step (the city is rebuilt only when the district changes).
+- Remote commands use select-before-execute (SEC smart RMU, R15-03 §5.1.4–5.1.6), outside lesson 1.
+- City: apartment balconies; ground-floor shops with lit Arabic signs that go dark with their feeder; faint lamp haze cones shown only near the camera; frame-time probe drops AO/shadows/DPR on slow devices.
+- 3D labels level of detail: far away only the RMU number shows (red = no supply), so labels never pile up.
+- Site page (ahmadnayfeh.com/apps/grid-shift/): new features and screenshots; the explainer video is labelled as showing an earlier version.
