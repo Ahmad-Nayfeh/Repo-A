@@ -15,7 +15,9 @@ declare const __APP_VERSION__: string;
 export const APP_VERSION: string = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
 export const isNativeApp = (): boolean => Capacitor.isNativePlatform();
 
-const LATEST = 'https://ahmadnayfeh.com/apps/grid-shift/latest.json';
+/** The game's information page on the site (the app opens it in the browser for the explainer video). */
+export const SITE_PAGE = 'https://ahmadnayfeh.com/apps/grid-shift/';
+const LATEST = `${SITE_PAGE}latest.json`;
 
 /** -1, 0 or 1 like a comparator, for "1.2.10" style versions. */
 export function compareVersions(a: string, b: string): number {

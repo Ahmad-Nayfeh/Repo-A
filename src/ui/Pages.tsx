@@ -1,3 +1,4 @@
+import { isNativeApp, SITE_PAGE } from '../native';
 import { useState } from 'preact/hooks';
 import { t, lang, fmt } from '../i18n/i18n';
 import { SIMPLIFICATIONS } from './notes';
@@ -32,7 +33,7 @@ export function Home({ go }: { go: (h: string) => void }) {
             {nextLesson === 0 || nextLesson > 0
               ? <button class="primary big" onClick={() => go(lessonHref(Math.max(0, nextLesson)))}><Icon name="play" size={20} /> {nextLesson <= 0 ? t('startLesson1') : `${t('continueLearning')}: ${t('lessonN', { n: nextLesson + 1 })}`}</button>
               : <button class="primary big" onClick={() => go('#/daily')}><Icon name="play" size={20} /> {t('daily')}</button>}
-            <a class="btn-link" href="../#video"><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
+            <a class="btn-link" href={isNativeApp() ? `${SITE_PAGE}#video` : "../#video"}><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
           </div>
         </div>
         <HeroArt />
