@@ -83,7 +83,6 @@ export function NetworkView({ s, selection, onSelect, ringFilter, vertical = fal
                   {live && <line x1={x1} y1={y1} x2={x2} y2={y2} class="flow" />}
                   {earthed && <g class="earth-g" transform={`translate(${mx} ${my - 3.2})`}><path d="M0 -1.6V0M-1.6 0H1.6M-1.05 0.75H1.05M-0.5 1.5H0.5" class="earth-sym" /></g>}
                   {located === cid && <g class="fault-mark" transform={`translate(${mx} ${my})`}><circle r="1.9" /><path d="M0.3 -1.3 -0.7 0.2H0.1L-0.3 1.3 0.8 -0.3H0Z" /></g>}
-                  <text x={mx} y={my + (vertical ? 0.8 : 3.6)} dx={vertical ? 3 : 0} class="cable-label" text-anchor={vertical ? 'start' : 'middle'}>{cid.split('-')[1]}</text>
                 </g>
               );
             })}
@@ -94,60 +93,46 @@ export function NetworkView({ s, selection, onSelect, ringFilter, vertical = fal
               const L = sw(`${id}-L`), R = sw(`${id}-R`);
               const prev = P(chain[k]!), next = P(chain[k + 2]!);
               const out = st.y > 0.5 ? 1 : -1; // homes on the outside of the ring
-              const hv = vertical ? { x: c.x + out * 9.5, y: c.y } : { x: c.x, y: c.y + out * 8.5 };
               const select = (swId?: string) => onSelect({ kind: 'site', id, sw: swId });
-              const swMark = (o: Pt, s0: typeof L) => {
-                const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy) || 1;
-                const ux = dx / d, uy = dy / d;
-                const mx = c.x + ux * 4.6, my = c.y + uy * 4.6;
-                const ang = (Math.atan2(uy, ux) * 180) / Math.PI;
+              // v3 (owner feedback 2026-11-27): one clear card per RMU; both ring switches sit INSIDE the card as two
+              // large indicators (filled = closed, hollow orange = open, green ring = earthed); no squares on the cable.
+              const gap = (vertical ? 110 : 100) / (ring.rmus.length + 1);
+              const cw = Math.min(10, gap * 0.66), ch = 5.6;
+              const along = vertical ? { x: 0, y: 1 } : { x: 1, y: 0 };
+              void prev; void next;
+              const ind = (s0: typeof L, side: -1 | 1) => {
+                const ix = c.x + along.x * side * cw * 0.3, iy = c.y + along.y * side * ch * 0.28;
                 const isNop = ring.nop === s0.id;
-                const fpi = latestRead.get(`${id}-F${s0.id.endsWith('-L') ? 'L' : 'R'}`);
+                const fpi = latestRead.get(`${id}-F${side < 0 ? 'L' : 'R'}`);
                 return (
-                  <g data-id={`sw:${s0.id}`} class={`swm-g ${s0.closed ? 'closed' : 'open'} ${s0.earthed ? 'earthed' : ''} ${selection?.kind === 'site' && selection.sw === s0.id ? 'sel' : ''}`}
+                  <g data-id={`sw:${s0.id}`} class={`ind ${s0.closed ? 'closed' : 'open'} ${s0.earthed ? 'earthed' : ''} ${selection?.kind === 'site' && selection.sw === s0.id ? 'sel' : ''}`}
                     onClick={(e) => { e.stopPropagation(); select(s0.id); }} role="button" tabindex={0}
-                    aria-label={`${t(s0.id.endsWith('-L') ? 'switchL' : 'switchR', { to: s0.id.endsWith('-L') ? 'A' : 'B' })} ${s0.id}: ${s0.closed ? t('closed') : t('open')}${isNop ? ` · ${t('nop')}` : ''}`}
+                    aria-label={`${t(side < 0 ? 'switchL' : 'switchR', { to: side < 0 ? 'A' : 'B' })} ${s0.id}: ${s0.closed ? t('closed') : t('open')}${isNop ? ` · ${t('nop')}` : ''}`}
                     onKeyDown={(e) => key(e, () => select(s0.id))}>
-                    <circle cx={mx} cy={my} r="2.6" class="sw-hit" />
-                    <g transform={`translate(${mx} ${my}) rotate(${ang})`}>
-                      <rect x="-1.45" y="-1.45" width="2.9" height="2.9" rx="0.5" class="sw-box" />
-                      {s0.closed ? <line x1="-0.95" y1="0" x2="0.95" y2="0" class="sw-blade" /> : <line x1="-0.95" y1="0.55" x2="0.7" y2="-0.85" class="sw-blade" />}
-                      <circle cx="-0.95" cy={s0.closed ? 0 : 0.55} r="0.32" class="sw-pivot" />
-                    </g>
-                    {isNop && <g class="nop-tag"><rect x={mx - 2.6} y={my - (vertical ? -2.4 : 4.9)} width="5.2" height="2.3" rx="0.6" /><text x={mx} y={my - (vertical ? -4.1 : 3.2)} text-anchor="middle">NOP</text></g>}
-                    {s0.earthed && <path transform={`translate(${mx + uy * 2.4} ${my - ux * 2.4})`} d="M0 -1.2V0M-1.2 0H1.2M-0.8 0.6H0.8M-0.35 1.2H0.35" class="earth-sym" />}
-                    {sim.secured.has(s0.id) && <g transform={`translate(${mx - uy * 2.6 - 0.8} ${my + ux * 2.6 - 0.9})`} class="lock-sym"><rect x="0" y="0.8" width="1.6" height="1.3" rx="0.2" /><path d="M0.35 0.8V0.45a0.45 0.45 0 0 1 0.9 0V0.8" /></g>}
-                    {fpi && <g transform={`translate(${mx + ux * 0.2 - uy * 3.2} ${my + uy * 0.2 + ux * 3.2 - (vertical ? 0 : 0.5)})`} class={`fpi-flag ${fpi.lit ? 'lit' : 'dark'}`}>
-                      <path d="M0 1.6V-1.8M0 -1.8H1.9L1.5 -1.1L1.9 -0.4H0" /></g>}
+                    <circle cx={ix} cy={iy} r="2.2" class="sw-hit" />
+                    <circle cx={ix} cy={iy} r="1.15" class="ind-dot" />
+                    {sim.secured.has(s0.id) && <circle cx={ix} cy={iy} r="1.75" class="ind-lock" />}
+                    {isNop && <text x={ix} y={vertical ? iy + 0.7 : iy - (out > 0 ? -4.4 : 3.2)} dx={vertical ? (out > 0 ? -2.8 : 2.8) : 0} text-anchor={vertical ? (out > 0 ? 'end' : 'start') : 'middle'} class="nop-txt">NOP</text>}
+                    {fpi && <path transform={`translate(${vertical ? ix + (out > 0 ? 3.4 : -5.2) : ix - 0.9} ${vertical ? iy + 1 : iy + (out > 0 ? 4.6 : -3.4)})`} d="M0 1.6V-1.8M0 -1.8H1.9L1.5 -1.1L1.9 -0.4H0" class={`fpi-flag2 ${fpi.lit ? 'lit' : 'dark'}`} />}
                   </g>
                 );
               };
               const crewsHere = sim.crews.filter((cr) => cr.site === id);
               const coming = sim.crews.filter((cr) => cr.travellingTo === id);
-              const remote = st.remote;
+              const hp = vertical ? { x: c.x + out * (cw / 2 + 4.5), y: c.y } : { x: c.x, y: c.y + out * (ch / 2 + 4) };
               return (
-                <g key={id} data-id={id} class={`rmu ${on ? 'on' : 'off'} ${selId === id ? 'sel' : ''}`} onClick={() => select()} role="button" tabindex={0}
+                <g key={id} data-id={id} class={`rmu v3 ${on ? 'on' : 'off'} ${selId === id ? 'sel' : ''}`} onClick={() => select()} role="button" tabindex={0}
                   aria-label={`${t('rmu', { id })}: ${on ? t('supplyOn') : t('supplyOff')} · ${t('homesN', { n: st.customers ?? 0 })}`}
                   onKeyDown={(e) => key(e, () => select())}>
-                  <rect x={Math.min(c.x, hv.x) - 4.5} y={Math.min(c.y, hv.y) - 4.5} width={Math.abs(hv.x - c.x) + 9} height={Math.abs(hv.y - c.y) + 9} class="hit" />
-                  <line x1={c.x} y1={c.y} x2={hv.x} y2={hv.y} class={`service ${on ? 'live' : 'dead'}`} />
-                  <g class={`homes ${on ? 'lit' : 'dark'}`}>
-                    {[-1, 0, 1].map((j) => {
-                      const hx = vertical ? hv.x + (out > 0 ? 0 : -3.2) + Math.abs(j) * out * 0.2 : hv.x + j * 3.3 - 1.6;
-                      const hy = vertical ? hv.y + j * 3.3 - 1.6 : hv.y + (out > 0 ? 0 : -3.2) - Math.abs(j) * 0.0;
-                      return <use key={j} href="#house" x={hx} y={hy} width="3.2" height="3.2" />;
-                    })}
-                    <text x={vertical ? hv.x + out * 4.6 : hv.x} y={vertical ? hv.y + 0.8 : hv.y + (out > 0 ? 6.2 : -4.3)} text-anchor={vertical ? (out > 0 ? 'start' : 'end') : 'middle'} class="homes-n">{fmt(st.customers ?? 0)}</text>
+                  <rect x={c.x - cw / 2 - 1} y={c.y - ch / 2 - 1} width={cw + 2} height={ch + 2} class="hit" />
+                  <rect x={(vertical ? c.x - ch / 2 : c.x - cw / 2)} y={(vertical ? c.y - cw / 2 : c.y - ch / 2)} width={vertical ? ch : cw} height={vertical ? cw : ch} rx="1.2" class="card" />
+                  {ind(L, -1)}{ind(R, 1)}
+                  <text x={c.x} y={c.y + 0.75} class="card-id" text-anchor="middle">{id.split('-')[1]}</text>
+                  <g class={`homes2 ${on ? 'lit' : 'dark'}`}>
+                    <use href="#house" x={hp.x - 1.7} y={hp.y - 2.4} width="3.4" height="3.4" />
+                    <text x={hp.x} y={hp.y + 2.6} text-anchor="middle" class="homes-n">{fmt(st.customers ?? 0)}</text>
                   </g>
-                  {swMark(prev, L)}{swMark(next, R)}
-                  <rect x={c.x - 2.7} y={c.y - 2.2} width="5.4" height="4.4" rx="0.8" class="rmu-box" />
-                  <line x1={c.x - 2.7} y1={c.y - 0.6} x2={c.x + 2.7} y2={c.y - 0.6} class="rmu-line" />
-                  <circle cx={c.x} cy={c.y + 0.9} r="0.8" class={`lamp ${on ? 'on' : 'off'}`} />
-                  {vertical
-                    ? <text x={c.x - out * 3.6} y={c.y + 0.8} class="label" text-anchor={out < 0 ? 'start' : 'end'}>{id}</text>
-                    : <text x={c.x} y={c.y + (out > 0 ? -3.4 : 5.4)} class="label" text-anchor="middle">{id}</text>}
-                  {remote && <g class={`rtu ${st.commsOk ? '' : 'lost'}`} transform={`translate(${c.x + 2.1} ${c.y - 2.2})`}><path d="M0 0V-1.8M-0.9 -2.6a1.3 1.3 0 0 1 1.8 0M-1.5 -3.2a2.1 2.1 0 0 1 3 0" />{!st.commsOk && <path d="M-1.6 -3.4 1.6 0" class="slash" />}</g>}
-                  {(crewsHere.length > 0 || coming.length > 0) && <use href="#truck" class={`truck ${crewsHere.length ? 'here' : 'coming'}`} x={c.x - 3.6 - (vertical ? 0 : 0)} y={c.y + (out > 0 && !vertical ? -6.4 : 2.6)} width="4.2" height="2.45" />}
+                  {(crewsHere.length > 0 || coming.length > 0) && <use href="#truck" class={`truck ${crewsHere.length ? 'here' : 'coming'}`} x={vertical ? c.x - out * (ch / 2 + 6) - 2 : c.x - 2.1} y={vertical ? c.y - 1.2 : c.y - out * (ch / 2 + 3.6) - 1.2} width="4.2" height="2.45" />}
                 </g>
               );
             })}

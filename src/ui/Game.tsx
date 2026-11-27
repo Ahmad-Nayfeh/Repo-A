@@ -39,7 +39,11 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
   const [ringPick, setRingPick] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches);
   const [engineer, setEngineer] = useState(false);
-  const [mode3d, setMode3d] = useState(() => store.get('gs.view') !== '2d' && webglOk());
+  const [mode3d, setMode3d] = useState(() => {
+    // the realistic city is the default again for everyone who switched to the old diagram before v3 (owner feedback)
+    if (store.get('gs.viewV3') !== '1') { store.set('gs.viewV3', '1'); store.set('gs.view', '3d'); }
+    return store.get('gs.view') !== '2d' && webglOk();
+  });
   const toggleView = () => { const v = !mode3d; setMode3d(v); store.set('gs.view', v ? '3d' : '2d'); };
   const [showResults, setShowResults] = useState(true);
   const [hintTier, setHintTier] = useState(0); // 0 = closed

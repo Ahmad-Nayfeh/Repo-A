@@ -115,6 +115,7 @@ export class CityView {
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = 1.25;
     this.controls.minDistance = 25;
+    this.camera.near = 0.5;
     this.controls.maxDistance = 1400;
     this.controls.screenSpacePanning = false;
 
@@ -327,11 +328,11 @@ export class CityView {
       const chain = ['GA', ...ring.rmus, 'GB'];
       ring.cables.forEach((cid, i) => {
         const a = pos.get(chain[i]!)!, b = pos.get(chain[i + 1]!)!;
-        const pts = [new THREE.Vector3(a.x, 0.45, a.z), new THREE.Vector3(b.x, 0.45, a.z), new THREE.Vector3(b.x, 0.45, b.z)]
+        const pts = [new THREE.Vector3(a.x, 0.3, a.z), new THREE.Vector3(b.x, 0.3, a.z), new THREE.Vector3(b.x, 0.3, b.z)]
           .filter((p, k, arr) => k === 0 || p.distanceTo(arr[k - 1]!) > 0.1);
         const path = new THREE.CurvePath<THREE.Vector3>();
         for (let k = 0; k + 1 < pts.length; k++) path.add(new THREE.LineCurve3(pts[k]!, pts[k + 1]!));
-        const geo = new THREE.TubeGeometry(path, Math.max(8, Math.round(path.getLength() / 6)), 1.3, 6, false);
+        const geo = new THREE.TubeGeometry(path, Math.max(8, Math.round(path.getLength() / 6)), 0.75, 6, false);
         const mat = new THREE.MeshStandardMaterial({ color: 0x0d2a3a, emissive: 0x47c2ff, emissiveIntensity: 2.2, emissiveMap: this.flowTex.clone(), roughness: 0.4 });
         mat.emissiveMap!.repeat.set(path.getLength() / 30, 1); mat.emissiveMap!.needsUpdate = true;
         const mesh = new THREE.Mesh(geo, mat);
@@ -382,11 +383,13 @@ export class CityView {
     this.controls.update();
   }
 
-  focus(id: string) {
+  /** Fly to a site. `close` = inspection distance: the equipment fills the view (doors, flags, plates readable). */
+  focus(id: string, close = false) {
     const s = this.sites.get(id); if (!s) return;
-    const from = this.controls.target.clone(), to = s.pos.clone();
+    const from = this.controls.target.clone(), to = s.pos.clone().add(new THREE.Vector3(close ? 0.6 : 0, close ? 1.1 : 0, 0));
     const camFrom = this.camera.position.clone();
-    const camTo = to.clone().add(new THREE.Vector3(-35, 70, 85));
+    const camTo = to.clone().add(close ? new THREE.Vector3(-3.5, 3.2, 8.5) : new THREE.Vector3(-35, 70, 85));
+    if (close) this.controls.minDistance = 4;
     const t0 = performance.now();
     const step = () => {
       const k = Math.min(1, (performance.now() - t0) / 900); const e = k * k * (3 - 2 * k);

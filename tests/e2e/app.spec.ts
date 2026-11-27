@@ -6,7 +6,7 @@ import { generateScenario } from '../../src/engine/scenario/district';
 /* eslint-disable @typescript-eslint/no-explicit-any -- window.__gs is an untyped test seam */
 
 // the 2D diagram is exercised by default (fast, no WebGL); the 3D city has its own smoke test below
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { if (!localStorage.getItem('gs.view')) localStorage.setItem('gs.view', '2d'); }); });
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { localStorage.setItem('gs.viewV3', '1'); if (!localStorage.getItem('gs.view')) localStorage.setItem('gs.view', '2d'); }); });
 
 for (const lang of ['en', 'ar'] as const) {
   test(`home renders (${lang}), no console errors, no serious a11y violations`, async ({ page }) => {
@@ -85,7 +85,7 @@ test('keyboard: RMUs are reachable by Tab and selectable with Enter; switch list
 test('log shows translated entries, never raw engine values (G re-verification regression)', async ({ browser }) => {
   for (const lang of ['en', 'ar'] as const) {
     const page = await browser.newPage();
-    await page.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); }, lang);
+    await page.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); localStorage.setItem('gs.viewV3', '1'); }, lang);
     await page.goto('/#/play?v=1&s=777&d=easy');
     await page.waitForFunction(() => !!(window as any).__gs?.session());
     await page.evaluate(() => { const g = (window as any).__gs; const s = g.session(); for (const a of g.botActions(777, 'easy').slice(1)) s.apply(a); });

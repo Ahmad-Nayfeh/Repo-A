@@ -151,3 +151,10 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - Inspection: the same city (lesson-2 district, before the fault), nameplate to SEC 32-SDMS-01, functional-unit SLD (LBS–CB–LBS), RTU point list, three questions.
 - Codex: 26 sourced cards (research/15–17) unlocked by doing, plus the system journey.
 - Fix: finishing lesson 1 is now recorded (it ends at restoration, so the shift-complete hook never ran).
+
+## D-028 — Owner feedback on the flat diagram and phone inspection (2026-11-27)
+- Owner (phone screenshot): the flat ring diagram was cramped and unclear ("many squares stuck together"), and the inspection page showed it instead of the real equipment.
+- Inspection now always opens the 3D city when WebGL works and flies to an inspection distance (the RMU, kiosk, SEC flags, plates and bollards fill the view). Phone overflow fixed.
+- Flat diagram v3: one clear card per RMU with both ring switches inside it as large indicators (filled = closed, hollow orange = open, green ring = earthed), one house + count per RMU, no squares on the cable, no cable labels.
+- Everyone who had switched to the diagram is moved back to the 3D city once (`gs.viewV3`); the diagram stays one tap away.
+- Cable overlay in 3D made thinner and lower (it read as a large glowing pipe up close).

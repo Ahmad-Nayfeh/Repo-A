@@ -533,3 +533,26 @@ button.big { min-height: 56px; padding: 0 22px; font-size: 1.1rem; border-radius
 @media (max-width: 600px) { .cx-card.open { grid-column: span 1; } }
 .journey.compact details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; margin-bottom: 6px; } .journey.compact summary { cursor: pointer; }
 .sld text { direction: ltr; unicode-bidi: plaintext; }
+
+/* phone overflow fixes (owner screenshot 2026-11-27) */
+.ins-grid > *, .ins-side > *, .review > *, .inspect > * { min-width: 0; }
+.inspect .city3d { height: min(60vh, 560px); }
+@media (max-width: 600px) { .ws-head h1 { font-size: 1.15rem; } .inspect .city3d { height: 52vh; } }
+
+/* 2D mimic v3: one clear card per RMU (owner feedback) */
+.net.v2 .rmu.v3 .card { fill: var(--panel); stroke: var(--metal2); stroke-width: .35; }
+.net.v2 .rmu.v3.on .card { stroke: color-mix(in srgb, var(--good) 70%, var(--metal2)); }
+.net.v2 .rmu.v3.off .card { stroke: var(--off); stroke-width: .45; }
+.net.v2 .rmu.v3.sel .card, .net.v2 .rmu.v3:focus-visible .card, .net.v2 .rmu.v3.spot .card { stroke: var(--focus); stroke-width: .8; }
+.net.v2 .card-id { font-size: 2.5px; font-weight: 800; fill: var(--text); pointer-events: none; }
+.net.v2 .ind .ind-dot { stroke-width: .45; }
+.net.v2 .ind.closed .ind-dot { fill: var(--text); stroke: var(--text); }
+.net.v2 .ind.open .ind-dot { fill: var(--bg); stroke: var(--accent); stroke-width: .6; }
+.net.v2 .ind.earthed .ind-dot { stroke: var(--earth); stroke-width: .7; }
+.net.v2 .ind-lock { fill: none; stroke: var(--accent); stroke-width: .3; stroke-dasharray: .5 .4; }
+.net.v2 .ind.sel .sw-hit, .net.v2 .ind.spot .sw-hit { fill: color-mix(in srgb, var(--focus) 28%, transparent); stroke: var(--focus); stroke-width: .35; }
+.net.v2 .nop-txt { font-size: 1.8px; font-weight: 800; fill: var(--accent); }
+.net.v2 .fpi-flag2 { stroke-width: .3; } .net.v2 .fpi-flag2.lit { fill: var(--warn); stroke: var(--warn); } .net.v2 .fpi-flag2.dark { fill: none; stroke: var(--muted); }
+.net.v2 .homes2.lit { --wf: var(--win); --hb: #4a5d7c; } .net.v2 .homes2.lit use { filter: drop-shadow(0 0 .7px var(--win)); }
+.net.v2 .homes2.dark .homes-n { fill: var(--off); }
+.net.v2 .cable { stroke-width: 1.6; }

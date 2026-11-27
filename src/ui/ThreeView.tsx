@@ -14,7 +14,7 @@ export function webglOk(): boolean {
  * Realistic 3D view (D-023). Lazy-loads three.js and the city builder; the 2D mimic stays available.
  * Labels are HTML (Arabic shaping, spotlight via data-id); taps on equipment select the site.
  */
-export function ThreeView({ s, selection, onSelect }: { s: GameSession; selection: Selection; onSelect: (x: Selection) => void }) {
+export function ThreeView({ s, selection, onSelect, close = false }: { s: GameSession; selection: Selection; onSelect: (x: Selection) => void; close?: boolean }) {
   void s.tick.value;
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<CityView | null>(null);
@@ -43,7 +43,7 @@ export function ThreeView({ s, selection, onSelect }: { s: GameSession; selectio
     const located = sim.faultPresent && !sim.complete ? analyze(s.scenario, sim).located : null;
     v.update(sim, { located, selected: selection?.kind === 'site' ? selection.id : null, flags, nop });
   });
-  useEffect(() => { if (selection?.kind === 'site' && view.current) view.current.focus(selection.id); }, [selection?.kind === 'site' ? selection.id : null]);
+  useEffect(() => { if (selection?.kind === 'site' && view.current) view.current.focus(selection.id, close); }, [selection?.kind === 'site' ? selection.id : null, state]);
 
   return (
     <div class="city3d" ref={host} role="group" aria-label={t('networkView')}>

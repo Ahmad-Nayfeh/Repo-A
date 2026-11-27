@@ -4,7 +4,7 @@ import { ThreeView, webglOk } from '../ui/ThreeView';
 import { NetworkView } from '../ui/NetworkView';
 import { ScadaPanel } from '../ui/Scada';
 import { Sld } from './Sld';
-import { lang, t, store } from '../i18n/i18n';
+import { lang, t } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
 import { complete, unlock } from './store';
 import { codexById } from './codex';
@@ -22,7 +22,7 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
   const s = useMemo(() => new GameSession({ mode: 'training', training: 0, seed: tr.seed, difficulty: tr.difficulty, ghost: true, calm: true }), []);
   const st = s.scenario.sites.find((x) => x.id === site) ?? s.scenario.sites.find((x) => x.kind === 'rmu')!;
   const [ans, setAns] = useState<(number | null)[]>([null, null, null]);
-  const three = store.get('gs.view') !== '2d' && webglOk();
+  const three = webglOk(); // inspection is about seeing the real equipment: always 3D when the device can
   const flagSw = s.sim.net.switches.find((x) => x.id === `${st.id}-L`)!;
   const bank: Q[] = [
     { q: { ar: 'أي دائرة في هذه الـRMU عليها مرحّل الحماية؟', en: 'Which circuit of this RMU carries the protection relay?' },
@@ -56,7 +56,7 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
         <div><span class="goal-k">{t('job_inspect')}</span><h1>{t('rmu', { id: st.id })}</h1></div>
       </header>
       <div class="ins-grid">
-        <section class="map2">{three ? <ThreeView s={s} selection={{ kind: 'site', id: st.id }} onSelect={(x) => x?.kind === 'site' && x.id.startsWith('R') && go(`#/inspect?s=${x.id}`)} /> : <NetworkView s={s} selection={{ kind: 'site', id: st.id }} onSelect={() => {}} ringFilter={null} />}</section>
+        <section class="map2">{three ? <ThreeView close s={s} selection={{ kind: 'site', id: st.id }} onSelect={(x) => x?.kind === 'site' && x.id.startsWith('R') && go(`#/inspect?s=${x.id}`)} /> : <NetworkView s={s} selection={{ kind: 'site', id: st.id }} onSelect={() => {}} ringFilter={null} />}</section>
         <aside class="ins-side">
           <div class="card-panel">
             <h3>{t('ins_plate')}</h3>
