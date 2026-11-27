@@ -23,3 +23,6 @@ Notes:
 - Test-time reference data: MATPOWER `case33bw.m` is fetched during tests and never committed (its case files are not covered by MATPOWER's BSD licence) — D-005.
 - Sounds are synthesized with the Web Audio API (no audio assets). Icons are Unicode glyphs.
 - Game code: MIT (see `LICENSE`).
+| @fontsource/ibm-plex-sans-arabic, @fontsource/ibm-plex-mono | game text and numbers | SIL OFL 1.1 (fonts), MIT (packaging) | bundled, no third-party requests |
+| three | 3D city | MIT | lazy-loaded chunk |
+| marked | docs pages at build time | MIT | dev only |
