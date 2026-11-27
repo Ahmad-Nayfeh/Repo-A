@@ -166,7 +166,7 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
         <section class="map2">
           <div class="toolbar">
             <button class="tool" data-act="readAll" onClick={readAll}><Icon name="read" /> {t('readAll')}</button>
-            <button class="tool view-toggle" onClick={toggleView} aria-pressed={mode3d}>{mode3d ? t('view2d') : t('view3d')}</button>
+            <button class="tool view-toggle" onClick={toggleView} aria-pressed={mode3d}><Icon name={mode3d ? 'cable' : 'cube'} /> {mode3d ? t('view2d') : t('view3d')}</button>
             {!tutorial && <>
               <button class="tool" data-act="wait:5" onClick={() => run({ kind: 'wait', minutes: 5 })}><Icon name="clock" /> {t('wait5')}</button>
               <button class="tool" data-act="advance" onClick={() => run({ kind: 'advance' })}><Icon name="fwd" /> {t('advance')}</button>

@@ -6,6 +6,8 @@ import { Grading } from './ui/Grading';
 import { Review } from './career/Review';
 import { Inspect } from './career/Inspect';
 import { CodexPage } from './career/Codex';
+import { Settings } from './ui/Settings';
+import { NavBar, NAV_ROUTES } from './ui/NavBar';
 import { GameSession, dailySeed, dailyDifficulty, todayUTC, decodeActions, TRAINING, ENGINE_VERSION, dailyResult } from './ui/session';
 import type { Difficulty } from './engine/scenario/district';
 import { generateScenario } from './engine/scenario/district';
@@ -69,8 +71,10 @@ export function App() {
   };
   const go = (h: string) => { location.hash = h; };
   const inGame = ['/daily', '/training', '/play', '/tutorial'].includes(route.path);
+  const nav = route.path in NAV_ROUTES;
   return (
-    <main class="app">
+    <main class={`app ${nav ? 'has-nav' : ''} ${inGame ? 'in-game' : ''}`}>
+      {nav && <NavBar path={route.path} />}
       {notice && <div class="toast" role="status" onClick={() => setNotice(null)}>{notice}</div>}
       {inGame && session && <Game key={`s${session.uid}`} s={session} onExit={() => go('#/')}
         onNext={session.mode === 'tutorial' ? () => go('#/training?t=0') : session.mode === 'training' && session.training < 2 ? () => go(`#/training?t=${session.training + 1}`) : undefined}
@@ -80,7 +84,7 @@ export function App() {
           setSession(n);
         }} />}
       {inGame && !session && !notice && <p class="muted">{t('loading')}</p>}
-      {route.path === '/' && <Home go={go} theme={theme} setTheme={setThemeS} />}
+      {route.path === '/' && <Home go={go} />}
       {route.path === '/grading' && <Grading key={route.q.get('s') ?? '1'} seed={Number(route.q.get('s') ?? 1) >>> 0} initial={route.q.get('r')} onExit={() => go('#/')} />}
       {route.path === '/workshop' && <CodexPage go={go} />}
       {route.path === '/codex' && <CodexPage go={go} />}
@@ -89,6 +93,7 @@ export function App() {
       {route.path === '/notes' && <ModelNotes go={go} />}
       {route.path === '/glossary' && <Glossary go={go} />}
       {route.path === '/about' && <About go={go} />}
+      {route.path === '/settings' && <Settings theme={theme} setTheme={setThemeS} />}
     </main>
   );
 }

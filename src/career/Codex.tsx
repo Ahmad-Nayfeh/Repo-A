@@ -14,10 +14,11 @@ export function CodexPage({ go }: { go: (h: string) => void }) {
   const have = new Set(profile.value.codex);
   const topics = ['system', 'rmu', 'protection', 'scada', 'safety', 'review'] as const;
   return (
-    <div class="codex">
+    <div class="codex screen">
       <header class="ws-head">
         <button class="ghost icon-only" onClick={() => go('#/')} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
-        <div><span class="goal-k">{t('codex')}</span><h1>{t('cx_title', { n: have.size, m: CODEX.length })}</h1></div>
+        <div class="cx-head"><span class="goal-k">{t('codex')}</span><h1>{t('cx_title', { n: have.size, m: CODEX.length })}</h1>
+          <div class="cx-meter" role="progressbar" aria-label={t('codex')} aria-valuemin={0} aria-valuemax={CODEX.length} aria-valuenow={have.size}><i style={{ width: `${(100 * have.size) / Math.max(1, CODEX.length)}%` }} /></div></div>
       </header>
       <h2 class="section-h">{t('ws_c1')}</h2>
       <ol class="journey compact">

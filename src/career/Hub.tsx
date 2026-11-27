@@ -37,7 +37,7 @@ export function Hub({ go }: { go: (h: string) => void }) {
     <section class="hub card">
       <div class="hub-top">
         <div><span class="goal-k">{t('hub_title')}</span><h2>{t('hub_rank', { xp: fmt(p.xp) })}</h2></div>
-        <button onClick={() => go('#/codex')}><Icon name="read" size={18} /> {t('codex')} · {fmt(p.codex.length)}/{fmt(CODEX.length)}</button>
+        <button onClick={() => go('#/codex')}><Icon name="book" size={18} /> {t('codex')} · {fmt(p.codex.length)}/{fmt(CODEX.length)}</button>
       </div>
       <ul class="certs" aria-label={t('hub_certs')}>
         {all.map((c) => <li key={c} class={certs.includes(c) ? 'on' : ''}><Icon name={certs.includes(c) ? 'check' : 'lock'} size={14} /> {t(`cert_${c}`)}</li>)}
