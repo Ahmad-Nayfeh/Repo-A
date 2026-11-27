@@ -46,3 +46,9 @@ The narration in the explainer video uses Microsoft's neural Arabic voice throug
 ## 6. Make this repository private (ready since 2026-11-27, D-022)
 
 Nothing in the game links here any more. Settings → General → Danger Zone → Change visibility → Make private.
+
+## 7. Owner checklist (2026-11-27) — everything else is done on our side
+1. Make this repository private (Settings → General → Danger Zone → Change visibility). Nothing in the game links here any more (D-022).
+2. Play on your phone: https://ahmadnayfeh.com/apps/grid-shift/app/ — lesson 1, one design review, one inspection. Report anything that looks unreal or unclear (a screenshot is enough).
+3. Decide on the explainer video: re-record it with the new 3D game (synthetic voice again), or with your own voice (record the 17 lines in `video/script.json`).
+4. Tell us which next step matters most for your work: (a) transformer faults with the tee-off breaker and relay (only one substation goes dark), (b) the SEC ATS automatic changeover for bulk customers, (c) SF6 gas alarms that block closing, (d) more SLD review cases (4-way RMUs, metered RMUs), (e) pedestrians/more city detail.
