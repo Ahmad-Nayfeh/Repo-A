@@ -293,4 +293,6 @@ export const en = {
   homeLead: 'A cable fault has cut power to a district. You are the control engineer on duty. Find the fault, isolate it and bring the lights back, safely.',
   moreModes: 'More ways to play',
   watchExplainer: 'Watch the explainer (4 min, Arabic)',
+  loading3d: 'Loading the 3D district…', error3d: 'The 3D view could not start on this device; use the diagram view.', viewAll: 'Show the whole district',
+  view3d: '3D city', view2d: 'Diagram', lg3Live: 'live cable (glowing, current flowing)', lg3Fault: 'faulty cable (as located)', lg3Earth: 'earthed cable', lg3Homes: 'windows and street lights go dark without power',
 };

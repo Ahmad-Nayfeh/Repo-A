@@ -5,6 +5,9 @@ import { generateScenario } from '../../src/engine/scenario/district';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- window.__gs is an untyped test seam */
 
+// the 2D diagram is exercised by default (fast, no WebGL); the 3D city has its own smoke test below
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { if (!localStorage.getItem('gs.view')) localStorage.setItem('gs.view', '2d'); }); });
+
 for (const lang of ['en', 'ar'] as const) {
   test(`home renders (${lang}), no console errors, no serious a11y violations`, async ({ page }) => {
     const errors: string[] = [];
@@ -168,4 +171,28 @@ test('project documents linked from Model notes and About are published with the
   for (const h of new Set(hrefs)) expect((await request.get(h)).status(), h).toBe(200);
   await page.goto('/#/notes');
   expect(await page.locator('a[href*="github.com"]').count()).toBe(0);
+});
+
+test('3D city: loads lazily, labels every RMU, a label tap opens its device card, lesson 1 completes in 3D', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => { localStorage.setItem('gs.view', '3d'); localStorage.setItem('gs.q3d', 'low'); localStorage.setItem('gs.lang', 'en'); });
+  await page.goto('/#/tutorial');
+  const hasGl = await page.evaluate(() => { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); });
+  test.skip(!hasGl, 'no WebGL in this browser');
+  await expect(page.locator('.city3d canvas')).toHaveCount(1, { timeout: 30_000 });
+  await expect(page.locator('.c3-label[data-id="R1-1"]')).toHaveCount(1, { timeout: 30_000 });
+  expect(await page.locator('.c3-label.rmu').count()).toBe(5);
+  await page.locator('.c3-label[data-id="R1-3"]').dispatchEvent('click');
+  await expect(page.getByRole('heading', { name: /RMU R1-3/ })).toBeVisible();
+  for (let i = 0; i < 10 && !(await page.locator('.guide.win').count()); i++) {
+    await page.waitForFunction(() => !!document.querySelector('button.spot, .guide button.primary'), null, { timeout: 30_000 });
+    const spot = page.locator('button.spot').first();
+    if (await spot.count()) await spot.dispatchEvent('click'); else await page.locator('.guide button.primary').dispatchEvent('click');
+    await page.waitForTimeout(800);
+  }
+  await expect(page.locator('.guide.win')).toBeVisible();
+  await expect(page.locator('.c3-label.off')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

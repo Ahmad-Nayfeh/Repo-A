@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { dailyCondition, type GameSession } from './session';
 import { NetworkView, type Selection } from './NetworkView';
+import { ThreeView, webglOk } from './ThreeView';
+import { store } from '../i18n/i18n';
 import { t, fmt, clock } from '../i18n/i18n';
 import type { Action, ActionResult, Justification } from '../engine/sim';
 import type { Switch } from '../engine/model';
@@ -34,6 +36,8 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
   const [ringPick, setRingPick] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches);
   const [engineer, setEngineer] = useState(false);
+  const [mode3d, setMode3d] = useState(() => store.get('gs.view') !== '2d' && webglOk());
+  const toggleView = () => { const v = !mode3d; setMode3d(v); store.set('gs.view', v ? '3d' : '2d'); };
   const [showResults, setShowResults] = useState(true);
   const [hintTier, setHintTier] = useState(0); // 0 = closed
   const [demo, setDemo] = useState(false);
@@ -143,6 +147,7 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
         <section class="map2">
           <div class="toolbar">
             <button class="tool" data-act="readAll" onClick={readAll}><Icon name="read" /> {t('readAll')}</button>
+            <button class="tool view-toggle" onClick={toggleView} aria-pressed={mode3d}>{mode3d ? t('view2d') : t('view3d')}</button>
             {!tutorial && <>
               <button class="tool" data-act="wait:5" onClick={() => run({ kind: 'wait', minutes: 5 })}><Icon name="clock" /> {t('wait5')}</button>
               <button class="tool" data-act="advance" onClick={() => run({ kind: 'advance' })}><Icon name="fwd" /> {t('advance')}</button>
@@ -152,8 +157,8 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
               {sc.rings.map((r) => <button key={r.id} class={showRing === r.id ? 'on' : ''} onClick={() => setRingPick(r.id)}>{r.id}</button>)}
             </div>}
           </div>
-          <NetworkView s={s} selection={sel} onSelect={select} ringFilter={showRing} vertical={narrow} />
-          <Legend />
+          {mode3d ? <ThreeView s={s} selection={sel} onSelect={select} /> : <NetworkView s={s} selection={sel} onSelect={select} ringFilter={showRing} vertical={narrow} />}
+          {mode3d ? <Legend3d /> : <Legend />}
         </section>
         <aside class="side2">
           {(step || hintTier > 0) && <GuideCard s={s} step={step} steps={steps} tier={hintTier} onMore={openHint} onClose={() => setHintTier(0)}
@@ -185,6 +190,18 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
       }} />}
       <p class="ruleset-note">{t('rulesetNote')}</p>
     </div>
+  );
+}
+
+function Legend3d() {
+  return (
+    <ul class="legend" aria-label={t('legend')}>
+      <li><span class="lg3 live" />{t('lg3Live')}</li>
+      <li><span class="lg3 dead" />{t('lgDead')}</li>
+      <li><span class="lg3 fault" />{t('lg3Fault')}</li>
+      <li><span class="lg3 earth" />{t('lg3Earth')}</li>
+      <li><span class="lg3 win" />{t('lg3Homes')}</li>
+    </ul>
   );
 }
 

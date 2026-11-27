@@ -125,3 +125,12 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - `scripts/build_docs.mjs` (marked, MIT) renders those five files into `public/docs/*.html` at build time; they ship inside the game folder and are served at `https://ahmadnayfeh.com/apps/grid-shift/app/docs/`. The in-game links use `./docs/<NAME>.html`. Links from those pages to other project files are shown as plain text. `npm run build` and `scripts/deploy-site.sh` both run it; `public/docs/` is generated, not committed.
 - E2E test: every in-game document link answers 200 and no in-game link points to GitHub.
 - Consequence once private: the forwarding page at this repository's own Pages address stops (Pages on private repositories needs a paid plan); nothing links to it.
+
+## D-023 — Realistic 3D city view (2026-11-27, owner: "REALITY graphics")
+- New default view when WebGL is available (`src/three/city.ts`, lazy chunk ~147 KB gzip; the main bundle is unchanged). The 2D mimic stays one tap away ("Diagram") and is the fallback without WebGL.
+- Night district built from the scenario: 50 m street grid; Riyadh-style plastered villas with boundary walls and apartment blocks, glass windows with frames, rooftop water tanks and AC units, palms, parked cars, mosques, gardens, empty lots; street lamps with light pools; RMU + package-substation kiosk on a plinth at each site; walled grid stations with power transformers; crew trucks with beacons.
+- Engine link: every building and street lamp belongs to its nearest RMU, so a blackout is the real one — windows and lamps go dark (with a short flicker) where `isEnergised` is false; the surrounding city (other feeders) stays lit. Cable routes run along the streets: glowing with moving current when live, grey when dead, red pulse on the cable the player's evidence has located, green when earthed.
+- Labels are HTML (Arabic shaping, spotlight, keyboard); a tap on a label or on equipment opens the device card. Seeded scenery RNG; render layer only.
+- Assets: CC0 only (ambientCG textures, Poly Haven night sky) — `public/assets3d/LICENSES.md`. All models are built in code.
+- Quality: high (shadows, ambient occlusion, bloom) on large screens; low on phones; `gs.q3d` overrides.
+- Honest limit: this is a realistic *aerial night* look built from procedural geometry; close-ups are clean but not photographic (no hand-modelled assets).
