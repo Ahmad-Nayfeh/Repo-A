@@ -2,12 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Local sandbox has only Chromium; CI installs Chromium, Firefox and WebKit (determinism gate D3-24 is mandatory there).
 const ci = !!process.env.CI;
+const port = Number(process.env.PW_PORT ?? 4173); // parallel worktrees use different ports
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
   retries: 0,
-  use: { baseURL: 'http://localhost:4173', trace: 'off' },
-  webServer: { command: 'npx vite preview --port 4173 --strictPort', port: 4173, reuseExistingServer: !ci },
+  use: { baseURL: `http://localhost:${port}`, trace: 'off' },
+  webServer: { command: `npx vite preview --port ${port} --strictPort`, port, reuseExistingServer: !ci },
   projects: ci
     ? [
         { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
