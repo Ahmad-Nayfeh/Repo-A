@@ -1,7 +1,7 @@
 {
   "name": "grid-shift",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Grid Shift / مناوبة الشبكة — a realistic, bilingual electricity distribution game",
   "license": "MIT",
@@ -17,6 +17,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
     "@playwright/test": "^1.63.0",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^22.20.5",
@@ -29,6 +31,10 @@
     "vitest": "^3.2.7"
   },
   "dependencies": {
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "@fontsource/noto-sans-arabic": "^5.3.0",

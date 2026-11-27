@@ -41,12 +41,33 @@ dest="$site/$rel"
 rm -rf "$dest"
 mkdir -p "$dest"
 cp -r "$here/dist/." "$dest/"
-git -C "$site" add -A -- "$rel"
-if git -C "$site" diff --cached --quiet -- "$rel"; then
+paths=("$rel")
+
+# Android app (D-031): when the release key is available, build the signed APK and publish it beside the
+# info page as public/apps/grid-shift/tayyar.apk, with latest.json (the site's APK convention; the page reads
+# version and size from it, and installed apps read it to offer an update). Without the key, the APK is left as it is.
+if [ -n "${TAYYAR_KEYSTORE_PROPS:-}" ] && [ -f "$TAYYAR_KEYSTORE_PROPS" ]; then
+  apk="$("$here/scripts/build-apk.sh" | tail -1)"
+  cp "$apk" "$site/public/apps/grid-shift/tayyar.apk"
+  ver="$(node -p "require('$here/package.json').version")"
+  node -e '
+    const [v, f, out] = process.argv.slice(1); const fs = require("fs"); const b = fs.readFileSync(f);
+    const [a, m, p] = v.split(".").map(Number);
+    fs.writeFileSync(out, JSON.stringify({ versionCode: a * 10000 + m * 100 + p, versionName: v,
+      url: "https://ahmadnayfeh.com/apps/grid-shift/tayyar.apk", size: b.length,
+      sha256: require("crypto").createHash("sha256").update(b).digest("hex") }, null, 2) + "\n");
+  ' "$ver" "$site/public/apps/grid-shift/tayyar.apk" "$site/public/apps/grid-shift/latest.json"
+  paths+=("public/apps/grid-shift/tayyar.apk" "public/apps/grid-shift/latest.json")
+else
+  echo "Note: TAYYAR_KEYSTORE_PROPS not set; the Android app (tayyar.apk) is not rebuilt."
+fi
+
+git -C "$site" add -A -- "${paths[@]}"
+if git -C "$site" diff --cached --quiet -- "${paths[@]}"; then
   echo "Nothing to publish: $rel is already up to date."; exit 0
 fi
 rev="$(git -C "$here" rev-parse --short HEAD)"
-git -C "$site" commit -m "Grid Shift: publish build from Repo-A@$rev" -- "$rel"
+git -C "$site" commit -m "Tayyar (Grid Shift): publish build from Repo-A@$rev" -- "${paths[@]}"
 if [ "$push" = 0 ]; then
   echo "Committed in $site (not pushed: --no-push)."; exit 0
 fi

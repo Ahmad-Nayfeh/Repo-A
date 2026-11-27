@@ -1,0 +1,10 @@
+/* Android app only (D-031) */
+.app-update {
+  position: fixed; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 1000;
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px;
+  background: var(--raise2, #1e2939); color: var(--text, #e8eef7); border: 1px solid var(--line, #2a3548);
+  border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); font: 500 14px/1.4 var(--sans, sans-serif);
+}
+.app-update span { flex: 1; }
+.app-update a.primary { padding: 8px 14px; border-radius: 10px; background: var(--accent, #f4b740); color: var(--accent-ink, #1a1203); font-weight: 700; text-decoration: none; }
+.app-update button { min-width: 36px; min-height: 36px; border: 0; background: transparent; color: inherit; font-size: 20px; }
