@@ -6,6 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Scenario } from '../engine/scenario/district';
@@ -36,12 +37,57 @@ export class CityView {
   private composer: EffectComposer;
   private clock = new THREE.Clock();
   private raf = 0;
-  private groups = new Map<string, { win: THREE.MeshStandardMaterial; lamps: THREE.MeshStandardMaterial; pools: THREE.MeshBasicMaterial; level: number; target: number }>();
+  private groups = new Map<string, { win: THREE.MeshStandardMaterial; lamps: THREE.MeshStandardMaterial; pools: THREE.MeshBasicMaterial; halos?: THREE.PointsMaterial; level: number; target: number }>();
   private cables = new Map<string, { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }>();
-  private sites = new Map<string, { pos: THREE.Vector3; lamp: THREE.MeshStandardMaterial; label: HTMLElement; kerb: THREE.Vector3 }>();
+  private sites = new Map<string, { pos: THREE.Vector3; lamp: THREE.MeshStandardMaterial; label: HTMLElement; kerb: THREE.Vector3; flags: (THREE.MeshStandardMaterial | undefined)[] }>();
   /** one truck per crew; drives along the street grid (x then z) to its target, real-time animation only */
   private trucks: { obj: THREE.Object3D; path: THREE.Vector3[]; target: string }[] = [];
   private base = new THREE.Vector3();
+  private traffic: { cars: { axis: 'x' | 'z'; line: number; pos: number; dir: number; v: number }[]; body: THREE.InstancedMesh; heads: THREE.InstancedMesh; tails: THREE.InstancedMesh; lo: number[]; hi: number[] } | null = null;
+
+  /** Night traffic: instanced cars on the street grid with head- and tail-lights (light, no physics). */
+  private buildTraffic(rng: Rng, x0: number, x1: number, z0: number, z1: number) {
+    const n = this.opts.quality === 'low' ? 30 : 70;
+    const body = new THREE.BoxGeometry(1.8, 0.75, 4.4); body.translate(0, 0.62, 0);
+    const cabin = new THREE.BoxGeometry(1.6, 0.6, 2.3); cabin.translate(0, 1.28, -0.2);
+    const geo = mergeGeometries([body.toNonIndexed(), cabin.toNonIndexed()]);
+    const bodyM = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ metalness: 0.7, roughness: 0.3 }), n);
+    const lg = new THREE.BoxGeometry(1.5, 0.18, 0.05);
+    const heads = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff4dc, emissiveIntensity: 5 }), n);
+    const tails = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff1a1a, emissiveIntensity: 3 }), n);
+    const cols = [0xf2f2f2, 0xcfd3d8, 0x1d1f24, 0x7d838c, 0x8a1f1f, 0x203a6b, 0xb8a37c, 0xeeeeee];
+    const cars = [];
+    for (let i = 0; i < n; i++) {
+      const axis: 'x' | 'z' = rng.next() < 0.5 ? 'x' : 'z';
+      const lines = axis === 'x' ? Math.round((z1 - z0) / GRID) : Math.round((x1 - x0) / GRID);
+      const line = (axis === 'x' ? z0 : x0) + GRID * Math.floor(rng.next() * (lines + 1));
+      cars.push({ axis, line, pos: axis === 'x' ? x0 + rng.next() * (x1 - x0) : z0 + rng.next() * (z1 - z0), dir: rng.next() < 0.5 ? 1 : -1, v: 9 + rng.next() * 6 });
+      bodyM.setColorAt(i, new THREE.Color(cols[rng.int(0, cols.length - 1)]!));
+    }
+    bodyM.castShadow = true;
+    this.scene.add(bodyM, heads, tails);
+    this.traffic = { cars, body: bodyM, heads, tails, lo: [x0, z0], hi: [x1, z1] };
+    this.moveTraffic(0);
+  }
+
+  private moveTraffic(dt: number) {
+    const tr = this.traffic; if (!tr) return;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+    tr.cars.forEach((c, i) => {
+      const k = c.axis === 'x' ? 0 : 1;
+      c.pos += c.dir * c.v * dt;
+      if (c.pos > tr.hi[k]!) c.pos = tr.lo[k]!; else if (c.pos < tr.lo[k]!) c.pos = tr.hi[k]!;
+      const lane = c.dir * 3; // drive on the right
+      const x = c.axis === 'x' ? c.pos : c.line - lane, z = c.axis === 'x' ? c.line + lane : c.pos;
+      const yaw = c.axis === 'x' ? (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (c.dir > 0 ? 0 : Math.PI);
+      q.setFromAxisAngle(up, yaw);
+      m.compose(new THREE.Vector3(x, 0, z), q, one); tr.body.setMatrixAt(i, m);
+      const f = new THREE.Vector3(0, 0.65, 2.22).applyQuaternion(q), b = new THREE.Vector3(0, 0.75, -2.22).applyQuaternion(q);
+      m.compose(new THREE.Vector3(x + f.x, f.y, z + f.z), q, one); tr.heads.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(x + b.x, b.y, z + b.z), q, one); tr.tails.setMatrixAt(i, m);
+    });
+    tr.body.instanceMatrix.needsUpdate = tr.heads.instanceMatrix.needsUpdate = tr.tails.instanceMatrix.needsUpdate = true;
+  }
   private flowTex: THREE.CanvasTexture;
   private pickables: THREE.Object3D[] = [];
   private ro: ResizeObserver;
@@ -77,11 +123,14 @@ export class CityView {
     this.build();
     this.frameAll();
 
-    this.composer = new EffectComposer(this.renderer);
+    // the composer renders off-screen, so the canvas 'antialias' flag does not apply: MSAA on the target (R17-21)
+    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: opts.quality === 'low' ? 0 : 4 });
+    this.composer = new EffectComposer(this.renderer, rt);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     if (opts.quality !== 'low') { const ao = new GTAOPass(this.scene, this.camera, w, h); ao.blendIntensity = 0.9; this.composer.addPass(ao); }
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.85, 0.55, 0.82));
     this.composer.addPass(new OutputPass());
+    if (opts.quality === 'low') this.composer.addPass(new SMAAPass());
 
     this.renderer.domElement.addEventListener('pointerup', this.onPointer);
     this.renderer.domElement.addEventListener('pointerdown', this.onDown);
@@ -252,11 +301,25 @@ export class CityView {
     const headGeo = new THREE.BoxGeometry(1.4, 0.25, 0.5); headGeo.translate(0.6, 9, 0);
     const poolGeo = new THREE.PlaneGeometry(24, 24); poolGeo.rotateX(-Math.PI / 2); poolGeo.translate(0.6, 0.06, 0);
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x5a5f66, metalness: 0.6, roughness: 0.5 });
+    const halo = haloTexture();
     for (const [id, ps] of lampPos) {
       const gr = this.groups.get(id)!;
+      gr.pools.vertexColors = false; gr.lamps.vertexColors = false;
       const poles = new THREE.InstancedMesh(poleGeo, poleMat, ps.length), heads = new THREE.InstancedMesh(headGeo, gr.lamps, ps.length), pools = new THREE.InstancedMesh(poolGeo, gr.pools, ps.length);
-      ps.forEach((p, i) => { const m = new THREE.Matrix4().makeTranslation(p.x, 0, p.z); poles.setMatrixAt(i, m); heads.setMatrixAt(i, m); pools.setMatrixAt(i, m); });
-      poles.castShadow = true; scene.add(poles, heads, pools);
+      const hp = new Float32Array(ps.length * 3), hc = new Float32Array(ps.length * 3);
+      ps.forEach((p, i) => {
+        const m = new THREE.Matrix4().makeTranslation(p.x, 0, p.z); poles.setMatrixAt(i, m); heads.setMatrixAt(i, m); pools.setMatrixAt(i, m);
+        // mostly white LED, some older sodium lamps (Riyadh is replacing sodium with LED; mix is an assumption, R16-37)
+        const sodium = rng.next() < 0.3;
+        const c = new THREE.Color(sodium ? 0xffa040 : 0xd6def0).multiplyScalar(sodium ? 1 : 0.72);
+        heads.setColorAt(i, c); pools.setColorAt(i, c);
+        hp.set([p.x + 0.6, 8.85, p.z], i * 3); hc.set([c.r, c.g, c.b], i * 3);
+      });
+      gr.lamps.emissive.set(0xffffff); gr.pools.color.set(0xffffff);
+      const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
+      const hm = new THREE.PointsMaterial({ map: halo, size: 3.2, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending });
+      gr.halos = hm;
+      poles.castShadow = true; scene.add(poles, heads, pools, new THREE.Points(hg, hm));
     }
 
     // network: cable routes along the streets (overlay at street level), RMUs + kiosks, grid stations
@@ -295,10 +358,12 @@ export class CityView {
       el.addEventListener('click', (e) => { e.stopPropagation(); this.opts.onPick({ kind: 'site', id: s.id }); });
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.opts.onPick({ kind: 'site', id: s.id }); });
       const lab = new CSS2DObject(el); lab.position.set(obj.position.x, s.kind === 'gs' ? 26 : 12, obj.position.z); scene.add(lab);
-      this.sites.set(s.id, { pos: obj.position.clone(), lamp: lamp ?? new THREE.MeshStandardMaterial(), label: el, kerb: new THREE.Vector3(p.x + ROAD / 4, 0, p.z) });
+      const flags = (['L', 'T', 'R'] as const).map((k) => (obj.getObjectByName(`flag-${k}`) as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined);
+      this.sites.set(s.id, { pos: obj.position.clone(), lamp: lamp ?? new THREE.MeshStandardMaterial(), label: el, kerb: new THREE.Vector3(p.x + ROAD / 4, 0, p.z), flags });
     }
     for (const c of this.cables.values()) this.pickables.push(c.mesh);
     const bw = this.world(sc.crewBase); this.base.set(snap(bw.x) + ROAD / 4, 0, snap(bw.z));
+    this.buildTraffic(rng, x0, x1, z0, z1);
     this.bounds = { x0, x1, z0, z1 };
     const px = [...pos.values()].map((p) => p.x), pz = [...pos.values()].map((p) => p.z);
     this.netBounds = { x0: Math.min(...px) - 60, x1: Math.max(...px) + 60, z0: Math.min(...pz) - 40, z1: Math.max(...pz) + 40 };
@@ -363,6 +428,12 @@ export class CityView {
       const site = this.sc.sites.find((x) => x.id === id)!;
       const on = site.kind === 'gs' || sim.isEnergised(`${id}B`);
       s.lamp.emissive?.set(on ? 0x31e08a : 0xff4a4a);
+      // SEC position flags: ON white-on-red, OFF white-on-green, EARTH black-on-yellow (32-SDMS-01 §5.4.1)
+      (['L', 'T', 'R'] as const).forEach((k, i) => {
+        const x = sim.net.switches.find((y) => y.id === `${id}-${k}`); const f = s.flags[i]; if (!x || !f) return;
+        const col = x.earthed ? 0xf2c200 : x.closed ? 0xc8102e : 0x1f9d55;
+        f.color.set(col); f.emissive.set(col).multiplyScalar(0.35);
+      });
       const crews = sim.crews.filter((c) => c.site === id).length;
       const sw = (side: 'L' | 'R') => sim.net.switches.find((x) => x.id === `${id}-${side}`);
       const glyph = (x: ReturnType<typeof sw>) => (x ? `<i data-id="sw:${x.id}" class="${x.closed ? 'c' : 'o'}${x.earthed ? ' e' : ''}"></i>` : '');
@@ -389,10 +460,11 @@ export class CityView {
         g.level += Math.sign(g.target - g.level) * Math.min(Math.abs(g.target - g.level), dt * 1.6);
         // flicker on the way down: lights do not fade evenly in a blackout
         const l = g.target < g.level && g.level > 0.15 ? g.level * (0.75 + 0.25 * Math.sin(t * 40)) : g.level;
-        g.win.emissiveIntensity = 2.4 * l; g.lamps.emissiveIntensity = 6 * l; g.pools.opacity = 0.5 * l;
+        g.win.emissiveIntensity = 2.4 * l; g.lamps.emissiveIntensity = 6 * l; g.pools.opacity = 0.5 * l; if (g.halos) g.halos.opacity = 0.7 * l;
       }
     }
     for (const b of this.beacons) b.emissiveIntensity = Math.sin(t * 9) > 0 ? 6 : 0.2;
+    this.moveTraffic(Math.min(0.1, raw));
     for (const tr of this.trucks) {
       const next = tr.path[0]; if (!next) continue;
       const d = next.clone().sub(tr.obj.position); const len = d.length();
@@ -549,37 +621,76 @@ function flowTexture(): THREE.CanvasTexture {
     c.fillStyle = g; c.fillRect(0, 0, 256, 16);
   });
 }
+function haloTexture(): THREE.CanvasTexture {
+  return canvasTex(64, 64, (c) => {
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.15, 'rgba(255,255,255,0.55)'); g.addColorStop(0.5, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+  });
+}
+
 function louverTexture(): THREE.CanvasTexture {
   return canvasTex(64, 64, (c) => { c.fillStyle = '#c9c4b6'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#6b685f'; for (let y = 4; y < 64; y += 8) c.fillRect(6, y, 52, 3); });
 }
 
 // ---------------- models (built in code) ----------------
 /** Ring main unit cabinet + package substation kiosk on a concrete plinth (SEC-style outdoor package unit, generic). */
+/**
+ * SEC-style package unit substation + RMU, built to published dimensions and colours (research/16–17):
+ * unit substation ≈2.4 × 1.8 × 2.2 m and 3-way RMU 1.5 × 1.1 × 1.7 m, both light grey RAL 7035; red Arabic/English
+ * danger plates; three position flags in SEC colours (ON red, OFF green, EARTH yellow) updated from the simulation;
+ * yellow RAL 1018 bollards with 183 mm black stripes, ~1 m high, around the footprint (32-SDMS-01, SDCS-02).
+ */
 function rmuWithKiosk(): THREE.Group {
   const g = new THREE.Group();
-  const plinthM = new THREE.MeshStandardMaterial({ color: 0x8d877c, roughness: 0.95 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xa9b2a6, metalness: 0.55, roughness: 0.42 });
-  const steelDark = new THREE.MeshStandardMaterial({ color: 0x4d5550, metalness: 0.5, roughness: 0.5 });
-  const kioskM = new THREE.MeshStandardMaterial({ color: 0xd6d0bf, roughness: 0.7 });
+  const ral7035 = 0xc9ccc4;
+  const plinthM = new THREE.MeshStandardMaterial({ color: 0x8f8a80, roughness: 0.95 });
+  const box = new THREE.MeshStandardMaterial({ color: ral7035, metalness: 0.25, roughness: 0.55 });
+  const seam = new THREE.MeshStandardMaterial({ color: 0x8e928b, metalness: 0.3, roughness: 0.6 });
   const louver = new THREE.MeshStandardMaterial({ map: louverTexture(), roughness: 0.8 });
-  const sign = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5, emissive: 0x332600 });
+  const plate = new THREE.MeshStandardMaterial({ map: dangerPlate(), roughness: 0.6, emissive: 0x220000 });
   const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, name?: string) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; if (name) mesh.name = name; g.add(mesh); return mesh; };
-  add(new THREE.BoxGeometry(7.6, 0.35, 3.2), plinthM, 0, 0.175, 0);
-  // kiosk (transformer + LV board)
-  add(new THREE.BoxGeometry(4.2, 2.4, 2.6), kioskM, -1.4, 1.55, 0);
-  add(new THREE.BoxGeometry(4.5, 0.15, 2.9), kioskM, -1.4, 2.82, 0);
-  for (const x of [-2.6, -0.2]) add(new THREE.PlaneGeometry(1.6, 1.5), louver, -1.4 + (x + 1.4), 1.6, 1.31);
-  add(new THREE.PlaneGeometry(0.5, 0.35), sign, -1.4, 2.25, 1.32);
-  // RMU cabinet with three panel doors and handles
-  const rmu = add(new THREE.BoxGeometry(2.4, 1.75, 1.1), steel, 2.35, 1.23, 0.2);
-  void rmu;
+  add(new THREE.BoxGeometry(5.2, 0.25, 2.6), plinthM, 0, 0.125, 0);
+  // unit substation (transformer + LV board), louvred doors
+  add(new THREE.BoxGeometry(2.4, 2.2, 1.8), box, -1.15, 1.35, 0);
+  add(new THREE.BoxGeometry(2.6, 0.08, 2.0), box, -1.15, 2.49, 0);
+  for (const dx of [-0.6, 0.6]) { add(new THREE.PlaneGeometry(1.0, 1.1), louver, -1.15 + dx, 1.25, 0.905); add(new THREE.BoxGeometry(0.02, 2.0, 0.02), seam, -1.15 + dx + (dx < 0 ? 0.55 : -0.55), 1.3, 0.91); }
+  add(new THREE.PlaneGeometry(0.42, 0.3), plate, -1.15, 2.0, 0.905);
+  // RMU: 3 functional units L – T – L (ring, transformer CB, ring), position flags, handles, plate
+  add(new THREE.BoxGeometry(1.5, 1.7, 1.1), box, 1.4, 1.1, 0.1);
   for (let k = 0; k < 3; k++) {
-    add(new THREE.BoxGeometry(0.74, 1.5, 0.03), steelDark, 1.55 + k * 0.8, 1.2, 0.77);
-    add(new THREE.BoxGeometry(0.05, 0.22, 0.06), steel, 1.82 + k * 0.8, 1.25, 0.8);
+    const x = 0.9 + k * 0.5;
+    add(new THREE.BoxGeometry(0.46, 1.45, 0.02), seam, x, 1.05, 0.66);
+    add(new THREE.BoxGeometry(0.04, 0.16, 0.05), seam, x + 0.16, 1.05, 0.68);
+    add(new THREE.PlaneGeometry(0.14, 0.14), new THREE.MeshStandardMaterial({ color: 0xc8102e, emissive: 0x3a0008, roughness: 0.4 }), x, 1.62, 0.675, `flag-${['L', 'T', 'R'][k]}`);
   }
-  add(new THREE.PlaneGeometry(0.32, 0.22), sign, 2.35, 1.95, 0.76);
-  add(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x31e08a, emissiveIntensity: 4 }), 3.35, 2.02, 0.75, 'lamp');
+  add(new THREE.PlaneGeometry(0.34, 0.24), plate, 1.4, 1.84, 0.655);
+  add(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x31e08a, emissiveIntensity: 4 }), 2.05, 1.86, 0.66, 'lamp');
+  // bollards around the footprint (yellow/black, ~1 m)
+  const bGeo = new THREE.CylinderGeometry(0.076, 0.076, 1.0, 12); bGeo.translate(0, 0.5, 0);
+  const bMat = new THREE.MeshStandardMaterial({ map: bollardTexture(), roughness: 0.5 });
+  const posts: [number, number][] = [];
+  for (let x = -2.9; x <= 2.91; x += 1.45) posts.push([x, 1.6]);
+  for (const x of [-2.9, 2.9]) posts.push([x, 0.2], [x, -1.4]);
+  const bol = new THREE.InstancedMesh(bGeo, bMat, posts.length);
+  posts.forEach(([x, z], i) => bol.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0, z)));
+  bol.castShadow = true; g.add(bol);
   return g;
+}
+
+function dangerPlate(): THREE.CanvasTexture {
+  return canvasTex(128, 96, (c) => {
+    c.fillStyle = '#f4f4f0'; c.fillRect(0, 0, 128, 96);
+    c.fillStyle = '#c8102e'; c.fillRect(0, 0, 128, 30); c.fillRect(0, 70, 128, 26);
+    c.fillStyle = '#fff'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center'; c.fillText('خطر', 64, 23); c.fillText('DANGER', 64, 90);
+    c.fillStyle = '#c8102e'; c.beginPath(); c.moveTo(70, 32); c.lineTo(52, 52); c.lineTo(63, 52); c.lineTo(56, 68); c.lineTo(76, 46); c.lineTo(65, 46); c.closePath(); c.fill();
+  });
+}
+function bollardTexture(): THREE.CanvasTexture {
+  // 1 m tall: stripes of 183 mm, top stripe yellow (SDCS-02 drawing)
+  return canvasTex(16, 256, (c) => {
+    const band = 256 * 0.183;
+    for (let k = 0; k * band < 256; k++) { c.fillStyle = k % 2 === 0 ? '#f2c230' : '#151515'; c.fillRect(0, k * band, 16, band); }
+  });
 }
 
 function gridStation(rng: Rng): THREE.Group {
