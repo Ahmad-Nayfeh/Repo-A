@@ -43,6 +43,7 @@ export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: 
       <h2 class="section-h">{t('moreModes')}</h2>
       <section class="cards">
         <article class="card">
+          <span class="mode-ico" aria-hidden="true"><Icon name="clock" size={22} /></span>
           <h2>{t('daily')}</h2>
           <p>{t('dailyDesc')}</p>
           <p class="muted"><bdi dir="ltr">{todayUTC()}</bdi> · <b>{t(`cond_${dailyCondition().id}`)}</b></p>
@@ -50,11 +51,13 @@ export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: 
             : <button class="primary" onClick={() => go('#/daily')}>{t('play')}</button>}
         </article>
         <article class="card">
+          <span class="mode-ico" aria-hidden="true"><Icon name="bolt" size={22} /></span>
           <h2>{t('grading')}</h2>
           <p>{t('gradingDesc')}</p>
           <button class="primary" onClick={() => go(`#/grading?s=${seed || '1'}`)}>{t('play')}</button>
         </article>
         <article class="card">
+          <span class="mode-ico" aria-hidden="true"><Icon name="play" size={22} /></span>
           <h2>{t('freePlay')}</h2>
           <p>{t('freePlayDesc')}</p>
           <div class="row">
