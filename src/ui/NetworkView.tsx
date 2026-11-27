@@ -101,7 +101,7 @@ export function NetworkView({ s, selection, onSelect, ringFilter, vertical = fal
               const along = vertical ? { x: 0, y: 1 } : { x: 1, y: 0 };
               void prev; void next;
               const ind = (s0: typeof L, side: -1 | 1) => {
-                const ix = c.x + along.x * side * cw * 0.3, iy = c.y + along.y * side * ch * 0.28;
+                const ix = c.x + along.x * side * cw * 0.32, iy = c.y + along.y * side * cw * 0.3;
                 const isNop = ring.nop === s0.id;
                 const fpi = latestRead.get(`${id}-F${side < 0 ? 'L' : 'R'}`);
                 return (
@@ -112,7 +112,7 @@ export function NetworkView({ s, selection, onSelect, ringFilter, vertical = fal
                     <circle cx={ix} cy={iy} r="2.2" class="sw-hit" />
                     <circle cx={ix} cy={iy} r="1.15" class="ind-dot" />
                     {sim.secured.has(s0.id) && <circle cx={ix} cy={iy} r="1.75" class="ind-lock" />}
-                    {isNop && <text x={ix} y={vertical ? iy + 0.7 : iy - (out > 0 ? -4.4 : 3.2)} dx={vertical ? (out > 0 ? -2.8 : 2.8) : 0} text-anchor={vertical ? (out > 0 ? 'end' : 'start') : 'middle'} class="nop-txt">NOP</text>}
+                    {isNop && <text x={ix} y={vertical ? iy + 0.7 : iy - (out > 0 ? -4.4 : 3.2)} dx={vertical ? (out > 0 ? -3.8 : 3.8) : 0} text-anchor={vertical ? (out > 0 ? 'end' : 'start') : 'middle'} class="nop-txt">NOP</text>}
                     {fpi && <path transform={`translate(${vertical ? ix + (out > 0 ? 3.4 : -5.2) : ix - 0.9} ${vertical ? iy + 1 : iy + (out > 0 ? 4.6 : -3.4)})`} d="M0 1.6V-1.8M0 -1.8H1.9L1.5 -1.1L1.9 -0.4H0" class={`fpi-flag2 ${fpi.lit ? 'lit' : 'dark'}`} />}
                   </g>
                 );
