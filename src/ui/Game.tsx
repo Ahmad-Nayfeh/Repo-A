@@ -9,7 +9,8 @@ import type { Action, ActionResult, Justification } from '../engine/sim';
 import type { Switch } from '../engine/model';
 import { CABLE_3x300AL } from '../data/params';
 import { Results } from './Results';
-import { chime } from '../audio/synth';
+import { sfx, voice, stopVoice, isVoiceOn, setVoiceOn } from '../audio/synth';
+import { lang } from '../i18n/i18n';
 import { Icon } from './icons';
 import { analyze, goalKey, lookStep, nextStep, principleKey, actOf } from './hints';
 import { tutorialSteps, currentStep, ackStep, type TutStep } from './tutorial';
@@ -63,6 +64,13 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
   const stepIdx = steps ? currentStep(steps, s) : -1;
   // open the device the lesson step is about
   useEffect(() => { if (step?.site) setSel({ kind: 'site', id: step.site }); }, [stepIdx]);
+  // lesson narration (Arabic voice, D-024) and the opening trip sound
+  useEffect(() => {
+    if (!step || lang.value !== 'ar') return;
+    const id = window.setTimeout(() => voice(`l1_${step.id}`), stepIdx === 0 ? 900 : 250);
+    return () => clearTimeout(id);
+  }, [stepIdx]);
+  useEffect(() => { if (tutorial) window.setTimeout(() => sfx('trip'), 200); return () => stopVoice(); }, []);
 
   const hint = hintTier >= 3 ? nextStep(sc, sim) : hintTier >= 1 ? lookStep(sc, sim) : null;
   const targets = step ? step.targets.concat(step.act ? [step.act] : []) : hint ? hint.targets.concat(hintTier >= 3 && hint.act ? [hint.act] : []) : [];
@@ -85,7 +93,7 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
   const run = (act: Action) => {
     // lesson gate: one action at a time, explained — never a silent no-op (research/13 §1)
     if (step) {
-      if (step.act === null || actOf(act) !== step.act) { setToast({ text: t('tut_notNow'), kind: 'info' }); return; }
+      if (step.act === null || actOf(act) !== step.act) { setToast({ text: t('tut_notNow'), kind: 'info' }); sfx('blocked'); if (lang.value === 'ar') voice('l1_notNow'); return; }
     }
     lastAct.current = Date.now(); setIdle(false);
     const trips = sim.relayRecords.length;
@@ -95,17 +103,17 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
       setCheck({ action: act, sw: act.switch, crew: act.kind === 'crewOp' ? act.crew : null });
       return;
     }
-    if (!r.ok) { msg(r); return; }
+    if (!r.ok) { msg(r); sfx('blocked'); return; }
     const back = offBefore - sim.customersOff();
-    if (sim.relayRecords.length > trips) { chime(); setToast({ text: t('tripped_again'), kind: 'bad' }); }
-    else if (back > 0) setToast({ text: t('homesBack', { n: back }), kind: 'good' });
-    else setToast(null);
+    if (sim.relayRecords.length > trips) { sfx('trip'); setToast({ text: t('tripped_again'), kind: 'bad' }); }
+    else if (back > 0) { sfx('restore'); setToast({ text: t('homesBack', { n: back }), kind: 'good' }); }
+    else { if (act.kind === 'remote' || act.kind === 'crewOp') sfx('switch'); else if (act.kind === 'readRemote' || act.kind === 'readFpi') sfx('read'); setToast(null); }
   };
   const readAll = () => {
     if (step && step.act !== 'readAll') { setToast({ text: t('tut_notNow'), kind: 'info' }); return; }
     lastAct.current = Date.now();
     for (const x of sc.sites) if (x.kind === 'rmu' && x.remote && x.commsOk) s.apply({ kind: 'readRemote', site: x.id });
-    setToast(null);
+    sfx('read'); setToast(null);
   };
   const select = (x: Selection) => {
     setSel(x);
@@ -227,7 +235,7 @@ function GuideCard({ s, step, steps, tier, onMore, onClose, onContinue, onDemo, 
     const end = step.id === 'end';
     return (
       <section class={`guide ${end ? 'win' : ''}`} aria-live="polite">
-        <div class="guide-top"><span class="guide-k">{t('lesson1')}</span><span class="dots" aria-label={`${n + 1}/${steps.length}`}>{steps.map((_, j) => <i key={j} class={j < n ? 'done' : j === n ? 'now' : ''} />)}</span></div>
+        <div class="guide-top"><span class="guide-k">{t('lesson1')}</span><span class="dots" aria-label={`${n + 1}/${steps.length}`}>{steps.map((_, j) => <i key={j} class={j < n ? 'done' : j === n ? 'now' : ''} />)}</span><VoiceToggle stepId={step.id} /></div>
         {end && <p class="big-win"><Icon name="house" size={28} /> {t('tut_endTitle', { n: step.params.n! })} · {clock(sim.hourOfDay())}</p>}
         <p class="guide-text">{t(step.key, step.params)}</p>
         {step.id === 'bracket' && <p class="term"><b>FPI</b> · {t('term_fpi')}</p>}
@@ -255,6 +263,13 @@ function GuideCard({ s, step, steps, tier, onMore, onClose, onContinue, onDemo, 
       <p class="muted small">{t(tier >= 3 ? 'hintCostExact' : 'hintCost')}</p>
     </section>
   );
+}
+
+function VoiceToggle({ stepId }: { stepId: string }) {
+  const [on, setOn] = useState(isVoiceOn());
+  if (lang.value !== 'ar') return null;
+  return <button class="ghost icon-only voice-btn" aria-pressed={on} aria-label={on ? t('voiceOff') : t('voiceOn')}
+    onClick={() => { const v = !on; setOn(v); setVoiceOn(v); if (v) voice(`l1_${stepId}`); }}><Icon name={on ? 'sound' : 'mute'} size={20} /></button>;
 }
 
 function swName(sw: Switch): string {

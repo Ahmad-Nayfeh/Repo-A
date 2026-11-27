@@ -449,3 +449,4 @@ button.big { min-height: 56px; padding: 0 22px; font-size: 1.1rem; border-radius
 .lg3.live { background: #47c2ff; box-shadow: 0 0 6px #47c2ff; } .lg3.dead { background: #3a3f47; } .lg3.fault { background: #ff4040; box-shadow: 0 0 6px #ff4040; } .lg3.earth { background: #3ccf7e; } .lg3.win { background: #ffd27a; height: 10px; width: 10px; }
 .view-toggle { margin-inline-start: auto; border-color: var(--accent); font-weight: 700; }
 @media (max-width: 600px) { .city3d { height: 58vh; } .c3-label { font-size: 11px; padding: 2px 6px; } }
+.voice-btn { min-height: 36px; min-width: 36px; color: var(--accent); }

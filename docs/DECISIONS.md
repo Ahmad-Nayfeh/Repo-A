@@ -134,3 +134,8 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - Assets: CC0 only (ambientCG textures, Poly Haven night sky) — `public/assets3d/LICENSES.md`. All models are built in code.
 - Quality: high (shadows, ambient occlusion, bloom) on large screens; low on phones; `gs.q3d` overrides.
 - Honest limit: this is a realistic *aerial night* look built from procedural geometry; close-ups are clean but not photographic (no hand-modelled assets).
+
+## D-024 — Lesson voice, sound design, moving crew trucks (2026-11-27)
+- Lesson 1 is narrated in Arabic: one short clip per step (`public/voice/ar/l1_*.mp3`, script `video/lesson1-voice.json`, same voice and caveat as D-020), played when the step starts; a speaker button in the lesson card turns it off (`gs.voice`). Off-step taps get a short spoken "not yet".
+- Synthesized sound effects (no files): breaker trip, switch clunk, indicator read, power restored, blocked action. All respect the mute setting.
+- 3D: one truck per crew drives along the street grid to its destination and back to base (animation only; the engine's travel times are unchanged).

@@ -28,6 +28,7 @@ export function ThreeView({ s, selection, onSelect }: { s: GameSession; selectio
       const q = store.get('gs.q3d'); // 'low' | 'high' override (settings, tests)
       const low = q ? q === 'low' : typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches;
       view.current = new CityView(host.current, s.scenario, { onPick: (p) => onSel.current({ kind: 'site', id: p.id }), quality: low ? 'low' : 'high' });
+      (window as unknown as { __city: unknown }).__city = view.current; // test seam
       setState('ready');
     }).catch(() => setState('error'));
     return () => { dead = true; view.current?.dispose(); view.current = null; };

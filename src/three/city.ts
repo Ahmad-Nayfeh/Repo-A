@@ -38,7 +38,10 @@ export class CityView {
   private raf = 0;
   private groups = new Map<string, { win: THREE.MeshStandardMaterial; lamps: THREE.MeshStandardMaterial; pools: THREE.MeshBasicMaterial; level: number; target: number }>();
   private cables = new Map<string, { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }>();
-  private sites = new Map<string, { pos: THREE.Vector3; lamp: THREE.MeshStandardMaterial; label: HTMLElement; truck: THREE.Object3D }>();
+  private sites = new Map<string, { pos: THREE.Vector3; lamp: THREE.MeshStandardMaterial; label: HTMLElement; kerb: THREE.Vector3 }>();
+  /** one truck per crew; drives along the street grid (x then z) to its target, real-time animation only */
+  private trucks: { obj: THREE.Object3D; path: THREE.Vector3[]; target: string }[] = [];
+  private base = new THREE.Vector3();
   private flowTex: THREE.CanvasTexture;
   private pickables: THREE.Object3D[] = [];
   private ro: ResizeObserver;
@@ -292,11 +295,10 @@ export class CityView {
       el.addEventListener('click', (e) => { e.stopPropagation(); this.opts.onPick({ kind: 'site', id: s.id }); });
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.opts.onPick({ kind: 'site', id: s.id }); });
       const lab = new CSS2DObject(el); lab.position.set(obj.position.x, s.kind === 'gs' ? 26 : 12, obj.position.z); scene.add(lab);
-      const truck = utilityTruck(); truck.visible = false; truck.position.set(obj.position.x - 9, 0, obj.position.z + 7.5); truck.rotation.y = Math.PI / 2; scene.add(truck);
-      const bm = (truck.getObjectByName('beacon') as THREE.Mesh).material as THREE.MeshStandardMaterial; this.beacons.push(bm);
-      this.sites.set(s.id, { pos: obj.position.clone(), lamp: lamp ?? new THREE.MeshStandardMaterial(), label: el, truck });
+      this.sites.set(s.id, { pos: obj.position.clone(), lamp: lamp ?? new THREE.MeshStandardMaterial(), label: el, kerb: new THREE.Vector3(p.x + ROAD / 4, 0, p.z) });
     }
     for (const c of this.cables.values()) this.pickables.push(c.mesh);
+    const bw = this.world(sc.crewBase); this.base.set(snap(bw.x) + ROAD / 4, 0, snap(bw.z));
     this.bounds = { x0, x1, z0, z1 };
     const px = [...pos.values()].map((p) => p.x), pz = [...pos.values()].map((p) => p.z);
     this.netBounds = { x0: Math.min(...px) - 60, x1: Math.max(...px) + 60, z0: Math.min(...pz) - 40, z1: Math.max(...pz) + 40 };
@@ -331,6 +333,22 @@ export class CityView {
 
   // ---------------- state sync ----------------
   update(sim: Simulation, opts: { located: string | null; selected: string | null; flags: Set<string>; nop: Set<string> }) {
+    sim.crews.forEach((c, i) => {
+      let tr = this.trucks[i];
+      if (!tr) {
+        const obj = utilityTruck(); obj.position.copy(this.base).add(new THREE.Vector3(i * 6, 0, 0)); this.scene.add(obj);
+        this.beacons.push((obj.getObjectByName('beacon') as THREE.Mesh).material as THREE.MeshStandardMaterial);
+        tr = this.trucks[i] = { obj, path: [], target: 'base' };
+      }
+      const target = c.travellingTo ?? c.site ?? 'base';
+      if (target !== tr.target) {
+        tr.target = target;
+        const to = target === 'base' ? this.base.clone().add(new THREE.Vector3(i * 6, 0, 0)) : this.sites.get(target)!.kerb.clone().add(new THREE.Vector3(0, 0, -6 - i * 6.5));
+        const from = tr.obj.position.clone();
+        tr.path = [new THREE.Vector3(from.x, 0, to.z), to].filter((p, k, a) => k === a.length - 1 || p.distanceTo(from) > 0.5);
+        if (Math.abs(from.x - to.x) > 0.5 && Math.abs(from.z - to.z) > 0.5) tr.path = [new THREE.Vector3(from.x, 0, to.z), to];
+      }
+    });
     for (const [id, g] of this.groups) g.target = id === 'city' || sim.isEnergised(`${id}B`) ? 1 : 0;
     for (const [cid, c] of this.cables) {
       const live = sim.cableEnergised(cid);
@@ -346,7 +364,6 @@ export class CityView {
       const on = site.kind === 'gs' || sim.isEnergised(`${id}B`);
       s.lamp.emissive?.set(on ? 0x31e08a : 0xff4a4a);
       const crews = sim.crews.filter((c) => c.site === id).length;
-      s.truck.visible = crews > 0;
       const sw = (side: 'L' | 'R') => sim.net.switches.find((x) => x.id === `${id}-${side}`);
       const glyph = (x: ReturnType<typeof sw>) => (x ? `<i data-id="sw:${x.id}" class="${x.closed ? 'c' : 'o'}${x.earthed ? ' e' : ''}"></i>` : '');
       const cust = site.customers ?? 0;
@@ -361,7 +378,7 @@ export class CityView {
   // ---------------- loop & input ----------------
   private loop = () => {
     if (this.disposed) return;
-    const dt = Math.min(0.05, this.clock.getDelta()), t = this.clock.elapsedTime;
+    const raw = this.clock.getDelta(), dt = Math.min(0.05, raw), t = this.clock.elapsedTime;
     this.flowTex.offset.x -= dt * 0.9;
     for (const c of this.cables.values()) {
       if (c.mat.emissiveMap) c.mat.emissiveMap.offset.x = this.flowTex.offset.x;
@@ -376,6 +393,14 @@ export class CityView {
       }
     }
     for (const b of this.beacons) b.emissiveIntensity = Math.sin(t * 9) > 0 ? 6 : 0.2;
+    for (const tr of this.trucks) {
+      const next = tr.path[0]; if (!next) continue;
+      const d = next.clone().sub(tr.obj.position); const len = d.length();
+      if (len < 0.5) { tr.obj.position.copy(next); tr.path.shift(); continue; }
+      const v = Math.min(len, Math.min(0.5, raw) * 70); // ~250 km/h on screen: time is compressed in the game
+      tr.obj.position.addScaledVector(d.normalize(), v);
+      tr.obj.rotation.y = Math.atan2(d.x, d.z);
+    }
     this.controls.update();
     this.composer.render();
     this.labels.render(this.scene, this.camera);
