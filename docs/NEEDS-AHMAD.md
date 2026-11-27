@@ -42,3 +42,7 @@ The game is served from the site repository at https://ahmadnayfeh.com/apps/grid
 ## 5. Optional: your own voice for the explainer video
 
 The narration in the explainer video uses Microsoft's neural Arabic voice through the free `edge-tts` client (D-020). Microsoft does not clearly publish terms for this use outside the Edge browser. If you prefer zero doubt, record the 17 short lines in `video/script.json` with your phone (one file per line, any format), put them in `video/audio/<id>.mp3`, and the next session re-renders the video with your voice.
+
+## 6. Make this repository private (ready since 2026-11-27, D-022)
+
+Nothing in the game links here any more. Settings → General → Danger Zone → Change visibility → Make private.

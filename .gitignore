@@ -5,3 +5,4 @@ playwright-report/
 .cache/
 tests/golden/.fetched/
 .scratch/
+public/docs/

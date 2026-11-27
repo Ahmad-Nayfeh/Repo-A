@@ -9,7 +9,8 @@ import { store } from '../i18n/i18n';
 import { Icon } from './icons';
 
 // HEAD = the repository's default branch (today claude/new-session-k41b2n; `main` once it exists). See docs/site-move.md.
-const REPO = 'https://github.com/Ahmad-Nayfeh/Repo-A/blob/HEAD';
+/** Project documents are published with the game (scripts/build_docs.mjs, D-022); the source repository is private. */
+const DOCS = './docs';
 
 export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: string; setTheme: (t: string) => void }) {
   const [diff, setDiff] = useState<Difficulty>('normal');
@@ -125,7 +126,7 @@ export function ModelNotes({ go }: { go: (h: string) => void }) {
           </tbody>
         </table>
       </div>
-      <p><a href={`${REPO}/docs/design/FIDELITY.md`} target="_blank" rel="noopener">FIDELITY.md</a> · <a href={`${REPO}/docs/VALIDATION.md`} target="_blank" rel="noopener">VALIDATION.md</a> · <a href={`${REPO}/research/SOURCES.md`} target="_blank" rel="noopener">SOURCES.md</a></p>
+      <p><a href={`${DOCS}/FIDELITY.html`} target="_blank" rel="noopener">FIDELITY.md</a> · <a href={`${DOCS}/VALIDATION.html`} target="_blank" rel="noopener">VALIDATION.md</a> · <a href={`${DOCS}/SOURCES.html`} target="_blank" rel="noopener">SOURCES.md</a></p>
     </div>
   );
 }
@@ -175,10 +176,10 @@ export function About({ go }: { go: (h: string) => void }) {
         ? 'لعبة مجانية ومفتوحة المصدر عن تشغيل شبكات التوزيع. سريان القدرة وتيارات القصر ومنحنيات الحماية ومؤشرات الموثوقية في محركها مُتحقَّق منها مقابل أمثلة منشورة، ومنطق مؤشرات مرور العطل مُختبَر مقابل قاعدة التأشير الموثقة. لا تستخدم أي بيانات خاصة؛ كل قيمة لها مصدر عام أو موسومة كافتراض.'
         : 'A free, open-source game about running distribution networks. Its power flow, short-circuit, relay-curve and reliability-index models are validated against published examples; the fault-indicator logic is tested against the documented indication rule. No proprietary data is used; every value has a public source or is labelled as an assumption.'}</p>
       <ul>
-        <li><a href={`${REPO}/research/SYNTHESIS.md`} target="_blank" rel="noopener">Research synthesis</a></li>
-        <li><a href={`${REPO}/research/SOURCES.md`} target="_blank" rel="noopener">Sources (bibliography)</a></li>
-        <li><a href={`${REPO}/docs/VALIDATION.md`} target="_blank" rel="noopener">Validation results</a></li>
-        <li><a href={`${REPO}/docs/DECISIONS.md`} target="_blank" rel="noopener">Decision log</a></li>
+        <li><a href={`${DOCS}/SYNTHESIS.html`} target="_blank" rel="noopener">Research synthesis</a></li>
+        <li><a href={`${DOCS}/SOURCES.html`} target="_blank" rel="noopener">Sources (bibliography)</a></li>
+        <li><a href={`${DOCS}/VALIDATION.html`} target="_blank" rel="noopener">Validation results</a></li>
+        <li><a href={`${DOCS}/DECISIONS.html`} target="_blank" rel="noopener">Decision log</a></li>
       </ul>
       <p class="muted" dir="ltr">Engine version {ENGINE_VERSION} · Fonts: Noto Sans Arabic (SIL OFL 1.1) · Preact (MIT)</p>
     </div>

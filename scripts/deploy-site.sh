@@ -31,7 +31,7 @@ if [ -n "$(git -C "$site" status --porcelain)" ]; then
   echo "Refusing: the site checkout has uncommitted changes" >&2; exit 1
 fi
 
-(cd "$here" && npx vite build)
+(cd "$here" && node scripts/build_docs.mjs && npx vite build)
 if grep -rIlE 'ahmad-nayfeh\.github\.io|ahmadnayfeh\.vercel\.app|about/#video' "$here/dist" >/dev/null; then
   echo "Refusing: the build still contains an old address" >&2; exit 1
 fi

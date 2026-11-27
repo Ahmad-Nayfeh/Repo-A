@@ -119,3 +119,9 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - No migration of saved progress (local storage is tied to the address; there were no players). No compatibility layer for the old address.
 - Full record, testing and what still waits for the owner: docs/site-move.md.
 - Reversible: yes.
+
+## D-022 — Project documents published with the game; repository can be private (2026-11-27, owner request)
+- The owner wants this repository private. The game's Model notes and About screens linked to five documents here (FIDELITY, VALIDATION, DECISIONS, SOURCES, SYNTHESIS), which would break.
+- `scripts/build_docs.mjs` (marked, MIT) renders those five files into `public/docs/*.html` at build time; they ship inside the game folder and are served at `https://ahmadnayfeh.com/apps/grid-shift/app/docs/`. The in-game links use `./docs/<NAME>.html`. Links from those pages to other project files are shown as plain text. `npm run build` and `scripts/deploy-site.sh` both run it; `public/docs/` is generated, not committed.
+- E2E test: every in-game document link answers 200 and no in-game link points to GitHub.
+- Consequence once private: the forwarding page at this repository's own Pages address stops (Pages on private repositories needs a paid plan); nothing links to it.

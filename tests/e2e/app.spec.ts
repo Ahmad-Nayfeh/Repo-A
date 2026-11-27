@@ -160,3 +160,12 @@ test('lesson 1 → next lesson opens lesson 2 without the lesson 1 guide (regres
   await expect(page.locator('.hint-btn')).toBeVisible();
   await expect(page.locator('.guide')).toHaveCount(0);
 });
+
+test('project documents linked from Model notes and About are published with the game (D-022)', async ({ page, request }) => {
+  await page.goto('/#/about');
+  const hrefs = await page.locator('a[href^="./docs/"]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+  expect(hrefs.length).toBeGreaterThanOrEqual(4);
+  for (const h of new Set(hrefs)) expect((await request.get(h)).status(), h).toBe(200);
+  await page.goto('/#/notes');
+  expect(await page.locator('a[href*="github.com"]').count()).toBe(0);
+});
