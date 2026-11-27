@@ -52,3 +52,9 @@ Nothing in the game links here any more. Settings → General → Danger Zone �
 2. Play on your phone: https://ahmadnayfeh.com/apps/grid-shift/app/ — lesson 1, one design review, one inspection. Report anything that looks unreal or unclear (a screenshot is enough).
 3. Decide on the explainer video: re-record it with the new 3D game (synthetic voice again), or with your own voice (record the 17 lines in `video/script.json`).
 4. Tell us which next step matters most for your work: (a) transformer faults with the tee-off breaker and relay (only one substation goes dark), (b) the SEC ATS automatic changeover for bulk customers, (c) SF6 gas alarms that block closing, (d) more SLD review cases (4-way RMUs, metered RMUs), (e) pedestrians/more city detail.
+
+## 8. Android app signing key — keep it safe (2026-11-27, D-031)
+- You received two files: `tayyar-release.jks` (the key) and `keystore.properties` (its password). Keep both somewhere private and backed up (not in a public repository).
+- Every future update of the app must be signed with this same key. If it is lost, phones will refuse the update and users must uninstall first (losing progress unless they exported it).
+- To publish a new APK: put both files on the build machine, edit `storeFile` in keystore.properties to the .jks path, then run `TAYYAR_KEYSTORE_PROPS=/path/keystore.properties scripts/deploy-site.sh <site checkout>`.
+- Please try the app on your phone: https://ahmadnayfeh.com/apps/grid-shift/tayyar.apk (Android asks you to allow installs from the browser once).

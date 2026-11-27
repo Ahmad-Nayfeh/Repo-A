@@ -165,3 +165,17 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - City: apartment balconies; ground-floor shops with lit Arabic signs that go dark with their feeder; faint lamp haze cones shown only near the camera; frame-time probe drops AO/shadows/DPR on slow devices.
 - 3D labels level of detail: far away only the RMU number shows (red = no supply), so labels never pile up.
 - Site page (ahmadnayfeh.com/apps/grid-shift/): new features and screenshots; the explainer video is labelled as showing an earlier version.
+
+## D-030 — Full review and polish (2026-11-27)
+- Owner: review every part and improve graphics and texts "dramatically, everywhere".
+- Texts: every Arabic and English string reviewed (natural Arabic, shorter, consistent terms); codex inrush card states 10× (SEC utility practice) vs 12× (vendor) with sources; lesson-1 voice clip `l1_read` re-recorded.
+- Interface: styles rewritten ("control room": graphite base, amber accent); IBM Plex Sans Arabic + Plex Mono are bundled (OFL, no Google Fonts requests).
+- 3D city rebuilt (`src/three/` split into kit, textures, sky, world, equipment): one shared light map for lamps, shops and gates (pools fall on facades, no white blobs), recessed windows with frames and mashrabiya, villa walls and gates, lane markings, crossings, medians with palms, LED arm lamps, moon, stars and ground haze, detailed RMU and kiosk with state-driven flags, grid-station transformers and gantries, new vehicles. All procedural; no new asset files (CC0 only, see public/assets3d/LICENSES.md).
+
+## D-031 — Android app «تيّار · Tayyar» (2026-11-27)
+- Owner: a professional Android app (APK) of the game, published on the site, with a better name than Grid Shift. Name chosen by the owner from proposals: «تيّار · Tayyar». The displayed name changes everywhere; URLs (`/apps/grid-shift/`), routes and saved progress keys (`gs.*`) stay, so no link and no progress breaks.
+- Build: Capacitor 7 (MIT), the web build bundled inside the APK, so the app works offline. Package `com.ahmadnayfeh.tayyar`, minSdk 26 (Android 8), target 35. Native layer `src/native.ts`: back button walks back through the screens and leaves the app on the home screen, dark status bar, splash hides on first draw.
+- "Sync with the site" (owner's choice): (1) content — the app reads `https://ahmadnayfeh.com/apps/grid-shift/latest.json` (the site's existing APK convention) and offers the newer APK when one is published; (2) progress — a manual transfer code in Settings (no accounts, no server, no personal data).
+- Signing: release key generated for the owner, kept OUTSIDE the repository (NEEDS-AHMAD §8). `scripts/build-apk.sh` builds and verifies the signed APK; `scripts/deploy-site.sh` also publishes `tayyar.apk` + `latest.json` when `TAYYAR_KEYSTORE_PROPS` is set.
+- Icon and splash: an open ring (a ring main with its open point) around a current bolt, amber on graphite; drawn in SVG (`branding/`), rendered to PNG with Chromium.
+- Not verified: running on a real phone or emulator (no KVM in the build container). Verified: apksigner (v2 signature), aapt2 badging (name, package, version, permissions = INTERNET only).
