@@ -85,12 +85,12 @@ test('keyboard: RMUs are reachable by Tab and selectable with Enter; switch list
 test('log shows translated entries, never raw engine values (G re-verification regression)', async ({ browser }) => {
   for (const lang of ['en', 'ar'] as const) {
     const page = await browser.newPage();
-    await page.addInitScript((l) => localStorage.setItem('gs.lang', l), lang);
+    await page.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); }, lang);
     await page.goto('/#/play?v=1&s=777&d=easy');
     await page.waitForFunction(() => !!(window as any).__gs?.session());
     await page.evaluate(() => { const g = (window as any).__gs; const s = g.session(); for (const a of g.botActions(777, 'easy').slice(1)) s.apply(a); });
     await page.locator('.results .btns button').nth(2).click(); // back to the network (share, watch, network, menu)
-    await page.locator('.tabs2 button').nth(2).click();         // Log tab
+    await page.locator('.tabs2 button').nth(3).click();         // Log tab (SCADA, crews, evidence, log)
     const text = await page.locator('.log').innerText();
     expect(text.length).toBeGreaterThan(50);
     for (const raw of [' true', ' false', 'proveDead', 'readFpi', 'attendDamage', ' close\n', ' open\n']) expect(text).not.toContain(raw);
