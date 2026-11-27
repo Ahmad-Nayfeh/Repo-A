@@ -143,3 +143,11 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 ## D-026 — SCADA tab and realism batch 1 (2026-11-27, research rounds 1–3: research/15, 16, 17)
 - SCADA tab: standing alarms for the network and the RTU point list of the selected automated RMU, with SEC's IEC object addresses (32-SDMS-12 Rev.1 App. 2), derived from the live simulation; a switch shows the same points from the RMU/RTU side (DI/DO) and from the SCADA side (status/control). Derivation assumptions are listed per point.
 - 3D: MSAA on the post-processing target (the canvas flag did not apply, R17-21), SMAA on the low tier; equipment to SEC dimensions and colours (unit substation ≈2.4×1.8×2.2 m, RMU 1.5×1.1×1.7 m, RAL 7035, danger plates, yellow/black RAL 1018 bollards with 183 mm stripes); SEC position flags (ON red, OFF green, EARTH yellow) driven by the simulation; LED/sodium street-lamp mix with glare halos; instanced night traffic with head- and tail-lights. AgX tone mapping was tried and rejected (washed-out night); ACES kept.
+
+## D-027 — One integrated game: control room, work orders, design review, inspection, codex (2026-11-27)
+- Owner: "one game, not separate games — life is integrated". The RMU Workshop screens were folded into the main game; `#/workshop` now opens the codex.
+- Home = control room: XP, certifications (Operator I, Switching, Inspector, Design reviewer, Protection) and one work-order inbox: incidents, lessons, SLD design reviews, RMU inspections, protection settings (the grading mode), the daily shift (research/16 C patterns: PCBS/CMS inbox, MSFS certificates, KSP persistence).
+- Design review (`src/career/`): IEC-style SLD with clickable units/settings; 10 cases built from research/17 §4 (M1–M8, M11–M16); feedback states rule, consequence in the network and source with label. A wrong approval puts an incident into the inbox (the design carries into operation). Cases are teaching drawings, not utility designs.
+- Inspection: the same city (lesson-2 district, before the fault), nameplate to SEC 32-SDMS-01, functional-unit SLD (LBS–CB–LBS), RTU point list, three questions.
+- Codex: 26 sourced cards (research/15–17) unlocked by doing, plus the system journey.
+- Fix: finishing lesson 1 is now recorded (it ends at restoration, so the shift-complete hook never ran).

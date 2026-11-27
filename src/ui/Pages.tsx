@@ -7,6 +7,8 @@ import type { Difficulty } from '../engine/scenario/district';
 import { isMuted, setMuted } from '../audio/synth';
 import { store } from '../i18n/i18n';
 import { Icon } from './icons';
+import { Hub } from '../career/Hub';
+import { profile } from '../career/store';
 
 // HEAD = the repository's default branch (today claude/new-session-k41b2n; `main` once it exists). See docs/site-move.md.
 /** Project documents are published with the game (scripts/build_docs.mjs, D-022); the source repository is private. */
@@ -18,10 +20,9 @@ export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: 
   const [muted, setM] = useState(isMuted());
   const daily = dailyResult();
   const trainingStars = [0, 1, 2].map((i) => Number(store.get(`gs.training.${i}`) ?? 0));
-  const tutDone = store.get('gs.tutorial') === '1';
+  const tutDone = store.get('gs.tutorial') === '1' || profile.value.done.includes('lesson1');
   const nextLesson = !tutDone ? 0 : trainingStars.findIndex((x) => x === 0) + 1; // 0 = lesson 1 (tutorial); -1+1 = all done
   const lessonHref = (n: number) => (n === 0 ? '#/tutorial' : `#/training?t=${n - 1}`);
-  const lessons = [{ n: 0, title: t('lesson1'), stars: tutDone ? 3 : 0 }, ...[0, 1, 2].map((i) => ({ n: i + 1, title: `${t('lessonN', { n: i + 2 })} · ${t(`trDesc${i}`)}`, stars: trainingStars[i]! }))];
   return (
     <div class="home">
       <header class="hero2">
@@ -38,22 +39,7 @@ export function Home({ go, theme, setTheme }: { go: (h: string) => void; theme: 
         </div>
         <HeroArt />
       </header>
-      <section class="lessons card">
-        <h2>{t('lessonsTitle')}</h2>
-        <ol class="lesson-list">
-          {lessons.map((l) => (
-            <li key={l.n}><button onClick={() => go(lessonHref(l.n))}><span class="ln">{fmt(l.n + 1)}</span><span class="lt">{l.title}</span><span class="ls" aria-label={`${l.stars}/3`}>{[0, 1, 2].map((k) => <Icon key={k} name="star" size={14} class={k < l.stars ? 'on' : 'off'} />)}</span></button></li>
-          ))}
-        </ol>
-      </section>
-      <section class="card ws-promo">
-        <div>
-          <span class="badge">{t('newBadge')}</span>
-          <h2>{t('ws_title')}</h2>
-          <p>{t('ws_promo')}</p>
-        </div>
-        <button class="primary" onClick={() => go('#/workshop?c=1')}><Icon name="rmu" size={18} /> {t('ws_open')}</button>
-      </section>
+      <Hub go={go} />
       <h2 class="section-h">{t('moreModes')}</h2>
       <section class="cards">
         <article class="card">

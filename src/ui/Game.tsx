@@ -16,6 +16,7 @@ import { analyze, goalKey, lookStep, nextStep, principleKey, actOf } from './hin
 import { tutorialSteps, currentStep, ackStep, type TutStep } from './tutorial';
 import { useSpotlight } from './spotlight';
 import { DemoPlayer } from './Demo';
+import { complete, unlock } from '../career/store';
 import { ScadaPanel } from './Scada';
 
 type Tab = 'scada' | 'crews' | 'evidence' | 'log';
@@ -65,6 +66,8 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
   const stepIdx = steps ? currentStep(steps, s) : -1;
   // open the device the lesson step is about
   useEffect(() => { if (step?.site) setSel({ kind: 'site', id: step.site }); }, [stepIdx]);
+  // lesson 1 ends at restoration (no full shift): record it here
+  useEffect(() => { if (step?.id === 'end') { store.set('gs.tutorial', '1'); complete('lesson1', 10); unlock('loop', 'rmu-role', 'package'); } }, [step?.id]);
   // lesson narration (Arabic voice, D-024) and the opening trip sound
   useEffect(() => {
     if (!step || lang.value !== 'ar') return;

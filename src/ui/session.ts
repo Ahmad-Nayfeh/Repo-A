@@ -5,6 +5,7 @@ import { runBot } from '../engine/bot';
 import { fnv1a32 } from '../engine/rng';
 import { store } from '../i18n/i18n';
 import { TUTORIAL } from './tutorial';
+import { complete, unlock } from '../career/store';
 
 /** Engine + data version carried by every seed, share string and replay link (D-010). */
 export const ENGINE_VERSION = 1;
@@ -55,7 +56,7 @@ export class GameSession {
   /** unique per session: the game screen remounts when the session changes */
   readonly uid = ++uidCounter;
 
-  constructor(opts: { mode: PlayMode; seed: number; difficulty: Difficulty; training?: number; date?: string; replay?: Action[]; ghost?: boolean }) {
+  constructor(opts: { mode: PlayMode; seed: number; difficulty: Difficulty; training?: number; date?: string; replay?: Action[]; ghost?: boolean; calm?: boolean }) {
     this.ghost = opts.ghost ?? false;
     this.mode = opts.mode;
     this.training = opts.training ?? -1;
@@ -65,7 +66,7 @@ export class GameSession {
     this.sim = new Simulation(this.scenario);
     // a replay already starts with the initial 'advance' (review G-01): never apply it twice
     if (opts.replay && opts.replay.length > 0) for (const a of opts.replay) this.apply(a);
-    else this.apply({ kind: 'advance' }); // fault → protection trip
+    else if (!opts.calm) this.apply({ kind: 'advance' }); // fault → protection trip (calm = inspection before the fault)
   }
 
   apply(a: Action): ActionResult {
@@ -117,7 +118,8 @@ export class GameSession {
     const best = Number(store.get(key) ?? Infinity);
     if (m.cmlOfgem < best) store.set(key, String(m.cmlOfgem));
     if (this.mode === 'daily' && this.date) store.set(`gs.daily.${this.date}`, JSON.stringify({ cml: m.cmlOfgem, stars: this.stars() }));
-    if (this.mode === 'training') store.set(`gs.training.${this.training}`, String(this.stars()));
+    if (this.mode === 'training') { store.set(`gs.training.${this.training}`, String(this.stars())); complete(`lesson${this.training + 2}`, 10); unlock('three-pos', 'vpis', 'earth-class'); }
+    if (this.mode === 'daily') complete(`daily:${this.date}`, 10);
     if (this.mode === 'tutorial') store.set('gs.tutorial', '1');
   }
 

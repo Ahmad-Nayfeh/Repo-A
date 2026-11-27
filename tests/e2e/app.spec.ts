@@ -196,3 +196,23 @@ test('3D city: loads lazily, labels every RMU, a label tap opens its device card
   await expect(page.locator('.c3-label.off')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('career: control room inbox, a design review with feedback, an inspection, the codex fills in', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gs.lang', 'en'));
+  await page.goto('/#/');
+  await expect(page.locator('.hub .inbox li')).not.toHaveCount(0);
+  await page.goto('/#/review?c=c2');
+  await page.locator('.sld .unit[data-id="U1"]').click();
+  await page.getByRole('button', { name: /Reject/ }).click();
+  await expect(page.locator('.guide.win')).toContainText('Correct review');
+  await page.goto('/#/review?c=c3');
+  await page.getByRole('button', { name: /Approve as drawn/ }).click();
+  await expect(page.getByText(/incident will come back/)).toBeVisible();
+  await page.goto('/#/');
+  await expect(page.locator('.inbox li.urgent')).toHaveCount(1);
+  await page.goto('/#/inspect?s=R1-2');
+  await page.getByRole('button', { name: /Circuit 2 \(transformer CB\)/ }).click();
+  await expect(page.locator('.points').first()).toBeVisible();
+  await page.goto('/#/codex');
+  expect(await page.locator('.cx-card:not(.locked)').count()).toBeGreaterThan(3);
+});

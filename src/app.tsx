@@ -3,7 +3,9 @@ import { lang, applyDocLang, store, t } from './i18n/i18n';
 import { Home, ModelNotes, Glossary, About } from './ui/Pages';
 import { Game } from './ui/Game';
 import { Grading } from './ui/Grading';
-import { Workshop } from './workshop/Workshop';
+import { Review } from './career/Review';
+import { Inspect } from './career/Inspect';
+import { CodexPage } from './career/Codex';
 import { GameSession, dailySeed, dailyDifficulty, todayUTC, decodeActions, TRAINING, ENGINE_VERSION, dailyResult } from './ui/session';
 import type { Difficulty } from './engine/scenario/district';
 import { generateScenario } from './engine/scenario/district';
@@ -80,7 +82,10 @@ export function App() {
       {inGame && !session && !notice && <p class="muted">{t('loading')}</p>}
       {route.path === '/' && <Home go={go} theme={theme} setTheme={setThemeS} />}
       {route.path === '/grading' && <Grading key={route.q.get('s') ?? '1'} seed={Number(route.q.get('s') ?? 1) >>> 0} initial={route.q.get('r')} onExit={() => go('#/')} />}
-      {route.path === '/workshop' && <Workshop chapter={Math.min(4, Math.max(1, Number(route.q.get('c') ?? 1)))} go={go} onExit={() => go('#/')} />}
+      {route.path === '/workshop' && <CodexPage go={go} />}
+      {route.path === '/codex' && <CodexPage go={go} />}
+      {route.path === '/review' && <Review key={route.q.get('c') ?? 'c1'} id={route.q.get('c') ?? 'c1'} go={go} />}
+      {route.path === '/inspect' && <Inspect key={route.q.get('s') ?? ''} site={route.q.get('s') ?? 'R1-1'} go={go} />}
       {route.path === '/notes' && <ModelNotes go={go} />}
       {route.path === '/glossary' && <Glossary go={go} />}
       {route.path === '/about' && <About go={go} />}
