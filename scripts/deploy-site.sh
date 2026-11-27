@@ -32,7 +32,7 @@ if [ -n "$(git -C "$site" status --porcelain)" ]; then
 fi
 
 (cd "$here" && node scripts/build_docs.mjs && npx vite build)
-if grep -rIlE 'ahmad-nayfeh\.github\.io|ahmadnayfeh\.vercel\.app|about/#video' "$here/dist" >/dev/null; then
+if grep -rIlE --exclude-dir=docs 'ahmad-nayfeh\.github\.io|ahmadnayfeh\.vercel\.app|about/#video' "$here/dist" >/dev/null; then  # docs/ = historical records
   echo "Refusing: the build still contains an old address" >&2; exit 1
 fi
 
