@@ -16,8 +16,9 @@ import { analyze, goalKey, lookStep, nextStep, principleKey, actOf } from './hin
 import { tutorialSteps, currentStep, ackStep, type TutStep } from './tutorial';
 import { useSpotlight } from './spotlight';
 import { DemoPlayer } from './Demo';
+import { ScadaPanel } from './Scada';
 
-type Tab = 'crews' | 'evidence' | 'log';
+type Tab = 'scada' | 'crews' | 'evidence' | 'log';
 
 /**
  * Game screen v2 (D-019, research/13):
@@ -177,11 +178,12 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
           {!tutorial && (
             <div class="drawer">
               <nav class="tabs2" role="tablist">
-                {(['crews', 'evidence', 'log'] as Tab[]).map((k) => (
+                {(['scada', 'crews', 'evidence', 'log'] as Tab[]).map((k) => (
                   <button key={k} role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => setTab(tab === k ? null : k)}>{t(`tab${k[0]!.toUpperCase()}${k.slice(1)}`)}</button>
                 ))}
               </nav>
               {tab && <div class="tab-body">
+                {tab === 'scada' && <ScadaPanel s={s} sel={sel} onSelect={select} />}
                 {tab === 'crews' && <CrewPanel s={s} />}
                 {tab === 'evidence' && <EvidencePanel s={s} engineer={engineer} />}
                 {tab === 'log' && <LogPanel s={s} />}
