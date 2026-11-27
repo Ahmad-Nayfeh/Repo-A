@@ -34,7 +34,7 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
     { q: { ar: 'مؤشر SF6 في المنطقة الصفراء. ماذا يُمنع في الـRMU الذكية؟', en: 'The SF6 gauge is in the yellow zone. What does a smart RMU block?' },
       options: [{ ar: 'لا شيء', en: 'Nothing' }, { ar: 'الإغلاق', en: 'Closing' }, { ar: 'كل تشغيل وحتى الفصل', en: 'All operation, even tripping' }], answer: 1, codex: ['sf6'] },
     { q: { ar: 'هل يمكن نقل مفتاح الحلقة مباشرة من «موصول» إلى «تأريض»؟', en: 'Can a ring switch go straight from ON to EARTH?' },
-      options: [{ ar: 'نعم', en: 'Yes' }, { ar: 'لا، الأقفال المتبادلة تمنع ذلك', en: 'No, interlocks forbid it' }], answer: 1, codex: ['three-pos'] },
+      options: [{ ar: 'نعم', en: 'Yes' }, { ar: 'لا، التعشيق يمنع ذلك', en: 'No, interlocks forbid it' }], answer: 1, codex: ['three-pos'] },
     { q: { ar: 'لماذا لا يوضع مرحّل حماية على مفتاح LBS؟', en: 'Why is there no relay on an LBS?' },
       options: [{ ar: 'لأنه لا يستطيع قطع تيار القصر', en: 'It cannot break short-circuit current' }, { ar: 'لأنه لا يحمل التيار', en: 'It cannot carry current' }, { ar: 'لأن المرحّل غالٍ', en: 'Relays are expensive' }], answer: 0, codex: ['lbs'] },
   ];
