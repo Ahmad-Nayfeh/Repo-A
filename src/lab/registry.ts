@@ -25,7 +25,7 @@ export const LABS: LabMeta[] = [
   { id: '3ph', type: 'concept', ready: true, load: () => import('./3ph/ThreePhLab') },
   { id: 'power', type: 'concept', ready: true, load: () => import('./power/PowerLab') },
   { id: 'tx', type: 'concept', ready: true, load: () => import('./tx/TxLab') },
-  { id: 'rel', type: 'procedure', ready: false, load: () => import('./rel/RelLab') },
+  { id: 'rel', type: 'procedure', ready: true, load: () => import('./rel/RelLab') },
   { id: 'load', type: 'concept', ready: false, load: () => import('./load/LoadLab') },
 ];
 

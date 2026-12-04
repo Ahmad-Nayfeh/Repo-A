@@ -88,7 +88,7 @@ export const S = {
   barNo: T('بلا قاطع إضافي', 'no extra breaker'), barMb: T('بقاطع إضافي', 'with the extra breaker'),
   saidiL: T('SAIDI (min)', 'SAIDI (min)'), saifiL: T('SAIFI', 'SAIFI'), caidiL: T('CAIDI (min)', 'CAIDI (min)'), maifiL: T('MAIFI', 'MAIFI'), ensYL: T('ENS (MWh)', 'ENS (MWh)'),
   yearTable: T('أحداث السنة', 'The year\'s events'),
-  thEvent: T('الحدث', 'Event'), thCi: T('انقطاعات مستمرة', 'Sust.'), thCmi: T('customer·min', 'customer·min'), thMci: T('لحظية', 'Mom.'),
+  thEvent: T('الحدث', 'Event'), thCi: T('انقطاعات مستمرة', 'Sust.'), thCiFull: T('انقطاعات مستمرة', 'Sustained interruptions'), thMciFull: T('انقطاعات لحظية', 'Momentary interruptions'), thMci: T('لحظية', 'Mom.'),
   ev: [
     T('كابل A2–A3، ليلًا', 'Cable A2–A3, night'), T('كابل A1–A2، ذروة الصيف', 'Cable A1–A2, summer peak'), T('كابل B2–B1، ليلًا', 'Cable B2–B1, night'),
     T('كابل A4–B3 (نقطة الفتح)، ذروة', 'Cable A4–B3 (NOP cable), peak'), T('محوّل B2، فصله المصهر (240 min)', 'B2 transformer, fuse blown (240 min)'), T('كابل A3–A4، ذروة', 'Cable A3–A4, peak'),

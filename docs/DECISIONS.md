@@ -426,3 +426,9 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - Map: the map test requires every ORDER lab to have skills and a place, so `src/map/places.ts` (the D-056 map area) gained `LAB_SKILLS.load`, `load` in `ALL_LABS` and in the lab place, and `load` beside `tx` and `power` in the yard place. This is a small edit in another workstream's file.
 - Validation: `validation/check_load.py`, a separate dump `validation/dump_load.ts` and an independent Python IEC implementation, wired into `validation/run_all.sh`: 593 comparisons over 37 named cases, 0 failed (VALIDATION §7b). Unit `tests/unit/load-lab.test.ts` (10 tests), e2e `tests/e2e/load-lab.spec.ts` (4 tests: both languages with axe, gate and leak check, 360 px Arabic).
 - Release follows the labs' rule: after independent review rounds converge.
+
+## D-063 — Reliability and FLISR lab (`rel`) released
+
+- Review round 1 (research/REVIEW-rel-r1.md) found two Important items: REL-I1, the FLISR year table and note on screen 2 named C10's answer before its attempt; REL-I2, the English year table was cut off at 360/390 px and its scrolling wrapper failed axe `scrollable-region-focusable`. Fixed in 4e2d005: the FLISR year rows and note render only once screen 3's gate is open; the table uses tighter cell padding, shorter English headers (spelled out in `<abbr title>`), and a focusable labelled wrapper. A new e2e test covers both.
+- Review round 2 (research/REVIEW-rel-r2.md) converged: no Critical or Important finding; numbers re-derived independently; 354 browser states checked for leaks, layout and axe.
+- `ready: true`. The district map's «مركز التحكم الآلي» place appears by its existing `ready` predicate. Minor items m-1…m-10 stay listed in REVIEW-rel-r2.md for a later pass.

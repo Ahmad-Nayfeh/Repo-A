@@ -232,7 +232,7 @@ function Screen2() {
         <div class="table-wrap" tabIndex={0} role="region" aria-label={tx(S.yearTable)}>
           <table class="k-table k-tight" data-test="year">
             <caption><Rx t={S.yearTable} /> <SourceChip c={RL.times} /></caption>
-            <thead><tr><th><Rx t={S.thEvent} /></th><th><Rx t={S.thCi} /></th><th dir="ltr">customer·min</th><th><Rx t={S.thMci} /></th></tr></thead>
+            <thead><tr><th><Rx t={S.thEvent} /></th><th><abbr title={tx(S.thCiFull)}><Rx t={S.thCi} /></abbr></th><th dir="ltr">customer·min</th><th><abbr title={tx(S.thMciFull)}><Rx t={S.thMci} /></abbr></th></tr></thead>
             <tbody>{y.per.map((e, i) => <tr key={i}><th><Rx t={S.ev[i]!} /></th><td dir="ltr">{num(e.ci, 0)}</td><td dir="ltr">{num(e.cmi, 0)}</td><td dir="ltr">{num(e.mci, 0)}</td></tr>)}</tbody>
           </table>
         </div>
