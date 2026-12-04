@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dprCap, pickTier, probeVerdict, tierFromGpu } from '../../src/three/tiers';
-import { blackoutLevel, beacon, faultPulse, FLICKER_HZ, maxFlashesPerSecond } from '../../src/three/anim';
+import { blackoutLevel, beacon, faultPulse, flashHz, FLICKER_HZ, maxFlashesPerSecond } from '../../src/three/anim';
 
 const f = (renderer: string, mobile = false, maxTexture = 16384) => ({ renderer, mobile, maxTexture });
 
@@ -57,10 +57,21 @@ describe('photosensitivity: blackout flicker ≤ 3 flashes per second (WCAG 2.3.
   };
   it('the old 6.4 Hz flicker fails the counter (the check can see it)', () => {
     expect(maxFlashesPerSecond(fade(false, 40 / (2 * Math.PI)))).toBeGreaterThan(3);
+    expect(flashHz(fade(false, 40 / (2 * Math.PI)))).toBeGreaterThan(6);
+  });
+  it('sampled at 20 Hz of animation time (as in the e2e trace), 6.4 Hz still reads above 3 and 2.5 Hz below', () => {
+    const at20 = (hz?: number) => fade(false, hz).filter((_, i) => i % 12 === 0);
+    expect(flashHz(at20(40 / (2 * Math.PI)))).toBeGreaterThan(3);
+    expect(flashHz(at20())).toBeLessThanOrEqual(3);
+    // the trace recorded from the old build in the browser (SwiftShader, one group of #/play?s=6)
+    const old = [[0.026, 1], [0.076, 0.712], [0.126, 0.432], [0.176, 0.702], [0.226, 0.572], [0.276, 0.3], [0.326, 0.451], [0.376, 0.397], [0.426, 0.182], [0.476, 0.224], [0.526, 0.19], [0.576, 0.12], [0.626, 0.04], [0.676, 0]];
+    expect(flashHz(old.map(([t, v]) => ({ t: t!, v: v! })))).toBeGreaterThan(6);
+    expect(maxFlashesPerSecond(old.map(([t, v]) => ({ t: t!, v: v! })))).toBeLessThanOrEqual(3); // why the count alone is not enough
   });
   it('the new flicker stays at or below 3', () => {
     expect(FLICKER_HZ).toBeLessThanOrEqual(3);
     expect(maxFlashesPerSecond(fade(false))).toBeLessThanOrEqual(3);
+    expect(flashHz(fade(false))).toBeLessThanOrEqual(3);
   });
   it('no flicker at all under reduced motion; pulse and beacon steady', () => {
     expect(maxFlashesPerSecond(fade(true))).toBe(0);

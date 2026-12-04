@@ -7,7 +7,8 @@ _Last updated: 2026-12-04 (platform round, branch `claude/tayyar-platform`)_
 - Labs built: IDMT protection and grading, short circuit (game call vs IEC 60909 max case, per-unit through Dyn11), three-phase systems. Power and power factor built behind the developer flag (`ready: false`, D-050) until its review rounds converge. Specs in docs/labs/. Link game → IDMT lab («لماذا؟») and each lab → game («في الشبكة»).
 - Engine: threephase.ts, per-unit, IEC 60909 path, deterministic dmath (sin/cos/atan2 in degrees). Cross-checked in Python: validation/ (SC, PU, 3PH; docs/VALIDATION.md).
 - Game frozen: pinned baseline of 120 seeded runs; new behaviour opt-in.
-- Gates: `node scripts/gates.mjs` (8 gates); 25 e2e; Lighthouse and offline results in docs/RELEASE-CHECKLIST.md.
+- 3D (D-051…D-054): the city runs on the 3D kit (`src/three/{stage,controls,overlay,tiers,anim}.ts`): GPU tiers with the `gs.q3d` override, on-demand loop, reduced motion, flicker ≤ 3 Hz, leak-free dispose, runtime environment (no HDR). Next 3D step: three.js r180 → r187 behind tests/e2e/three.spec.ts, then the RMU explorer.
+- Gates: `node scripts/gates.mjs` (9 gates, incl. 3D chunk budgets and the entry-free-of-three check); e2e incl. tests/e2e/three.spec.ts; Lighthouse and offline results in docs/RELEASE-CHECKLIST.md.
 - What is simplified, unverified or left out: docs/LIMITS.md. Owner tasks: docs/NEEDS-AHMAD.md.
 
 ## Earlier phase (kept for history)

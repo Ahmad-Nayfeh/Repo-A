@@ -22,6 +22,30 @@ export function beacon(t: number, reduced: boolean): number {
   return reduced || Math.sin(t * 9) > 0 ? 6 : 0.2;
 }
 
+/** Times of the flashes (a rise followed by a fall: the peak) in a sampled series. */
+export function flashPeaks(samples: { t: number; v: number }[]): number[] {
+  const peaks: number[] = [];
+  let dir = 0;
+  for (let i = 1; i < samples.length; i++) {
+    const d = samples[i]!.v - samples[i - 1]!.v;
+    if (Math.abs(d) < 1e-6) continue;
+    const s = Math.sign(d);
+    if (dir > 0 && s < 0) peaks.push(samples[i - 1]!.t);
+    dir = s;
+  }
+  return peaks;
+}
+
+/**
+ * Flash frequency (Hz) from the mean interval between successive peaks; 0 with fewer than two peaks. A blackout lasts
+ * only about half a second, so a count per one-second window cannot exceed about 3 even at 6.4 Hz: the frequency is
+ * the check that sees it. Used by unit and e2e tests.
+ */
+export function flashHz(samples: { t: number; v: number }[]): number {
+  const p = flashPeaks(samples);
+  return p.length < 2 ? 0 : (p.length - 1) / (p[p.length - 1]! - p[0]!);
+}
+
 /** Most flashes (a rise followed by a fall) in any one-second window of a sampled series: used by unit and e2e tests. */
 export function maxFlashesPerSecond(samples: { t: number; v: number }[]): number {
   const peaks: number[] = [];
