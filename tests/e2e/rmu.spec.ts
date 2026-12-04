@@ -86,6 +86,8 @@ test.describe('RMU gallery and field', () => {
     await open(page, '/#/field/isolate');
     await idle(page);
     await expect(page.locator('[data-test=rmu-disclaimer] p[lang=en]')).toContainText('authorised persons');
+    await expect(page.locator('[data-test=rmu-generic]')).toContainText('مُصنِّع');
+    await expect(page.locator('[data-test=rmu-role]')).toContainText('الشخص المخوَّل');
     // wrong order: earthing a closed switch (engine interlock), then proving dead before isolating (procedure)
     await on(page, 'A', 'r2', 'op-earth');
     await expect(page.locator('[data-test=rmu-feedback]')).toHaveClass(/rmu-fb-(interlock|safety)/);
@@ -115,19 +117,27 @@ test.describe('RMU gallery and field', () => {
     await on(page, 'A', 'r2', 'op-screen');
     await on(page, 'B', 'r1', 'op-screen');
     await expect(page.locator('[data-test=rule-5]')).toHaveAttribute('data-done', '1');
+    // the cable compartment opens only under the permit (review RMU-I5)
     await on(page, 'A', 'r2', 'op-cover');
+    await expect(page.locator('[data-test=rmu-feedback]')).toHaveClass(/rmu-fb-procedure/);
     await press(page, 'op-permit');
+    await on(page, 'A', 'r2', 'op-cover');
     await expect(page.locator('[data-test=proc-complete]')).toBeVisible();
     // first-attempt evidence recorded
     const ev = await page.evaluate(() => Object.keys(localStorage).join(' '));
     expect(ev).toContain('gs.skills.field.isolate');
 
-    // restore: closing a ring end before phasing is refused; the right order completes
+    // restore: closing a ring end before phasing is refused; the right order completes.
+    // Wait for the restore page's own scene, not the disposed isolation one (review RMU-I4).
+    await page.evaluate(() => { (window as W).__old = (window as W).__rmu; });
     await page.locator('[data-test=proc-restore]').focus();
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => !!(window as W).__rmu && location.hash.includes('restore'));
-    await press(page, 'op-clear');
+    await page.waitForFunction(() => { const w = window as W; return location.hash.includes('restore') && !!w.__rmu && w.__rmu !== w.__old && !w.__rmu.disposed; }, null, { timeout: 60_000 });
+    await expect(page.locator('.rmu-step .eyebrow')).toHaveText('الخطوة 1 من 8');
+    await expect(page.locator('[data-test=log]')).toHaveCount(0);
+    await idle(page);
     await on(page, 'A', 'r2', 'op-cover');
+    await press(page, 'op-clear');
     await on(page, 'A', 'r2', 'op-screen');
     await on(page, 'B', 'r1', 'op-screen');
     await on(page, 'A', 'r2', 'op-lockearth', 'op-open');
@@ -158,14 +168,24 @@ test.describe('RMU gallery and field', () => {
     expect(await frames(page) - b).toBe(0);
   });
 
-  test('360 px: no sideways scroll; axe serious/critical clean on both pages', async ({ page }) => {
-    for (const url of ['/#/gallery/rmu', '/#/field/isolate']) {
-      await open(page, url, { w: 360, h: 740 });
-      await idle(page);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, url).toBeLessThanOrEqual(0);
-      const r = await new AxeBuilder({ page } as never).include('.rmu-page').analyze();
-      expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'), url).toEqual([]);
+  test('360 px, both languages, three routes: state table open, no sideways scroll, axe serious/critical clean; both disclaimers', async ({ page }) => {
+    for (const lng of ['ar', 'en'] as const) {
+      for (const url of ['/#/gallery/rmu', '/#/field/isolate', '/#/field/restore']) {
+        const at = `${lng} ${url}`;
+        await page.goto('about:blank'); // a full load each time, so the language init script applies
+        await open(page, url, { w: 360, h: 740, lng });
+        await idle(page);
+        // the disclaimer and the generic-model line on every page (review RMU-I2)
+        await expect(page.locator('[data-test=rmu-disclaimer]'), at).toBeVisible();
+        await expect(page.locator('[data-test=rmu-generic]'), at).toBeVisible();
+        // open every <details>, the state table included (review RMU-I3)
+        await page.evaluate(() => document.querySelectorAll('.rmu-page details').forEach((d) => { (d as HTMLDetailsElement).open = true; }));
+        await expect(page.locator('.rmu-table-wrap table'), at).toBeVisible();
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(over, at).toBeLessThanOrEqual(0);
+        const r = await new AxeBuilder({ page } as never).include('.rmu-page').analyze();
+        expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`), at).toEqual([]);
+      }
     }
   });
 

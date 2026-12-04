@@ -124,9 +124,13 @@ export function splitPort(p: Port): { rmu: string; fn: FnId } {
   const [r, f] = p.split('.');
   return { rmu: r ?? '', fn: (f ?? '') as FnId };
 }
+const isFnId = (f: string): f is FnId => (FN_IDS as readonly string[]).includes(f);
+/** The unit of a port; undefined unless the port is exactly `${rmu}.${fn}` with a known fn (own keys only, review m-10). */
 export function getFn(net: Net, p: Port): FnState | undefined {
-  const { rmu: r, fn } = splitPort(p);
-  return net.rmus.find((x) => x.id === r)?.fns[fn];
+  const parts = String(p).split('.');
+  if (parts.length !== 2 || !isFnId(parts[1]!)) return undefined;
+  const r = net.rmus.find((x) => x.id === parts[0]);
+  return r && Object.prototype.hasOwnProperty.call(r.fns, parts[1]!) ? r.fns[parts[1]!] : undefined;
 }
 export function getRmu(net: Net, id: string): RmuState | undefined { return net.rmus.find((x) => x.id === id); }
 
@@ -255,6 +259,7 @@ export function apply(net: Net, o: Op): Result {
       return done([`${o.port}:${o.on ? 'lock' : 'unlock'}-${o.shaft}`]);
     }
     case 'fault': {
+      if (o.phase !== undefined && o.phase !== 0 && o.phase !== 1 && o.phase !== 2) return refuse('unknown', o.port);
       if (f.kind === 'ring') return refuse('not-fuse', o.port);
       if (!energy(net).live.has(o.port)) return refuse('no-current', o.port);
       if (f.kind === 'fuse') {

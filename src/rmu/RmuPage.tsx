@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { lang, store } from '../i18n/i18n';
-import { bidi } from '../lab/kit/teach';
+import { bidi, SourceChip } from '../lab/kit/teach';
 import { recordEvidence } from '../lab/kit/evidence';
 import { Icon } from '../ui/icons';
 import {
@@ -54,7 +54,12 @@ function useScene(host: { current: HTMLDivElement | null }, make: () => SceneOpt
       (window as unknown as { __rmu?: RmuScene }).__rmu = s;
       setScene(s); setState('ok');
     });
-    return () => { alive = false; s?.dispose(); setScene(null); };
+    return () => {
+      alive = false; s?.dispose(); setScene(null);
+      // never leave a disposed scene as the test handle (review RMU-I4)
+      const w = window as unknown as { __rmu?: RmuScene };
+      if (s && w.__rmu === s) delete w.__rmu;
+    };
   }, [key]);
   return { scene, state };
 }
@@ -84,6 +89,7 @@ function FeedbackBox({ fb }: { fb: Feedback }) {
   );
 }
 
+/** Shown on both pages (review RMU-I2): generic training, never live work, not the employer's rules; generic model. */
 function Disclaimer() {
   return (
     <aside class="rmu-disclaimer" data-test="rmu-disclaimer">
@@ -91,6 +97,7 @@ function Disclaimer() {
       <div>
         <p lang="ar" dir="rtl">{bidi(UI.disclaimerAr)}</p>
         <p lang="en" dir="ltr">{UI.disclaimerEn}</p>
+        <p class="small" data-test="rmu-generic">{B(UI.generic)}</p>
       </div>
     </aside>
   );
@@ -115,7 +122,8 @@ function StateTable({ net, two }: { net: Net; two: boolean }) {
   return (
     <details class="rmu-table">
       <summary>{tx(UI.stateTable)}</summary>
-      <div class="rmu-table-wrap">
+      {/* a focusable, labelled region: keyboard users can scroll it if it ever overflows (review RMU-I3) */}
+      <div class="rmu-table-wrap" tabIndex={0} role="region" aria-label={tx(UI.stateTable)}>
         <table>
           <thead><tr>{UI.head.map((h) => <th scope="col">{B(h)}</th>)}</tr></thead>
           <tbody>{rows.map((r) => <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{bidi(c)}</th> : <td>{bidi(c)}</td>))}</tr>)}</tbody>
@@ -180,6 +188,7 @@ function Gallery({ go }: { go: (h: string) => void }) {
     spots: plist.map((p, i) => ({ id: p.id, at: GALLERY_SPOTS[p.id]!, label: `${i + 1}. ${tx(p.title)}`, text: String(i + 1), inside: p.inside, kind: 'part' }) satisfies SpotDef),
     onSpot: (id) => { setPart(id); setTimeout(() => cardRef.current?.focus(), 0); },
     onPick: (p) => setFn(p.split('.')[1] as FnId),
+    onView: setView,
   }), `${tee}|${lang.value}`);
 
   useEffect(() => { if (!scene) return; scene.apply(viewOf(net)); scene.setCut(cut); scene.table(UI.head.map(tx), stateRows(net, false)); }, [scene, net]);
@@ -190,6 +199,12 @@ function Gallery({ go }: { go: (h: string) => void }) {
   const say = (msg: string) => { if (scene) scene.announce(msg); else if (liveRef.current) liveRef.current.textContent = msg; };
   const liveRef = useRef<HTMLParagraphElement>(null);
   const operate = (o: Op) => {
+    if (o.op === 'cb' && o.to === 'closed' && f.tripped) {
+      // a relay trip is not reset by reclosing (review m-3): find the cause first, on control's instruction
+      const t: Feedback = { kind: 'safety', text: tx(UI.reclose) };
+      setFb(t); say(`${tx(UI.refusedSafety)}: ${t.text}`); scene?.refuse(o.port, 'main');
+      return;
+    }
     const r = apply(net, o);
     if (!r.ok) {
       const t = refusalText(r.refusal)!;
@@ -200,7 +215,7 @@ function Gallery({ go }: { go: (h: string) => void }) {
     setNet(r.net);
     const fv = viewOf(r.net).rmus[0]!.fns[fn];
     const pos = `${tx(FN_NAME[fn]!)}: ${tx(POS[fv.sw]!)}${fv.cb ? ` · ${tx(fv.cb === 'closed' ? POS.cbClosed! : POS.cbOpen!)}` : ''} · VPIS ${tx(fv.vpis[0] ? POS.lampsOn! : POS.lampsOff!)}`;
-    const extra = r.events.some((e) => e.endsWith('fuse-blown')) ? ` · ${tx(POS.fuseBlown!)}` : '';
+    const extra = (r.events.some((e) => e.endsWith('fuse-blown')) ? ` · ${tx(POS.fuseBlown!)}` : '') + (r.events.some((e) => e.endsWith('cb-trip')) ? `. ${tx(UI.tripNote)}` : '');
     setFb({ kind: 'ok', text: pos + extra }); say(pos + extra);
   };
   const reset = (k: 'fuse' | 'cb') => { setTee(k); setNet(singleNet(k)); setFb(null); setPart(null); };
@@ -212,8 +227,9 @@ function Gallery({ go }: { go: (h: string) => void }) {
     <section class="rmu-page" data-test="rmu-gallery">
       <header class="rmu-head">
         <button class="ghost" onClick={() => go('#/lab')} aria-label={lang.value === 'ar' ? 'رجوع' : 'Back'}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
-        <div><h1>{B(UI.galleryTitle)}</h1><p class="muted">{B(UI.galleryIntro)}</p><p class="small muted">{B(UI.generic)}</p></div>
+        <div><h1>{B(UI.galleryTitle)}</h1><p class="muted">{B(UI.galleryIntro)}</p></div>
       </header>
+      <Disclaimer />
       <div class="rmu-grid">
         <div class="rmu-main">
           <Stage3D host={host} state={state} label={tx(UI.caption)} />
@@ -267,7 +283,7 @@ function Gallery({ go }: { go: (h: string) => void }) {
             {sel && (
               <div class="rmu-card" data-test="part-card">
                 <h3 tabIndex={-1} ref={cardRef}>{B(sel.title)}</h3>
-                <p>{B(sel.body)}</p>
+                <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
                 {sel.labs && <p class="rmu-labs"><span class="muted">{B(UI.labs)}:</span> {sel.labs.map((l) => <a href={l.href}>{B(l.label)}</a>)}</p>}
               </div>
             )}
@@ -301,6 +317,7 @@ function Field({ proc, go }: { proc: ProcId; go: (h: string) => void }) {
   const [hinted, setHinted] = useState<Record<string, boolean>>({});
   const [judged, setJudged] = useState<Record<string, boolean>>({});
   const [showHint, setShowHint] = useState(false);
+  const [view, setView] = useState<ViewId>('both');
   const host = useRef<HTMLDivElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
   const goalRef = useRef<HTMLHeadingElement>(null);
@@ -310,6 +327,7 @@ function Field({ proc, go }: { proc: ProcId; go: (h: string) => void }) {
     layout: 'two', tees: ['fuse', 'cb'], ids: ['A', 'B'], spots: FIELD_SPOTS(),
     onSpot: (id) => { const [r, f] = id.split('.'); if (r && f) { setRmuSel(r as 'A' | 'B'); setFn(f as FnId); } },
     onPick: (p) => { const [r, f] = p.split('.'); setRmuSel(r as 'A' | 'B'); setFn(f as FnId); },
+    onView: setView,
   }), `${proc}|${lang.value}`);
 
   const sv: SceneView = useMemo(() => viewOf(fs.net, fs.screens, ['A.r2', 'B.r1']), [fs]);
@@ -349,14 +367,15 @@ function Field({ proc, go }: { proc: ProcId; go: (h: string) => void }) {
   };
   const reset = () => { setFs(P.start()); setLog([]); setFb(null); setJudged({}); setHinted({}); setShowHint(false); };
   const done = rulesDone(P, fs);
-  const pickRmu = (r: 'A' | 'B') => { setRmuSel(r); scene?.focusRmu(r); };
+  const pickRmu = (r: 'A' | 'B') => { setRmuSel(r); setView(r); scene?.focusRmu(r); };
+  const pickView = (v: ViewId) => { setView(v); scene?.view(v); };
   const okCount = Object.values(judged).filter(Boolean).length;
 
   return (
     <section class="rmu-page" data-test="rmu-field">
       <header class="rmu-head">
         <button class="ghost" onClick={() => go('#/lab')} aria-label={lang.value === 'ar' ? 'رجوع' : 'Back'}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
-        <div><h1>{B(UI.fieldTitle)}</h1><p class="muted">{B(UI.fieldIntro)}</p></div>
+        <div><h1>{B(UI.fieldTitle)}</h1><p class="muted">{B(UI.fieldIntro)}</p><p data-test="rmu-role">{B(UI.role)}</p></div>
       </header>
       <Disclaimer />
       <nav class="rmu-procs" aria-label={tx(UI.fieldTitle)}>
@@ -384,7 +403,7 @@ function Field({ proc, go }: { proc: ProcId; go: (h: string) => void }) {
           </section>
           <Stage3D host={host} state={state} label={tx(UI.caption)} />
           <div class="rmu-tools">
-            <Seg label={tx(UI.views)} value={'both' as ViewId} test="view" items={(['both', 'A', 'B'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'both']) }))} onPick={(v) => scene?.view(v)} />
+            <Seg label={tx(UI.views)} value={view} test="view" items={(['both', 'A', 'B'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'both']) }))} onPick={pickView} />
           </div>
           <p class="rmu-live" ref={liveRef} role="status" aria-live="polite" hidden={state === 'ok'} />
           <FeedbackBox fb={fb} />

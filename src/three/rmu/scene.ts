@@ -46,6 +46,8 @@ export interface RmuSceneOpts {
   onSpot: (id: string) => void;
   /** a click on a unit's front (panel or cover): `${rmu}.${fn}` */
   onPick?: (port: string) => void;
+  /** a preset view chosen from the canvas keyboard (number keys), so the page's view buttons stay in step */
+  onView?: (v: ViewId) => void;
 }
 
 const BG = '#0d131c';
@@ -74,6 +76,7 @@ export class RmuScene {
   private key: THREE.DirectionalLight;
   private alerts: { obj: THREE.Object3D; until: number }[] = [];
   private spots: { def: SpotDef; el: HTMLElement; world: THREE.Vector3 }[] = [];
+  private ndc = new THREE.Vector3();
   private pickables: THREE.Object3D[] = [];
   private down: { x: number; y: number } | null = null;
   private viewNow: ViewId;
@@ -96,6 +99,9 @@ export class RmuScene {
     const { w, h } = this.stage.size();
     this.overlay = new Overlay(host, w, h);
     this.alt = new TextAlt(host, opts.caption);
+    // the RMU pages show the same state table visibly next to the stage: hide this copy from screen readers so
+    // they meet one table, not two (review m-9); the live region stays
+    this.alt.table.setAttribute('aria-hidden', 'true'); this.alt.table.dir = 'auto';
     this.scene.background = new THREE.Color(BG);
 
     this.camera = new THREE.PerspectiveCamera(32, w / h, 0.05, 40);
@@ -288,7 +294,7 @@ export class RmuScene {
   private onKey = (e: KeyboardEvent) => {
     const map: Record<string, ViewId> = this.opts.layout === 'two' ? { '1': 'both', '2': 'A', '3': 'B' } : { '1': 'front', '2': 'cut', '3': 'panel', '4': 'cable' };
     const v = map[e.key];
-    if (v) { e.preventDefault(); this.view(v); }
+    if (v) { e.preventDefault(); this.view(v); this.opts.onView?.(v); }
   };
   private onDown = (e: PointerEvent) => { this.down = { x: e.clientX, y: e.clientY }; };
   private onUp = (e: PointerEvent) => {
@@ -317,6 +323,9 @@ export class RmuScene {
     const cam = this.camera.position;
     for (const s of this.spots) {
       let show = true;
+      // off-stage (clipped by the stage box): hidden so Tab never lands on an invisible hotspot (review m-7)
+      const p = this.ndc.copy(s.world).project(this.camera);
+      if (p.x < -0.98 || p.x > 0.98 || p.y < -0.98 || p.y > 0.98 || p.z > 1) show = false;
       if (s.def.inside && this.cutK < 0.3) show = false;
       if (!s.def.inside && s.world.z > cutZ(this.cutK) + 0.005) show = false; // the part is cut away
       if (s.def.front !== false && cam.z < s.world.z - 0.2) show = false; // behind the unit

@@ -13,6 +13,12 @@ import { apply, energy, getFn, opKey, pairNet, splitPort, type Net, type Op, typ
  * The scenario: a cable section joins RMU A (ring 2) to RMU B (ring 1). Control has closed the normally-open point,
  * so the section is fed from both ends. Work: replace the cable termination at RMU A, ring 2.
  *
+ * Roles (review RMU-I5, D-060): the learner plays the authorised person who carries out the approved switching
+ * schedule under the operator's rules. In the practice followed (research/07 §3.1–3.2) the same senior authorised
+ * person issues the permit to the person in charge of the work once isolation and earths are confirmed. Opening the
+ * cable compartment is the first act of the work UNDER the permit, so `access` comes after `permit`; on restoration
+ * the cover is refitted as the last act of the work, before the permit is cleared.
+ *
  * Every learner action goes through `act()`: the switchgear engine first (an interlock or safety refusal names the
  * physical reason), then the procedure (an action that is legal for the switchgear but wrong now is refused with the
  * danger it would create). A refused action never changes anything. Pure and deterministic.
@@ -32,9 +38,9 @@ export type FieldOp =
   | { op: 'phase'; port: Port }
   /** caution notices / barriers on the live functional units next to the work (rule 5) */
   | { op: 'screen'; rmu: string; on: boolean }
-  /** the authorised person issues the permit-to-work (isolation and earths confirmed) */
+  /** issue the permit-to-work to the person in charge of the work (isolation, earths and screens confirmed) */
   | { op: 'permit' }
-  /** work done: party withdrawn, tools and extra earths removed, permit cancelled */
+  /** work done: the person in charge clears the permit (party withdrawn, tools and extra earths removed); it is cancelled */
   | { op: 'clear' };
 
 export function fieldKey(o: FieldOp): string {
@@ -93,12 +99,12 @@ export const ISOLATE: Proc = {
     S('prove2', 3, 'prove'),
     S('earth', 4, 'A.r2:set:earthed', 'B.r1:set:earthed', 'A.r2:lock:earth', 'B.r1:lock:earth'),
     S('screen', 5, 'A:screen', 'B:screen'),
-    S('access', null, 'A.r2:cover:open'),
     S('permit', null, 'permit'),
+    S('access', null, 'A.r2:cover:open'), // the working party's first act under the permit
   ],
 };
 
-/** The state at the end of the isolation: both ends open, locked, earthed and locked earthed, screens on, cover off. */
+/** The state at the end of the isolation: both ends open, locked, earthed and locked earthed, screens on, permit issued, cover off. */
 export function isolatedState(): FieldState {
   let s = ISOLATE.start();
   for (const st of ISOLATE.steps) for (const { key } of st.ops) { const r = act(ISOLATE, s, parseKey(key)); if (!r.ok) throw new Error(`isolate step ${key}: ${r.refusal.code}`); s = r.state; }
@@ -109,8 +115,8 @@ export const RESTORE: Proc = {
   id: 'restore',
   start: () => ({ ...isolatedState(), step: 0, done: [], proved: 0, tested: [], phased: [], reading: null }),
   steps: [
+    S('cover', null, 'A.r2:cover:closed'), // the working party's last act under the permit
     S('clear', null, 'clear'),
-    S('cover', null, 'A.r2:cover:closed'),
     S('unscreen', 5, 'A:unscreen', 'B:unscreen'),
     S('unearth', 4, 'A.r2:unlock:earth', 'B.r1:unlock:earth', 'A.r2:set:open', 'B.r1:set:open'),
     S('unlock', 2, 'A.r2:unlock:main', 'B.r1:unlock:main'),
@@ -146,8 +152,9 @@ export type ProcCode =
   | 'prove-after'       // the detector must be proved again after the tests, before earthing
   | 'not-earthed'       // screens, access or permit before both earths are on and locked
   | 'no-screen'         // access or permit before the adjacent live parts are screened (rule 5)
+  | 'permit-first'      // the cable compartment is opened only under the permit, as part of the work
   | 'permit-open'       // removing earths, locks or screens while the permit is still open (people may be working)
-  | 'cover-first'       // the cable cover goes back on before any earth comes off
+  | 'cover-first'       // the cable cover goes back on (end of the work) before the permit is cleared and any earth comes off
   | 'undo'              // reverses a safety measure in the middle of the isolation
   | 'phase-first'       // closing the ring before the phasing check
   | 'close-order'       // energise the section from A first, check phasing at B, then close B
@@ -192,12 +199,13 @@ function danger(p: Proc, s: FieldState, o: FieldOp): ProcCode {
       if (!isolated) return 'not-isolated';
       if (s.step <= at('earth')) return 'not-earthed';
       if (s.step <= at('screen')) return 'no-screen';
+      if (o.op === 'cover' && s.step <= at('permit')) return 'permit-first';
     }
     return 'order';
   }
   // restore
+  if (o.op === 'clear' && s.step <= at('cover')) return 'cover-first';
   if (s.permit !== 'cleared' && (switching || o.op === 'screen')) return 'permit-open';
-  if ((o.op === 'set' && o.to === 'open') || (o.op === 'lock' && !o.on && o.shaft === 'earth') || (o.op === 'screen' && !o.on)) return s.step <= at('cover') ? 'cover-first' : 'order';
   if (o.op === 'set' && o.to === 'closed') return o.port === 'B.r1' && s.step > at('closeA') ? 'phase-first' : 'close-order';
   if (o.op === 'phase') return 'close-order';
   return 'order';

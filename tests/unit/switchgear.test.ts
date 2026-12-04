@@ -177,6 +177,18 @@ function steps(p: Proc, s: FieldState, keys: string[]): FieldState {
 }
 const code = (p: Proc, s: FieldState, o: FieldOp | string) => { const r = act(p, s, typeof o === 'string' ? parseKey(o) : o); return r.ok ? null : r.refusal.code; };
 
+describe('switchgear engine: malformed operations (review m-10)', () => {
+  it('prototype keys, extra port segments and bad phases are refused as unknown, never thrown', () => {
+    const n = singleNet('fuse');
+    for (const port of ['A.constructor', 'A.toString', 'A.__proto__', 'A.r1.x', 'A', 'Z.r1']) {
+      expect(() => apply(n, { op: 'set', port, to: 'open' })).not.toThrow();
+      expect(refusal(n, { op: 'set', port, to: 'open' })).toBe('unknown');
+    }
+    expect(refusal(n, { op: 'fault', port: 'A.t', phase: 5 as never })).toBe('unknown');
+    expect(getFn(n, 'A.t')!.fuses).toHaveLength(3);
+  });
+});
+
 describe('field procedures: isolate and restore a ring section', () => {
   it('the correct isolation completes and ticks all five rules', () => {
     let s = ISOLATE.start();
@@ -217,6 +229,22 @@ describe('field procedures: isolate and restore a ring section', () => {
     s = steps(ISOLATE, s, ['A.r2:lock:earth', 'B.r1:set:earthed', 'B.r1:lock:earth']);
     expect(code(ISOLATE, s, 'permit')).toBe('no-screen');
     expect(code(ISOLATE, s, 'A.r2:unlock:earth')).toBe('undo');
+    // the cable compartment is opened only under the permit, as the first act of the work (review RMU-I5)
+    s = steps(ISOLATE, s, ['A:screen', 'B:screen']);
+    expect(code(ISOLATE, s, 'A.r2:cover:open')).toBe('permit-first');
+    s = steps(ISOLATE, s, ['permit']);
+    expect(s.permit).toBe('issued');
+    expect(getFn(s.net, 'A.r2')!.cover).toBe('closed');
+    s = steps(ISOLATE, s, ['A.r2:cover:open']);
+    expect(s.step).toBe(ISOLATE.steps.length);
+  });
+
+  it('permit comes before access, and access is the last step of the isolation', () => {
+    const ids = ISOLATE.steps.map((x) => x.id);
+    expect(ids.indexOf('permit')).toBeLessThan(ids.indexOf('access'));
+    expect(ids.at(-1)).toBe('access');
+    const rids = RESTORE.steps.map((x) => x.id);
+    expect(rids.slice(0, 2)).toEqual(['cover', 'clear']);
   });
 
   it('a refused action leaves the procedure state unchanged', () => {
@@ -228,13 +256,14 @@ describe('field procedures: isolate and restore a ring section', () => {
     expect(pending(ISOLATE, s)).toEqual(['A.r2:set:open', 'B.r1:set:open', 'A.r2:lock:main', 'B.r1:lock:main']);
   });
 
-  it('restore: permit first, cover on before earths off, earths off before closing, phasing before the ring closes', () => {
+  it('restore: cover on under the permit, then the permit cleared, earths off before closing, phasing before the ring closes', () => {
     let s = RESTORE.start();
     expect(code(RESTORE, s, 'A.r2:unlock:earth')).toBe('permit-open');
     expect(code(RESTORE, s, { op: 'screen', rmu: 'A', on: false })).toBe('permit-open');
-    s = steps(RESTORE, s, ['clear']);
-    expect(code(RESTORE, s, 'A.r2:unlock:earth')).toBe('cover-first');
-    s = steps(RESTORE, s, ['A.r2:cover:closed', 'A:unscreen', 'B:unscreen', 'A.r2:unlock:earth']);
+    expect(code(RESTORE, s, 'clear')).toBe('cover-first');
+    s = steps(RESTORE, s, ['A.r2:cover:closed']);
+    expect(code(RESTORE, s, 'A.r2:unlock:earth')).toBe('permit-open');
+    s = steps(RESTORE, s, ['clear', 'A:unscreen', 'B:unscreen', 'A.r2:unlock:earth']);
     expect(code(RESTORE, s, 'B.r1:set:open')).toBe('locked'); // the padlock is still on B's earthing shaft
     s = steps(RESTORE, s, ['A.r2:set:open']);
     expect(code(RESTORE, s, 'A.r2:set:closed')).toBe('locked'); // the main-shaft padlock is still on
@@ -250,7 +279,7 @@ describe('field procedures: isolate and restore a ring section', () => {
   });
 
   it('restore: closing with an earth still on at the far end is refused by the switchgear', () => {
-    let s = steps(RESTORE, RESTORE.start(), ['clear', 'A.r2:cover:closed', 'A:unscreen', 'B:unscreen', 'A.r2:unlock:earth', 'A.r2:set:open']);
+    let s = steps(RESTORE, RESTORE.start(), ['A.r2:cover:closed', 'clear', 'A:unscreen', 'B:unscreen', 'A.r2:unlock:earth', 'A.r2:set:open']);
     // A is open and unearthed; B is still earthed and locked: the section is earthed
     s = { ...s, net: (() => { const r = apply(s.net, { op: 'lock', port: 'A.r2', shaft: 'main', on: false }); return r.ok ? r.net : s.net; })() };
     expect(code(RESTORE, s, 'A.r2:set:closed')).toBe('close-on-earth');

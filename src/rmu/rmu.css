@@ -90,6 +90,8 @@
 
 .rmu-table summary, .rmu-src summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font-weight: 600; }
 .rmu-table-wrap { overflow-x: auto; }
+.rmu-table-wrap:focus-visible { outline-offset: -2px; }
+@media (max-width: 420px) { .rmu-table th, .rmu-table td { padding: 5px 4px; overflow-wrap: anywhere; } .rmu-table table { font-size: .8rem; } }
 .rmu-table table { border-collapse: collapse; width: 100%; font-size: .85rem; }
 .rmu-table th, .rmu-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
 .rmu-src ul { font-size: .85rem; color: var(--muted); padding-inline-start: 1.2em; }
