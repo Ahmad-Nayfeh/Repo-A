@@ -1,4 +1,4 @@
-import { ampacity, voltageDrop, kAdiabatic, withstandKA, minSection, ratingAt, clearingTime, lineCurrent, sizeFeeder, factorAt, type Laying, type Design } from '../../engine/cable';
+import { ampacity, voltageDrop, kAdiabatic, withstandKA, minSection, ratingAt, clearingTime, screenCheck, lineCurrent, sizeFeeder, factorAt, type Laying, type Design } from '../../engine/cable';
 import { SCC, DPS, ADIABATIC, SECTIONS, type Section } from '../../data/cables';
 import { CABLE_3x300AL, PROTECTION } from '../../data/params';
 
@@ -65,11 +65,19 @@ export const SC_2KM = 11369; // A: sc lab screen 1, three-phase fault 2 km from 
 export const T_2KM = tClear(SC_2KM); // 0.2867 s (docs/labs/idmt.md: 0.287 s)
 export const C8 = minSection(SC_2KM / 1000, T_2KM, K_AL); // 64.43 mm²
 export const C8W = { t: (SC_2KM * T_2KM) / K_AL, t1: minSection(SC_2KM / 1000, 1, K_AL), cu: minSection(SC_2KM / 1000, T_2KM, K_CU) };
+/**
+ * The game's screen check (sim.ts doTrip): the earth-fault current against the screen's 7.0 kA (1 s) scaled to the
+ * relay's time at that current, which is the earth element's (SI, Is 150 A, TMS 0.1, params.ts PROTECTION) plus the
+ * breaker: 0.422 s at 1 kA (review CABLE-I3; not the phase-fault clearing time).
+ */
+export const screen = (ieKA: number) => screenCheck(ieKA * 1000, GAME.screen1s,
+  { pickupA: PROTECTION.phasePickupA.value, tms: PROTECTION.phaseTms.value }, { pickupA: PROTECTION.earthPickupA.value, tms: PROTECTION.earthTms.value }, PROTECTION.breakerOpenS.value);
 export function s3(s: Section | 300, iKA: number, t: number, ieKA: number) {
   const ts = Array.from({ length: 41 }, (_, i) => 0.05 * Math.pow(10, i / 20)); // 0.05 … 5 s
+  const e = screen(ieKA);
   return {
     withstand: withstandKA(K_AL, s, t), minS: minSection(iKA, t, K_AL), relayT: tClear(iKA * 1000),
-    screenAt: ratingAt(GAME.screen1s, t), screenOk: ieKA <= ratingAt(GAME.screen1s, t),
+    screenT: e.t, screenAt: e.allowedKA, screenOk: e.ok,
     curve: ts.map((x) => [x, withstandKA(K_AL, s, x)] as [number, number]),
     screenCurve: ts.map((x) => [x, ratingAt(GAME.screen1s, x)] as [number, number]),
   };

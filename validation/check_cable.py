@@ -126,6 +126,20 @@ def main(path):
         elif c["kind"] == "screen":
             for t, got in zip(i["ts"], o):
                 row(n, f"at {t} s (kA)", "np", i["i1s"] / math.sqrt(t), got, T_NP)
+        elif c["kind"] == "screenE":
+            # the game's doTrip: the earth-fault current (in kA) against the 1-s screen rating scaled to the trip time,
+            # the faster of the two SI elements seeing that current, plus the breaker
+            for ie, got in zip(i["ies"], o):
+                ia = ie * 1000
+                ts = [t_ref(ia, e["pickupA"], e["tms"], i["brk"]) for e in (i["phase"], i["earth"]) if ia > e["pickupA"]]
+                t = min(ts)
+                allowed = i["i1s"] / math.sqrt(t)
+                row(n, f"{ie} kA: trip time (s)", "np", t, got["t"], 1e-12)
+                row(n, f"{ie} kA: screen withstand (kA)", "np", allowed, got["allowedKA"], T_NP)
+                row(n, f"{ie} kA: verdict", "np", int(ie <= allowed), int(got["ok"]), 0)
+                if ie == 1:
+                    row(n, "1 kA: 0.422 s (earth element SI 150 A, TMS 0.1, + 0.06 s)", "print", 0.422, got["t"], 2e-3)
+                    row(n, "1 kA: screen 10.8 kA at that time", "print", 10.8, got["allowedKA"], 5e-3)
         elif c["kind"] == "size":
             d = i["d"]
             ia = d["sKVA"] / (SQ3 * d["uKV"])

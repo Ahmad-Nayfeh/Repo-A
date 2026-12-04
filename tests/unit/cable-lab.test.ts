@@ -1,6 +1,6 @@
 /** Cable lab numbers equal docs/labs/cable.md (engine-computed); the tables equal the re-read sources. */
 import { describe, it, expect } from 'vitest';
-import { K_AL, K_CU, GAME, GAME40, C2, C2W, C3X, C5, C5W, C5_EXACT, C6L, SC_2KM, T_2KM, C8, C8W, DESIGN, C10, s1, s3, size, lay, tClear } from '../../src/lab/cable/model';
+import { K_AL, K_CU, GAME, GAME40, C2, C2W, C3X, C5, C5W, C5_EXACT, C6L, SC_2KM, T_2KM, C8, C8W, DESIGN, C10, s1, s3, screen, size, lay, tClear } from '../../src/lab/cable/model';
 import { q1, q2, q3 } from '../../src/lab/cable/CableLab';
 import { C1, C3, C4, C6, C7, C9, Q4, Q5, S } from '../../src/lab/cable/strings';
 import { ampacity, voltageDrop, minSection, factorAt, withstandKA, ratingAt } from '../../src/engine/cable';
@@ -41,7 +41,11 @@ describe('cable lab (docs/labs/cable.md)', () => {
     expect(T_2KM).toBeCloseTo(0.2867, 4); expect(SC_2KM).toBe(11369);
     expect(C8).toBeCloseTo(64.43, 2); expect(C8W.t).toBeCloseTo(34.50, 2); expect(C8W.t1).toBeCloseTo(120.33, 2); expect(C8W.cu).toBeCloseTo(42.55, 2);
     expect(withstandKA(K_AL, 70, T_2KM)).toBeCloseTo(12.35, 2); expect(ratingAt(7, 0.25)).toBe(14);
-    const a = s3(300, 1, 1, 7.0); expect(a.screenOk).toBe(true); expect(s3(300, 1, 1, 7.5).screenOk).toBe(false);
+    // the screen: earth-fault current at the earth element's time (sim.ts doTrip), not the phase-fault time (review CABLE-I3)
+    expect(screen(1).t).toBeCloseTo(0.42202, 5); expect(screen(1).allowedKA).toBeCloseTo(10.775, 3); expect(screen(1).ok).toBe(true);
+    expect(s3(300, 18, 0.05, 1).screenT).toBe(s3(300, 1, 3, 1).screenT); // the phase-fault current and time do not enter
+    expect(s3(300, 1, 1, 13).screenOk).toBe(true); expect(s3(300, 1, 1, 13.5).screenOk).toBe(false); // 7.0/√0.2867 = 13.07 kA
+    expect(s3(300, 1, 1, 0.5).screenT).toBeCloseTo(0.63444, 5);
     expect(minSection(15, 0.5, K_AL)).toBeCloseTo(112.26, 2); // E3
   });
   it('screen 4: 188.3 A; 70–185 fail at least one check, 240 mm² is the smallest that passes all three', () => {

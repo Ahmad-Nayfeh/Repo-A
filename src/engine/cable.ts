@@ -79,6 +79,19 @@ export function clearingTime(iA: number, pickupA: number, tms: number, breakerS:
   return operateTime('IEC_SI', iA, pickupA, tms) + breakerS;
 }
 
+/**
+ * The screen check as the game makes it (sim.ts doTrip, review CABLE-I3): only the earth-fault current flows in the
+ * metallic screens, and it lasts until the relay trips. On an earth fault both relay elements see about the same
+ * current; the earth element (lower setting) is the faster one, so the time is the smaller of the two element times
+ * plus the breaker. The screen's 1-s rating is scaled to that time by I²t (ratingAt).
+ */
+export interface Element { pickupA: number; tms: number }
+export function screenCheck(ieA: number, i1sKA: number, phase: Element, earth: Element, breakerS: number) {
+  const t = Math.min(clearingTime(ieA, phase.pickupA, phase.tms, breakerS), clearingTime(ieA, earth.pickupA, earth.tms, breakerS));
+  const allowedKA = ratingAt(i1sKA, t);
+  return { t, allowedKA, ok: ieA / 1000 <= allowedKA };
+}
+
 /** The three checks for each offered section, and the smallest section that passes all three. */
 export interface Design { sKVA: number; uKV: number; pf: number; lenKm: number; laying: Laying; vdLimitPct: number; faultKA: number; tS: number; k: number }
 export interface SizeRow { s: Section; iz: number; vdPct: number; minS: number; amp: boolean; vd: boolean; sc: boolean; ok: boolean }

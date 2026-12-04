@@ -24,7 +24,7 @@ export const S = {
   w02: T('قسمت جهد الخط على الممانعة؛ استعمل جهد الطور U/√3.', 'You divided line voltage by the impedance; use the phase voltage U/√3.'),
   w03: T('جمعت مقادير الممانعات كأرقام عادية؛ اجمعها كأعداد مركّبة لأن R/X تختلف.', 'You added impedance magnitudes as plain numbers; add them as complex numbers because R/X differ.'),
   w04: T('هذه قيمة قضيب التوزيع في المحطة؛ التيار يقل بعيدًا عنها.', 'That is the station busbar value; the current is lower further out.'),
-  c3: T('حرّك المسافة إلى النقطة التي ينخفض فيها I″k3 إلى 8 kA (= 20 × Is لمرحّل المغذّي)، ثم تحقّق.', 'Move the distance to where I″k3 falls to 8 kA (= 20 × Is of the feeder relay), then check.'),
+  c3: T('حرّك المسافة إلى النقطة التي ينخفض فيها I″k3 إلى 8 kA، أي 20 × Is لمرحّل المغذّي، ثم تحقّق.', 'Move the distance to where I″k3 falls to 8 kA (= 20 × Is of the feeder relay), then check.'),
   c3ok: T('بعد 3.88 km يخرج المرحّل من سقفه ويبطؤ (انظر مختبر IDMT). في الحالة القصوى النقطة 4.71 km.', 'Beyond 3.88 km the relay leaves its cap and slows (see the IDMT lab). In the max case the point is 4.71 km.'),
   c3no: T('ليست قريبة بما يكفي من 8 kA.', 'Not close enough to 8 kA.'),
   check: T('تحقّق', 'Check'),
@@ -114,7 +114,7 @@ export const C10 = mcq('c10', T('عطل طور–أرض نفسه عند أطرا
 export const Q2 = mcq('q2', T('على شبكة 13.8 kV مؤرّضة عبر NER مقنّنة 1000 A، وقع عطل طور–أرض على بعد 5 km من المحطة. أي قيمة أقرب لتيار العطل؟', '13.8 kV network earthed through a 1000 A NER. Phase-to-earth fault 5 km from the station. Closest fault current?'), '13.8 kV network earthed through a 1000 A NER. SLG fault 5 km from the station. Closest fault current?',
   [['a', T('6.8 kA (مثل الثلاثي)', '6.8 kA (as 3PH)')], ['b', T('0.70 kA', '0.70 kA')], ['c', T('1.00 kA بالضبط', 'Exactly 1.00 kA')], ['d', T('0.23 kA', '0.23 kA')]], 'b',
   { a: T('الـ NER تحدّ تيار طور–أرض بشدة.', 'The NER strongly limits the phase-to-earth current.'), c: T('1000 A عند ممانعة صفرية فقط؛ مقاومة الكابل الصفرية تضاف مع المسافة.', '1000 A only at zero impedance; the cable\'s zero-sequence resistance adds with distance.'), d: T('هذا I₀ (ثلث تيار العطل).', 'That is I₀ (a third of the fault current).') },
-  T('المحرك: 696 A عند 5 km. Z0 = المصدر + الكابل (1.9 Ω/km × 5) + 3Rn (23.9 Ω).', 'Engine: 696 A at 5 km. Z0 = source + cable (1.9 Ω/km × 5) + 3Rn (23.9 Ω).'));
+  T('المحرك: 696 A عند 5 km. Z0 = المصدر + الكابل (1.9 Ω/km × 5) + مقاومة التعادل 3Rn (23.9 Ω).', 'Engine: 696 A at 5 km. Z0 = source + cable (1.9 Ω/km × 5) + 3Rn (23.9 Ω).'));
 
 export const S2 = {
   maxLv: T('الحالة القصوى IEC 60909 (cQ 1.1، c 1.05، R عند 20 °C)', 'IEC 60909 max case (cQ 1.1, c 1.05, R at 20 °C)'),

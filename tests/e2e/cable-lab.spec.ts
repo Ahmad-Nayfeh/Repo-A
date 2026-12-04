@@ -60,6 +60,22 @@ for (const lng of ['ar', 'en'] as const) {
     await answerAll(page);
     await expect(page.locator('[data-test=sc]')).toBeVisible();
     await axeClean(page);
+    // screen 3's plot: the earth fault has its own dot at the earth element's time (0.422 s at 1 kA), against the screen
+    // curve; a large phase fault does not change the screen verdict (review CABLE-I3)
+    await expect(page.locator('[data-test=dot-e]')).toBeVisible();
+    await expect(page.locator('[data-test=scr-note]')).toBeVisible();
+    await expect(body(page)).toContainText('0.422 s');
+    await page.locator('[data-test=ik3]').fill('18');
+    await expect(page.locator('[data-test=screen]')).toContainText(lng === 'ar' ? 'الشاشة تتحمّل' : 'withstands this earth fault');
+    await expect(body(page)).toContainText('0.422 s');
+    await page.locator('[data-test=ie3]').fill('13.5');
+    await expect(page.locator('[data-test=screen]')).toContainText(lng === 'ar' ? 'لا تتحمّل' : 'does not withstand');
+    // screen 4 waits for screens 1–3 (review CABLE-I1): screen 2 is still to answer
+    await screen(page, 3);
+    await expect(page.locator('[data-test=locked4]')).toBeVisible();
+    await expect(page.locator('[data-test=c10]')).toHaveCount(0);
+    await screen(page, 1);
+    await answerAll(page);
     // screen 4: 185 fails the rating → W-12; then the table, smallest passing 240 mm²
     await screen(page, 3);
     const c10 = page.locator('[data-test=c10]');
@@ -139,6 +155,36 @@ test('cable lab: no answer visible before its attempt (every step and sheet)', a
   await step(page, 0);
   await screen(page, 0); await screen(page, 1);
   await expect(page.locator('[data-test=locked]')).toHaveCount(0);
+});
+
+test('cable lab: screen 4 is no calculator for screens 1–3 (review CABLE-I1)', async ({ page }) => {
+  await init(page, 'en');
+  await page.goto('./#/lab/cable');
+  const keys = ['293.2', '234.5', '293', '234'];
+  const none = async () => { const t = await page.locator('.lab').innerText(); for (const k of keys) expect(t).not.toContain(k); };
+  // the review's steps: screen 4 first, C10 attempted, then 35 °C / 2.0 / one cable and two touching. Nothing to set:
+  // the whole screen waits, with a note saying why
+  await screen(page, 3);
+  await expect(page.locator('[data-test=locked4]')).toBeVisible();
+  await expect(page.locator('[data-test=c10]')).toHaveCount(0);
+  await expect(page.locator('[data-test=size]')).toHaveCount(0);
+  await expect(page.locator('[data-test=g4]')).toHaveCount(0);
+  await none();
+  await axeClean(page);
+  // after screens 1 and 2 (still before screen 3) it still waits; screen 1's own controls are open by then
+  for (const scr of [0, 1]) { await screen(page, scr); await answerAll(page); }
+  await screen(page, 3);
+  await expect(page.locator('[data-test=locked4]')).toBeVisible();
+  await expect(page.locator('[data-test=c10]')).toHaveCount(0);
+  await screen(page, 2); await answerAll(page);
+  await screen(page, 3);
+  await expect(page.locator('[data-test=locked4]')).toHaveCount(0);
+  const c10 = page.locator('[data-test=c10]');
+  await c10.fill('1'); await c10.press('Enter');
+  await page.locator('[data-test=g4]').fill('35');
+  await page.locator('input[name=soil4][value="2"]').check({ force: true });
+  await page.locator('[data-test=n4]').fill('1');
+  await expect(page.locator('[data-test=size] tbody tr').last()).toContainText('293.2'); // allowed now: C2 was attempted
 });
 
 test('cable lab at 360 px: no sideways scroll after answering (Arabic)', async ({ page }) => {

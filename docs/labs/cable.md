@@ -22,6 +22,7 @@ Both documents were **re-read from their public PDFs on 2026-12-04** (pdftotext)
 | ±5 % supply band at every point (the binding rule) | Distribution Code June 2026 PC.5.1.3.3 [STD-17] | **V** | «كود التوزيع السعودي PC.5.1.3.3» |
 | Adiabatic k: K 148, β 228 (Al), K 226, β 234.5 (Cu), XLPE 90 → 250 °C → k Al 94.48, Cu 143.1 A·√s/mm² | IEC 60949 constants via TH-11 | **D** (0.8 % above the catalogue's 0.0937) | «مشتق من ثوابت IEC 60949» |
 | Screen 7.0 kA for 1 s | D3-19, borrowed datasheet value for 3×240/50 | **A** | «قيمة مستعارة من كتالوج (افتراض اللعبة)» |
+| Catalogue screen 3.7 kA for 1 s = 0.148 × 25 mm² (the catalogue lists 3×300 Al as 300/25, p. 155); about half the game's 7.0 kA, said in «للمتقدمين» (review m-3) | SCC pp. 82, 155 | **D** | «مشتق من كتالوج الكابلات السعودية ص 82 و 155» |
 | Relay: IEC SI, Is 400 A, TMS 0.1, breaker 0.06 s (params.ts `PROTECTION`) | game relay | **A** | «إعداد مرحّل اللعبة (افتراض)» |
 | Design fault 20 kA at 13.8 kV | Distribution Code Table 12 [STD-17] | **V** | «كود التوزيع السعودي 2026» |
 
@@ -67,8 +68,8 @@ Predict first, as `tx` (D-050/D-055): each screen's items appear **one after ano
 
 1. **Rating × factors (opening screen).** «شبكتك»: the game's 3×300 Al in Riyadh soil; the cross-section drawing. Controls: section 70…300 mm²; ground 20–50 °C (5 °C steps); soil 0.8–2.5 K·m/W and depth 0.8–3.0 m (tabulated points); cables 1–6 and spacing (touching … 0.60 m). Plot: Iz against ground temperature. Readouts: I0, each factor, product, Iz. Card «كابل اللعبة»: DPS 300 A at 35 °C; at 40 °C **278 A marked «قيمة اللعبة الحالية»** with the D chip, beside 285 A by DPS Table 1.8 (PLAN §11, owner pick pending).
 2. **Voltage drop.** Cable: the game's 3×300 Al (DPS R/X) or an SCC section; I 0–400 A; L 0.5–8 km; PF 0.70–1.00 lagging. Plot: Δu against length with the 1.5 % line. Readouts: R, X, ΔU (V), Δu approximate and full phasor. Reference line: receiving end at 13.8 kV; ±5 % (Distribution Code) is the binding band, 1.5 % a 2004 planning allocation.
-3. **Fault withstand.** Section; fault current 1–25 kA (opening value 11.37 kA, sc lab screen 1, 2 km); clearing time 0.05–3 s (opening 0.287 s, idmt lab). Log-log plot: k·S/√t against time, the fault as a dot; for 300 mm² also the screen curve 7.0/√t (assumption). Readouts: k, withstand, minimum section, the game relay's time at this current. Earth-fault current in the screens (300 mm² only) against the scaled screen rating. Links `#/lab/sc` and `#/lab/idmt` (in the C8 stem and under the readouts).
-4. **Design task.** Load 0.5–8 MVA at PF 0.85; length 0.5–6 km; ground; soil; cables and spacing; design fault 5–25 kA (time from the game relay). Table: each section with Iz (✓/✗), Δu (✓/✗), fault (passes/fails) and verdict; the smallest passing section.
+3. **Fault withstand.** Section; fault current 1–25 kA (opening value 11.37 kA, sc lab screen 1, 2 km); clearing time 0.05–3 s (opening 0.287 s, idmt lab). Log-log plot: k·S/√t against time, the phase fault as a dot read against the conductor curve only; for 300 mm² also the screen curve 7.0/√t (assumption) with its **own dot: the earth-fault current in the screens (0.5–15 kA, opening 1 kA) at the game relay's time for that current**, which is the earth element (SI, Is 150 A, TMS 0.1) plus the breaker: **0.422 s at 1 kA** (the game's `doTrip` uses the actual trip time; review CABLE-I3). A note says that only the earth-fault current flows in the screens and the phase-fault current is not compared with the screen curve. Readouts: k, withstand, minimum section, the game relay's time for a phase fault at this current; earth element's time and the screen withstand at that time. Links `#/lab/sc` and `#/lab/idmt` (in the C8 stem and under the readouts).
+4. **Design task.** The whole screen (C10 included) waits until screens 1–3 are open, with a note saying why: its table computes Iz and Δu for any laying, so it would print C2's 293.2 A and C3's 234.5 A, and C10's solution names derating factors (review CABLE-I1). Load 0.5–8 MVA at PF 0.85; length 0.5–6 km; ground; soil; cables and spacing; design fault 5–25 kA (time from the game relay). Table: each section with Iz (✓/✗), Δu (✓/✗), fault (passes/fails) and verdict; the smallest passing section.
 
 | id | Screen | Type | Objective | Item | Key | Wrong map |
 |---|---|---|---|---|---|---|
@@ -83,9 +84,9 @@ Predict first, as `tx` (D-050/D-055): each screen's items appear **one after ano
 | C9 | 3 | (i) predict | `cable.sc` | Why the game checks the screen on earth faults only | earth-fault current returns through the screens | phase faults clear faster; other |
 | C10 | 4 | (ii) numeric | `cable.size` | 4.5 MVA, 2.5 km, two circuits 0.60 m, 40 °C, 2.5 K·m/W, 20 kA, 1.5 %: smallest section | **240 mm²** (Iz 204.2 A ≥ 188.3 A) | 185 (W-12), 150 (W-13), 120 / 113.3 (W-14), 300 (W-15) |
 
-Design case per section (Iz A / Δu % / withstand kA at 0.287 s): 70: 105.5/3.23/12.4; 95: 125.2/2.43/16.8; 120: 143.1/1.97/21.2; 150: 160.3/1.67/26.5; 185: 176.5/1.39/32.6; **240: 204.2/1.11/42.4**; 300: 230.6/0.94/52.9. Load 188.3 A; the fault needs 113.3 mm².
+Design case per section (Iz A / Δu % / withstand kA at 0.287 s): 70: 105.5/3.23/12.4; 95: 125.2/2.43/16.8; 120: 143.1/1.97/21.2; 150: 160.3/1.67/26.5; 185: 176.5/1.39/32.6; **240: 204.2/1.10/42.4**; 300: 230.6/0.94/52.9. Load 188.3 A; the fault needs 113.3 mm².
 
-Item order check: C1's stem gives the conditions, not the factors; C2 (shown after C1) gives the factors, which reveal "less"; C3's stem does not give the grouping factor; C5's stem does not say how the drop scales with length (C4); C6's stem (after C5) does not state C5's result; C8's stem does not state how withstand scales with time (C7's key appears only after C7, in C7's solution); C9 is independent; C10 is alone on its screen. The intro of screen 1 asks the question without hinting at the direction.
+Item order check: C1's stem gives the conditions, not the factors; C2 (shown after C1) gives the factors, which reveal "less"; C3's stem does not give the grouping factor; C5's stem does not say how the drop scales with length (C4); C6's stem (after C5) does not state C5's result; C8's stem does not state how withstand scales with time (C7's key appears only after C7, in C7's solution); C9 is independent; C10 is alone on its screen, and screen 4 opens only after screens 1–3. The intro of screen 1 asks the question without hinting at the direction.
 
 ## 4. «افهم»
 
@@ -110,7 +111,7 @@ Gated per screen (1: hot, two, cyc; 2: vd; 3: sc):
 2. Two documents, two numbers (293 A vs 300 A) and why the base and the factors must come from one document.
 3. **Cyclic rating** is mentioned only: DPS uses a daily loss-load factor 0.8, the catalogue is continuous; IEC 60853 and IEC 60287 are outside the lab.
 4. The DPS kVA form of the drop formula; approximate vs full phasor.
-5. Backup time or 1-s equipment rating in design; screen rating 0.148 × area (catalogue p. 82); IEC 60949 non-adiabatic factor not used.
+5. Backup time or 1-s equipment rating in design; screen rating 0.148 × area (catalogue p. 82): the catalogue's 300/25 cable gives 3.7 kA for 1 s, about half the game's borrowed 7.0 kA (still passes at the NER's ~1 kA); IEC 60949 non-adiabatic factor not used.
 
 ## 7. «في الشبكة»
 

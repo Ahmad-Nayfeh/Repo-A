@@ -41,6 +41,10 @@ describe('bidi runs cover every Arabic lab string', () => {
     ...arabic(LO), ...arabic(LO.S.q1(43.5, true)), ...arabic(LO.S.q1(30, false)), ...arabic(LO.S.q2(113)), ...arabic(LO.S.q3(3, 116, 86)), ...arabic(LO.S.q4(350, 12, 7.4)),
     ...arabic(CA), ...arabic(CB), ...arabic(CA.S.q1(240, 45, 1.5, 1.25)), ...arabic(CA.S.q2(185, 200, 2.5, 0.85)), ...arabic(CA.S.q3(12, 0.4)), CA.S.later.ar.replace('{n}', '3')];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
+  it('keeps ≈, ≤, ≥, ≠, ±, ×, · and ÷ inside a run', () => {
+    for (const e of ['ΔU ≈ √3·I·L·(R cosφ + X sinφ)', 'k ≈ 94.5', 'Iz ≥ 188.3 A', 'Δu ≤ 1.5 %', '±5 %', 'a ≠ b', '36 kA ÷ 34.5', '0.95 × 0.82'])
+      expect(`قبل ${e} بعد`.split(new RegExp(BIDI_RUN.source, 'g'))).toEqual(['قبل ', e, ' بعد']);
+  });
   it('no stray LTR characters', () => {
     const bad: string[] = [];
     for (const s of all) {
@@ -48,7 +52,11 @@ describe('bidi runs cover every Arabic lab string', () => {
       parts.forEach((p, i) => {
         if (i % 2 === 0 && /[A-Za-z0-9Ωφθω∠µ²]/.test(p)) bad.push(`${p} ⟵ ${s}`);
         // a sign left just before a run that starts with a digit is drawn on the wrong side in RTL (review N5-I1)
-        if (i % 2 === 0 && /[−+-]$/.test(p) && /^[0-9]/.test(parts[i + 1] ?? '')) bad.push(`sign: ${p}|${parts[i + 1]} ⟵ ${s}`);
+        if (i % 2 === 0 && /[−+±-]$/.test(p) && /^[0-9]/.test(parts[i + 1] ?? '')) bad.push(`sign: ${p}|${parts[i + 1]} ⟵ ${s}`);
+        // an operator left at paragraph level between two runs lays the two sides out right to left: «ΔU ≈ √3·…» drawn
+        // as «√3·… ≈ ΔU» (review CABLE-I2), and «(107 − 98)/6» as two pieces around «)/» (review LOAD-I2); an operator between
+        // two Latin runs belongs inside one run. A bracket alone in the gap is fine: it opens or closes Arabic-led content
+        if (i % 2 === 0 && i > 0 && i < parts.length - 1 && /^[\s≈≤≥=≠±×÷·/^<>()+\-−]+$/.test(p) && /[≈≤≥=≠±×÷·/^<>+\-−]/.test(p)) bad.push(`operator between runs: ${parts[i - 1]}|${p}|${parts[i + 1]} ⟵ ${s}`);
       });
     }
     expect(bad).toEqual([]);

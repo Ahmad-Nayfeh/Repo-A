@@ -84,6 +84,8 @@ export const CB = {
     'مشتق من ثوابت IEC 60949', 'derived from IEC 60949 constants'),
   screen: k('CAB.screen', 7.0, 'kA for 1 s', 'D3-19 (borrowed datasheet value for 3×240/50)', 'A',
     'قيمة مستعارة من كتالوج (افتراض اللعبة)', 'borrowed datasheet value (game assumption)'),
+  sccScreen: k('CAB.SCC_screen', 3.7, 'kA for 1 s: 0.148 × 25 mm² (the catalogue 300/25 cable, copper screen 80 → 250 °C)', 'AS2-13 pp. 82, 155 (re-read 2026-12-04); review CABLE m-3', 'D',
+    'مشتق من كتالوج الكابلات السعودية ص 82 و 155', 'derived from Saudi Cable MV catalogue pp. 82, 155'),
   relay: k('CAB.relay', 'IEC SI, Is 400 A, TMS 0.1, breaker 0.06 s', '', 'params.ts PROTECTION (game relay; curve PR-01, settings assumed)', 'A',
     'إعداد مرحّل اللعبة (افتراض)', 'the game relay setting (assumption)'),
   design: k('SC.design_13k8', 20, 'kA', 'STD-17 Table 12', 'V', 'كود التوزيع السعودي 2026', 'SEC Distribution Code 2026'),

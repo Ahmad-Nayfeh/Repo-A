@@ -7,7 +7,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ampacity, voltageDrop, kAdiabatic, withstandKA, minSection, ratingAt, clearingTime, sizeFeeder, lineCurrent, type Laying, type Design } from '../src/engine/cable';
+import { ampacity, voltageDrop, kAdiabatic, withstandKA, minSection, ratingAt, clearingTime, screenCheck, sizeFeeder, lineCurrent, type Laying, type Design } from '../src/engine/cable';
 import { SCC, DPS, ADIABATIC, SECTIONS, type Section } from '../src/data/cables';
 import { CABLE_3x300AL, PROTECTION } from '../src/data/params';
 
@@ -43,6 +43,11 @@ rec('design fault 20 kA (M capped at 20)', 'sc', { i: 20, pickup: PROTECTION.pha
   { t: t20, minS: minSection(20, t20, kAl), w70: withstandKA(kAl, 70, t20), w300: withstandKA(kAl, 300, t20) });
 rec('lab E3: 15 kA for 0.5 s', 'minS', { i: 15, t: 0.5, k: kAl }, { minS: minSection(15, 0.5, kAl) });
 rec('game screen 7.0 kA 1 s scaled', 'screen', { i1s: CABLE_3x300AL.screenIk1s_kA, ts: [0.25, 0.5, 2] }, [0.25, 0.5, 2].map((t) => ratingAt(CABLE_3x300AL.screenIk1s_kA, t)));
+const PH = { pickupA: PROTECTION.phasePickupA.value, tms: PROTECTION.phaseTms.value }, EA = { pickupA: PROTECTION.earthPickupA.value, tms: PROTECTION.earthTms.value };
+const IES = [0.5, 1, 5, 15];
+rec('lab screen 3: earth fault in the screens, earth element time (review CABLE-I3)', 'screenE',
+  { i1s: CABLE_3x300AL.screenIk1s_kA, phase: PH, earth: EA, brk: PROTECTION.breakerOpenS.value, ies: IES },
+  IES.map((ie) => screenCheck(ie * 1000, CABLE_3x300AL.screenIk1s_kA, PH, EA, PROTECTION.breakerOpenS.value)));
 
 const design: Design = { sKVA: 4500, uKV: 13.8, pf: 0.85, lenKm: 2.5, laying: lay(40, 2.5, 1.0, 2, 0.6), vdLimitPct: DPS.vdPrimaryPct, faultKA: 20, tS: t20, k: kAl };
 rec('lab C10: sizing 4.5 MVA, 2.5 km, 20 kA', 'size', { d: design, r: SCC.rAc90, x: SCC.x60 }, sizeFeeder(design, SCC.rAc90, SCC.x60));

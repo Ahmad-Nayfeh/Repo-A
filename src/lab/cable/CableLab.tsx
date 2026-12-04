@@ -189,16 +189,22 @@ function Screen3() {
         <SecPick name="sec3" value={sec} set={setSec} />
         <Slider label={tx(S.ikL)} value={ik} min={1} max={25} step={0.01} unit="kA" frac={2} onChange={setIk} test="ik3" />
         <Slider label={tx(S.tL)} value={t} min={0.05} max={3} step={0.01} unit="s" frac={2} onChange={setT} test="t3" />
-        <LogLog x={[0.05, 5]} y={[1, 200]} xLabel={tx(S.x3)} yLabel={tx(S.y3)} title={tx(S.plot3)}
-          desc={`${s} mm²: ${num(a.withstand, 2)} kA for ${num(t, 2)} s; fault ${num(ik, 2)} kA`}
+        {s === 300 && <Slider label={tx(S.ieL)} value={ie} min={0.5} max={15} step={0.5} unit="kA" frac={1} onChange={setIe} test="ie3" />}
+        {/* the phase-fault dot is read against the conductor curve only; the screen curve comes with its own dot, the
+            earth-fault current at the earth element's time (sim.ts doTrip; review CABLE-I3) */}
+        <LogLog x={[0.05, 5]} y={[0.5, 200]} xLabel={tx(S.x3)} yLabel={tx(S.y3)} title={tx(S.plot3)}
+          desc={`${s} mm²: ${num(a.withstand, 2)} kA for ${num(t, 2)} s; phase fault ${num(ik, 2)} kA${s === 300 ? `; earth fault ${num(ie, 1)} kA for ${num(a.screenT, 3)} s, screen ${num(a.screenAt, 2)} kA` : ''}`}
           series={[{ id: 'cond', pts: a.curve, cls: 'c1', label: tx(S.condCurve) }, ...(s === 300 ? [{ id: 'scr', pts: a.screenCurve, cls: 'c3', label: tx(S.scrCurve), dash: true }] : [])]}
-          dots={[{ x: t, y: ik, cls: 'c2' }]} />
+          dots={[{ x: t, y: ik, cls: 'c2' }, ...(s === 300 ? [{ x: a.screenT, y: ie, cls: 'c3' }] : [])]}>
+          <span class="lg c2" data-test="dot-ph"><i aria-hidden="true" />{tx(S.dotPh)}</span>
+          {s === 300 && <span class="lg c3" data-test="dot-e"><i aria-hidden="true" />{tx(S.dotE)}</span>}
+        </LogLog>
         <Readout rows={[[S.kL, `${num(K_AL, 2)} A·√s/mm²`], [S.wL, `${num(a.withstand, 2)} kA`], [S.msL, `${num(a.minS, 1)} mm²`], [S.rtL, `${num(a.relayT, 3)} s`]]} />
         <p role="status" data-test="sc"><Rx t={ok ? S.scOk : S.scBad} /></p>
         <p class="k-note"><a href="#/lab/sc"><Rx t={S.toSc} /></a> · <a href="#/lab/idmt"><Rx t={S.toIdmt} /></a> <SourceChip c={CB.relay} /></p>
         {s === 300 && <>
-          <Slider label={tx(S.ieL)} value={ie} min={0.5} max={15} step={0.5} unit="kA" frac={1} onChange={setIe} test="ie3" />
-          <Readout rows={[[S.scrAtL, `${num(a.screenAt, 2)} kA`]]} />
+          <p class="k-note" data-test="scr-note"><Rx t={S.scrNote} /></p>
+          <Readout rows={[[S.etL, `${num(a.screenT, 3)} s`], [S.scrAtL, `${num(a.screenAt, 2)} kA`]]} />
           <p role="status" data-test="screen"><Rx t={a.screenOk ? S.scrOk : S.scrBad} /> <SourceChip c={CB.screen} /></p>
         </>}
       </>}
@@ -215,12 +221,16 @@ function Screen4() {
   const [sp, setSp] = useState(DESIGN.laying.spacingM);
   const [fk, setFk] = useState(DESIGN.faultKA);
   const g = useGate(4, ['c10']);
+  // the design table is a calculator for screens 1–3 (it prints 293.2 A and 234.5 A for their layings), and C10's
+  // solution names derating factors: the whole screen waits for screens 1–3 (review CABLE-I1)
+  const ready = [1, 2, 3].every(screenOpen);
   const d = { ...DESIGN, sKVA: mva * 1000, lenKm: len, laying: lay(g0, soil, 1.0, n, sp), faultKA: fk, tS: tClear(fk * 1000) };
   const r = size(d);
   const yes = (b: boolean) => <span class={`chip ${b ? 'good' : 'bad'}`}><Rx t={b ? S.pass : S.fail} /></span>;
   return (
     <>
       <p><Rx t={S.intro4} /></p>
+      {!ready ? <p class="k-note k-locked" data-test="locked4"><Rx t={S.locked4} /></p> : <>
       <Predict>
         <Challenge prompt={<p><Rx t={S.c10} /> <SourceChip c={CB.design} /> <SourceChip c={CB.vd} /></p>} enStem={S.c10.en} answer={C10.pick ?? 0} absTol={0.5} unit="mm²" skill="cable.size" item="cable.c10" test="c10" onTry={() => g.mark('c10')}
           wrongMap={[{ value: 185, why: S.w12, absTol: 0.5 }, { value: 150, why: S.w13, absTol: 0.5 }, { value: 120, why: S.w14, absTol: 0.5 }, { value: C10.rows[0]!.minS, why: S.w14, absTol: 1 }, { value: 300, why: S.w15, absTol: 0.5 }]}
@@ -246,6 +256,7 @@ function Screen4() {
         </div>
         <p role="status" data-test="pick"><b><Rx t={r.pick ? S.pickL : S.none} /></b>{r.pick && <> <bdi dir="ltr">{r.pick} mm²</bdi></>}</p>
         <p><SourceChip c={CB.scc} /> <SourceChip c={CB.sccF} /> <SourceChip c={CB.sccZ} /> <SourceChip c={CB.k949} /> <SourceChip c={CB.relay} /></p>
+      </>}
       </>}
     </>
   );
@@ -367,7 +378,7 @@ export default function CableLab({ go, screen }: LabProps) {
     <>
       {o(1) && <><p><Rx t={S.adv.hot} /> <SourceChip c={CB.sccF} /> <SourceChip c={CB.dpsF} /></p><p><Rx t={S.adv.two} /> <SourceChip c={CB.dps} /></p><p><Rx t={S.adv.cyc} /></p></>}
       {o(2) && <p><Rx t={S.adv.vd} /></p>}
-      {o(3) && <p><Rx t={S.adv.sc} /> <SourceChip c={CB.screen} /></p>}
+      {o(3) && <p data-test="adv-sc"><Rx t={S.adv.sc} /> <SourceChip c={CB.sccScreen} /> <SourceChip c={CB.screen} /></p>}
       {!(o(1) && o(2) && o(3)) && <p class="k-note" data-test="adv-later"><Rx t={S.adv.later} /></p>}
     </>
   );
