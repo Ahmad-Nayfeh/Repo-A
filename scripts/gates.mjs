@@ -40,6 +40,46 @@ try {
   results.push(['bundle budgets', bad.length === 0, bad.join('\n')]);
 } catch (e) { results.push(['bundle budgets', false, String(e)]); }
 
+// 3D budgets (D-052, research/EXPANSION §3): one shared three.js chunk ≤ 160 KB gzip (measured 141 KB at r180),
+// post-processing ≤ 20 KB (measured 12 KB: composer, bloom, GTAO, output), each scene's own code ≤ 40 KB (city: 25 KB),
+// public/assets3d ≤ 2 MB. The entry chunk must never import three, statically or through a static chunk import.
+const BUDGET3D = { three: 160 * 1024, post: 20 * 1024, scene: 40 * 1024, assets: 2 * 1024 * 1024 };
+try {
+  const dir = 'dist/assets';
+  const html = readFileSync('dist/index.html', 'utf8');
+  const entry = (html.match(/assets\/(index-[\w-]+\.js)/) || [])[1];
+  const js = readdirSync(dir).filter((f) => f.endsWith('.js'));
+  const src = (f) => readFileSync(join(dir, f), 'utf8');
+  const gz = (f) => gzipSync(readFileSync(join(dir, f))).length;
+  const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
+  const isThree = (f) => /^three-/.test(f);
+  const MARK = 'THREE.WebGLRenderer'; // in three's own warning strings: present wherever the core is bundled
+  const staticDeps = (f) => [...src(f).matchAll(/(?:^|[;}\s])import\s*(?:[\w${},\s*]+from\s*)?["']\.\/([\w.-]+\.js)["']/g)].map((m) => m[1]);
+  const bad = [];
+  const core = js.filter((f) => /^three-(?!post-)[\w-]+\.js$/.test(f));
+  if (core.length !== 1) bad.push(`expected one shared three chunk, found ${core.length}: ${core.join(', ')}`);
+  for (const f of js) {
+    if (/^three-post-/.test(f)) { if (gz(f) > BUDGET3D.post) bad.push(`${f} ${kb(gz(f))} > 20 KB`); }
+    else if (isThree(f)) { if (gz(f) > BUDGET3D.three) bad.push(`${f} ${kb(gz(f))} > 160 KB`); }
+    else if (f !== entry && staticDeps(f).some(isThree)) { if (gz(f) > BUDGET3D.scene) bad.push(`3D scene ${f} ${kb(gz(f))} > 40 KB`); }
+    else if (f !== entry && src(f).includes(MARK)) bad.push(`${f} bundles three.js outside the shared chunk`);
+  }
+  if (entry) {
+    const seen = new Set(), stack = [entry];
+    while (stack.length) {
+      const f = stack.pop(); if (seen.has(f)) continue; seen.add(f);
+      if (isThree(f) || src(f).includes(MARK)) bad.push(`entry ${entry} reaches three.js statically (via ${f})`);
+      for (const d of staticDeps(f)) if (js.includes(d)) stack.push(d);
+    }
+    for (const m of html.matchAll(/<link[^>]+modulepreload[^>]+href="[^"]*?([\w.-]+\.js)"/g)) if (isThree(m[1])) bad.push(`index.html preloads ${m[1]}`);
+  }
+  const size = (d) => readdirSync(d).reduce((n, f) => { const p = join(d, f), st = statSync(p); return n + (st.isDirectory() ? size(p) : st.size); }, 0);
+  const a3 = size('public/assets3d');
+  if (a3 > BUDGET3D.assets) bad.push(`public/assets3d ${(a3 / 1048576).toFixed(2)} MB > 2 MB`);
+  const report = js.filter((f) => isThree(f) || staticDeps(f).some(isThree)).map((f) => `${f} ${kb(gz(f))}`).join(', ');
+  results.push([`3D budgets and entry free of three (${report}; assets3d ${(a3 / 1048576).toFixed(2)} MB)`, bad.length === 0, bad.join('\n')]);
+} catch (e) { results.push(['3D budgets and entry free of three', false, String(e)]); }
+
 let fail = 0;
 for (const [name, ok, detail] of results) {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
