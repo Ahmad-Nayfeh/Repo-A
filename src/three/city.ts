@@ -1,22 +1,25 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
-import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import type { Scenario } from '../engine/scenario/district';
 import type { Simulation } from '../engine/sim';
 import { Rng } from '../engine/rng';
+import { t as tr_ } from '../i18n/i18n';
 import { Batch, M4, U, lit } from './kit';
 import { windowAtlas, flowTex } from './textures';
 import { nightSky } from './sky';
 import { buildWorld, carsMesh, GRID, LightMap, ROAD, type LightSrc } from './world';
 import { equipMats, gridStation, rmuKiosk, utilityTruck } from './equipment';
-import { dprCap, gpuFacts, pickTier, probeVerdict, reducedMotionQuery, type Tier } from './tiers';
+import type { Tier } from './tiers';
 import { beacon, blackoutLevel, faultPulse } from './anim';
+import { Stage, type Frame } from './stage';
+import { CameraRig } from './controls';
+import { Overlay, TextAlt } from './overlay';
+import { cityStr } from './strings';
 
 /**
  * Realistic night view of the district (D-023, research/14 and 17). Render layer only: it reads the simulation, never
@@ -25,52 +28,36 @@ import { beacon, blackoutLevel, faultPulse } from './anim';
  * Lighting model: moonlight + sky, and one CPU-drawn street-light map that every material samples (pools on roads,
  * pavements and facades; per-feeder levels for blackouts). Modules: kit (shared shader patches, batching), textures,
  * sky, world (streets, buildings, lamps), equipment (RMU, unit substation, grid station, vehicles).
- * Assets: CC0 textures and sky (public/assets3d/LICENSES.md); every model is built in code.
+ * Shell from the 3D kit (D-052): Stage (renderer, tier, on-demand loop, dispose), CameraRig (touch, mouse, keyboard,
+ * flights), Overlay (Arabic HTML labels as hotspots) and TextAlt (state table + live region).
+ * Assets: CC0 textures (public/assets3d/LICENSES.md); every model is built in code.
  */
 const S = 6;
 const ASSET = (p: string) => `./assets3d/${p}`;
-/** Strength of the reflections from the runtime environment (it replaced a 1.27 MB night HDR used at 0.1). */
+/** Strength of the reflections from the runtime environment (it replaced a 1.27 MB night HDR used at 0.1, D-051). */
 const ENV_INTENSITY = 0.1;
 const ENV_TINT = new THREE.Color(0.86, 0.92, 1);
 
 export interface Pick { kind: 'site'; id: string }
 /** `quality`: the player's override (`gs.q3d`: low | medium | high); empty = automatic by GPU (tiers.ts). */
 export interface CityOpts { onPick: (p: Pick) => void; quality?: string | null }
-/** Ambient motion (traffic, cable flow, beacons) settles this long after the last input or state change. */
-const AMBIENT_MS = 20_000;
 
 type V2 = { x: number; z: number };
 const snap = (v: number) => Math.round(v / GRID) * GRID;
 
 export class CityView {
+  readonly stage: Stage;
   readonly renderer: THREE.WebGLRenderer;
-  private labels: CSS2DRenderer;
+  private overlay: Overlay;
+  private alt: TextAlt;
   private scene = new THREE.Scene();
   private camera: THREE.PerspectiveCamera;
   private controls: MapControls;
+  private rig: CameraRig;
   private composer: EffectComposer;
-  private raf = 0;
-  /** on-demand loop (D-051): a frame is drawn only while something moves; then the loop stops until invalidate() */
-  private running = false;
-  private last = 0;
-  /** animation time (s), advanced only while frames are drawn; dt capped */
-  private t = 0;
-  private ambientUntil = 0;
-  private visible = true;
-  private onscreen = true;
   private shadowStale = false;
-  private io: IntersectionObserver | null = null;
-  private mq = reducedMotionQuery();
-  /** prefers-reduced-motion: no flicker, pulse, traffic or flow; camera flights and fades cut */
-  reduced = !!this.mq?.matches;
-  /** frames drawn since creation (tests: the loop goes idle) */
-  frames = 0;
-  readonly tier: Tier;
   /** test seam: when an array is set on window.__cityTrace, each frame pushes the animation time and feeder levels */
   private trace: { t: number; lv: number[] }[] | null = null;
-  private tween: { from: THREE.Vector3; to: THREE.Vector3; camFrom: THREE.Vector3; camTo: THREE.Vector3; t0: number } | null = null;
-  private envRT: THREE.WebGLRenderTarget | null = null;
-  private extraTex: THREE.Texture[] = [];
   /** feeder groups: index into the shared light-level uniform (0 = rest of the city, always supplied) */
   private groups = new Map<string, { idx: number; level: number; target: number }>();
   private cables = new Map<string, { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }>();
@@ -81,7 +68,6 @@ export class CityView {
   private traffic: { cars: { axis: 'x' | 'z'; line: number; pos: number; dir: number; v: number; suv: boolean; k: number }[]; bodies: THREE.InstancedMesh[]; heads: THREE.InstancedMesh; tails: THREE.InstancedMesh; lo: number[]; hi: number[] } | null = null;
   private flow: THREE.CanvasTexture;
   private pickables: THREE.Object3D[] = [];
-  private ro: ResizeObserver;
   private beacons: THREE.MeshStandardMaterial[] = [];
   private lightMap!: LightMap;
   private lmDirty = false;
@@ -90,29 +76,28 @@ export class CityView {
   private sky!: THREE.Mesh;
   private cones: THREE.InstancedMesh | null = null;
   private frame = 0;
-  disposed = false;
+  /** last announced supply state per site (text alternative) */
+  private supplied = new Map<string, boolean>();
+
+  get tier(): Tier { return this.stage.tier; }
+  get reduced() { return this.stage.reduced; }
+  get frames() { return this.stage.frames; }
+  get disposed() { return this.stage.disposed; }
+  get probeMs() { return this.stage.probeMs; }
 
   constructor(private host: HTMLElement, private sc: Scenario, private opts: CityOpts) {
-    const w = host.clientWidth || 800, h = host.clientHeight || 500;
-    // no preserveDrawingBuffer: nothing reads the canvas back (no screenshot/share feature), and it costs tiled mobile GPUs
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    const facts = gpuFacts(this.renderer.getContext());
-    this.tier = pickTier(opts.quality, facts);
-    this.mobile = facts.mobile;
+    // the city is the heaviest scene: high-performance GPU; ACES keeps the night mood (Neutral is for equipment)
+    this.stage = new Stage(host, { quality: opts.quality, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, exposure: 1.05 });
+    this.renderer = this.stage.renderer;
+    const { w, h } = this.stage.size();
     const low = this.tier === 'low';
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap(this.tier, facts.mobile)));
-    this.renderer.setSize(w, h);
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; // night mood: ACES (Neutral is for equipment close-ups)
-    this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = !low;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false; // static city: re-rendered about once a second (moving vehicles only)
-    host.appendChild(this.renderer.domElement);
-    this.labels = new CSS2DRenderer();
-    this.labels.setSize(w, h);
-    Object.assign(this.labels.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
-    this.labels.domElement.dir = 'ltr'; // CSS2D positions from the top-left corner; RTL pages would anchor labels to the right
-    host.appendChild(this.labels.domElement);
+    this.overlay = new Overlay(host, w, h);
+    this.scene.add(this.overlay.group);
+    const str = cityStr();
+    this.alt = new TextAlt(host, str.caption);
 
     this.camera = new THREE.PerspectiveCamera(34, w / h, 0.5, 9000);
     this.controls = new MapControls(this.camera, this.renderer.domElement);
@@ -121,6 +106,8 @@ export class CityView {
     this.controls.minDistance = 25;
     this.controls.maxDistance = 1400;
     this.controls.screenSpacePanning = false;
+    // keyboard, flights and damping (registered before the city's frame callback: the camera is final when it runs)
+    this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.frameAll(), label: str.keys });
 
     // dusty desert-city night air: warm grey haze, thicker near the ground (height fog in the patched materials)
     this.scene.fog = new THREE.FogExp2(0x1d1b20, 0.0007);
@@ -131,33 +118,31 @@ export class CityView {
     // the composer renders off-screen, so the canvas 'antialias' flag does not apply: MSAA on the target (R17-21).
     // Every tier uses MSAA ×4 (cheap on tiled mobile GPUs) instead of the former SMAA pass on the low tier.
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
-    this.composer = new EffectComposer(this.renderer, rt);
+    this.composer = this.stage.own(new EffectComposer(this.renderer, rt));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     if (this.tier === 'high') { const ao = new GTAOPass(this.scene, this.camera, w, h); ao.blendIntensity = 0.75; this.composer.addPass(ao); }
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.62, 0.42, 0.86));
     this.composer.addPass(new OutputPass());
+    for (const p of this.composer.passes) this.stage.own(p);
 
+    this.stage.draw = () => { this.composer.render(); this.overlay.render(this.scene, this.camera); };
+    this.stage.onResize = (w, h) => { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.composer.setSize(w, h); this.overlay.setSize(w, h); };
+    this.stage.onFrame(this.tick);
     const cv = this.renderer.domElement;
     cv.addEventListener('pointerup', this.onPointer);
     cv.addEventListener('pointerdown', this.onDown);
-    cv.addEventListener('wheel', this.wake, { passive: true });
-    cv.addEventListener('webglcontextlost', this.onLost);
-    cv.addEventListener('webglcontextrestored', this.wake);
-    this.controls.addEventListener('change', this.invalidate);
-    this.controls.addEventListener('start', this.wake);
-    this.ro = new ResizeObserver(() => { this.resize(); this.invalidate(); });
-    this.ro.observe(host);
-    document.addEventListener('visibilitychange', this.onVisibility);
-    if (typeof IntersectionObserver === 'function') {
-      this.io = new IntersectionObserver((es) => { this.onscreen = es.some((e) => e.isIntersecting); if (this.onscreen) this.invalidate(); });
-      this.io.observe(host);
-    }
-    this.mq?.addEventListener?.('change', this.onMotionPref);
     this.trace = (window as unknown as { __cityTrace?: CityView['trace'] }).__cityTrace ?? null;
-    this.probeTier();
-    this.wake();
+    // short probe at start: a slow GPU drops one tier (one-way)
+    const next = this.stage.probe();
+    if (next) {
+      if (next !== 'high') for (const p of this.composer.passes) if (p instanceof GTAOPass) p.enabled = false;
+      if (next === 'low') { this.renderer.shadowMap.enabled = false; if (this.cones) this.cones.visible = false; }
+    }
+    this.stage.wake();
   }
-  private mobile = false;
+
+  invalidate = () => this.stage.invalidate();
+  private wake = () => this.stage.wake();
 
   // ---------------- world building ----------------
   private world(p: { x: number; y: number }): V2 { return { x: p.x * S, z: p.y * S }; }
@@ -176,14 +161,7 @@ export class CityView {
     // sky dome (moon, stars, skyglow); faint reflections from a runtime RoomEnvironment through PMREM (no HDR file)
     const moonDir = new THREE.Vector3(-0.45, 0.42, 0.35).normalize();
     this.sky = nightSky(moonDir); scene.add(this.sky);
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const room = new RoomEnvironment();
-    // moonlit tint: the white studio room becomes a cool night sky (matches the former HDR's colour within a few levels)
-    room.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (m) { m.color?.multiply(ENV_TINT); m.emissive?.multiply(ENV_TINT); } });
-    this.envRT = pmrem.fromScene(room, 0.04);
-    room.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
-    pmrem.dispose();
-    scene.environment = this.envRT.texture; scene.environmentIntensity = ENV_INTENSITY;
+    this.stage.roomEnv(scene, ENV_INTENSITY, ENV_TINT); // moonlit tint: matches the former HDR within 2 levels
     scene.add(new THREE.HemisphereLight(0x3f5488, 0x2a2018, 0.2));
     const moon = new THREE.DirectionalLight(0x9fb4ff, 0.3);
     moon.position.copy(moonDir).multiplyScalar(900); moon.target.position.set(0, 0, 0);
@@ -282,11 +260,7 @@ export class CityView {
       const hit = new THREE.Mesh(new THREE.BoxGeometry(s.kind === 'gs' ? 70 : 22, 14, s.kind === 'gs' ? 50 : 22), new THREE.MeshBasicMaterial({ visible: false }));
       hit.position.copy(at).add(new THREE.Vector3(0, 7, 0)); hit.userData.pick = { kind: 'site', id: s.id };
       scene.add(hit); this.pickables.push(hit);
-      const el = document.createElement('div');
-      el.className = `c3-label ${s.kind}`; el.dataset.id = s.id; el.setAttribute('role', 'button'); el.tabIndex = 0;
-      el.addEventListener('click', (e) => { e.stopPropagation(); this.opts.onPick({ kind: 'site', id: s.id }); });
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.opts.onPick({ kind: 'site', id: s.id }); });
-      const lab = new CSS2DObject(el); lab.position.set(at.x, s.kind === 'gs' ? 26 : 12, at.z); scene.add(lab);
+      const el = this.overlay.hotspot({ id: s.id, className: `c3-label ${s.kind}`, at: new THREE.Vector3(at.x, s.kind === 'gs' ? 26 : 12, at.z), onActivate: (id) => this.opts.onPick({ kind: 'site', id }) });
       this.sites.set(s.id, { pos: at.clone().setY(s.kind === 'gs' ? 0 : 0.18), label: el, kerb: new THREE.Vector3(p.x + ROAD / 4, 0, p.z), flags, lamp });
     }
     EB.flush(scene);
@@ -363,31 +337,17 @@ export class CityView {
     const vf = THREE.MathUtils.degToRad(this.camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * this.camera.aspect);
     const dist = Math.max(W / (2 * Math.tan(hf / 2)), D * 1.6 / (2 * Math.tan(vf / 2))) * 1.05;
     const dir = new THREE.Vector3(-0.08, 0.7, 0.71).normalize();
-    this.tween = null;
-    this.controls.target.set(cx, 0, cz);
-    this.camera.position.set(cx, 0, cz).addScaledVector(dir, dist);
-    this.controls.update();
-    this.wake();
+    const target = new THREE.Vector3(cx, 0, cz);
+    this.rig.jump(target.clone().addScaledVector(dir, dist), target);
   }
 
   /** Fly to a site. `close` = inspection distance: the equipment fills the view (doors, flags, plates readable). */
   focus(id: string, close = false) {
     const s = this.sites.get(id); if (!s) return;
-    const from = this.controls.target.clone(), to = s.pos.clone().add(new THREE.Vector3(close ? 0.4 : 0, close ? 1.2 : 0, 0));
-    const camFrom = this.camera.position.clone();
+    const to = s.pos.clone().add(new THREE.Vector3(close ? 0.4 : 0, close ? 1.2 : 0, 0));
     const camTo = to.clone().add(close ? new THREE.Vector3(-2.8, 1.5, 6.6) : new THREE.Vector3(-35, 62, 88));
     if (close) this.controls.minDistance = 3;
-    if (this.reduced) { // reduced motion: cut, no flight
-      this.tween = null; this.controls.target.copy(to); this.camera.position.copy(camTo); this.controls.update();
-    } else this.tween = { from, to, camFrom, camTo, t0: performance.now() };
-    this.wake();
-  }
-  private stepTween(now: number): boolean {
-    const tw = this.tween; if (!tw) return false;
-    const k = Math.min(1, (now - tw.t0) / 900), e = k * k * (3 - 2 * k);
-    this.controls.target.lerpVectors(tw.from, tw.to, e); this.camera.position.lerpVectors(tw.camFrom, tw.camTo, e);
-    if (k >= 1) this.tween = null;
-    return k < 1;
+    this.rig.flyTo(camTo, to); // cuts under reduced motion
   }
 
   // ---------------- state sync ----------------
@@ -418,7 +378,8 @@ export class CityView {
       c.mat.color.set(live ? 0x0d2a3a : 0x3a3f47);
       c.mesh.userData.faulted = faulted;
     }
-    const col = new THREE.Color();
+    const col = new THREE.Color(), str = cityStr(), rows: string[][] = [], news: string[] = [];
+    const swText = (x: { id: string; closed: boolean; earthed?: boolean } | undefined, name: string) => x ? `${name} ${tr_(x.closed ? 'closed' : 'open')}${x.earthed ? ` · ${tr_('earthed')}` : ''}` : '';
     for (const [id, s] of this.sites) {
       const site = this.sc.sites.find((x) => x.id === id)!;
       const on = site.kind === 'gs' || sim.isEnergised(`${id}B`);
@@ -437,7 +398,17 @@ export class CityView {
       s.label.innerHTML = site.kind === 'gs'
         ? `<b>${site.label === 'A' ? 'A' : 'B'}</b>${this.sc.rings.map((r) => { const cb = sim.net.switches.find((x) => x.id === (id === 'GA' ? r.ringSwitches[0] : r.ringSwitches[r.ringSwitches.length - 1]))!; const tr = sim.relayRecords.some((q) => q.cb === cb.id) && !cb.closed; return `<i data-id="sw:${cb.id}" class="${cb.closed ? 'c' : 'o'}${tr ? ' t' : ''}"></i>`; }).join('')}`
         : `${glyph(sw('L'))}<b data-short="${id.split('-')[1]}">${id}</b>${glyph(sw('R'))}${opts.nop.has(id) ? '<em>NOP</em>' : ''}${opts.flags.has(id) ? '<span class="flag"></span>' : ''}<small>${cust}</small>${crews ? '<span class="crew"></span>' : ''}`;
+      // text alternative: one row per site; a change of supply is announced
+      const sws = site.kind === 'gs'
+        ? this.sc.rings.map((r) => swText(sim.net.switches.find((x) => x.id === (id === 'GA' ? r.ringSwitches[0] : r.ringSwitches[r.ringSwitches.length - 1])), str.cb)).join(' ; ')
+        : [swText(sw('L'), 'L'), swText(sw('R'), 'R')].filter(Boolean).join(' ; ');
+      rows.push([id, on ? str.on : str.off, sws, site.kind === 'gs' ? '—' : String(cust), crews ? String(crews) : '—']);
+      const was = this.supplied.get(id);
+      if (was !== undefined && was !== on) news.push(`${id}: ${on ? str.restored : str.lost}`);
+      this.supplied.set(id, on);
     }
+    this.alt.rows(str.head, rows);
+    if (news.length) this.alt.announce(news.join('. '));
     if (this.flagIM.instanceColor) this.flagIM.instanceColor.needsUpdate = true;
     if (this.lampIM.instanceColor) this.lampIM.instanceColor.needsUpdate = true;
     // draw only when the scene actually changed (the host re-renders for unrelated reasons too)
@@ -456,30 +427,12 @@ export class CityView {
     return k;
   }
 
-  // ---------------- loop & input ----------------
-  /** Request frames. Safe to call often: at most one loop runs, and only while visible and on screen. */
-  invalidate = () => {
-    if (this.running || this.disposed || !this.visible || !this.onscreen) return;
-    this.running = true; this.last = performance.now();
-    this.raf = requestAnimationFrame(this.loop);
-  };
-  /** Input or a state change: ambient motion resumes for AMBIENT_MS, and frames are drawn. */
-  private wake = () => { this.ambientUntil = performance.now() + AMBIENT_MS; this.invalidate(); };
-  private get ambient() { return !this.reduced && this.tier !== 'low' && performance.now() < this.ambientUntil; }
-  private onVisibility = () => {
-    this.visible = document.visibilityState !== 'hidden';
-    if (!this.visible) { cancelAnimationFrame(this.raf); this.running = false; } else this.wake();
-  };
-  private onMotionPref = () => { this.reduced = !!this.mq?.matches; this.wake(); };
-  private onLost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(this.raf); this.running = false; };
-
-  private loop = (now: number) => {
-    if (this.disposed) return;
-    const raw = Math.max(0, (now - this.last) / 1000); this.last = now;
-    const dt = Math.min(0.05, raw); this.t += dt;
-    const t = this.t, reduced = this.reduced, ambient = this.ambient;
+  // ---------------- per-frame animation (the stage's on-demand loop calls this) ----------------
+  /** Returns true while something still moves; the stage then stops drawing until the next change or input. */
+  private tick = (f: Frame): boolean => {
+    const { dt, raw, t, reduced, ambient } = f;
     let busy = false;
-    if (ambient) {
+    if (ambient) { // decorative motion: traffic and cable flow (off under reduced motion, on the low tier, and when settled)
       this.flow.offset.x -= dt * 0.9;
       this.moveTraffic(Math.min(0.1, raw));
       this.shadowStale = true; busy = true;
@@ -514,52 +467,24 @@ export class CityView {
       tr.obj.rotation.y = Math.atan2(d.x, d.z);
       this.shadowStale = true; busy = true;
     }
-    if (this.stepTween(now)) busy = true;
-    if (this.controls.update()) busy = true; // damping still moving
     const dist = this.camera.position.distanceTo(this.controls.target);
     // lamp haze only when the camera is close (from far away it reads as white rings)
     if (this.cones) (this.cones.material as THREE.MeshBasicMaterial).opacity = 0.05 * THREE.MathUtils.clamp((240 - dist) / 160, 0, 1);
     // label level of detail: far away only the RMU number shows, so labels never pile up (owner feedback)
-    this.labels.domElement.classList.toggle('far', dist > 330);
+    this.overlay.el.classList.toggle('far', dist > 330);
     // the moon shadow is redrawn about once a second while vehicles move, and once more when they stop
     if (this.shadowStale && (++this.frame % 60 === 0 || !busy)) { this.renderer.shadowMap.needsUpdate = true; this.shadowStale = false; }
     this.sky.position.copy(this.camera.position);
-    this.composer.render();
-    this.labels.render(this.scene, this.camera);
-    this.frames++;
     this.trace?.push({ t, lv: lv.slice(0, this.groups.size) });
-    // ambient frames keep the loop alive until AMBIENT_MS after the last input; the next frame then draws the steady state
-    if (busy) this.raf = requestAnimationFrame(this.loop); else this.running = false;
+    return busy;
   };
 
   /** Current feeder light levels (tests). */
   levels(): number[] { return U.uLv.value.slice(0, this.groups.size); }
 
-  /**
-   * Short frame-time probe at start (research/17 §6.10, X2 §3.2): a few synchronous frames, each closed by a 1-pixel
-   * read so the GPU work is counted. A slow median drops the tier one step (one-way; never oscillates). Skipped when
-   * the player chose a quality or the tier is already low.
-   */
-  private probeTier() {
-    if (this.opts.quality || this.tier === 'low') return;
-    const gl = this.renderer.getContext(), px = new Uint8Array(4), ms: number[] = [];
-    try {
-      this.composer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // warm-up: shader compile
-      for (let i = 0; i < 3; i++) { const t0 = performance.now(); this.composer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms.push(performance.now() - t0); }
-    } catch { return; }
-    this.probeMs = ms;
-    const next = probeVerdict(this.tier, ms);
-    if (next === this.tier) return;
-    (this as { tier: Tier }).tier = next;
-    if (next !== 'high') for (const p of this.composer.passes) if (p instanceof GTAOPass) p.enabled = false;
-    if (next === 'low') { this.renderer.shadowMap.enabled = false; if (this.cones) this.cones.visible = false; }
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap(next, this.mobile))); this.resize();
-  }
-  probeMs: number[] = [];
-
   private down = { x: 0, y: 0 };
   private ray = new THREE.Raycaster();
-  private onDown = (e: PointerEvent) => { this.down = { x: e.clientX, y: e.clientY }; this.wake(); };
+  private onDown = (e: PointerEvent) => { this.down = { x: e.clientX, y: e.clientY }; };
   private onPointer = (e: PointerEvent) => {
     if (Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 6) return; // a drag, not a tap
     const r = this.renderer.domElement.getBoundingClientRect();
@@ -569,50 +494,17 @@ export class CityView {
     if (hit?.object.userData.pick) this.opts.onPick(hit.object.userData.pick as Pick);
   };
 
-  private resize() {
-    const w = this.host.clientWidth, h = this.host.clientHeight;
-    if (!w || !h) return;
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h); this.composer.setSize(w, h); this.labels.setSize(w, h);
-  }
-
   /**
-   * Free every GPU resource (D-051): geometries, materials and every texture they hold (maps, uniforms), the shared
-   * light-map and window atlases, the PMREM environment, the composer's render targets and passes, then the context.
-   * renderer.info.memory reads zero afterwards (e2e test), so rebuilding the district does not grow GPU memory.
+   * Free every GPU resource (D-051): the stage disposes the scene (geometries, instance buffers, materials and all
+   * their textures), the shared light-map and window atlases, the environment, the composer and its passes, then
+   * releases the context. renderer.info.memory reads zero afterwards (e2e test).
    */
   dispose() {
     if (this.disposed) return;
-    this.disposed = true; cancelAnimationFrame(this.raf); this.running = false;
-    this.ro.disconnect(); this.io?.disconnect(); this.controls.dispose();
-    document.removeEventListener('visibilitychange', this.onVisibility);
-    this.mq?.removeEventListener?.('change', this.onMotionPref);
     const cv = this.renderer.domElement;
     cv.removeEventListener('pointerup', this.onPointer); cv.removeEventListener('pointerdown', this.onDown);
-    cv.removeEventListener('wheel', this.wake); cv.removeEventListener('webglcontextlost', this.onLost); cv.removeEventListener('webglcontextrestored', this.wake);
-    const tex = new Set<THREE.Texture>(this.extraTex);
-    const texOf = (v: unknown) => { if (v && (v as THREE.Texture).isTexture) tex.add(v as THREE.Texture); };
-    const mats = new Set<THREE.Material>();
-    this.scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      m.geometry?.dispose();
-      (m as unknown as THREE.InstancedMesh).dispose?.();
-      const mm = m.material; if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) mats.add(x);
-    });
-    for (const m of mats) {
-      for (const v of Object.values(m)) texOf(v);
-      const u = (m as THREE.ShaderMaterial).uniforms; if (u) for (const x of Object.values(u)) texOf(x?.value);
-      m.dispose();
-    }
-    for (const x of Object.values(U)) texOf(x.value);
-    texOf(this.flow); texOf(this.scene.environment); texOf(this.scene.background);
-    for (const x of tex) x.dispose();
+    this.rig.dispose(); this.overlay.dispose(); this.alt.dispose();
+    this.stage.dispose(this.scene, [this.flow, U.uLm.value, U.uWinA.value, U.uWinB.value]);
     U.uLm.value = U.uWinA.value = U.uWinB.value = null;
-    this.envRT?.dispose(); this.scene.environment = null;
-    for (const p of this.composer.passes) p.dispose();
-    this.composer.dispose();
-    this.renderer.renderLists.dispose();
-    this.renderer.dispose(); this.renderer.forceContextLoss();
-    cv.remove(); this.labels.domElement.remove();
   }
 }
