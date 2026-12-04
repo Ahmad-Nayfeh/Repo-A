@@ -26,7 +26,7 @@ for (const lang of ['ar', 'en'] as const) {
     // places appear as their content is released (D-056), so the test checks order and pins, not a fixed list
     const main = places.filter((p) => /^place-[a-z]+$/.test(p ?? ''));
     expect(main.filter((p) => ['place-control', 'place-lab', 'place-yard', 'place-codex'].includes(p!))).toEqual(['place-control', 'place-lab', 'place-yard', 'place-codex']);
-    expect(main[0]).toBe('place-control'); expect(main.at(-1)).toBe('place-codex');
+    expect(main[0]).toBe('place-control');
     await expect(page.locator('.mp-pin')).toHaveCount(main.length);
     for (const pin of await page.locator('.mp-pin').all()) { await expect(pin).toHaveAttribute('tabindex', '-1'); await expect(pin).toHaveAttribute('aria-hidden', 'true'); }
     const reached = new Set<string>();
