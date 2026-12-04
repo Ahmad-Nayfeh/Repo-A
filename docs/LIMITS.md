@@ -17,6 +17,9 @@ The rule behind this file: a learner or an engineer must be able to see where th
 | Tee-off relay T | Hypothetical (the game's tee-offs use switches and fuses) | IDMT «الفكرة» note | idmt.md §4B |
 | MV fuse curve | Illustrative, not a product curve; gG fuses as IEC 60269-1 gates only | IDMT «للمتقدمين» | idmt.md |
 | Three-phase lab | Ideal sources, linear loads; harmonics described, not computed | 3ph «للمتقدمين» | 3ph.md |
+| Power lab | One frequency (60 Hz), sinusoidal voltage, linear loads; P held constant while correcting; displacement PF only (true PF, resonance and detuning described, not computed); no switching transients | power «للمتقدمين»; C13 shows that a bank's Q scales with U² | power.md §9 |
+| Power lab cable case | 150 kW at 400 V on 0.2 km of 4×300 Al, R 0.130 Ω/km (SEC DPS 2004); reactance and voltage drop left out (losses only); no ampacity claim | power screen 3, source chip | power.md §3 |
+| Game load power factor | Fixed 0.85 at every substation (DPS 2004 planning basis), no capacitor banks | power «في الشبكة» honest note | power.md §7 |
 | Complex entry | Learners enter magnitudes; complex values are shown, not typed as R and X | sc E2/C2/C8 | D-043 (K-4a) |
 
 ## 2. Unverified or assumed (marked in the app with a source chip)
@@ -30,12 +33,13 @@ The rule behind this file: a learner or an engineer must be able to see where th
 | Cable ampacity 278 A vs 285 A | Owner pick pending (ENGINE_VERSION bump) | — | PLAN §11 |
 | SEC transformer data (uk, P0, Pk) | From the SEC spec text as read in research/12; PDFs to re-check (Wayback) | transformer values | REPORT §9 U1 |
 | Distribution Code 30 kA design level | Read at the customer connection point; no compliance claim made | sc «للمتقدمين» C-18 label | sc.md §10 item 6 |
+| Power factor rule 0.95 lagging | Verified (Distribution Code June 2026 PC.5.2.5, public PDF, re-read 2026-12-04). It applies to MV customers, and to LV customers only where the operator requires it; the lab uses it as an exercise target on the LV side, not as a compliance statement. The 2022 tariff threshold (0.90) is snippet-only and not shown | rule card with source chip | power.md §0 |
 | Arabic terms | Proposed table, owner sign-off pending | all labs | docs/terms.md, NEEDS-AHMAD §9 |
 | NCEES FE E&C specification (July 2020) | To re-check before calling any item "FE level" | no FE badge is shown | PLAN §11 |
 
 ## 3. Left out (not in this release)
 
-- Labs `power` (AC power and power factor) and `tx` (transformer): specified in PLAN §2 but not built in this round; the catalogue shows only built labs.
+- Lab `power` (AC power and power factor): built (docs/labs/power.md, D-050) but `ready: false` until its independent review rounds converge; it opens only with the developer flag. Lab `tx` (transformer): specified in PLAN §2, not built.
 - Teacher presets (`?preset=`), the exam badge slot in the lab frame, accessible data tables for plots, digit grouping rule (review Minor items).
 - «لماذا؟» links from the game into the sc and 3ph labs (only trips → IDMT exist).
 - The planned ENGINE_VERSION bump (rating check at the maximum case, grading via the transformer SC, ampacity pick, mid-current grading case).
@@ -56,5 +60,5 @@ The rule behind this file: a learner or an engineer must be able to see where th
 
 - **ما بُسّط:** اللعبة تحسب الشبكة متوازنة لكل طور إلا في الأعطال غير المتوازنة (طور–أرض، طوران–أرض، طور–طور)؛ حساب اللعبة للقصر بـ c = 1.0 دون KT، والمختبر يعرض بجانبه «الحالة القصوى IEC 60909» المبسّطة؛ منحنيات المرحّلات قياسية مع سقف 20·Is؛ مرحّل التفرّع في مختبر IDMT افتراضي؛ منحنى مصهر الجهد المتوسط توضيحي.
 - **ما لم يُتحقق منه بعد:** مستوى القصر 450 MVA، ومقاومة التأريض 1000 A، وعتبة مؤشرات العطل الأرضي، ونافذة 0.4 s، والاختيار بين 278 و 285 A، وجدول المصطلحات العربية — كلها معلّمة في التطبيق ومذكورة في NEEDS-AHMAD.
-- **ما تُرك لهذه النسخة:** مختبرا القدرة والمحوّل، وروابط «لماذا؟» إلى مختبري القصر والأطوار الثلاثة، وتحديث نسخة المحرك، ومستوى «متقن»، واختبار المختبرات مع متعلّمين حقيقيين.
+- **ما تُرك لهذه النسخة:** مختبر المحوّل، ومختبر القدرة إلى أن تكتمل مراجعته المستقلة، وروابط «لماذا؟» إلى مختبري القصر والأطوار الثلاثة، وتحديث نسخة المحرك، ومستوى «متقن»، واختبار المختبرات مع متعلّمين حقيقيين.
 - **ما لا ندّعيه أبدًا:** أنه إعداد رسمي لاختبار، أو صلة بأي جهة رسمية، أو مطابقة أي منشأة لأي كود.

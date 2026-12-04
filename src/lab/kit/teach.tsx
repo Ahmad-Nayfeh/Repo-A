@@ -13,7 +13,7 @@ export type Text = { ar: string; en: string };
 export const tx = (s: Text) => (lang.value === 'ar' ? s.ar : s.en);
 
 /** Latin/number runs inside Arabic prose, isolated LTR so "SI 400 A, TMS 0.1" keeps its order (D-034). */
-const RUN = /((?:[−-](?=[0-9]))?[A-Za-z0-9ΔαΣκ√|Ωφθ∠](?:(?:[A-Za-z0-9 .,·=≥≤<>+\-−–→\/′°%×_″₀ΔαΣκ:√|Ωφθ∠]|\([^()؀-ۿ]*\))*(?:[A-Za-z0-9°%″₀>′|Ωφθ]|\([^()؀-ۿ]*\)))?)/g; // brackets only as balanced Latin groups; a sign right before a digit belongs to the run (review N5-I1)
+const RUN = /((?:[−+-](?=[0-9]))?[A-Za-z0-9ΔαΣκ√|Ωφθω∠](?:(?:[A-Za-z0-9 .,·=≥≤<>+\-−–→\/′°%×_″₀²µΔαΣκ:√|Ωφθω∠]|\([^()؀-ۿ]*\))*(?:[A-Za-z0-9°%″₀²>′|Ωφθω]|\([^()؀-ۿ]*\)))?)/g; // brackets only as balanced Latin groups; µ, ω and ² inside runs («100 µF», «I²R», power lab); a sign (−, +) right before a digit belongs to the run (review N5-I1)
 export { RUN as BIDI_RUN };
 export function bidi(text: string) {
   if (lang.value !== 'ar') return text;

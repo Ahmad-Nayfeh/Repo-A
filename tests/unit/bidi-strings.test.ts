@@ -3,6 +3,7 @@ import { BIDI_RUN } from '../../src/lab/kit/teach';
 import * as P3 from '../../src/lab/3ph/strings';
 import * as SC from '../../src/lab/sc/strings';
 import * as ID from '../../src/lab/idmt/strings';
+import * as PW from '../../src/lab/power/strings';
 
 /** Every Arabic lab string: no Latin letter, digit or symbol may stay outside an isolated LTR run (review T-I2). */
 function arabic(o: unknown, out: string[] = [], seen = new Set<unknown>()): string[] {
@@ -16,16 +17,16 @@ function arabic(o: unknown, out: string[] = [], seen = new Set<unknown>()): stri
 }
 
 describe('bidi runs cover every Arabic lab string', () => {
-  const all = [...arabic(P3), ...arabic(SC), ...arabic(ID)];
+  const all = [...arabic(P3), ...arabic(SC), ...arabic(ID), ...arabic(PW), ...arabic(PW.S.q1(450, 0.8)), ...arabic(PW.S.q3(15, 60))];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('no stray LTR characters', () => {
     const bad: string[] = [];
     for (const s of all) {
       const parts = s.split(new RegExp(BIDI_RUN.source, 'g'));
       parts.forEach((p, i) => {
-        if (i % 2 === 0 && /[A-Za-z0-9Ωφθ∠]/.test(p)) bad.push(`${p} ⟵ ${s}`);
+        if (i % 2 === 0 && /[A-Za-z0-9Ωφθω∠µ²]/.test(p)) bad.push(`${p} ⟵ ${s}`);
         // a sign left just before a run that starts with a digit is drawn on the wrong side in RTL (review N5-I1)
-        if (i % 2 === 0 && /[−-]$/.test(p) && /^[0-9]/.test(parts[i + 1] ?? '')) bad.push(`sign: ${p}|${parts[i + 1]} ⟵ ${s}`);
+        if (i % 2 === 0 && /[−+-]$/.test(p) && /^[0-9]/.test(parts[i + 1] ?? '')) bad.push(`sign: ${p}|${parts[i + 1]} ⟵ ${s}`);
       });
     }
     expect(bad).toEqual([]);

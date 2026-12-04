@@ -4,7 +4,7 @@ _Last updated: 2026-12-04 (platform round, branch `claude/tayyar-platform`)_
 
 ## Current phase — Tayyar platform (labs + game + one engine)
 - Renamed «تيّار · Tayyar» (D-031). Plan: PLAN.md; decisions D-030…D-047 in docs/DECISIONS.md; research in research/ (REPORT.md, SOURCES.md, reviews round 1–4).
-- Labs built: IDMT protection and grading, short circuit (game call vs IEC 60909 max case, per-unit through Dyn11), three-phase systems. Specs in docs/labs/. Link game → IDMT lab («لماذا؟») and each lab → game («في الشبكة»).
+- Labs built: IDMT protection and grading, short circuit (game call vs IEC 60909 max case, per-unit through Dyn11), three-phase systems. Power and power factor built behind the developer flag (`ready: false`, D-050) until its review rounds converge. Specs in docs/labs/. Link game → IDMT lab («لماذا؟») and each lab → game («في الشبكة»).
 - Engine: threephase.ts, per-unit, IEC 60909 path, deterministic dmath (sin/cos/atan2 in degrees). Cross-checked in Python: validation/ (SC, PU, 3PH; docs/VALIDATION.md).
 - Game frozen: pinned baseline of 120 seeded runs; new behaviour opt-in.
 - Gates: `node scripts/gates.mjs` (8 gates); 25 e2e; Lighthouse and offline results in docs/RELEASE-CHECKLIST.md.

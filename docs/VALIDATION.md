@@ -118,6 +118,7 @@ Run `bash validation/run_all.sh` (numpy 2.4.6, pandapower 3.5.6). The script bun
 | Short circuit (MV 3PH/SLG/LL/DLG with NER, C0 on/off, cable midpoint, LV terminals with KT at c 1.05/1.10, min case, Dyn11 MV-side currents, closed ring, Ith 60 Hz) | `check_sc.py` | 40 | 265 | 0 | pandapower `calc_sc`; own numpy harness (with C0, Dyn11 shifts) |
 | Per-unit (bases, change of base, feeder and transformer z, one-line chains) | `check_pu.py` | 35 | 150 | 0 | numpy restatement; research/20 E5.1 printed values |
 | Three-phase (Y/Δ, ±30°, neutral, sequence components, unbalance incl. ACB, S and p(t), Δ↔Y) | `check_3ph.py` | 16 | 416 | 0 | numpy restatement; research/20 E3.1–E3.3 printed values |
+| AC power and power factor (series R–L–C, RMS of a sampled wave, S = V·I*, PF and its word, p(t) split, Qc = P(tanφ1 − tanφ2), C star/delta, currents, bank sweep 0–1000 kvar into leading, cable I²R vs PF, bank voltage rating, true PF, resonance order) | `check_power.py` | 22 | 340 | 0 | numpy/cmath restatement; independent phasor check (bank capacitance in parallel with the load impedance gives the target PF to 1e-12); research/20 E1.2, E1.3, E2.1–E2.4 printed values |
 
 One documented difference (shown as KNOWN, not a failure): **D-1**, minimum-case earth faults. The frozen game path heats only R1; pandapower also heats R0 as IEC 60909-0 §7.1.2 asks. The labs' path heats R0 when θe is given (D-040), and the harness row with heated R0 equals pandapower.
 
@@ -127,6 +128,7 @@ Every number a lab shows is computed by the engine at run time; the lab specs (d
 - IDMT (`idmt-lab.test.ts`): E1–E4, C1–C7 keys and wrong-answer values, the grading steps, gG gates.
 - Short circuit (`sc-lab.test.ts`): I″k3 vs distance (game and max case), the 8 kA distance (3.877 / 4.71 km), SLG with the NER (1008 → 619 A), solid earthing (5.00 kA), the per-unit chain (33.14 / 22.47 kA), IEC max case (35.87 / 36.95 kA, κ 1.603, ip 81.3 kA), the Dyn11 MV side (1039.6 A; 618 / 618 / 0 A), κ and ip at the busbar and 2 km, LL and DLG, seeded-item sanity, bidi runs.
 - Three-phase (`3ph-lab.test.ts`, `threephase.test.ts`): E3.1–E3.3, constant balanced p(t), Q2 55.4 kW, seeded-item sanity, deterministic trig vs Math within 4e-15.
+- Power (`power-lab.test.ts`, `power.test.ts`): research/20 E1.2/E1.3 (10.779 A lagging, 18.244 A leading), E2.1–E2.4 (2766.2 var, 106.43 kvar, 247.40 kvar, true PF 0.8821), C1–C13 keys and wrong-answer values (W-01…W-20), 800 kvar → 0.952 leading, worked examples (505.58 / 207.46 kvar), the 440 V bank at 400 V (247.93 kvar), seeded-item sanity, every MCQ wrong option has feedback.
 
 Two independent review rounds per lab recomputed these numbers in Python (research/REVIEW-idmt-lab.md, REVIEW-round2-labs.md, REVIEW-round3-labs.md).
 

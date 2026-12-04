@@ -3,7 +3,7 @@
  * lab shows next to it (PLAN §3.2, §8 Labelling). Status: V verified, Vs verified-secondary, S snippet-only,
  * D derived, A assumption. Values with status S are never shown without the «غير مؤكَّد» marking.
  *
- * Only the values needed by the engine round and labs 1–2 (short circuit, protection) are here; the other labs add
+ * Values for the engine round, labs 1–2 (short circuit, protection) and the power lab are here; the other labs add
  * theirs in their own rounds.
  */
 export type Status = 'V' | 'Vs' | 'S' | 'D' | 'A';
@@ -36,4 +36,15 @@ export const PR = {
   harm2: k('PR.harm2', [15, 20] as const, '%', 'PR-27/28', 'S', 'غير مؤكَّد — قيمة نموذجية', 'unverified — typical setting'),
   mvFuse: k('FU.MV_model', 'K/((I/Imin)²−1)', '', 'research/21 D2.3', 'A', 'منحنى توضيحي عام — ليس منحنى منتج', 'illustrative generic fuse – not a product curve'),
   ggGates: k('FU.gG_gates', 'IEC 60269-1 Table III', 'A', 'STD-21, STD-22', 'V', 'IEC 60269-1 (نص 1986، دون تغيير حسب Mersen 2012)', 'IEC 60269-1 gates (1986 text, unchanged per Mersen 2012)'),
+} as const;
+
+/** Power factor and compensation (research/27 §1.6; the `power` lab, docs/labs/power.md §0). */
+export const PF = {
+  req: k('PF.req', 0.95, 'lagging, 15-min average', 'STD-17 PC.5.2.5 (Distribution Code June 2026, p. 44; re-read 2026-12-04)', 'V',
+    'كود التوزيع السعودي (يونيو 2026) PC.5.2.5', 'Saudi Distribution Code (June 2026) PC.5.2.5'),
+  dps2004: k('PF.DPS2004', 0.85, 'lagging, never leading', 'AC-10 §1.7 (= KSA-02)', 'V', 'معيار تخطيط التوزيع SEC 2004 (تاريخي)', 'SEC DPS 2004 (historic)'),
+  gridCode: k('PF.GridCode', [0.85, 0.9, 0.95] as const, 'lagging, steps from 21-10-1433 H', 'K2-01 2.5.6', 'V', 'كود الشبكة السعودي 2021', 'Saudi Grid Code 2021'),
+  gameLoad: k('PF.game_load', 0.85, 'lagging', 'KSA-02 (DPS voltage-drop basis)', 'V', 'أساس تخطيط (DPS 2004)، ليس قاعدة المشترك', 'planning basis (DPS 2004), not the customer rule'),
+  lvR: k('CAB.R_4x300Al', 0.130, 'Ω/km at 60 Hz', 'AC-10 (SEC DPS 2004), research/20 E6.1', 'V', 'SEC DPS 2004', 'SEC DPS 2004'),
+  discharge: k('PF.cap_discharge', 75, 'V within 3 min', 'AC-06 citing IEC 60831-1', 'Vs', 'IEC 60831-1 (عبر دليل ABB)', 'IEC 60831-1 (via ABB handbook)'),
 } as const;

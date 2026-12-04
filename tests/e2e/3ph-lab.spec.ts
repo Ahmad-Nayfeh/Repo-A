@@ -46,7 +46,7 @@ for (const lng of ['ar', 'en'] as const) {
 
 test('hidden lab steps are not displayed', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', 'ar'); localStorage.setItem('gs.mode', 'student'); });
-  for (const id of ['idmt', 'sc', '3ph']) {
+  for (const id of ['idmt', 'sc', '3ph', 'power']) {
     await page.goto(`./#/lab/${id}`);
     await expect(page.locator('.lab-body:visible')).toHaveCount(1);
   }

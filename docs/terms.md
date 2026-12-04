@@ -95,6 +95,23 @@ Legend for "Justification": **[S-AR]** a Saudi or Arabic engineering source in r
 | T58 | **أدنى تيار انصهار**؛ **أدنى تيار قطع** | minimum melting current; rated minimum breaking current | Imin; I3 | «تيار الذوبان» | [P]; research/27 FU.MV_* | owner sign-off pending |
 | T59 | **التيار الاصطلاحي لعدم الانصهار / للانصهار**؛ **البوابات** | conventional non-fusing / fusing current; gates (pre-arcing time gates) | Inf (1.25·In), If (1.6·In) | — | [P]; research/27 FU.gG_* | owner sign-off pending |
 
+### B4. AC power and power factor (`power`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T60 | **القيمة الفعّالة** | RMS value | RMS; V, I (no subscript) | «القيمة المتوسطة» (that is the average, zero for a sine); «القيمة الجذرية التربيعية» (literal, unused in practice) | [P]; research/18 M-rms | owner sign-off pending |
+| T61 | **الذروة** (قيمة الذروة) | peak value | Vm, Im | «القيمة العظمى» (accepted synonym; one word kept); «القمّة» | [P] | owner sign-off pending |
+| T62 | **متأخر / متقدم** (للتيار ولمعامل القدرة) | lagging / leading | — | «حثّي / سعوي» as the PF word (they name the load, not the PF; used only for the load); «مُرتدّ» | [P]; research/20 K7 (never a signed PF) | owner sign-off pending |
+| T63 | **القدرة الفعّالة** | active power | P (W, kW) | «القدرة الحقيقية» (accepted synonym); «القدرة الفعلية» | [P]; matches «القدرة الفعّالة الكلية» in the 3ph lab | owner sign-off pending |
+| T64 | **القدرة غير الفعّالة** | reactive power | Q (var, kvar) | «القدرة الردّية» (Levant/Egypt; also heard); «القدرة المفقودة» (wrong: Q is not lost, M1) | [P]; avoids the M1 reading of "reactive = wasted" | owner sign-off pending |
+| T65 | **القدرة الظاهرية**؛ **القدرة المركّبة** | apparent power; complex power | \|S\| (VA, kVA); S = P + jQ | «القدرة الكلية» (ambiguous with total three-phase P) | [P] | owner sign-off pending |
+| T66 | **معامل القدرة** | power factor | PF, cosφ | «عامل القدرة» (accepted synonym); «باور فاكتور» (spoken, also heard) | [P]; SEC/Distribution Code English "power factor" | owner sign-off pending |
+| T67 | **مثلث القدرة** | power triangle | P, Q, S | — | [P] | owner sign-off pending |
+| T68 | **مجموعة مكثّفات** (لتحسين معامل القدرة) | capacitor bank (power factor correction) | Qc (kvar) | «بنك مكثّفات» (calque; also heard); «مكثّف تقوية» | [P] | owner sign-off pending |
+| T69 | **تحسين معامل القدرة**؛ **زيادة التعويض** | power factor correction; over-correction | — | «تصحيح المعامل» (accepted in text; «تحسين» kept as the label) | [P] | owner sign-off pending |
+| T70 | **المفاقيد** («مفاقيد I²R») | losses (I²R losses) | P_loss | «الفواقد» (accepted synonym in Gulf usage; one word kept); «الخسائر» (financial sense) | [P]; owner to confirm «المفاقيد» vs «الفواقد» | owner sign-off pending |
+| T71 | **الممانعة / المفاعلة الحثّية / المفاعلة السعوية** | impedance / inductive / capacitive reactance | Z; X_L = ωL; X_C = 1/(ωC) | see T34 | [P] | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.
@@ -121,3 +138,4 @@ Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string ch
 4. **Setting current**: switch the game from «تيار الالتقاط» to «تيار الضبط» (T45)? It is a visible change for existing players.
 5. **Through-fault**: «تيار العطل المارّ» — natural to you, or is there a field word?
 6. Should the hallway test of research/28 §6 (5 Saudi students or engineers) include rows T16, T42, T45, T54?
+7. Power terms (T60–T71): «المفاقيد» or «الفواقد» for losses; «القدرة غير الفعّالة» or «القدرة الردّية» for reactive power?

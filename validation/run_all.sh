@@ -29,6 +29,9 @@ python3 validation/check_pu.py validation/out/engine.json || fail=1
 echo
 echo "== three-phase (validation/check_3ph.py)"
 python3 validation/check_3ph.py validation/out/engine.json || fail=1
+echo
+echo "== AC power and power factor (validation/check_power.py)"
+python3 validation/check_power.py validation/out/engine.json || fail=1
 
 echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi

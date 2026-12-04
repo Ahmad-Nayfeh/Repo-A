@@ -13,6 +13,8 @@ import { shortCircuit, type FaultLocation, type FaultType, type ScOptions, type 
 import { bases, changeBase, feederZ, transformerZ, ukrFromPk, oneLine, toPu, fromPu, type OneLineElement, type OneLineSource } from '../src/engine/perunit';
 import { CABLE_3x300AL, SOURCE, TRAFOS } from '../src/data/params';
 import { phaseSet, lineVoltages, starLoad, deltaLoad, sequence, unbalance, power, instantPower, deltaToStar, starToDelta, polar, type Three } from '../src/engine/threephase';
+import { seriesZ, inst, rms, complexPower, powerInfo, instantSplit, tanPhi, qcFor, qOf, currentAtPf, lineLoss3, withBank, capC, capQ, bankAt, truePf, resonanceOrder } from '../src/engine/power';
+import { div } from '../src/engine/math/complex';
 import type { Network, CableType } from '../src/engine/model';
 import type { C } from '../src/engine/math/complex';
 
@@ -226,6 +228,59 @@ for (const k of TP_CASES) {
 }
 tp.push({ name: 'polar 100∠−120, 60∠+120 (E3.2 phasors)', seq: 'ABC', vLL: 0, conn: 'Y4', z: [], out: { a: cj(polar(80, -120)), b: cj(polar(60, 120)), c: cj(polar(1, 37.5)) } });
 
+// ── AC power and power factor (research/20 §C1.5 E1.2–E1.3, §C2.6 E2.1–E2.4; the power lab's cases) ──────────────
+const pw: { name: string; kind: string; in: unknown; out: unknown }[] = [];
+const pwRec = (name: string, kind: string, inp: unknown, out: unknown) => pw.push({ name, kind, in: inp, out });
+const SER: [string, number, number, number, number][] = [ // name, V, R Ω, L H, C F
+  ['E1.2 series RL 10 Ω 50 mH', 230, 10, 0.05, 0],
+  ['E1.3 series RLC +100 µF', 230, 10, 0.05, 100e-6],
+  ['pure R 23 Ω', 230, 23, 0, 0],
+  ['near-pure C 0.01 Ω, 300 µF', 230, 0.01, 0, 300e-6],
+  ['RLC at resonance-side 20 Ω, 80 mH, 120 µF', 400, 20, 0.08, 120e-6],
+];
+for (const [name, v, r, l, cf] of SER) {
+  const z = seriesZ(r, l, cf), vv = { re: v, im: 0 }, i = div(vv, z), s = complexPower(vv, i), info = powerInfo(s.re, s.im);
+  const th = [0, 37, 90, 200, 333];
+  pwRec(name, 'series', { v, r, l, c: cf, f: 60 }, {
+    z: cj(z), i: cj(i), S: cj(s), pf: info.pf, kind: info.kind, phi: info.phiDeg,
+    split: th.map((t) => { const x = instantSplit(vv, i, t); return [t, x.p, x.pP, x.pQ]; }),
+  });
+}
+{
+  const v = { re: 230 * Math.cos(Math.PI / 6), im: 230 * Math.sin(Math.PI / 6) };
+  const pts = Array.from({ length: 360 }, (_, k) => inst(v, k));
+  pwRec('E1.1 230∠30° sampled waveform', 'wave', { v: cj(v), n: 360 }, { rms: rms(pts), samples: [0, 15, 60, 150, 299].map((k) => [k, pts[k]]) });
+}
+const PFC: [string, number, number, number, number, 'single' | 'star' | 'delta'][] = [ // name, P W, pf1, pf2, U, conn
+  ['E2.1 single phase 5 kW 0.75 → 0.95, 230 V', 5000, 0.75, 0.95, 230, 'single'],
+  ['E2.2 300 kW 0.80 → 0.93, 400 V delta', 300e3, 0.8, 0.93, 400, 'delta'],
+  ['E2.2 same, star', 300e3, 0.8, 0.93, 400, 'star'],
+  ['E2.3 1000 kVA 850 kW 0.85 → 0.95 (lab screen 4)', 850e3, 0.85, 0.95, 400, 'delta'],
+  ['lab E1 1500 kVA 0.80 → 0.95', 1200e3, 0.8, 0.95, 400, 'delta'],
+  ['lab E2 500 kVA 0.75 → 0.95', 375e3, 0.75, 0.95, 400, 'delta'],
+  ['MV 13.8 kV 4 MW 0.70 → 0.95', 4e6, 0.7, 0.95, 13800, 'star'],
+];
+for (const [name, p, pf1, pf2, u, conn] of PFC) {
+  const qc = qcFor(p, pf1, pf2), q1 = qOf(p, pf1), after = withBank(p, q1, qc, u), c0 = capC(qc, u, conn);
+  pwRec(name, 'pfc', { p, pf1, pf2, u, conn, f: 60 }, {
+    tan1: tanPhi(pf1), tan2: tanPhi(pf2), q1, qc, cF: c0, qBack: capQ(c0, u, conn),
+    i1: currentAtPf(p, pf1, u), i2: currentAtPf(p, pf2, u), after: { q: after.q, s: after.s, pf: after.pf, kind: after.kind, iA: after.iA },
+  });
+}
+{
+  const p = 850e3, q1 = qOf(p, 0.85);
+  pwRec('E2.3 bank sweep 0–1000 kvar (over-correction)', 'sweep', { p, q1, u: 400 },
+    Array.from({ length: 21 }, (_, k) => { const r = withBank(p, q1, k * 50e3, 400); return [k * 50e3, r.q, r.s, r.pf, r.kind, r.iA]; }));
+  const R = 0.13 * 0.2;
+  pwRec('lab screen 3: 150 kW at 400 V, 0.2 km, PF sweep', 'cable', { p: 150e3, u: 400, r: R },
+    [0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1].map((pf) => { const i = currentAtPf(150e3, pf, 400); return [pf, i, lineLoss3(i, R)]; }));
+  pwRec('bank rating, true PF, resonance order', 'misc', {}, {
+    bankAt: [[300, 440, 400, bankAt(300, 440, 400)], [100, 415, 400, bankAt(100, 415, 400)], [50, 400, 380, bankAt(50, 400, 380)]],
+    truePf: [[0.95, 0.4, truePf(0.95, 0.4)], [1, 0.4, truePf(1, 0.4)], [0.9, 0.25, truePf(0.9, 0.25)]],
+    hr: [[1e6 / 0.06, 250e3, resonanceOrder(1e6 / 0.06, 250e3)], [450e6, 2e6, resonanceOrder(450e6, 2e6)]],
+  });
+}
+
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu, tp }, null, 1));
-console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases, ${tp.length} three-phase cases`);
+writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu, tp, pw }, null, 1));
+console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases, ${tp.length} three-phase cases, ${pw.length} power cases`);
