@@ -245,7 +245,7 @@ The lab labels these values "simplified grading model" and shows the `sc` lab va
   - then trim the 54 KiB of unused entry JS that Lighthouse reports;
   - never raise the budget silently. Any change is logged in DECISIONS.
 - **Lint for determinism:** ESLint `no-restricted-properties` bans `Math.pow/exp/log/sin/cos/atan2` in an explicit file glob (`src/engine/{sim,bot,evidence,shortcircuit,protection,powerflow,topology,model}.ts`, `src/engine/scenario/**`). `scripts/check-imports.mjs` walks the import graph from `sim.ts` and fails if a file outside that glob is reachable.
-- **Progress v2** (`gs.p`):
+- **Progress v2** — *superseded by D-039 (2026-12-04): the game keys stay as they are; new data goes in `gs.lab.*`, `gs.skills.*`, `gs.mode` and `gs.why`; an import merges by key family (`src/career/merge.ts`); `TY1.` remains the only code format. The mastery, review-queue, persist and storage-note rules below still apply; the envelope, dual-write and TY2 items do not.* Original text:
   - Schema: research/28 §4.4 (career, game, skills, labs, why, miss).
   - **Migration is an idempotent merge from the old `gs.*` keys, run at every start.** The merge rule depends on the key family:
     - "better" depends on the family:
