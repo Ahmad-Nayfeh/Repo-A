@@ -48,3 +48,24 @@ export const PF = {
   lvR: k('CAB.R_4x300Al', 0.130, 'Ω/km at 60 Hz', 'AC-10 (SEC DPS 2004), research/20 E6.1', 'V', 'SEC DPS 2004', 'SEC DPS 2004'),
   discharge: k('PF.cap_discharge', 75, 'V within 3 min', 'AC-06 citing IEC 60831-1', 'Vs', 'IEC 60831-1 (عبر دليل ABB)', 'IEC 60831-1 (via ABB handbook)'),
 } as const;
+
+/**
+ * Distribution transformer (research/27 §1.4 TR.*, research/12; the `tx` lab, docs/labs/tx.md §0). SEC 51-SDMS-04
+ * Rev.02 (T12-01) re-read from the public SEC PDF on 2026-12-04. The kVA, uk and loss values themselves are `TRAFOS`
+ * in params.ts (used by the game); these entries carry their source and chip.
+ */
+export const TR = {
+  ur: k('TR.Ur', [13.8, 0.4] as const, 'kV', 'T12-01 §11 items 2.6–2.7, §5.2.6 (default link 400/230 V; re-read 2026-12-04)', 'V',
+    'SEC 51-SDMS-04 (2019)', 'SEC 51-SDMS-04 (2019)'),
+  uk: k('TR.uk', [5, 6, 6] as const, '% (500 / 1000 / 1500 kVA)', 'T12-01 §5.2.8 (T12-h; re-read 2026-12-04)', 'V',
+    'SEC 51-SDMS-04 §5.2.8', 'SEC 51-SDMS-04 §5.2.8'),
+  losses: k('TR.P0_Pk_max', [[0.75, 4.7], [1.1, 9.0], [1.7, 14.0]] as const, 'kW, maxima at 400 V (500 / 1000 / 1500 kVA)', 'T12-01 §5.2.2 Table 3 (T12-c; re-read 2026-12-04)', 'V',
+    'حدّ SEC الأقصى (51-SDMS-04 الجدول 3)', 'SEC maximum (51-SDMS-04 Table 3)'),
+  taps: k('TR.taps', [5, 2.5, 0, -2.5, -5] as const, '% of rated HV voltage, positions 1…5, off-load, HV side', 'T12-01 §5.2.6 Table 5 (T12-f; all five positions re-read 2026-12-04)', 'V',
+    'SEC 51-SDMS-04 الجدول 5', 'SEC 51-SDMS-04 Table 5'),
+  vector: k('TR.vector', 'Dyn11', '', 'T12-01 §5.2.7 (T12-g); research/20 C4.6', 'V', 'SEC 51-SDMS-04 §5.2.7', 'SEC 51-SDMS-04 §5.2.7'),
+  derived: k('TR.ur_ux', 'ur = Pk/Sr, ux = √(uk² − ur²)', '%', 'derived from T12-c, T12-h', 'D', 'مشتق', 'derived'),
+  band: k('V.band_LV', 0.05, '± of nominal', 'STD-17 PC.5.1.3.3 (Distribution Code June 2026)', 'V', 'كود التوزيع السعودي PC.5.1.3.3', 'Saudi Distribution Code PC.5.1.3.3'),
+  parallel: k('TR.parallel', 'same clock number, same ratio, similar uk', '', 'AC-04 (IS 2026-8 = IEC 60076-8:1997) clause 6, eq. 56–59; re-read 2026-12-04', 'V',
+    'IEC 60076-8 البند 6', 'IEC 60076-8 clause 6'),
+} as const;

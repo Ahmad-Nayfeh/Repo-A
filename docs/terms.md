@@ -112,6 +112,19 @@ Legend for "Justification": **[S-AR]** a Saudi or Arabic engineering source in r
 | T70 | **المفاقيد** («مفاقيد I²R») | losses (I²R losses) | P_loss | «الفواقد» (accepted synonym in Gulf usage; one word kept); «الخسائر» (financial sense) | [P]; owner to confirm «المفاقيد» vs «الفواقد» | owner sign-off pending |
 | T71 | **الممانعة / المفاعلة الحثّية / المفاعلة السعوية** | impedance / inductive / capacitive reactance | Z; X_L = ωL; X_C = 1/(ωC) | see T34 | [P] | owner sign-off pending |
 
+### B5. Distribution transformer (`tx`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T72 | **نسبة الجهدين** (المقنّنين) | (rated) voltage ratio | U1/U2, e.g. 13.8/0.4 | «نسبة التحويل» (accepted synonym; one term kept in the lab); «نسبة اللفّات» (used only when turns are meant: Dyn has √3 between them) | [P]; IEC 60076-1 "rated voltage ratio" | owner sign-off pending |
+| T73 | **هبوط الجهد** (في المحوّل) | voltage drop; regulation | ΔU (%) | «تنظيم الجهد» (calque of *regulation*, reads as "control"); «انخفاض الجهد» (also used for a sag) | [P]; IEC 60076-8 "voltage drop" | owner sign-off pending |
+| T74 | **مفاقيد اللاحمل / مفاقيد الحمل** | no-load losses / load losses | P0 / Pk | «مفاقيد الحديد / النحاس» (accepted in speech; not the IEC names); «الفواقد» (see T70) | [P]; SEC 51-SDMS-04 Table 3 "no-load / load losses" | owner sign-off pending |
+| T75 | **الكفاءة**؛ **الكفاءة القصوى** | efficiency; maximum efficiency | η; k* = √(P0/Pk) | «المردود» (Levant/North Africa) | [P] | owner sign-off pending |
+| T76 | **مبدّل الجهد بلا حمل**؛ **وضع المبدّل** | off-load (de-energised) tap changer; tap position | positions 1–5 | «مغيّر الخطوات»; «التاب» (spoken, also heard); «بلا جهد» (IEC 60214-1 says de-energised; the lab names it once next to SEC's "off-load") | [P]; SEC 51-SDMS-04 §5.2.6 | owner sign-off pending |
+| T77 | **التشغيل المتوازي** | parallel operation | — | «الربط على التوازي» (accepted in text) | [P]; IEC 60076-8 clause 6 | owner sign-off pending |
+| T78 | **التيار الدائر** | circulating current | Ic | «تيار التدوير»; «التيار المتسرّب بين المحوّلين» (wrong idea) | [P]; IEC 60076-8 eq. 56 | owner sign-off pending |
+| T79 | **ملف الطور** (الابتدائي / الثانوي) | phase winding (primary / secondary) | D (delta), y (star), n (neutral brought out) | «لفّة» for the whole winding (that is one turn) | [P]; vector-group letters stay Latin (T04, R3) | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

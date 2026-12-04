@@ -15,6 +15,7 @@ import { CABLE_3x300AL, SOURCE, TRAFOS } from '../src/data/params';
 import { phaseSet, lineVoltages, starLoad, deltaLoad, sequence, unbalance, power, instantPower, deltaToStar, starToDelta, polar, type Three } from '../src/engine/threephase';
 import { seriesZ, inst, rms, complexPower, powerInfo, instantSplit, tanPhi, qcFor, qOf, currentAtPf, lineLoss3, withBank, capC, capQ, bankAt, truePf, resonanceOrder } from '../src/engine/power';
 import { div } from '../src/engine/math/complex';
+import { txData, ikInfinite, regulation, u2Held, tapPct, lvNoLoadPu, losses, efficiency, kMaxEff, groupShift, hvLineCurrents, dynTurns, parallel, loadZ, emf, zOnBase, shareIEC, type Group } from '../src/engine/transformer';
 import type { Network, CableType } from '../src/engine/model';
 import type { C } from '../src/engine/math/complex';
 
@@ -281,6 +282,67 @@ for (const [name, p, pf1, pf2, u, conn] of PFC) {
   });
 }
 
+// ── distribution transformer (research/20 §C4.7 E4.1–E4.5, IEC 60076-8 §7.5 and clause 6; the tx lab's cases) ────────
+const txc: { name: string; kind: string; in: unknown; out: unknown }[] = [];
+const txRec = (name: string, kind: string, inp: unknown, out: unknown) => txc.push({ name, kind, in: inp, out });
+for (const t of TRAFOS) {
+  const d = txData(t);
+  txRec(`nameplate ${t.id}`, 'plate', { kva: d.sKVA, uk: t.zPct, p0: t.p0kW, pk: t.pkkW, uhv: 13.8, ulv: 0.4 },
+    { inHv: d.inHvA, inLv: d.inLvA, ur: d.ur, ux: d.ux, zkLv: cxj(d.zkLv), zkHv: cxj(d.zkHv), ik: ikInfinite(d.inLvA, d.uk), ratio: d.ratio });
+}
+const REG: [string, number, number, number, number, boolean][] = [ // name, ur %, ux %, k, pf, leading
+  ['E4.2 1000 kVA full load 0.85 lagging (lab C5)', 0.9, Math.sqrt(36 - 0.81), 1, 0.85, false],
+  ['E4.2 1000 kVA unity', 0.9, Math.sqrt(36 - 0.81), 1, 1, false],
+  ['E4.2 1000 kVA 0.85 leading', 0.9, Math.sqrt(36 - 0.81), 1, 0.85, true],
+  ['IEC 60076-8 §7.5 golden k 0.5 x 15 % r 0.7 % cos 0.8', 0.7, 15, 0.5, 0.8, false],
+  ['lab E1 500 kVA full load 0.90', 0.94, Math.sqrt(25 - 0.94 * 0.94), 1, 0.9, false],
+  ['lab E2 1500 kVA k 0.75 0.80', 14 / 15, Math.sqrt(36 - (14 / 15) ** 2), 0.75, 0.8, false],
+  ['1000 kVA k 0.8 0.85 (in the grid)', 0.9, Math.sqrt(36 - 0.81), 0.8, 0.85, false],
+];
+for (const [name, ur, ux, k, pf, lead] of REG) {
+  const r = regulation(ur, ux, k, pf, lead);
+  txRec(name, 'reg', { ur, ux, k, pf, lead }, { a: r.a, b: r.b, exact: r.exact, approx2: r.approx2 });
+}
+{
+  const d = txData(TRAFOS[1]!);
+  const pts: [number, number, number, number, number, number][] = []; // u1 pu, tap %, k, pf, lead?0/1, U2 pu
+  for (const [u1, pos, k, pf, lead] of [[1, 3, 1, 0.85, 0], [0.95, 5, 1, 0.85, 0], [0.95, 3, 1, 0.85, 0], [0.95, 4, 0.5, 0.85, 0], [1.03, 1, 0.8, 0.9, 0], [1, 2, 1.2, 0.85, 1], [0.97, 4, 0.3, 1, 0]] as const) {
+    const e = lvNoLoadPu(u1, tapPct(pos));
+    pts.push([u1, tapPct(pos), k, pf, lead, u2Held(e, d.ur, d.ux, k, pf, lead === 1)]);
+  }
+  txRec('U1 held: LV on-load voltage with taps (lab screen 4)', 'held', { ur: d.ur, ux: d.ux, sMVA: 1, uhv: 13.8, ulv: 0.4 }, pts);
+  txRec('SEC taps: LV no-load voltage, MV 13.11 and 13.8 kV', 'taps', {}, [13.11, 13.8, 14.145].flatMap((u) => [1, 2, 3, 4, 5].map((p) => [u, tapPct(p), lvNoLoadPu(u / 13.8, tapPct(p)) * 400])));
+  const e = [0.25, 0.3496, 0.5, 0.8, 1, 1.2].map((k) => [k, losses(1.1, 9, k).total, efficiency(1000, 1.1, 9, k, 0.85)]);
+  txRec('E4.4 losses and efficiency 1000 kVA, PF 0.85', 'eff', { s: 1000, p0: 1.1, pk: 9, pf: 0.85 }, { pts: e, kStar: kMaxEff(1.1, 9) });
+  const n = dynTurns(13.8, 0.4);
+  const cases: [string, Group, [number, number][]][] = [
+    ['LV SLG 2000 A on a, Dyn11 (lab C14)', 'Dyn11', [[2000, 0], [0, 0], [0, 0]]],
+    ['LV balanced 1443.4 A at 0.85 lag, Dyn11', 'Dyn11', [0, -120, 120].map((a) => { const r = (a - 31.788) * Math.PI / 180; return [1443.4 * Math.cos(r), 1443.4 * Math.sin(r)] as [number, number]; })],
+    ['LV LL b–c 10 kA, Dyn11', 'Dyn11', [[0, 0], [0, -10000], [0, 10000]]],
+    ['LV SLG 2000 A on a, Dyn1', 'Dyn1', [[2000, 0], [0, 0], [0, 0]]],
+  ];
+  for (const [name, g, lv] of cases) {
+    const h = hvLineCurrents(lv.map(([re, im]) => ({ re, im })) as never, n, g);
+    txRec(name, 'dyn', { g, n, lv, shift: groupShift(g) }, h.map(cxj));
+  }
+  const z = zOnBase(d.ur, d.ux, 1000, 1000);
+  const par: [string, number, number, number, Group, number][] = [ // name, tapA %, tapB %, ukB %, groupB, load kVA (pf 0.85)
+    ['parallel taps 3/4, no load (lab C16)', 0, -2.5, 6, 'Dyn11', 0],
+    ['parallel taps 3/1, load 1500 kVA', 0, 5, 6, 'Dyn11', 1500],
+    ['parallel equal taps, uk 6 % / 5 %, load 1800 kVA', 0, 0, 5, 'Dyn11', 1800],
+    ['parallel Dyn11 with Dyn1, no load (lab C17)', 0, 0, 6, 'Dyn1', 0],
+  ];
+  for (const [name, ta, tb, ukB, gB, load] of par) {
+    const zB = zOnBase(d.ur, Math.sqrt(ukB * ukB - d.ur * d.ur), 1000, 1000);
+    const r = parallel(emf(1, ta, 30), emf(1, tb, groupShift(gB)), z, zB, load > 0 ? loadZ(load / 1000, 0.85) : undefined);
+    txRec(name, 'par', { ta, tb, ukA: 6, ukB, ur: d.ur, gB, load, pf: 0.85, sMVA: 1 }, { v: cxj(r.v), iA: cxj(r.iA), iB: cxj(r.iB), iL: cxj(r.iL), ic: cxj(r.ic) });
+  }
+  const a = txData(TRAFOS[0]!), zA = zOnBase(a.ur, a.ux, 500, 1000);
+  const r = parallel(emf(1, 0, 30), emf(1, 0, 30), zA, z, loadZ(1.2, 0.85));
+  txRec('sharing 500 kVA uk 5 % with 1000 kVA uk 6 %, 1200 kVA (lab C18)', 'share', { s: 1200, pf: 0.85, a: [500, a.ur, a.ux], b: [1000, d.ur, d.ux] },
+    { v: cxj(r.v), iA: cxj(r.iA), iB: cxj(r.iB), iec: shareIEC(1200, 500, 5, 1000, 6), iecEx: shareIEC(27, 10, 10, 20, 12) });
+}
+
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu, tp, pw }, null, 1));
-console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases, ${tp.length} three-phase cases, ${pw.length} power cases`);
+writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu, tp, pw, tx: txc }, null, 1));
+console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases, ${tp.length} three-phase cases, ${pw.length} power cases, ${txc.length} transformer cases`);

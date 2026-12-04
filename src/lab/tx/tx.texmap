@@ -1,0 +1,10 @@
+{
+  "ir": "I_r=\\frac{S_r}{\\sqrt{3}\\,U_r}",
+  "ik": "I_k\\approx\\frac{I_r}{u_k}",
+  "reg": "\\Delta u=\\left|1+A+jB\\right|-1",
+  "a": "A=k\\,(u_r\\cos\\varphi+u_x\\sin\\varphi)",
+  "b": "B=k\\,(u_x\\cos\\varphi-u_r\\sin\\varphi)",
+  "eta": "\\eta=\\frac{k\\,S_r\\cos\\varphi}{k\\,S_r\\cos\\varphi+P_0+k^2P_k}",
+  "km": "k_{\\max}=\\sqrt{P_0/P_k}",
+  "ic": "I_c=\\frac{E_A-E_B}{z_A+z_B}"
+}

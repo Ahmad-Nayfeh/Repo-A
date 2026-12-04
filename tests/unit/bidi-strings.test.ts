@@ -4,6 +4,7 @@ import * as P3 from '../../src/lab/3ph/strings';
 import * as SC from '../../src/lab/sc/strings';
 import * as ID from '../../src/lab/idmt/strings';
 import * as PW from '../../src/lab/power/strings';
+import * as TX from '../../src/lab/tx/strings';
 
 /** Every Arabic lab string: no Latin letter, digit or symbol may stay outside an isolated LTR run (review T-I2). */
 function arabic(o: unknown, out: string[] = [], seen = new Set<unknown>()): string[] {
@@ -17,7 +18,8 @@ function arabic(o: unknown, out: string[] = [], seen = new Set<unknown>()): stri
 }
 
 describe('bidi runs cover every Arabic lab string', () => {
-  const all = [...arabic(P3), ...arabic(SC), ...arabic(ID), ...arabic(PW), ...arabic(PW.S.q1(450, 0.8)), ...arabic(PW.S.q3(15, 60))];
+  const all = [...arabic(P3), ...arabic(SC), ...arabic(ID), ...arabic(PW), ...arabic(PW.S.q1(450, 0.8)), ...arabic(PW.S.q3(15, 60)),
+    ...arabic(TX), ...arabic(TX.S.q1(1500, 4.5)), ...arabic(TX.S.q2(1000, 0.8, 0.85)), ...arabic(TX.S.q3(500, 0.35))];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('no stray LTR characters', () => {
     const bad: string[] = [];

@@ -18,7 +18,7 @@ _Fetched by the lead from se.com.sa (public PDFs), text extracted with pdftotext
 | T12-c | Max losses (W): 300 kVA 520/3200; 500 kVA 750/4700; 1000 kVA 1100/9000; 1500 kVA 1700/14000 (no-load/load, referred to 400 V) | ⇒ loss ratio R = Pk/P0 ≈ 6.2 (300), 6.3 (500), 8.2 (1000), 8.2 (1500) [D] | T12-01 Table 3 |
 | T12-d | **Emergency loading**: after thermal equilibrium at 75 % load, sustain 133 % for ≥ 240 min (30 °C ambient) / ≥ 155 min (40 °C), and 150 % for ≥ 98 / 65 min, without hot-spot exceeding 140 °C; supplier demonstrates by test and calculation | T12-01 §5.2.3 Table 4; same table in T12-03 §4.4 |
 | T12-e | Cooling ONAN; Class 1 uninhibited mineral oil (IEC 60296); esters allowed | T12-01 §5.2.4–5.2.5 |
-| T12-f | Off-load tap changer, 5 positions (+5, +2.5, 0, −2.5, −5 % — first three read) | T12-01 §5.2.6 |
+| T12-f | Off-load tap changer on the primary (HV) side, lockable, manually operated, 5 positions: 1 = +5 %, 2 = +2½ %, 3 = 0 %, 4 = −2½ %, 5 = −5 % (all five read from the public PDF on 2026-12-04; earlier only the first three) | T12-01 §5.2.6 Table 5 |
 | T12-g | **Vector group Dyn11** | T12-01 §5.2.7 |
 | T12-h | **Impedance voltage 4 % (≤ 300 kVA), 5 % (500 kVA), 6 % (> 500 kVA)** | T12-01 §5.2.8 |
 | T12-i | Temperature-rise limits at rated power: top-oil 45 K, winding 50 K, hot-spot 98 °C; average temperature due to short circuit 200 °C | T12-01 §5.2.9 Table 6 |
