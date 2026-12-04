@@ -30,7 +30,7 @@ export function Hub({ go }: { go: (h: string) => void }) {
   const sc = generateScenario(TRAINING[0]!.seed, TRAINING[0]!.difficulty, TRAINING[0]!.overrides);
   const nextRmu = sc.sites.find((x) => x.kind === 'rmu' && !done(`inspect:${x.id}`));
   if (nextRmu) jobs.push({ key: `ins-${nextRmu.id}`, icon: 'eye', kind: t('job_inspect'), title: t('ins_job', { id: nextRmu.id }), detail: t('ins_jobD'), href: `#/inspect?s=${nextRmu.id}`, xp: 15 });
-  if (certs.includes('op1')) jobs.push({ key: 'prot', icon: 'bolt', kind: t('job_protection'), title: t('grading'), detail: t('job_protD'), href: '#/grading?s=1', xp: 20 });
+  if (certs.includes('op1') && !done('grading')) jobs.push({ key: 'prot', icon: 'bolt', kind: t('job_protection'), title: t('grading'), detail: t('job_protD'), href: '#/grading?s=1', xp: 20 });
   jobs.push({ key: 'daily', icon: 'clock', kind: t('job_shift'), title: t('daily'), detail: t('job_shiftD'), href: '#/daily', xp: 10 });
   const all = ['op1', 'switching', 'inspector', 'reviewer', 'protection'];
   return (

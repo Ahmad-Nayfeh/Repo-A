@@ -9,6 +9,8 @@
  */
 
 /** The part of Storage the transfer needs (lets the unit tests pass a plain fake). */
+import { mergeKeys } from './merge';
+
 export interface KV {
   readonly length: number;
   key(i: number): string | null;
@@ -94,10 +96,13 @@ export async function parseCode(raw: string): Promise<ParseResult> {
   return { ok: true, keys: out };
 }
 
-/** Replace every "gs." key with the imported set (keys absent from the code are removed). */
+/**
+ * Merge the imported keys into this device (D-039): nothing is deleted, and progress that is better on this device
+ * (best scores, stars, finished jobs, newer lab progress) is kept. Rules: src/career/merge.ts.
+ */
 export function applyImport(s: KV, keys: Record<string, string>): void {
-  for (const k of Object.keys(collect(s))) s.removeItem(k);
-  for (const [k, v] of Object.entries(keys)) s.setItem(k, v);
+  const merged = mergeKeys(collect(s), keys);
+  for (const [k, v] of Object.entries(merged)) if (s.getItem(k) !== v) s.setItem(k, v);
 }
 
 /** What a set of keys means to the player: XP, codex cards, finished jobs, lesson stars. */

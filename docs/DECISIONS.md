@@ -216,3 +216,17 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - The replay for «لماذا؟» always runs in ghost mode, so it can never overwrite a player's scores.
 - Progress merge rules are set per key family (lower CML and grading score are better; sets are unioned).
 - Gates are split into automated (deploy refuses to publish on failure) and a manual signed checklist.
+
+## D-039 — Progress: keep the gs.* keys, merge on import, no TY2 (2026-12-04)
+- Plan §5 proposed one envelope `gs.p` with a migration from the 13 old key families, dual-writing for one release, and a new `TY2.` code. Replaced by a simpler design with the same guarantees:
+  - Game data stays in its current keys.
+  - New platform data gets its own keys in the same namespace: `gs.lab.<id>`, `gs.skills.<id>`, `gs.mode`, `gs.why`. Each new value is JSON with `updatedAt` and its own `v`.
+  - Importing a code **merges** by key family (`src/career/merge.ts`): the better result wins, sets are unioned, the newest lab record wins, and nothing is deleted. It used to delete every gs.* key.
+- Reasons:
+  - With no migration there is no dual-write and no window where an old tab writes keys a one-time migration never sees (E15).
+  - `TY1.` keeps working both ways with old APKs and old web tabs, which removes N11.
+  - The game writers stay untouched (less regression risk).
+- Bugs fixed in the same change:
+  - lesson stars are now best-of (they were overwritten, `session.ts`);
+  - a passing grading now records `complete('grading', 20)`, which was never recorded, so the protection job never paid;
+  - the results text now says the feeder breaker *measured* the phase and earth currents (it was mislabelled "fault current"), with A instead of «أمبير».

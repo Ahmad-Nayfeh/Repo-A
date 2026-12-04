@@ -40,8 +40,8 @@ describe('progress transfer code', () => {
       expect(r.keys).toEqual(collect(src));
       const dst = new Mem({ 'gs.stale': 'x', 'gs.lang': 'en', 'other.app': 'untouched' });
       applyImport(dst, r.keys);
-      expect(collect(dst)).toEqual(collect(src));
-      expect(dst.getItem('gs.stale')).toBeNull();
+      // D-039: an import merges; keys only on this device are kept, imported keys arrive
+      expect(collect(dst)).toEqual({ ...collect(src), 'gs.stale': 'x' });
       expect(dst.getItem('other.app')).toBe('untouched');
     });
   }

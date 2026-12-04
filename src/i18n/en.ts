@@ -137,7 +137,7 @@ export const en = {
   overloadMin: 'Minutes above cable rating', nearMisses: 'Near misses (blocked unsafe attempts)', timeToPermit: 'Time to permit',
   starEvents: 'Safety events', none: 'none',
   whatHappened: 'What actually happened',
-  faultWas: 'The fault was a {type} fault ({cause}) on cable {cable}, {pct}% along from {from}. Fault current {ik} A, earth current {i0} A.',
+  faultWas: 'The fault was a {type} fault ({cause}) on cable {cable}, {pct}% along from {from}. The feeder breaker measured {ik} A phase current and {i0} A earth current (3I0).',
   cause_cable: 'cable insulation failure', cause_joint: 'joint failure', cause_termination: 'termination failure', 'cause_third-party': 'third-party damage (excavation)',
   type_SLG: 'single-line-to-earth', type_LL: 'line-to-line', type_3PH: 'three-phase', type_DLG: 'double-line-to-earth',
   measuredVsActual: 'What the relay saw: {element} element, {ia} A phase, {i0} A residual. Earth-only indicators cannot see a fault with no residual current.',
@@ -334,6 +334,6 @@ export const en = {
   tr_err_empty: 'Paste a code first.', tr_err_prefix: 'This is not a Tayyar progress code (it starts with TY1.).', tr_err_corrupt: 'The code is incomplete or damaged. Copy it again in full.', tr_err_unsupported: 'This browser cannot open this code. Try a newer browser.',
   tr_confirmTitle: 'Replace the progress on this device?', tr_now: 'On this device now', tr_incoming: 'From the code',
   tr_xp: 'Experience points', tr_cards: 'Codex cards', tr_jobs: 'Jobs done', tr_stars: 'Lesson stars',
-  tr_warn: 'Everything saved on this device is replaced, settings included (language, theme, sound). This cannot be undone.', tr_tip: 'Tip: export this device\'s code first if you may want it back.',
+  tr_warn: 'Progress is merged: the better of the two devices is kept (stars, best results, finished jobs), and nothing is deleted. Settings (language, theme, sound) are taken from the code.', tr_tip: 'Tip: export this device\'s code first if you may want it back.',
   tr_confirm: 'Replace and reload',
 };

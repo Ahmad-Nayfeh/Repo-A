@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { complete } from '../career/store';
 import { generateGrading, evaluate, referenceGrading, defaultSettings, relayTime, CTI_S, INRUSH_MULT, INRUSH_S, T_OVERLOAD, MAX_CLEAR_S, type Settings, type RelayKey, type RelaySetting } from '../engine/grading';
 import { t, fmt } from '../i18n/i18n';
 import { store } from '../i18n/i18n';
@@ -32,6 +33,8 @@ export function Grading({ seed, initial, onExit }: { seed: number; initial: stri
   const parScore = par?.evaluation.scoreS ?? Infinity;
   const stars = !ev.ok ? 0 : ev.scoreS <= parScore + 1e-9 ? 3 : ev.scoreS <= 1.25 * parScore ? 2 : 1;
   if (ev.ok) { const k = `gs.grading.${seed}`; const b = Number(store.get(k) ?? Infinity); if (ev.scoreS < b) store.set(k, String(ev.scoreS)); }
+  // a passing grading completes the protection job and counts for the protection certificate (AUDIT §0.9 bug)
+  useEffect(() => { if (ev.ok) complete('grading', 20); }, [ev.ok]);
   const upd = (k: RelayKey, patch: Partial<RelaySetting>) => setSt({ ...st, [k]: { ...st[k], ...patch } });
   const link = `${location.href.split('#')[0]}#/grading?s=${seed}&r=${encodeURIComponent(encode(st))}`;
   const [copied, setCopied] = useState(false);

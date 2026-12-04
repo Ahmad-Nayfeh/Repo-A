@@ -118,7 +118,7 @@ export class GameSession {
     const best = Number(store.get(key) ?? Infinity);
     if (m.cmlOfgem < best) store.set(key, String(m.cmlOfgem));
     if (this.mode === 'daily' && this.date) store.set(`gs.daily.${this.date}`, JSON.stringify({ cml: m.cmlOfgem, stars: this.stars() }));
-    if (this.mode === 'training') { store.set(`gs.training.${this.training}`, String(this.stars())); complete(`lesson${this.training + 2}`, 10); unlock('three-pos', 'vpis', 'earth-class'); }
+    if (this.mode === 'training') { const k = `gs.training.${this.training}`; const st = this.stars(); if (st > Number(store.get(k) ?? 0)) store.set(k, String(st)); complete(`lesson${this.training + 2}`, 10); unlock('three-pos', 'vpis', 'earth-class'); }
     if (this.mode === 'daily') complete(`daily:${this.date}`, 10);
     if (this.mode === 'tutorial') store.set('gs.tutorial', '1');
   }
