@@ -1,7 +1,7 @@
 import type { Text, QuizItem } from '../kit/teach';
 
 /**
- * Load lab text (docs/labs/load.md; terms docs/terms.md §B6). Western digits, Latin units; «بالـ» + no-break space + unit.
+ * Load lab text (docs/labs/load.md; terms docs/terms.md §B7). Western digits, Latin units; «بالـ» + no-break space + unit.
  * No string shown before an item's first attempt states that item's key or a later item's key (docs/labs/load.md §3).
  */
 const T = (ar: string, en: string): Text => ({ ar, en });
@@ -53,7 +53,7 @@ export const S = {
   w4ratio: T('هذا عدد المضاعفات (9/6)، لا معدّل التقادم.', 'That is the number of doublings (9/6), not the ageing rate.'),
   w4up: T('هذه صيغة الورق المحسّن حراريًا (V = 1 عند 110 °C)؛ السؤال عن ورق الكرافت.', 'That is the thermally upgraded paper formula (V = 1 at 110 °C); the question is about Kraft paper.'),
   w4ten: T('استعملت قاعدة «الضعف كل 10 درجات»؛ IEC لورق الكرافت يضاعف كل 6 K.', 'You used the "double every 10 degrees" rule; IEC for Kraft paper doubles every 6 K.'),
-  c4s: T('(107 − 98)/6 = 1.5 مضاعفة؛ V = 2 مرفوعة للقوة 1.5 = 2.83.', '(107 − 98)/6 = 1.5 doublings; V = 2^1.5 = 2.83.'),
+  c4s: T('عدد المضاعفات (107 − 98)/6 = 1.5؛ V = 2 مرفوعة للقوة 1.5 = 2.83.', '(107 − 98)/6 = 1.5 doublings; V = 2^1.5 = 2.83.'),
   c5: T(`يوم كانت فيه النقطة الأسخن 110 °C لمدة ساعتين، و 92 °C في الساعات الـ 22 الأخرى. احسب فقد العمر في ذلك اليوم ${in_('h')} (ساعات من العمر الطبيعي عند 98 °C).`, 'A day with the hot-spot at 110 °C for 2 hours and at 92 °C for the other 22 hours. Compute that day\'s loss of life in h (hours of normal life at 98 °C).'),
   w5avg: T('أخذت متوسط الحرارة أولًا؛ التقادم أُسّي، فاجمع V × الزمن لكل فترة.', 'You averaged the temperature first; ageing is exponential, so add V × time for each period.'),
   w5day: T('هذا زمن الساعة؛ فقد العمر يزن كل ساعة بمعدّل تقادمها V.', 'That is clock time; loss of life weights each hour by its ageing rate V.'),
@@ -72,7 +72,7 @@ export const S = {
     a: T('الزيت كتلة كبيرة لا تسخن فورًا؛ يظل يسخن ما دام الحمل والهواء فوق ما يوازنه.', 'The oil is a large mass that does not heat at once; it keeps warming while load and air stay above its balance.'),
     c: T('بعد العصر يبرد الهواء وينخفض الحمل، فيبرد الزيت قبل منتصف الليل بكثير.', 'After the afternoon the air cools and the load falls, so the oil cools well before midnight.'),
   },
-  c6s: T('الزيت يتبع الحمل والهواء ببطء (ثابته الزمني في IEC لمحوّلات التوزيع ONAN نحو 3 ساعات)، فتصل القمة بعد قمّتهما. في هذا النموذج نحو 16:43.', 'The oil follows load and air slowly (its IEC time constant for distribution ONAN units is about 3 hours), so its peak comes after theirs. In this model about 16:43.'),
+  c6s: T('الزيت يتبع الحمل والهواء ببطء (ثابت زمنه في IEC لمحوّلات التوزيع ONAN نحو 3 ساعات)، فتصل القمة بعد قمّتهما. في هذا النموذج نحو 16:43.', 'The oil follows load and air slowly (its IEC time constant for distribution ONAN units is about 3 hours), so its peak comes after theirs. In this model about 16:43.'),
   c7: T('يوم موجة حرّ: الهواء أسخن بـ 5 °C طوال اليوم، والحمل نفسه. فقد العمر في ذلك اليوم يصبح…', 'A heatwave day: the air is 5 °C hotter all day, with the same load. That day\'s loss of life becomes…'),
   c7o: [T('أكبر بنحو 5 % فقط', 'only about 5 % larger'), T('نحو 1.8 مرة', 'about 1.8 times'), T('نحو 5 مرات', 'about 5 times')],
   c7w: {
@@ -156,8 +156,8 @@ export const C9 = mcq('c9', S.c9, S.c9o, 2, S.c9w, S.c9s);
 export const C10 = mcq('c10', S.c10, S.c10o, 1, S.c10w, S.c10s);
 export const Q5 = mcq('q5', T('زيت المحوّل مستقر الحرارة. عند 18:00 يرتفع الحمل فجأة ويبقى مرتفعًا. بعد ساعة واحدة:', 'The transformer oil is at a steady temperature. At 18:00 the load steps up and stays up. One hour later:'),
   [T('انتهى ارتفاع الزيت العلوي وفرق النقطة الأسخن كلاهما', 'both the top-oil rise and the hot-spot gradient have finished changing'), T('انتهى فرق النقطة الأسخن تقريبًا، والزيت العلوي ما زال يسخن لساعات', 'the hot-spot gradient has nearly finished; the top oil keeps warming for hours'), T('لم يتغيّر شيء بعد؛ الحرارة لا تبدأ إلا بعد ساعات', 'nothing has changed yet; heating starts only after hours')], 1,
-  { a: T('الزيت كتلة كبيرة: ثابته الزمني في IEC لمحوّل توزيع ONAN نحو 180 min، فبعد ساعة قطع نحو ربع الطريق فقط.', 'The oil is a large mass: its IEC time constant for a distribution ONAN unit is about 180 min, so after an hour it has gone only about a quarter of the way.'),
-    c: T('الملف يسخن خلال دقائق (ثابت زمني نحو 4 min)؛ الزيت هو البطيء.', 'The winding heats within minutes (time constant about 4 min); the oil is the slow part.') },
+  { a: T('الزيت كتلة كبيرة: ثابت زمنه في IEC لمحوّل توزيع ONAN نحو 180 min، فبعد ساعة قطع نحو ربع الطريق فقط.', 'The oil is a large mass: its IEC time constant for a distribution ONAN unit is about 180 min, so after an hour it has gone only about a quarter of the way.'),
+    c: T('الملف يسخن خلال دقائق (ثابت زمن نحو 4 min)؛ الزيت هو البطيء.', 'The winding heats within minutes (time constant about 4 min); the oil is the slow part.') },
   T('ثابت زمن الملف دقائق، فيصل فرق النقطة الأسخن إلى قيمته الجديدة سريعًا؛ ثابت زمن الزيت نحو 3 ساعات، فبعد ساعة قطع الزيت نحو 28 % فقط من ارتفاعه.', 'The winding time constant is minutes, so the hot-spot gradient reaches its new value quickly; the oil time constant is about 3 hours, so after an hour the oil has made only 1 − e^(−1/3) ≈ 28 % of its rise.'));
 export const Q6 = mcq('q6', T('لماذا يقلّ تقادم المحوّل مع الشحن المُدار، رغم أن السيارات تأخذ الطاقة نفسها؟', 'Why does managed charging reduce the transformer\'s ageing, although the cars take the same energy?'),
   [T('لأن الشواحن تعمل بقدرة أقل ليلًا', 'Because the chargers run at lower power at night'), T('لأن التقادم يتبع النقطة الأسخن أُسّيًا، والشحن ينتقل إلى ساعات يكون فيها الهواء والحمل أقل', 'Because ageing follows the hot-spot exponentially, and charging moves to hours with cooler air and less load'), T('لأن السيارات تأخذ طاقة أقل حين تُشحن ليلًا', 'Because the cars take less energy when charged at night')],

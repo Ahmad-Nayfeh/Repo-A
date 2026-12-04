@@ -137,9 +137,9 @@ test('load lab: no key visible before its item has had an attempt (every screen,
   await expect(page.locator('[data-test=locked]')).toHaveCount(0);
 });
 
-test('load lab at 360 px: no sideways scroll after answering (Arabic)', async ({ page }) => {
+for (const lng360 of ['ar', 'en'] as const) test(`load lab at 360 px (${lng360}): no sideways scroll, axe clean after answering (review LOAD-I1)`, async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await init(page, 'ar');
+  await init(page, lng360);
   await page.goto('./#/lab/load');
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   for (const scr of [0, 1, 2, 3]) {
@@ -147,12 +147,14 @@ test('load lab at 360 px: no sideways scroll after answering (Arabic)', async ({
     await answerAll(page);
     await expect(page.locator('[data-test=locked]')).toHaveCount(0);
     expect(await wide()).toBeLessThanOrEqual(0);
+    await axeClean(page);
   }
   for (const s of [1, 2]) {
     await page.locator('.lab-step').nth(s).click();
     const inp = body(page).locator('.k-chal input, .k-worked input').first();
     if (await inp.count()) { await inp.fill('1'); await inp.press('Enter'); }
     expect(await wide()).toBeLessThanOrEqual(0);
+    await axeClean(page);
   }
   for (const sheet of [0, 1]) {
     await page.locator('.lab-foot button.ghost').nth(sheet).click();
