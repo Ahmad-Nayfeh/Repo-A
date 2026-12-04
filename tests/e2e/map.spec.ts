@@ -23,8 +23,11 @@ for (const lang of ['ar', 'en'] as const) {
 
     // the list is the accessible map: one link per place; pins over the illustration are pointer-only
     const places = await page.locator('.mp-list [data-test^="place-"]').evaluateAll((ns) => ns.map((n) => n.getAttribute('data-test')));
-    expect(places).toEqual(['place-control', 'place-lab', 'place-yard', 'place-codex']);
-    await expect(page.locator('.mp-pin')).toHaveCount(4);
+    // places appear as their content is released (D-056), so the test checks order and pins, not a fixed list
+    const main = places.filter((p) => /^place-[a-z]+$/.test(p ?? ''));
+    expect(main.filter((p) => ['place-control', 'place-lab', 'place-yard', 'place-codex'].includes(p!))).toEqual(['place-control', 'place-lab', 'place-yard', 'place-codex']);
+    expect(main[0]).toBe('place-control'); expect(main.at(-1)).toBe('place-codex');
+    await expect(page.locator('.mp-pin')).toHaveCount(main.length);
     for (const pin of await page.locator('.mp-pin').all()) { await expect(pin).toHaveAttribute('tabindex', '-1'); await expect(pin).toHaveAttribute('aria-hidden', 'true'); }
     const reached = new Set<string>();
     for (let i = 0; i < 40 && reached.size < places.length; i++) {
@@ -85,7 +88,7 @@ test('map: reduced motion stops the cable animation', async ({ browser }) => {
 test('map: places open the right routes; the lab catalogue is under the map tab', async ({ page }) => {
   await init(page, 'en');
   await page.goto('/#/map');
-  await expect(page.locator('[data-test=place-yard]')).toHaveAttribute('href', '#/lab/power'); // tx not ready yet
+  await expect(page.locator('[data-test=place-yard]')).toHaveAttribute('href', '#/lab/tx'); // tx released (D-059)
   await page.locator('[data-test=place-lab]').click();
   await expect(page).toHaveURL(/#\/lab$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lab');
@@ -100,7 +103,7 @@ test('map: places open the right routes; the lab catalogue is under the map tab'
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Shift' })).toHaveAttribute('aria-current', 'page');
   await page.goto('/#/map');
   await page.locator('[data-test=place-yard]').click();
-  await expect(page).toHaveURL(/#\/lab\/power$/);
+  await expect(page).toHaveURL(/#\/lab\/tx$/);
   await expect(page.locator('.lab')).toBeVisible();
   // a pointer on the illustration works too
   await page.goto('/#/map');
@@ -133,5 +136,6 @@ test('map: next-step card follows the start mode and the evidence, never locks',
   await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/lab/sc');
   await expect(page.locator('[data-test=map-next]')).toContainText('4 of its skills');
   // every place stays a link
-  await expect(page.locator('.mp-list a[data-test^="place-"]')).toHaveCount(4);
+  const all = await page.locator('.mp-list [data-test^="place-"]').count();
+  await expect(page.locator('.mp-list a[data-test^="place-"]')).toHaveCount(all);
 });
