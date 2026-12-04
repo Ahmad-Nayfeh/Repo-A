@@ -51,9 +51,13 @@ export function puChain(kva: 500 | 1000 | 1500, km: number, sBase = 100) {
 }
 
 /** Screen 3: IEC values at the LV terminals and what the 13.8 kV relay sees (Dyn11). */
-export function lvIec(kva: 500 | 1000 | 1500, km: number, o: { c?: number; kt?: boolean; r20?: boolean } = {}) {
+export function lvIec(kva: 500 | 1000 | 1500, km: number, o: { calc?: Calc; kt?: boolean } = {}) {
   const net = radial(km, { kva });
-  const base = { includeTransformers: true, maxCase: o.r20 ?? true, cQ: 1.1, c: o.c ?? 1.05, applyKT: o.kt ?? true };
+  // two named settings, never mixed (review round 2 S-I1): game call = c 1.0 everywhere, no KT, operating R;
+  // IEC 60909 max case = cQ 1.1, c 1.05 on LV, R at 20 °C, KT optional (it exists only in the max case)
+  const base = (o.calc ?? 'max') === 'game'
+    ? { includeTransformers: true, maxCase: false, cQ: 1.0, c: 1.0, applyKT: false }
+    : { includeTransformers: true, maxCase: true, cQ: 1.1, c: 1.05, applyKT: o.kt ?? true };
   const r3 = shortCircuit(net, { bus: 'LV' }, '3PH', base);
   const r1 = shortCircuit(net, { bus: 'LV' }, 'SLG', base);
   const hv3 = r3.transformers!.get('T')!.hv, hv1 = r1.transformers!.get('T')!.hv;

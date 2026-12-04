@@ -273,3 +273,12 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - Screen 1 E2 (3 km) shows Z_Q, Z_L and |Z|; its last step is challenge C2 with the W-01…W-04 map (the spec says E2's blank is C2's first attempt). Screen 3 E2 (1000 kVA, 3 km) blanks the base change and the LV sum; its last step is C8 with the W-07…W-10 map.
 - C1 hides the curve beyond 2 km until it is solved or the learner asks to see it.
 - No «لماذا؟» link into this lab yet: the game's evidence panel links trips to IDMT only. Listed in PLAN as a later link.
+
+## D-045 — Round-2 review of the labs (research/REVIEW-round2-labs.md)
+
+- N-1 (Critical): all three lab steps were displayed because `.lab-body { display: grid }` overrode `[hidden]`. Fixed; an e2e test asserts one visible step per lab.
+- S-C1 (Critical): the sc note said c = 1.05 and KT = 0.963 "nearly cancel". Wrong: KT < 1 lowers the transformer impedance, so both raise the LV maximum current (+5 % and +3.5 %). Text, spec and PLAN corrected; a unit test pins KT on > KT off.
+- S-I1: C11 now offers the two named settings only (game call / IEC max case); KT is available in the max case only. The game call at the LV terminals equals the per-unit chain (33.14 kA), pinned by a test.
+- S-I2: the SLG formula is |2Z1 + Z0| with Z0 = Z0Q + Z0L + 3Rn (3Rn no longer counted twice).
+- S-I3: predict items (sc C1, C5, C9, C10) come before the plots and readouts that answer them.
+- S-I4: per-unit refresher before screen 3, c defined before the toggles, KT named «معامل تصحيح المحوّل», English first mention of "fault level". Remaining Minor items stay in the review file.

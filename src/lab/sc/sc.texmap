@@ -1,4 +1,4 @@
 {
   "ik3": "I''_{k3}=\\frac{c\\,U}{\\sqrt{3}\\,\\left|Z_Q+Z_L\\right|}",
-  "ik1": "I''_{k1}=\\frac{\\sqrt{3}\\,c\\,U}{\\left|2Z_1+Z_0+3R_n\\right|}"
+  "ik1": "I''_{k1}=\\frac{\\sqrt{3}\\,c\\,U}{\\left|2Z_1+Z_0\\right|},\\qquad Z_0=Z_{0Q}+Z_{0L}+3R_n"
 }

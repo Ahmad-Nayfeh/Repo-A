@@ -24,8 +24,8 @@ export const S = {
   eNotice: T('لاحظ: من 2 إلى 7 km نقص التيار إلى أقل من النصف، لكن زمن الإزالة تغيّر من 0.287 إلى 0.324 s فقط، لأن منحنى SI مسطّح عند M الكبيرة؛ وعند 2 km السقف هو الذي يحدّد الزمن.',
     'Notice: from 2 to 7 km the current falls by more than half, but the clearing time only moves from 0.287 to 0.324 s, because the SI curve is flat at high M; and at 2 km the cap sets the time.'),
   c3: T('عطل ثلاثي الأطوار عند RMU على بعد 2 km: التيار 11 369 A. توقّع زمن إزالة العطل (المرحّل + القاطع).', 'Three-phase fault at the RMU 2 km away: 11 369 A. Predict the fault clearing time (relay + breaker).'),
-  c3w: { cap: T('نسيت سقف 20·Is: M هنا 28.42، فاستخدم 20.', 'You missed the 20·Is cap: M is 28.42 here, so use 20.'), cb: T('هذا زمن المرحّل وحده؛ أضف 0.06 s لفتح القاطع.', 'That is the relay time alone; add 0.06 s for the breaker.'), tms: T('TMS ليس زمنًا بالثواني؛ هو مضاعف بلا وحدة.', 'TMS is not seconds; it is a dimensionless multiplier.') },
-  c1: T('المرحّل نفسه (SI 400 A، TMS 0.1). ما زمن المرحّل عند 2000 A؟ اكتب توقعك ثم تحقّق.', 'The same relay (SI 400 A, TMS 0.1). What is the relay time at 2000 A? Commit your estimate, then check.'),
+  c3w: { cap: T('نسيت سقف 20·Is: M هنا 28.42، فاستخدم 20.', 'You missed the 20·Is cap: M is 28.42 here, so use 20.'), cb: T('هذا زمن تشغيل المرحّل وحده؛ أضف 0.06 s لفتح القاطع.', 'That is the relay time alone; add 0.06 s for the breaker.'), tms: T('TMS ليس زمنًا بالثواني؛ هو مضاعف بلا وحدة.', 'TMS is not seconds; it is a dimensionless multiplier.') },
+  c1: T('المرحّل نفسه (SI 400 A، TMS 0.1). ما زمن تشغيل المرحّل عند 2000 A؟ اكتب توقعك ثم تحقّق.', 'The same relay (SI 400 A, TMS 0.1). What is the relay time at 2000 A? Commit your estimate, then check.'),
   c1w: T('هذه قراءة عند 4000 A (M = 10). عند 2000 A تكون M = 5.', 'That is the reading at 4000 A (M = 10). At 2000 A, M = 5.'),
   u: [
     T('مرحّل IDMT يقيس تيار الطور، وإذا زاد على تيار الضبط Is بدأ يعدّ زمنًا يقصر كلما كبر التيار. لذلك يفصل العطل القريب الكبير بسرعة، ويصبر على زيادة الحمل القصيرة.', 'An IDMT relay measures phase current; above the setting Is it starts timing, and the time gets shorter as current rises. So it clears a large close fault quickly and rides through short overloads.'),
@@ -105,7 +105,7 @@ export const S = {
   why: {
     head: (cb: string, el: string, i: number, curve: string, is: number, tms: number) => T(`القاطع ${cb} فصل ${el}. التيار الذي قاسه المرحّل: ${i} A. الإعداد: ${curve}، تيار الضبط ${is} A، TMS ${tms}.`, `Breaker ${cb} tripped ${el}. Current measured by the relay: ${i} A. Setting: ${curve}, setting current ${is} A, TMS ${tms}.`),
     phase: T('بعنصر الطور', 'on the phase element'), earth: T('بالعنصر الأرضي', 'on the earth element'),
-    calc: (t: string, cb: string, ms: number) => T(`زمن المرحّل ${t} s، وفتح القاطع ${cb} s، فالمجموع ${ms} ms.`, `Relay time ${t} s, breaker opening ${cb} s, total ${ms} ms.`),
+    calc: (t: string, cb: string, ms: number) => T(`زمن تشغيل المرحّل ${t} s، وفتح القاطع ${cb} s، فالمجموع ${ms} ms.`, `Relay time ${t} s, breaker opening ${cb} s, total ${ms} ms.`),
     obs: (ms: number) => T(`اللعبة قاست ${ms} ms من لحظة التغذية حتى فتح القاطع.`, `The game measured ${ms} ms from energising to the breaker opening.`),
     same: T('الحساب يطابق ما حدث في اللعبة تمامًا.', 'The calculation matches what happened in the game exactly.'),
     multi: T('تغيّر التيار أثناء العدّ (مثلًا بعد مناورة)، فالزمن الفعلي مجموع فترات؛ الحساب بتيار ثابت هنا تقريبي.', 'The current changed while the relay was timing (for example after a switching action), so the real time is a sum of intervals; the constant-current calculation here is approximate.'),

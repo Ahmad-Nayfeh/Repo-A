@@ -12,7 +12,7 @@ export const S = {
   xKm: T('المسافة (km)', 'Distance (km)'), yKA: T('تيار القصر (kA)', 'Fault current (kA)'),
   plot1: T('تيار القصر الثلاثي مقابل المسافة', 'Three-phase fault current vs distance'),
   plot2: T('عطل طور–أرض مقابل ثلاثي الأطوار', 'Phase-to-earth vs three-phase'),
-  s1intro: T('«شبكتك»: مستوى القصر في محطة التحويل 450 MVA، وكابل 3×300 Al إلى RMU. حرّك مكان العطل وراقب التيار. لاحظ أن المنحنى ليس خطًا مستقيمًا.', '«Your grid»: fault level at the grid station 450 MVA, and a 3×300 Al cable to the RMU. Move the fault and watch the current. Notice the curve is not a straight line.'),
+  s1intro: T('«شبكتك»: مستوى القصر (fault level) في محطة التحويل 450 MVA، وكابل 3×300 Al إلى RMU. حرّك مكان العطل وراقب التيار. لاحظ أن المنحنى ليس خطًا مستقيمًا.', '«Your grid»: fault level at the grid station 450 MVA, and a 3×300 Al cable to the RMU. Move the fault and watch the current. Notice the curve is not a straight line.'),
   sqrt3: T('تذكير: التيار = جهد الطور ÷ الممانعة، وجهد الطور = U/√3.', 'Reminder: current = phase voltage ÷ impedance, and phase voltage = U/√3.'),
   ZQ: T('ممانعة الشبكة المغذّية', 'Source impedance'), ZL: T('ممانعة الكابل', 'Cable impedance'), Zs: T('الممانعة الكلية (جمع مركّب)', 'Total impedance (complex sum)'), Ik3: T('تيار القصر الثلاثي', 'Three-phase fault current'),
   E1: T('مثال 1: عطل ثلاثي الأطوار على بعد 2 km', 'Example 1: three-phase fault 2 km away'),
@@ -67,8 +67,8 @@ export const S = {
   c4n1: T('مقنّن المهمات 21 kA يُبلغ عند قضيب المحطة فقط فوق 501.9 MVA.', 'The 21 kA switchgear rating is reached at the busbar only above 501.9 MVA.'),
   c4n2: T('عند قضيب المحطة لا يغيّر c شيئًا: ممانعة المصدر تُشتق من S″k بالـ c نفسه فيُلغى.', 'At the busbar c changes nothing: the source impedance is derived from S″k with the same c, so it cancels.'),
   c11: T('استكشف تصحيحات IEC عند أطراف الجهد المنخفض.', 'Explore the IEC corrections at the LV terminals.'),
-  ktOn: T('KT مفعّل', 'KT on'), r20: T('R عند 20 °C', 'R at 20 °C'),
-  ktNote: T('KT ليس جهازًا ولا خاصية للمحوّل؛ يصحّح المبالغة حين نستعمل cmax على ممانعة المحوّل. مع c = 1.05 و KT = 0.963 يكادان يلغيان بعضهما (c·KT = 1.011).', 'KT is not a device or a transformer property; it corrects the overestimate when cmax is applied to the transformer impedance. With c = 1.05 and KT = 0.963 they nearly cancel (c·KT = 1.011).'),
+  ktOn: T('معامل تصحيح المحوّل KT مفعّل (في الحالة القصوى فقط)', 'Transformer correction factor KT on (max case only)'),
+  ktNote: T('معامل تصحيح المحوّل KT ليس جهازًا ولا خاصية للمحوّل؛ هو تصحيح حسابي لممانعة المحوّل في الحالة القصوى (IEC 60909). هنا KT = 0.963، أي أقل من 1، فيُنقص ممانعة المحوّل ويرفع التيار نحو 3.5 %. ومعامل الجهد c = 1.05 يرفعه أيضًا؛ أثرهما يتراكم ولا يلغي أحدهما الآخر، فالحالة القصوى أعلى من حساب اللعبة.', 'The transformer correction factor KT is not a device or a transformer property; it is a calculation correction of the transformer impedance in the maximum case (IEC 60909). Here KT = 0.963, below 1, so it lowers the transformer impedance and raises the current by about 3.5 %. The voltage factor c = 1.05 raises it too; the two add up rather than cancel, so the max case is above the game call.'),
   adv: {
     kappa: T('معامل الذروة κ وتيار الذروة ip = κ·√2·I″k: عند القضيب κ 1.814 و ip 48.3 kA؛ عند 2 km κ 1.271 و ip 20.4 kA. القاطع يُقيَّم بتيار القطع I″k وتيار الوصل ip.', 'Peak factor κ and peak current ip = κ·√2·I″k: at the busbar κ 1.814, ip 48.3 kA; at 2 km κ 1.271, ip 20.4 kA. A breaker is rated for breaking I″k and making ip.'),
     ith: T('التيار الحراري المكافئ Ith (عند 60 Hz) يقيس تسخين الموصّل خلال زمن العطل.', 'The thermal equivalent current Ith (at 60 Hz) measures conductor heating over the fault duration.'),
@@ -117,6 +117,14 @@ export const Q2 = mcq('q2', T('على شبكة 13.8 kV مؤرّضة عبر NER �
   T('المحرك: 696 A عند 5 km. Z0 = المصدر + الكابل (1.9 Ω/km × 5) + 3Rn (23.9 Ω).', 'Engine: 696 A at 5 km. Z0 = source + cable (1.9 Ω/km × 5) + 3Rn (23.9 Ω).'));
 
 export const S2 = {
+  maxLv: T('الحالة القصوى IEC 60909 (cQ 1.1، c 1.05، R عند 20 °C)', 'IEC 60909 max case (cQ 1.1, c 1.05, R at 20 °C)'),
+  cDef: T('معامل الجهد c (voltage factor) يكبّر جهد المصدر في الحساب: 1.0 في حساب اللعبة، و 1.1 في الحالة القصوى لـ IEC 60909 لأقصى تيار ممكن.', 'The voltage factor c scales the source voltage in the calculation: 1.0 in the game call, 1.1 in the IEC 60909 max case for the largest possible current.'),
+  need: T('تحتاج هذا: نظام الوحدة النسبية', 'You need this: the per-unit system'),
+  puNeed: [
+    T('نختار قدرة أساس S_base (هنا 100 MVA) وجهد أساس لكل منطقة جهد (13.8 kV ثم 0.4 kV).', 'Choose a base power S_base (here 100 MVA) and a base voltage per voltage zone (13.8 kV, then 0.4 kV).'),
+    T('Z_base = U²/S_base و I_base = S_base/(√3·U)؛ فيها √3 لأن القدرة ثلاثية الأطوار والجهد جهد خط.', 'Z_base = U²/S_base and I_base = S_base/(√3·U); √3 appears because the power is three-phase and the voltage is line-to-line.'),
+    T('ممانعة المحوّل uk معطاة على قدرته؛ نحوّلها إلى الأساس: z = uk · S_base/S_rated. والجهد الأساس يتغيّر عند المحوّل، فيتغيّر التيار الأساس.', 'The transformer uk is given on its own rating; convert it to the base: z = uk · S_base/S_rated. The base voltage changes at the transformer, so the base current changes too.'),
+  ],
   reveal: T('أظهر المنحنى كاملًا', 'Show the whole curve'),
   calcL: T('طريقة الحساب', 'Calculation setting'),
   earthL: T('التأريض', 'Earthing'),

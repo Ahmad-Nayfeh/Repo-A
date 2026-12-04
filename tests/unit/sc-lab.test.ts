@@ -54,8 +54,10 @@ describe('sc lab numbers (docs/labs/sc.md)', () => {
     const s = [...v.mv1].sort((a, b) => b - a);
     expect(s[0]).toBeCloseTo(618, 0); expect(s[2]).toBeLessThan(1e-6); expect(v.mv1i0).toBeLessThan(1e-6);
     expect(kA(lvIec(1500, 2, { kt: false }).ik3)).toBeCloseTo(34.66, 2);
-    const g = lvIec(1500, 2, { c: 1.0, kt: false, r20: false });
+    const g = lvIec(1500, 2, { calc: 'game' });
     expect(g.ik1).toBeGreaterThan(g.ik3);
+    expect(g.ik3).toBeCloseTo(puChain(1500, 2).iLv, 0); // game call equals the per-unit chain (33.14 kA)
+    expect(lvIec(1500, 2, { kt: true }).ik3).toBeGreaterThan(lvIec(1500, 2, { kt: false }).ik3); // KT < 1 raises the current
   });
 });
 

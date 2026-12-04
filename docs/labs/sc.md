@@ -134,7 +134,7 @@ What the 13.8 kV feeder relay sees (engine, Dyn11 shift applied):
 | C8 | 3 | (ii) set-by-entry | `sc.pu` | The 9-step chain for **1000 kVA at the 3 km RMU**, steps 1–4 given. | Enter steps 5–9. | final `abs(I − 22474)/22474 ≤ 0.03`; step 6 `abs(|z_T| − 6.0) ≤ 0.05` | Wrong map: 285 kA (no base change, W-07); 651 A (MV I_base, W-08; "651 A is what the 13.8 kV relay sees"); 38.9 kA (no √3, W-09); 24.06 kA (infinite source, W-10). After 3 fails: §4C. Answer path: z to RMU 0.220306 + j0.391812 (9 307 A); z_T 0.009 + j0.059321 → 0.9 + j5.932116; total 1.120306 + j6.323928 → 22.47 kA. |
 | C9 | 3 | (i) predict | `sc.lv` | 1500 kVA LV terminals, IEC max case. 3PH shown: 35.87 kA. | Commit: SLG at the same point is (a) **larger**; (b) about 58 % of it; (c) about 1 kA. | answer = a | 36.95 kA. Reason: Z0T = ZT on the LV side (delta HV winding blocks the source's zero-sequence; the LV star is solidly earthed), so 2Z1 + Z0 < 3Z1 when the source adds to Z1 but not to Z0. (b) is the MV-side phase current ratio (W-14); (c) W-06 carried over from screen 2. |
 | C10 | 3 | (i) predict | `sc.lv` | Same LV SLG. | Commit what the 13.8 kV feeder relay sees: (a) 3I₀ ≈ 36 kA/34.5; (b) **current in two phases, no 3I₀**; (c) nothing at all. | answer = b | 618 / 618 / 0 A; phase element 1.600 s, earth element no start. Codex `dy-ef`. |
-| C11 | 3 | (iii) open | — | Toggles: c 1.0 / 1.05, KT on/off, 20 °C / operating R; size 500 / 1000 / 1500 kVA. | Explore. | none | **KT shown as a calculation correction** (PLAN §3.2 item 13): «KT ليس جهازًا ولا خاصية للمحوّل؛ يصحّح المبالغة حين نستعمل cmax على ممانعة المحوّل». With c 1.05 and KT 0.963 the two nearly cancel (c·KT = 1.011). |
+| C11 | 3 | (iii) open | — | Toggles: c 1.0 / 1.05, KT on/off, 20 °C / operating R; size 500 / 1000 / 1500 kVA. | Explore. | none | **KT shown as a calculation correction** (PLAN §3.2 item 13): «KT ليس جهازًا ولا خاصية للمحوّل؛ يصحّح المبالغة حين نستعمل cmax على ممانعة المحوّل». With c 1.05 and KT 0.963 both raise the current (KT < 1 lowers the transformer impedance): the effects add, about +5 % and +3.5 % (35.87 vs 34.66 kA without KT). An earlier draft said they "nearly cancel"; that was wrong (review round 2, S-C1). |
 
 ## 6. Quiz templates
 
@@ -219,7 +219,7 @@ The per-unit relations (Z_base = U²/S_base, I_base = S_base/(√3·U), z_new = 
 «للمتقدمين»:
 1. κ and ip (κ = 1.02 + 0.98·e^(−3R/X); busbar κ 1.814, ip 48.3 kA; 2 km 1.271, 20.4 kA; LV 1500 kVA max 1.603, 81.3 kA); making vs breaking (codex `cb`).
 2. Ith at 60 Hz (thermal equivalent; I²t of G7 conductor and screen damage, screen rating marked [A]).
-3. KT in full, with the cancellation note (C11).
+3. KT in full: a calculation correction that, here, raises the current together with c (C11).
 4. The c-factor toggle: max (1.1 MV / 1.05 LV) vs min (1.0 / 0.95) and why the busbar value does not move.
 5. Max/min case: the min case in grading mode uses 0.5·S″k and LL faults.
 6. **C-18 label**: the 1500 kVA LV-terminal value (35.9 kA, IEC max) is above the Distribution Code 2026 design level of 30 kA, but that level is **at the customer connection point**, after the LV cable. The label says «عند أطراف المحوّل، لا عند نقطة توصيل المشترك» and makes no compliance claim.

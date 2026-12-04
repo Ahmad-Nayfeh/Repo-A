@@ -119,6 +119,9 @@ function Screen1() {
   return (
     <>
       <p><Rx t={S.s1intro} /></p>
+      <p class="k-note"><Rx t={S2.cDef} /></p>
+      <Challenge prompt={<p><Rx t={S.c1} /></p>} enStem={S.c1.en} answer={ik3(4) / 1000} tol={0.1} unit="kA" skill="sc.ik3" item="sc.c1" test="c1" onSolved={() => setShown(true)}
+        wrongMap={[{ value: ik3(2) / 2000, why: S.c1w }]} solution={<p class="k-ltr">I″k3(4 km) = {kAf(ik3(4))}; |Z_Q| = 0.4232 Ω, |Z(4 km)| = {num(abs(zParts(4).Z), 4)} Ω</p>} />
       <OneLine km={km} />
       <LinPlot x={[0, 7.5]} y={[0, 20]} xStep={1} yStep={5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot1)} desc={`${num(km, 2)} km → ${kAf(iNow)}`}
         series={[{ id: 'g', pts: cut(g), cls: 'c1', label: tx(S.calc.game) }, { id: 'm', pts: cut(m), cls: 'c2', label: tx(S.calc.max), dash: true }]}
@@ -130,8 +133,6 @@ function Screen1() {
       <Readout rows={[[S.ZQ, `${zs(z.ZQ)} Ω`], [S.ZL, `${zs(z.ZL)} Ω`], [S.Ik3, kAf(iNow)]]} />
       <p class="k-note"><Rx t={S.sqrt3} /></p>
       <FadedSteps title={S.E1} steps={s1Steps(2)} blank={[]} />
-      <Challenge prompt={<p><Rx t={S.c1} /></p>} answer={ik3(4) / 1000} tol={0.1} unit="kA" skill="sc.ik3" item="sc.c1" test="c1" onSolved={() => setShown(true)}
-        wrongMap={[{ value: ik3(2) / 2000, why: S.c1w }]} solution={<p class="k-ltr">I″k3(4 km) = {kAf(ik3(4))}; |Z_Q| = 0.4232 Ω, |Z(4 km)| = {num(abs(zParts(4).Z), 4)} Ω</p>} />
       <FadedSteps title={S.E2} steps={s1Steps(3).slice(0, 3)} blank={[]} />
       <Challenge prompt={<p><Rx t={S2.c2final} /></p>} answer={zParts(3).I / 1000} tol={0.03} unit="kA" skill="sc.ik3" item="sc.c2" test="c2"
         wrongMap={s1Wrong(3)} solution={<p class="k-ltr">13.8 kV / (√3 · {num(abs(zParts(3).Z), 4)} Ω) = {kAf(zParts(3).I)}</p>} />
@@ -168,6 +169,7 @@ function Screen2() {
   return (
     <>
       <p><Rx t={S.s2intro} /></p>
+      <Quiz items={[C5]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
       <OneLine km={km} />
       <LinPlot x={[0, 7.5]} y={[0, yMax]} xStep={1} yStep={earth === 'ner' ? 0.2 : 5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot2)} desc={`${num(km, 2)} km → ${kAf(i1)}`}
         series={[{ id: 's', pts: slg, cls: 'c2', label: tx(S.slg) }, ...(earth === 'solid' ? [{ id: 't', pts: tph, cls: 'c1', label: tx(S.tph), dash: true }] : [])]}
@@ -179,7 +181,6 @@ function Screen2() {
       {earth === 'solid' && <p class="k-note"><Rx t={S2.slgNote} /></p>}
       <FadedSteps title={S.E1b} steps={s2Steps(2)} blank={[]} />
       <p class="k-note"><Rx t={S.earthEl} /></p>
-      <Quiz items={[C5]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
       <FadedSteps title={S.E2b} steps={s2Steps(0)} blank={[3]} tol={0.03} onDone={(ok) => recordEvidence('sc.earth', ok, 'sc.e2b')} />
       <Quiz items={[C6]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
     </>
@@ -195,6 +196,8 @@ function Screen3() {
   return (
     <>
       <p><Rx t={S.s3intro} /></p>
+      <details class="k-need"><summary><Rx t={S2.need} /></summary>{S2.puNeed.map((b, i) => <p key={i}><Rx t={b} /></p>)}</details>
+      <Quiz items={[C9, C10]} onAnswer={(id, ok) => recordEvidence('sc.lv', ok, `sc.${id}`)} />
       <OneLine km={km} lv />
       <Slider label={tx(S.rmuKm)} value={km} min={0.5} max={7.5} step={0.5} unit="km" frac={1} onChange={setKm} test="km3" />
       <div class="k-field"><span class="k-lbl"><Rx t={S2.kvaL} /></span>
@@ -208,7 +211,6 @@ function Screen3() {
       <FadedSteps title={S.E2c} steps={puSteps(1000, 3).slice(0, 8)} blank={[5, 7]} tol={0.03} />
       <Challenge prompt={<><p><Rx t={S.c8} /></p><p><Rx t={S2.c8final} /></p></>} answer={puChain(1000, 3).iLv / 1000} tol={0.03} unit="kA" skill="sc.pu" item="sc.c8" test="c8"
         wrongMap={puWrong(1000, 3)} solution={<p class="k-ltr">144 337.6 A / {num(abs(puChain(1000, 3).zLv), 4)} = {kAf(puChain(1000, 3).iLv)}</p>} />
-      <Quiz items={[C9, C10]} onAnswer={(id, ok) => recordEvidence('sc.lv', ok, `sc.${id}`)} />
     </>
   );
 }
@@ -230,20 +232,19 @@ function C4() {
   );
 }
 
-/** C11: IEC corrections at the LV terminals (KT shown as a calculation correction). */
+/** C11: game call vs IEC 60909 max case at the LV terminals; KT shown as a calculation correction (max case only). */
 function C11() {
   const [kva, setKva] = useState<Kva>(1500);
-  const [c, setC] = useState('1.05');
+  const [calc, setCalc] = useState<Calc>('max');
   const [kt, setKt] = useState(true);
-  const [r20, setR20] = useState(true);
-  const v = lvIec(kva, 2, { c: Number(c), kt, r20 });
+  const v = lvIec(kva, 2, { calc, kt });
   return (
     <section class="k-chal">
       <p><Rx t={S.c11} /></p>
       <Choices name="kva11" value={String(kva)} options={[500, 1000, 1500].map((k) => ({ id: String(k), label: `${k} kVA` }))} onChange={(x) => setKva(Number(x) as Kva)} />
-      <div class="k-field"><span class="k-lbl"><Rx t={S2.cL} /></span><Choices name="c11" value={c} options={[{ id: '1', label: '1.0' }, { id: '1.05', label: '1.05' }]} onChange={setC} /></div>
-      <label class="k-check"><input type="checkbox" checked={kt} onChange={(e) => setKt((e.target as HTMLInputElement).checked)} /> <Rx t={S.ktOn} /></label>
-      <label class="k-check"><input type="checkbox" checked={r20} onChange={(e) => setR20((e.target as HTMLInputElement).checked)} /> <Rx t={S.r20} /></label>
+      <div class="k-field"><span class="k-lbl"><Rx t={S2.calcL} /></span>
+        <Choices name="calc11" value={calc} options={[{ id: 'game', label: tx(S.calc.game) }, { id: 'max', label: tx(S2.maxLv) }]} onChange={(x) => setCalc(x as Calc)} /></div>
+      <label class="k-check"><input type="checkbox" checked={calc === 'max' && kt} disabled={calc !== 'max'} onChange={(e) => setKt((e.target as HTMLInputElement).checked)} /> <Rx t={S.ktOn} /></label>
       <Readout rows={[[S.tph, kAf(v.ik3)], [S.slg, kAf(v.ik1)], [S.mvSees, `${num(v.mv3[0]!, 0)} A`]]} />
       <p class="k-note"><Rx t={S.ktNote} /></p>
     </section>
