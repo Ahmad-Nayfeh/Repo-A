@@ -67,3 +67,12 @@ Nothing is blocked; the app uses the defaults in D-041 until you answer. Please 
 - Lab badge «تطبيقي · فوق FE» — OK?
 - The game's earth-fault indicator is set at 60 A [assumption]; the codex card says 25/50 A. Which do you know from practice (public sources only)?
 - The rule "tee-off relay must be ≥ 0.4 s at the LV fault" in grading mode is an assumption; confirm if you know a public source.
+
+## 10. Platform release 1.1.0 (2026-12-04) — what is waiting for you
+Everything is on branch `claude/tayyar-platform` (gates pass, 26 e2e, labs reviewed in 5 rounds until no Critical/Important finding was left: research/REVIEW-round*-labs.md). The live app is untouched until you decide.
+1. **Publish or not.** The live site still runs 1.0.0. Say «انشر» in a session and it runs `scripts/deploy-site.sh` (web app + `tayyar.apk` + `latest.json`; phones with 1.0.0 are then offered the update). Optional at the same time: update the info page text in the site repository (`content/apps/details/grid-shift.ts`) to mention the labs.
+2. **GitHub Release.** This session is not allowed to create releases. To make one: Releases → Draft a new release → tag `v1.1.0` on branch `claude/tayyar-platform` → paste `release-notes-1.1.0.md` → attach `tayyar-1.1.0.apk` (both files were sent to you in the final message; SHA-256 of the APK `ab948e079eba6352df85c27ac51768e0a49b1b33883fc73c327624e8f58efaef`).
+3. **Test the APK on your phone** over 1.0.0: progress kept, opens offline, the three labs open from «المختبر». Not tested on a real device (no emulator in the build container).
+4. **Learners.** Let 3–5 students try the IDMT lab while thinking aloud; until then the labs claim no proven learning benefit (LIMITS §3).
+5. **Checks that need you** (all marked in the app, nothing blocked): term sign-off (§9), 278 A vs 285 A cable rating, re-download the SEC spec PDFs from the Wayback links in research/REPORT.md §9 U1, re-check the NCEES FE E&C specification is still the July 2020 one.
+6. Known gap: Lighthouse performance on `#/daily` is 87–90 (target 90) in the container measurement; other routes 91–97 (docs/RELEASE-CHECKLIST.md).
