@@ -1046,3 +1046,4 @@ button.wide { width: 100%; }
 .k-choices { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 .k-choice { min-height: 40px; font-size: .9rem; }
 .k-ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--mono); }
+.k-note { color: var(--muted); }

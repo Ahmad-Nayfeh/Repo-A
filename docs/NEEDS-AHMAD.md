@@ -58,3 +58,12 @@ Nothing in the game links here any more. Settings → General → Danger Zone �
 - Every future update of the app must be signed with this same key. If it is lost, phones will refuse the update and users must uninstall first (losing progress unless they exported it).
 - To publish a new APK: put both files on the build machine, edit `storeFile` in keystore.properties to the .jks path, then run `TAYYAR_KEYSTORE_PROPS=/path/keystore.properties scripts/deploy-site.sh <site checkout>`.
 - Please try the app on your phone: https://ahmadnayfeh.com/apps/grid-shift/tayyar.apk (Android asks you to allow installs from the browser once).
+
+## 9. Arabic terms and lab choices to confirm (2026-12-04, D-041)
+Nothing is blocked; the app uses the defaults in D-041 until you answer. Please look at `docs/terms.md` (59 terms) and reply to any you disagree with:
+- Neutral: «التعادل» (used now) or «النيوترال»?
+- «تيار الضبط Is» now replaces «تيار الالتقاط» (players will see this). OK?
+- «قضيب التوزيع» or «قضبان التوزيع»? Is «تيار العطل المارّ» natural for through-fault current?
+- Lab badge «تطبيقي · فوق FE» — OK?
+- The game's earth-fault indicator is set at 60 A [assumption]; the codex card says 25/50 A. Which do you know from practice (public sources only)?
+- The rule "tee-off relay must be ≥ 0.4 s at the LV fault" in grading mode is an assumption; confirm if you know a public source.

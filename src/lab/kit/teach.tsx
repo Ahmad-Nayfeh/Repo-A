@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { lang, t } from '../../i18n/i18n';
 import type { Canon } from '../../data/constants';
 import { parseNum, num } from './format';
+import { recordEvidence } from './evidence';
 
 /**
  * Teaching parts of the lab kit (PLAN §3.3–3.5, D-037): source chips, quiz with a wrong-answer map, numeric
@@ -66,31 +67,37 @@ export function Quiz({ items, onDone }: { items: QuizItem[]; onDone?: (score: nu
 }
 
 /** Numeric challenge: the learner types a value; checked against the engine's answer with a relative tolerance. */
-export function Challenge({ prompt, answer, unit, tol = 0.02, hint, solution, onSolved }: {
-  prompt: ComponentChildren; answer: number; unit: string; tol?: number; hint?: Text; solution: ComponentChildren; onSolved?: () => void;
+export function Challenge({ prompt, answer, unit, tol = 0.02, absTol, hint, solution, onSolved, wrongMap = [], skill, test }: {
+  prompt: ComponentChildren; answer: number; unit: string; tol?: number; absTol?: number; hint?: Text; solution: ComponentChildren; onSolved?: () => void;
+  /** known wrong methods: if the entry is within tol of `value`, show `why` (docs/labs wrong-answer maps) */
+  wrongMap?: { value: number; why: Text }[]; skill?: string; test?: string;
 }) {
   const [v, setV] = useState('');
   const [state, setState] = useState<'idle' | 'ok' | 'no' | 'bad'>('idle');
   const [tries, setTries] = useState(0);
+  const [why, setWhy] = useState<Text | null>(null);
   const check = () => {
     const x = parseNum(v);
     if (x === null) { setState('bad'); return; }
-    const good = Math.abs(x - answer) <= tol * Math.abs(answer);
+    const near = (a: number) => Math.abs(x - a) <= (absTol ?? tol * Math.abs(a));
+    const good = near(answer);
     setState(good ? 'ok' : 'no'); setTries((n) => n + 1);
+    setWhy(good ? null : wrongMap.find((w) => near(w.value))?.why ?? null);
+    if (skill && tries === 0) recordEvidence(skill, good);
     if (good) onSolved?.();
   };
   return (
     <section class="k-chal">
       <div class="k-chal-q">{prompt}</div>
       <div class="k-num-row">
-        <input class="k-input" inputMode="decimal" dir="ltr" value={v} aria-label={t('chal_answer')} onInput={(e) => { setV((e.target as HTMLInputElement).value); setState('idle'); }}
+        <input class="k-input" inputMode="decimal" dir="ltr" value={v} data-test={test} aria-label={t('chal_answer')} onInput={(e) => { setV((e.target as HTMLInputElement).value); setState('idle'); }}
           onKeyDown={(e) => { if (e.key === 'Enter') check(); }} />
         <span class="k-unit">{unit}</span>
         <button class="primary" onClick={check}>{t('chal_check')}</button>
       </div>
       <div role="status" class={`k-fb ${state === 'ok' ? 'ok' : state === 'idle' ? '' : 'no'}`}>
         {state === 'bad' && <p>{t('chal_bad')}</p>}
-        {state === 'no' && <p>{t('chal_no')}{hint && tries >= 1 ? ` ${tx(hint)}` : ''}</p>}
+        {state === 'no' && <p>{why ? tx(why) : t('chal_no')}{hint && tries >= 1 && !why ? ` ${tx(hint)}` : ''}</p>}
         {state === 'ok' && <p><b>{t('quiz_right')}</b> {num(answer, 3)} {unit}</p>}
       </div>
       {(state === 'ok' || tries >= 2) && <details class="k-sol" open={state === 'ok'}><summary>{t('chal_solution')}</summary>{solution}</details>}
@@ -115,6 +122,55 @@ export function WorkedExample({ title, steps, fadeFrom = Infinity }: { title: Te
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/**
+ * Worked example with numeric fading (docs/labs/idmt.md §3): each step has a value; steps listed in `blank` are typed by
+ * the learner (checked with tolerance); two wrong entries reveal the step and move on (no dead end).
+ */
+export interface NStep { label: Text; formula: string; value: number; unit: string; frac?: number; note?: Text }
+export function FadedSteps({ title, steps, blank, tol = 0.02, onDone }: { title: Text; steps: NStep[]; blank: number[]; tol?: number; onDone?: (firstTry: boolean) => void }) {
+  const [shown, setShown] = useState<number>(blank.length ? Math.min(...blank) : steps.length);
+  const [miss, setMiss] = useState<Record<number, number>>({});
+  const [v, setV] = useState('');
+  const [msg, setMsg] = useState('');
+  const k = shown;
+  const cur = steps[k];
+  const submit = () => {
+    if (!cur) return;
+    const x = parseNum(v);
+    const ok = x !== null && Math.abs(x - cur.value) <= tol * Math.max(Math.abs(cur.value), 1e-9);
+    if (ok || (miss[k] ?? 0) >= 1) {
+      setMsg(ok ? '' : t('fade_revealed'));
+      setV('');
+      const next = blank.filter((b) => b > k);
+      const nk = next.length ? Math.min(...next) : steps.length;
+      setShown(nk);
+      if (nk >= steps.length) onDone?.(Object.keys(miss).length === 0 && ok);
+    } else { setMiss({ ...miss, [k]: (miss[k] ?? 0) + 1 }); setMsg(x === null ? t('chal_bad') : t('chal_no')); }
+  };
+  return (
+    <section class="k-worked">
+      <h3>{tx(title)}</h3>
+      <ol>
+        {steps.map((s, i) => (
+          <li key={i}>
+            <b>{tx(s.label)}</b>
+            {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> {tx(s.note)}</small>}</div>
+              : i === k ? (
+                <div class="k-num-row">
+                  <span class="k-ltr">{s.formula} =</span>
+                  <input class="k-input" inputMode="decimal" dir="ltr" value={v} aria-label={tx(s.label)} onInput={(e) => setV((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+                  {s.unit && <span class="k-unit">{s.unit}</span>}
+                  <button class="primary" onClick={submit}>{t('chal_check')}</button>
+                </div>
+              ) : <div class="muted">…</div>}
+          </li>
+        ))}
+      </ol>
+      {msg && <p role="status" class="k-fb no">{msg}</p>}
     </section>
   );
 }

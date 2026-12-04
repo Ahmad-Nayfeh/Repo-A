@@ -236,3 +236,17 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 The pandapower cross-check (`validation/check_sc.py`) showed minimum-case earth-fault currents 5.9–6.3 % above pandapower. Cause: the engine heated only R1/R2 of cables; IEC 60909-0 §7.1.2 heats line *and return* conductors, so R0 must scale too.
 
 Decision: in the labs' per-unit path, an explicit `thetaEndC` now scales R0 by the same factor 1 + 0.004(θe − 20). Without `thetaEndC` that path keeps the game convention, so it still equals the game path, and the frozen game path (rOp on R1 only) is unchanged; the pinned baseline proves this. The game difference stays listed as known D-1 in the cross-check and in the "simplified" list. Labs that teach minimum earth-fault currents must pass `thetaEndC`.
+
+## D-041 — Defaults for the open questions in the lab specs (owner can overturn; docs/NEEDS-AHMAD.md §9)
+
+The pedagogy specs (docs/labs/idmt.md, sc.md, docs/terms.md) left 13 questions. Work must not wait, so these defaults apply until the owner answers:
+- Terms: «التعادل» for neutral (game wording); «قضيب التوزيع»; «تيار العطل المارّ» for through-fault; «مرحّل» in all text.
+- «تيار الضبط Is» replaces «تيار الالتقاط» everywhere, game included (one term across the platform; the meaning does not change).
+- Curve names follow the game: SI «عكسي قياسي», VI «عكسي جدًا», EI «عكسي للغاية».
+- Badge «تطبيقي · فوق FE»; the standard's name is in the sheet that opens on tap.
+- Trace gate: lab and practice quiz templates both count as quiz items.
+- The IDMT lab adds a hypothetical tee-off relay T on «شبكتك»; the game does not get tee-off relays in this build.
+- The lab draws the 1.1·Is band itself; the engine stays as is (game physics frozen).
+- CTI 0.30 s includes the breaker: the margin formula is t_up − t_down ≥ CTI (no t_CB added); W-05 in idmt.md.
+- PLAN §3.1 wording: an SLG with NER gives "about 1 kA or less, falling with distance" (855 A at 2 km, 619 A at 7 km).
+- Out of this build: a date/condition parameter for replay links; CT-ratio practice item P3 stays in «للمتقدمين» only.
