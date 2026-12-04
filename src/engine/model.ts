@@ -20,6 +20,8 @@ export interface Source {
   bus: string;
   vSetPu: number;        // operating voltage set-point for power flow
   skMVA: number;         // initial symmetrical short-circuit power at the busbar (max case)
+  /** minimum-case S″k (MVA); used only by the per-unit SC path (default: skMVA, i.e. today's behaviour) */
+  skMinMVA?: number;
   rx: number;            // R/X of the source impedance
   /** zero-sequence: earthing of the grid-transformer star point feeding this busbar */
   earthing: Earthing;
@@ -86,6 +88,9 @@ export interface TransformerType {
   xr: number;            // X/R ratio
   p0kW: number;          // no-load loss
   pkkW: number;          // load loss at rated current
+  /** rated voltages (kV); default: the nominal voltages of the connected buses (research/29 B-01: 13.8 / 0.4) */
+  urHvKV?: number;
+  urLvKV?: number;
   src: string;
 }
 

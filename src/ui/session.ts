@@ -7,8 +7,8 @@ import { store } from '../i18n/i18n';
 import { TUTORIAL } from './tutorial';
 import { complete, unlock } from '../career/store';
 
-/** Engine + data version carried by every seed, share string and replay link (D-010). */
-export const ENGINE_VERSION = 1;
+import { ENGINE_VERSION } from '../engine/version';
+export { ENGINE_VERSION };
 
 export type PlayMode = 'daily' | 'training' | 'free' | 'tutorial';
 
