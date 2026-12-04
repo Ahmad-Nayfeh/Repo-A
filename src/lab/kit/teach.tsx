@@ -29,7 +29,7 @@ export function SourceChip({ c }: { c: Canon<unknown> }) {
   const flag = c.status === 'S' ? t('src_unverified') : c.status === 'A' ? t('src_assumed') : '';
   return (
     <span class={`k-chip st-${c.status}`} title={c.src}>
-      {lang.value === 'ar' ? c.chip.ar : c.chip.en}{flag && <b> · {flag}</b>}
+      {bidi(lang.value === 'ar' ? c.chip.ar : c.chip.en)}{flag && <b> · {flag}</b>}
     </span>
   );
 }
@@ -129,8 +129,8 @@ export function Challenge({ prompt, enStem, answer, unit, tol = 0.02, absTol, hi
       <div role="status" class={`k-fb ${state === 'ok' || state === 'note' ? 'ok' : state === 'idle' ? '' : 'no'}`}>
         {state === 'bad' && <p>{t('chal_bad')}</p>}
         {state === 'no' && <p>{why ? <Rx t={why} /> : t('chal_no')}{hint && tries >= 1 && !why ? ` ${tx(hint)}` : ''}</p>}
-        {state === 'ok' && <p><b>{t('quiz_right')}</b> {num(answer, 3)} {unit}</p>}
-        {state === 'note' && why && <p><b>{t('quiz_right')}</b> <Rx t={why} /> {num(answer, 3)} {unit}</p>}
+        {state === 'ok' && <p><b>{t('quiz_right')}</b> <bdi dir="ltr">{num(answer, 3)} {unit}</bdi></p>}
+        {state === 'note' && why && <p><b>{t('quiz_right')}</b> <Rx t={why} /> <bdi dir="ltr">{num(answer, 3)} {unit}</bdi></p>}
       </div>
       {tries >= 1 && <details class="k-sol" open={state === 'ok' || state === 'note' || tries >= 2}><summary>{t('chal_solution')}</summary>{solution}</details>}
     </section>

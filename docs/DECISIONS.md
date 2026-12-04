@@ -376,3 +376,6 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - TX-I1/TX-I2: C1's and C4's solutions gave C2's and C5's keys (1443.4 A, 3.99 %). Both solutions now explain the reason without the numbers; e2e checks the keys are absent after C1/C4.
 - TX-I3: the tap-changer safety card repeated C12's key; it now shows only when screen 4 opens.
 - TX-I4 (all labs): the key sat in the same place (12 of 13 tx keys were "b") and options were never reordered. `Quiz` now places each item's key in a slot fixed by a hash of the item id (`optionOrder` in teach.tsx): stable between visits, different between items. Key slots across the labs are now spread (tx 4/4/5). Tests pick options by `data-opt` id, not position.
+
+## D-059 — `tx` lab converged and released
+- Review round 2 (research/REVIEW-tx-r2.md): Converged; the shared option order grades correctly in all labs. Minor fixes for all labs: source chips go through the bidi wrapper (an SEC spec number read reversed in Arabic), and the "correct" line keeps number and unit in LTR order. The «للمتقدمين» note no longer gives C5's key. `ready: true`.
