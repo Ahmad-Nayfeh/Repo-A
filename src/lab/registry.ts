@@ -7,7 +7,10 @@ import type { ComponentType } from 'preact';
 export type LabId = 'idmt' | 'sc' | '3ph' | 'power' | 'tx';
 export type StartMode = 'student' | 'newDist' | 'engineer';
 
-export interface LabProps { go: (hash: string) => void; screen?: string; payload?: string; ret?: string }
+import type { WhyTripCase } from '../why/payload';
+
+/** whyCase: the player's own trip, rebuilt outside src/lab by src/why/replay.ts (PLAN §6, D-035). */
+export interface LabProps { go: (hash: string) => void; screen?: string; payload?: string; ret?: string; whyCase?: WhyTripCase | null }
 
 export interface LabMeta {
   id: LabId;
@@ -30,3 +33,5 @@ export const ORDER: Record<StartMode, LabId[]> = {
 
 /** Labs shown: ready ones, plus all when the developer flag `gs.dev.labs` is set (never in a release check). */
 export function visibleLabs(devAll: boolean): LabMeta[] { return LABS.filter((l) => l.ready || devAll); }
+/** True when the lab can be opened from the game (ready, or the developer flag is set). */
+export function labOpen(id: LabId, devAll: boolean): boolean { return LABS.some((l) => l.id === id && (l.ready || devAll)); }

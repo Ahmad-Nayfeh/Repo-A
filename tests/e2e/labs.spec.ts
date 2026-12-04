@@ -33,3 +33,19 @@ for (const lang of ['ar', 'en'] as const) {
     expect(errs).toEqual([]);
   });
 }
+
+// «لماذا؟»: a trip in the game opens the IDMT lab on the player's own case, rebuilt by replay (PLAN §6)
+test('why link: game trip → IDMT lab with the case card', async ({ page }) => {
+  /* eslint-disable @typescript-eslint/no-explicit-any -- window.__gs test seam */
+  await page.addInitScript(() => { localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', 'ar'); localStorage.setItem('gs.view', '2d'); localStorage.setItem('gs.viewV3', '1'); localStorage.setItem('gs.tutorial', '1'); });
+  await page.goto('/#/play?v=1&s=6&d=normal');
+  await page.waitForFunction(() => !!(window as any).__gs?.session());
+  const n = await page.evaluate(() => (window as any).__gs.session().sim.relayRecords.length);
+  expect(n).toBeGreaterThan(0);
+  await page.locator('.tabs2 button').nth(2).click(); // evidence
+  await page.locator('[data-test=why-0]').click();
+  await expect(page.locator('[data-test=why-card]')).toBeVisible();
+  await expect(page.locator('.lab-tag')).toBeVisible();
+  const txt = await page.locator('[data-test=why-card]').innerText();
+  expect(txt).toMatch(/287 ms/);
+});

@@ -1065,3 +1065,4 @@ button.wide { width: 100%; }
 .k-worked .k-note { display: block; }
 .lab, .lab-body, .lab-body > * { min-width: 0; }
 .k-readout dd { overflow-wrap: anywhere; }
+.why-link { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); font-weight: 600; }

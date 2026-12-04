@@ -85,6 +85,17 @@ export const S = {
     why01: T('لماذا TMS للمغذّي في اللعبة 0.1 لا 0.3؟ في اللعبة لا يوجد مرحّل تحت مرحّل المغذّي (التفرّعات بمفاتيح ومصاهر)، فلا حاجة لهامش فوقه. لو أُضيف مرحّل على التفرّع لاحتاج المغذّي TMS أكبر.', 'Why is the game\'s feeder TMS 0.1, not 0.3? In the game there is no relay below the feeder relay (tee-offs use switches and fuses), so no margin is needed above one. With a tee-off relay, the feeder would need a larger TMS.'),
     open: T('افتح في اللعبة', 'Open in the game'), grading: T('افتح وضع التنسيق', 'Open grading mode'),
   },
+  whyTitle: T('حالتك من غرفة التحكم', 'Your case from the control room'),
+  why: {
+    head: (cb: string, el: string, i: number, curve: string, is: number, tms: number) => T(`القاطع ${cb} فصل ${el}. التيار الذي قاسه المرحّل: ${i} A. الإعداد: ${curve}، تيار الضبط ${is} A، TMS ${tms}.`, `Breaker ${cb} tripped ${el}. Current measured by the relay: ${i} A. Setting: ${curve}, setting current ${is} A, TMS ${tms}.`),
+    phase: T('بعنصر الطور', 'on the phase element'), earth: T('بالعنصر الأرضي', 'on the earth element'),
+    calc: (t: string, cb: string, ms: number) => T(`زمن المرحّل ${t} s، وفتح القاطع ${cb} s، فالمجموع ${ms} ms.`, `Relay time ${t} s, breaker opening ${cb} s, total ${ms} ms.`),
+    obs: (ms: number) => T(`اللعبة قاست ${ms} ms من لحظة التغذية حتى فتح القاطع.`, `The game measured ${ms} ms from energising to the breaker opening.`),
+    same: T('الحساب يطابق ما حدث في اللعبة تمامًا.', 'The calculation matches what happened in the game exactly.'),
+    multi: T('تغيّر التيار أثناء العدّ (مثلًا بعد مناورة)، فالزمن الفعلي مجموع فترات؛ الحساب بتيار ثابت هنا تقريبي.', 'The current changed while the relay was timing (for example after a switching action), so the real time is a sum of intervals; the constant-current calculation here is approximate.'),
+    earthNote: T('هذا عطل أرضي: المقاومة في نقطة التعادل تحدّ التيار إلى أقل من 1 kA، لذلك فصل العنصر الأرضي (تيار ضبط أقل) لا عنصر الطور.', 'This is an earth fault: the neutral earthing resistor limits the current to below 1 kA, so the earth element (lower setting) tripped, not the phase element.'),
+    none: T('تعذّر بناء حالتك من اللعبة (ربما من نسخة أقدم). المختبر يبدأ بمثال «شبكتك».', 'Your case could not be rebuilt from the game (perhaps from an older version). The lab starts with the «your grid» example.'),
+  },
 } as const;
 
 export const C2: QuizItem = {

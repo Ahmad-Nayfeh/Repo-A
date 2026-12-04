@@ -142,9 +142,24 @@ function q2(r: () => number) {
     solution: `M = ${imax}/${is} = ${num(m, 2)}${m > 20 ? ' → 20' : ''};  TMS ≥ (${td} + 0.3)/${num(f(Math.min(m, 20)), 3)} = ${s3((td + 0.3) / f(Math.min(m, 20)))} → ${s3(ans)}` };
 }
 
-export default function IdmtLab({ go, payload }: LabProps) {
+function WhyCard({ c }: { c: NonNullable<LabProps['whyCase']> }) {
+  const el = c.element === 'phase' ? c.relay.phase : c.relay.earth;
+  const i = c.element === 'phase' ? c.iPhaseA : c.i3i0A;
+  const tt = elementTime(el, i);
+  return (
+    <section class="k-chal k-why" data-test="why-card">
+      <h2 class="k-h">{tx(S.whyTitle)}</h2>
+      <p><Rx t={S.why.head(c.cb, tx(c.element === 'phase' ? S.why.phase : S.why.earth), Math.round(i), tx(S.curve[el.curve as keyof typeof S.curve]), el.pickupA, el.tms)} /></p>
+      <p><Rx t={S.why.calc(num(tt, 3), num(c.relay.breakerOpenS, 2), c.recomputeMs)} /></p>
+      <p><Rx t={S.why.obs(c.observedMs)} /> <b><Rx t={c.singleInterval ? S.why.same : S.why.multi} /></b></p>
+      {c.element === 'earth' && <p class="k-note"><Rx t={S.why.earthNote} /></p>}
+    </section>
+  );
+}
+
+export default function IdmtLab({ go, payload, whyCase }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
-  const [iF, setIF] = useState(() => Math.round(gameFault(2)));
+  const [iF, setIF] = useState(() => Math.round(whyCase && whyCase.element === 'phase' ? whyCase.iPhaseA : gameFault(2)));
   const [ieee, setIeee] = useState(false);
   const xs = useMemo(() => logspace(100, 20000, 180), []);
   const r = steps(F_GAME, iF);
@@ -161,6 +176,8 @@ export default function IdmtLab({ go, payload }: LabProps) {
 
   const tryStep = (
     <>
+      {whyCase && <WhyCard c={whyCase} />}
+      {payload && !whyCase && <p class="k-fb no" role="status"><Rx t={S.why.none} /></p>}
       <p><Rx t={S.tryIntro} /></p>
       {plot}
       <Slider label={tx(S.fault)} value={iF} min={300} max={19000} step={10} unit="A" frac={0} log onChange={setIF} test="fault" />
@@ -234,5 +251,5 @@ export default function IdmtLab({ go, payload }: LabProps) {
     </>
   );
 
-  return <LabShell title={tx(S.title)} fromGame={!!payload} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} fromGame={!!whyCase} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }
