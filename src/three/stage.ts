@@ -35,6 +35,8 @@ export interface StageOpts {
   exposure?: number;
   /** how long ambient motion runs after the last input or state change */
   ambientMs?: number;
+  /** a stencil buffer on the canvas (cutaway caps, research/X2 §2.5); off by default since three r163 */
+  stencil?: boolean;
 }
 
 export class Stage {
@@ -70,7 +72,7 @@ export class Stage {
 
   constructor(readonly host: HTMLElement, private opts: StageOpts = {}) {
     // no preserveDrawingBuffer: nothing reads the canvas back, and it costs tiled mobile GPUs a buffer copy per frame
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: opts.powerPreference ?? 'default' });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, stencil: !!opts.stencil, powerPreference: opts.powerPreference ?? 'default' });
     this.canvas = this.renderer.domElement;
     const facts = gpuFacts(this.renderer.getContext());
     this.mobile = facts.mobile;

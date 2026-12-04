@@ -1,0 +1,101 @@
+/* «المعرض» and «الميدان» (lazy chunk). Tokens from styles.css; RTL by logical properties; the 3D stage is LTR inside. */
+.rmu-page { max-width: 1240px; margin: 0 auto; padding: 8px 16px 48px; }
+.rmu-head { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; }
+.rmu-head h1 { font-size: clamp(1.3rem, 3.4vw, 1.9rem); margin-bottom: .25em; }
+.rmu-head p { margin-bottom: .3em; max-width: 72ch; }
+.rmu-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .rmu-grid { grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr); align-items: start; } .rmu-side { position: sticky; top: 12px; } }
+.rmu-main, .rmu-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.rmu-stage {
+  position: relative; aspect-ratio: 4 / 3; width: 100%; border-radius: var(--r-lg); overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, #18202b 0%, #0d131c 70%); border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+@media (min-width: 700px) { .rmu-stage { aspect-ratio: 16 / 10; } }
+.rmu-host { position: absolute; inset: 0; }
+.rmu-host canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; outline: none; }
+.rmu-host canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+.rmu-stage-msg { position: absolute; inset: auto 16px 16px; color: #c9d3e0; margin: 0; text-align: center; }
+
+/* hotspots (HTML overlay, research/X2 §2.6–2.7): 44 px targets, numbered pins with a solid background */
+.rmu-spot { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.rmu-spot .n {
+  min-width: 26px; height: 26px; padding: 0 6px; display: grid; place-items: center; border-radius: 13px;
+  background: #f4b740; color: #1a1203; font: 700 13px/1 var(--sans); box-shadow: 0 0 0 2px rgba(13, 19, 28, .85), 0 4px 12px rgba(0, 0, 0, .5);
+  transition: transform .12s;
+}
+.rmu-spot:hover .n, .rmu-spot:focus-visible .n { transform: scale(1.12); }
+.rmu-spot:focus-visible { outline: 2px solid #ffe08a; outline-offset: 0; }
+.rmu-spot-unit .n { background: #e9eef6; color: #0d131c; font-size: 12px; }
+.rmu-spot-tag { pointer-events: none; }
+.rmu-spot-tag .n { background: rgba(13, 19, 28, .78); color: #f4b740; font-size: 15px; min-width: 32px; height: 30px; box-shadow: 0 0 0 1px #f4b740; }
+@media (prefers-reduced-motion: reduce) { .rmu-spot .n { transition: none; } }
+
+.rmu-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.rmu-cut { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.rmu-cut input { width: 100%; accent-color: var(--accent); min-height: 32px; padding: 0; border: 0; background: none; box-shadow: none; }
+.rmu-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.rmu-seg button { min-height: 40px; padding: 4px 12px; font-size: .9rem; }
+.rmu-seg button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.rmu-ops h2, .rmu-parts h2, .rmu-rules h2, .rmu-log h2 { font-size: 1.05rem; }
+.rmu-ops h3 { font-size: .92rem; margin-top: 12px; color: var(--muted); }
+.rmu-ops .rmu-seg + .rmu-seg { margin-top: 8px; }
+.rmu-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rmu-btns button { min-height: 44px; font-size: .9rem; padding: 6px 12px; text-align: start; }
+.rmu-btns button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.rmu-sel { margin: 8px 0 0; }
+
+.rmu-plist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.rmu-plist button { width: 100%; min-height: 44px; display: flex; gap: 8px; align-items: center; text-align: start; font-size: .88rem; padding: 6px 10px; }
+.rmu-plist button .n { flex: none; width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: .8rem; }
+.rmu-plist button.on { border-color: var(--accent); background: var(--accent-soft); }
+.rmu-card { margin-top: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line2); }
+.rmu-card h3 { margin-bottom: .3em; }
+.rmu-card h3:focus { outline: none; }
+.rmu-labs a { margin-inline-end: 12px; }
+
+.rmu-fb { padding: 10px 14px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); }
+.rmu-fb b { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.rmu-fb p { margin: 0; }
+.rmu-fb-ok { border-color: color-mix(in srgb, var(--ok) 50%, var(--line2)); }
+.rmu-fb-ok b { color: var(--ok); }
+.rmu-fb-interlock { border-color: color-mix(in srgb, var(--warn) 60%, var(--line2)); background: color-mix(in srgb, var(--warn) 8%, var(--panel)); }
+.rmu-fb-interlock b { color: var(--warn); }
+.rmu-fb-safety { border-color: var(--off); background: color-mix(in srgb, var(--off) 10%, var(--panel)); }
+.rmu-fb-safety b { color: var(--off); }
+.rmu-fb-procedure b { color: var(--accent); }
+
+.rmu-disclaimer {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin-bottom: 12px; border-radius: var(--r);
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, var(--line2)); background: color-mix(in srgb, var(--warn) 9%, var(--panel));
+}
+.rmu-disclaimer svg { flex: none; margin-top: 4px; color: var(--warn); }
+.rmu-disclaimer p { margin: 0 0 4px; font-size: .9rem; }
+.rmu-disclaimer p[lang='en'] { text-align: left; color: var(--muted); }
+
+.rmu-procs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.rmu-procs a { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line2); color: var(--text); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.rmu-procs a[aria-current='page'] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.rmu-step h2 { font-size: 1.08rem; }
+.rmu-step h2:focus { outline: none; }
+
+.rmu-rules ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.rmu-rules li { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: var(--r-sm); background: var(--panel2); border: 1px solid var(--line); }
+.rmu-rules .tick { flex: none; width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; font-weight: 700; border: 1px solid var(--line2); color: var(--muted); }
+.rmu-rules li.done { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.rmu-rules li.done .tick { background: var(--ok); color: #04130c; border-color: var(--ok); }
+.rmu-log ol { margin: 0; padding-inline-start: 1.4em; font-size: .88rem; max-height: 260px; overflow: auto; }
+
+.rmu-table summary, .rmu-src summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font-weight: 600; }
+.rmu-table-wrap { overflow-x: auto; }
+.rmu-table table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+.rmu-table th, .rmu-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.rmu-src ul { font-size: .85rem; color: var(--muted); padding-inline-start: 1.2em; }
+.rmu-link { display: inline-flex; gap: 4px; align-items: center; min-height: 44px; }
+.rmu-live { margin: 0; }
+.rmu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 520px) {
+  .rmu-spot .n { min-width: 22px; height: 22px; border-radius: 11px; font-size: 11px; padding: 0 4px; }
+}

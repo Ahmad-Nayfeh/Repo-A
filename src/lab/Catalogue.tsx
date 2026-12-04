@@ -3,6 +3,7 @@ import type { ComponentType } from 'preact';
 import { t, lang, store } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
 import { ORDER, visibleLabs, LABS, type LabId, type LabProps, type StartMode } from './registry';
+import { RMU_CARDS } from '../rmu/places';
 
 const MODES: StartMode[] = ['student', 'newDist', 'engineer'];
 
@@ -44,6 +45,22 @@ export function Catalogue() {
               </a>
             </li>
           ))}
+        </ul>
+      )}
+      {RMU_CARDS.some((c) => c.ready || dev) && (
+        <ul class="lab-list" data-test="rmu-cards">
+          {RMU_CARDS.filter((c) => c.ready || dev).map((c) => {
+            const [title, sub] = lang.value === 'ar' ? c.ar : c.en;
+            return (
+              <li key={c.id}>
+                <a class="card lab-item" href={c.href} data-test={`place-${c.id}`}>
+                  <span class="lab-ico" aria-hidden="true"><Icon name={c.id === 'gallery' ? 'cube' : 'rmu'} size={22} /></span>
+                  <span><b>{title}</b><small>{sub}</small></span>
+                  <Icon name="chev" size={18} class="flip-rtl" />
+                </a>
+              </li>
+            );
+          })}
         </ul>
       )}
       {mode && <button class="link" onClick={() => { store.set('gs.mode', ''); setMode(null); }}>{t('mode_change')}</button>}
