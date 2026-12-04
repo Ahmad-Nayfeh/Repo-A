@@ -1015,3 +1015,21 @@ button.wide { width: 100%; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
 .sheet-head h2 { margin: 0; font-size: 1.05rem; }
 .sheet-body { padding: 14px 16px; display: grid; gap: 10px; }
+.k-chip { display: inline-block; font-size: .72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); margin-inline-start: 6px; vertical-align: middle; }
+.k-chip.st-S b, .k-chip.st-A b { color: var(--warn); font-weight: 600; }
+.k-en { color: var(--muted); font-size: .9em; }
+.k-quiz, .k-chal, .k-worked { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.k-quiz h3, .k-worked h3 { margin: 0; font-size: 1rem; }
+.k-prog { margin: 0; color: var(--muted); font-size: .82rem; }
+.k-en-stem { margin: 0; color: var(--muted); font-size: .88rem; text-align: left; }
+.k-opts { display: grid; gap: 8px; }
+.k-opt { min-height: 44px; text-align: start; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--panel2); color: var(--text); font: inherit; cursor: pointer; }
+.k-opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.k-opt.wrong { border-color: var(--off); background: color-mix(in srgb, var(--off) 12%, transparent); }
+.k-fb:empty { display: none; }
+.k-fb { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r-sm); border-inline-start: 3px solid var(--line2); }
+.k-fb.ok { border-color: var(--ok); } .k-fb.no { border-color: var(--warn); }
+.k-fb p { margin: 0; }
+.k-input { min-height: 44px; width: 9em; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--panel2); color: var(--text); font: inherit; font-family: var(--mono); text-align: left; }
+.k-sol summary { cursor: pointer; min-height: 32px; }
+.k-worked ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; }

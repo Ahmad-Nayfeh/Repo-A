@@ -1,0 +1,120 @@
+import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
+import { lang, t } from '../../i18n/i18n';
+import type { Canon } from '../../data/constants';
+import { parseNum, num } from './format';
+
+/**
+ * Teaching parts of the lab kit (PLAN §3.3–3.5, D-037): source chips, quiz with a wrong-answer map, numeric
+ * challenge, worked example with backward fading. All text is passed in by the lab; nothing is hard-coded here.
+ */
+export type Text = { ar: string; en: string };
+export const tx = (s: Text) => (lang.value === 'ar' ? s.ar : s.en);
+
+/** Source chip next to a value; status S/A values are always marked as unconfirmed or assumed. */
+export function SourceChip({ c }: { c: Canon<unknown> }) {
+  const flag = c.status === 'S' ? t('src_unverified') : c.status === 'A' ? t('src_assumed') : '';
+  return (
+    <span class={`k-chip st-${c.status}`} title={c.src}>
+      {lang.value === 'ar' ? c.chip.ar : c.chip.en}{flag && <b> · {flag}</b>}
+    </span>
+  );
+}
+
+/** Term with its English name shown once (D-034: Arabic term first, English in brackets). */
+export function Term({ ar, en }: { ar: string; en: string }) {
+  return lang.value === 'ar' ? <span class="k-term">{ar} <span dir="ltr" class="k-en">({en})</span></span> : <span class="k-term">{en}</span>;
+}
+
+export interface QuizItem {
+  id: string; stem: Text; enStem?: string; options: { id: string; text: Text }[]; answer: string;
+  /** feedback for each wrong option: names the misconception (research: wrong-answer map) */
+  wrong: Record<string, Text>; solution: Text;
+}
+
+/** Multiple choice; after any answer the worked solution is shown (PLAN §3.4). */
+export function Quiz({ items, onDone }: { items: QuizItem[]; onDone?: (score: number) => void }) {
+  const [i, setI] = useState(0);
+  const [pick, setPick] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const q = items[i];
+  if (!q) return <p class="k-result" role="status">{t('quiz_score', { n: score, of: items.length })}</p>;
+  const ok = pick === q.answer;
+  const choose = (id: string) => { if (pick) return; setPick(id); if (id === q.answer) setScore((s) => s + 1); };
+  const next = () => { const last = i + 1 >= items.length; setPick(null); setI(i + 1); if (last) onDone?.(score); };
+  return (
+    <section class="k-quiz" aria-labelledby={`q-${q.id}`}>
+      <p class="k-prog">{t('quiz_n', { n: i + 1, of: items.length })}</p>
+      <h3 id={`q-${q.id}`}>{tx(q.stem)}</h3>
+      {q.enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en">{q.enStem}</p>}
+      <div class="k-opts" role="group">
+        {q.options.map((o) => (
+          <button key={o.id} class={`k-opt ${pick && o.id === q.answer ? 'right' : ''} ${pick === o.id && !ok ? 'wrong' : ''}`}
+            aria-pressed={pick === o.id} disabled={!!pick && pick !== o.id && o.id !== q.answer} onClick={() => choose(o.id)}>{tx(o.text)}</button>
+        ))}
+      </div>
+      {pick && (
+        <div class={`k-fb ${ok ? 'ok' : 'no'}`} role="status">
+          <b>{ok ? t('quiz_right') : t('quiz_wrong')}</b>
+          {!ok && q.wrong[pick] && <p>{tx(q.wrong[pick]!)}</p>}
+          <p>{tx(q.solution)}</p>
+          <button class="primary" onClick={next}>{t('lab_next')}</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Numeric challenge: the learner types a value; checked against the engine's answer with a relative tolerance. */
+export function Challenge({ prompt, answer, unit, tol = 0.02, hint, solution, onSolved }: {
+  prompt: ComponentChildren; answer: number; unit: string; tol?: number; hint?: Text; solution: ComponentChildren; onSolved?: () => void;
+}) {
+  const [v, setV] = useState('');
+  const [state, setState] = useState<'idle' | 'ok' | 'no' | 'bad'>('idle');
+  const [tries, setTries] = useState(0);
+  const check = () => {
+    const x = parseNum(v);
+    if (x === null) { setState('bad'); return; }
+    const good = Math.abs(x - answer) <= tol * Math.abs(answer);
+    setState(good ? 'ok' : 'no'); setTries((n) => n + 1);
+    if (good) onSolved?.();
+  };
+  return (
+    <section class="k-chal">
+      <div class="k-chal-q">{prompt}</div>
+      <div class="k-num-row">
+        <input class="k-input" inputMode="decimal" dir="ltr" value={v} aria-label={t('chal_answer')} onInput={(e) => { setV((e.target as HTMLInputElement).value); setState('idle'); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') check(); }} />
+        <span class="k-unit">{unit}</span>
+        <button class="primary" onClick={check}>{t('chal_check')}</button>
+      </div>
+      <div role="status" class={`k-fb ${state === 'ok' ? 'ok' : state === 'idle' ? '' : 'no'}`}>
+        {state === 'bad' && <p>{t('chal_bad')}</p>}
+        {state === 'no' && <p>{t('chal_no')}{hint && tries >= 1 ? ` ${tx(hint)}` : ''}</p>}
+        {state === 'ok' && <p><b>{t('quiz_right')}</b> {num(answer, 3)} {unit}</p>}
+      </div>
+      {(state === 'ok' || tries >= 2) && <details class="k-sol" open={state === 'ok'}><summary>{t('chal_solution')}</summary>{solution}</details>}
+    </section>
+  );
+}
+
+/**
+ * Worked example with backward fading: step k of n is hidden for the learner to complete after `fade` examples.
+ * Steps before `fadeFrom` are shown in full; from there on each step opens on request.
+ */
+export function WorkedExample({ title, steps, fadeFrom = Infinity }: { title: Text; steps: { label: Text; body: ComponentChildren }[]; fadeFrom?: number }) {
+  const [open, setOpen] = useState<number>(-1);
+  return (
+    <section class="k-worked">
+      <h3>{tx(title)}</h3>
+      <ol>
+        {steps.map((s, k) => (
+          <li key={k}>
+            <b>{tx(s.label)}</b>
+            {k < fadeFrom || open >= k ? <div>{s.body}</div> : <button class="ghost" onClick={() => setOpen(k)}>{t('worked_try')}</button>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

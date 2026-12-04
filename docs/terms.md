@@ -1,0 +1,123 @@
+# Term decision table (PLAN §5 "Terms first", D-034)
+
+Status: **draft 1 (2026-12-04), Pedagogy team. Every row: owner sign-off pending.**
+Scope: every term the `idmt` and `sc` labs need, plus the terms the game's existing strings (`src/i18n/ar.ts`, inline glossary `src/ui/Pages.tsx:117-133`) already use. Later labs (`3ph`, `power`, `tx`) add their rows in their own rounds.
+This file is the source for `src/content/glossary.ts` (term cards). Labs, quizzes, the codex and the game use only the "Arabic choice" column; the "Rejected" column lists words the Arabic review must flag.
+
+## A. Writing rules (apply to every row)
+
+| # | Rule | Source |
+|---|---|---|
+| R1 | **Western digits for every quantity**, readout, axis tick and formula, in the labs *and* the game: `13.8 kV`, never «١٣٫٨ ك.ف». The digits setting affects prose ordinals only (step numbers). | research/23 §4.1 (SEC specs, KSU slides R2S-24, FahadApp R2S-12/14 all use Western digits for values); §4.2 rule 3 |
+| R2 | **Latin unit symbols** after the number: `kV`, `V`, `A`, `kA`, `s`, `ms`, `MVA`, `kVA`, `Ω`, `mΩ`, `Hz`, `km`, `pu`, `%`. Never «ك.ف», «ك.ف.أ», «م.ف.أ», «أ», «ك.أ», «ث», «م.ث», «أمبير» in a readout. The Arabic unit name appears once, in the glossary card and at first mention in a lab: «كيلو فولت (kV)». «ك.ف» is shown only inside the kV glossary card as "the abbreviation seen in Arabic government documents". | research/23 §4.2 rule 4; R2S-23 (MOMAH uses «ك.ف»); R2S-25 (SEC specs write "13.8KV") |
+| R3 | **Latin/Greek symbols only**: `I″k`, `Is`, `M`, `t`, `TMS`, `Z`, `R`, `X`, `c`, `κ`, `ip`, `uk`, `S″k`, `3I₀`. Never Arabic-letter symbols (ت، ج، م). | research/23 §4.2 rule 1; R2S-17 (machine-translated symbols are visibly broken) |
+| R4 | **Acronyms stay Latin inside Arabic text**: RMU, IDMT, TMS, CT, VT, NER, FPI, SCADA, CB, LBS, CTI, SI/VI/EI, IEC, IEEE, SEC, NOP, kV. They are not translated, transliterated («آر إم يو») or glossed every time; the glossary gives the expansion. | PLAN §3.4, D-034; teacher review #11; SEC engineering documents are English (R2S-25) |
+| R5 | **Formulas are LTR islands** (MathML), never mirrored; plots keep current and time increasing left to right. | research/23 §4.2 rules 2, 6 |
+| R6 | **Bilingual first mention**: «تيار القصر · Short-circuit current» via `<Term>`; afterwards the Arabic term alone. Quiz items have a one-tap English stem. | research/23 §4.2 rule 5 (R2S-24, R2S-15); decision 2 |
+| R7 | **Spoken loanwords** (فاز، ريليه، بريكر، فيوز، باسبار، نيوترال) are listed in the glossary as "also heard" so search finds them, but are not used in lab or game text, except where this table chooses the loanword. | practice, owner to confirm |
+| R8 | **Register**: short sentences, Modern Standard Arabic as Saudi engineers write it in reports; no rhetorical flourishes; second person singular for instructions («اضبط»، «توقّع»). | practice, owner to confirm |
+
+## B. Decisions
+
+Legend for "Justification": **[S-AR]** a Saudi or Arabic engineering source in research/23 or in the game; **[game]** the word the shipped game already uses (counts from `src/i18n/ar.ts` on this branch); **[P]** practice, owner to confirm.
+
+### B1. System and equipment
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T01 | **طور** (ج. أطوار)؛ «تيار الطور»، «جهد الطور» | phase | a, b, c (L1/L2/L3) | فاز (spoken loan; keep as "also heard"); صفحة؛ مرحلة (means *stage*, needed for relay stages, T27) | [S-AR] FahadApp labels phases «طور ١» (R2S-14); [game] طور/أطوار used 14× (`type_SLG`, `fpiType3`, `relayDetail`) | owner sign-off pending |
+| T02 | **جهد الخط** (الجهد بين طورين) / **جهد الطور** (طور–أرض) | line-to-line voltage / phase (line-to-neutral) voltage | U (line-to-line), U/√3 | «الجهد الخطي» (ambiguous: also "linear"); «جهد الفاز» | [P]; needed for the √3 wrong-answer models in `sc` | owner sign-off pending |
+| T03 | **محوّل** (ج. محوّلات)؛ «محوّل توزيع» | transformer; distribution transformer | — ; vector group `Dyn11` in Latin | «مُحَوِّلة»; «ترانس» (spoken) | [game] «محول» 9× (write with shadda in new text; game strings may keep the plain spelling) | owner sign-off pending |
+| T04 | **مجموعة التوصيل** | vector group | Dyn11 | «الرمز الاتجاهي»; «مجموعة الأطوار» | [P]; symbol stays Latin per R3 | owner sign-off pending |
+| T05 | **قاطع** (قاطع دائرة)؛ «قاطع المغذّي»، «قاطع التفرّع» | circuit breaker | CB | «بريكر» (spoken); «مفتاح قاطع»; «مفتاح آلي» (that is an MCB) | [game] «قاطع» 31× (`gr_F`, `gr_T`, `gsSub`) | owner sign-off pending |
+| T06 | **مفتاح فصل الحمل** | load-break switch | LBS | «سكينة»; «مفتاح عزل» (that is a disconnector) | [game] glossary «مفتاحا حلقة لفصل الحمل» | owner sign-off pending |
+| T07 | **مصهر** (ج. مصاهر)؛ «مفتاح بمصهر» | fuse; fuse-switch | — ; `gG` for LV fuse-links | «فيوز» (spoken; "also heard"); «صمام» (Levant/Egypt, ambiguous with valve) | [game] «مصاهر» (`grChk_lvWindow`), «مفتاح بمصهر» (Pages glossary) | owner sign-off pending |
+| T08 | **مصهر احتياطي للجهد المتوسط** | MV back-up fuse (IEC 60282-1) | — | «فيوز HRC» as the label (HRC is a family, not the back-up class) | [P]; research/27 FU.MV_backup | owner sign-off pending |
+| T09 | **إبرة الإطلاق** | striker (fuse) | — | «المطرقة»; «الضاغط» | [P] | owner sign-off pending |
+| T10 | **قضيب التوزيع** (يختصر «القضيب» بعد أول ذكر) | busbar | — | «باسبار» (spoken; "also heard"); «قضبان التجميع» (accepted synonym in some textbooks, not used here to keep one word); «الموزّع» | [game] «قضيب» (`grCase_bus`, `rtu_v` «جهد القضيب») | owner sign-off pending |
+| T11 | **مغذٍّ** (المغذّي، ج. مغذّيات) | feeder | — | «خط تغذية»; «فيدر» (spoken) | [game] 16× (`gr_F`, `gsSub` «قواطع المغذّيات») | owner sign-off pending |
+| T12 | **محطة التحويل** | grid station (132/13.8 kV) | — | «محطة فرعية» (used for the RMU package substation in some texts; ambiguous) | [game] glossary «محطة تحويل (132/13.8 kV)»; MOMAH title «محطات التحويل الكهربائية» (R2S-23) [S-AR] | owner sign-off pending |
+| T13 | **وحدة الحلقة الرئيسية** → in text: **RMU** | ring main unit | RMU | «آر إم يو»; «لوحة الحلقة» | [game] glossary; R4 | owner sign-off pending |
+| T14 | **محوّل تيار** | current transformer | CT | «محوّل قياس» (covers VT too); «سي تي» | [P]; grading note in game «نسب محولات التيار» | owner sign-off pending |
+| T15 | **مؤشر مرور العطل**؛ «مؤشر أرضي فقط» | fault passage indicator; earth-only FPI | FPI (EFI in SEC specs) | «كاشف العطل» | [game] glossary rows 5–6, `lgFlag` | owner sign-off pending |
+| T16 | **التعادل**؛ «نقطة التعادل» (أول ذكر: «نقطة التعادل (النيوترال)») | neutral; neutral point | N | «النيوترال» as the written term: **open question for the owner** (FahadApp, a Saudi source, writes «تيار النيوترال», R2S-14 [S-AR]; the game writes «نقطة التعادل»). Draft keeps «التعادل» so no game string changes. | [game] glossary «مقاومة تأريض نقطة التعادل»; [S-AR] FahadApp for the alternative | owner sign-off pending |
+| T17 | **مقاومة تأريض التعادل** → in text: **NER** | neutral earthing resistor | NER, Rn | «مقاومة الأرضي»; «ريزستانس التأريض» | [game] glossary «مقاومة تأريض نقطة التعادل (NER)» (shorten: the word «نقطة» adds nothing) | owner sign-off pending |
+| T18 | **التأريض**؛ «تأريض مباشر»؛ «تأريض عبر مقاومة» | earthing; solid earthing; resistance earthing | — | «التأريض الصلب» (calque of *solid*); «الأرضي» as a noun for earthing; «جراوند» | [game] `cond_solid` «حيّ بتأريض مباشر»; glossary | owner sign-off pending |
+| T19 | **التيار المقنّن** | rated current | In (In,T for a transformer) | «التيار الاسمي» (accepted synonym in some texts; one word kept) | [game] «التيار المقنن» (`grBrief`) | owner sign-off pending |
+| T20 | **تيار الاندفاع** | inrush current | — | «تيار التدفق»; «تيار البدء» (that is motor starting) | [game] `grInrush` | owner sign-off pending |
+
+### B2. Short circuit (`sc`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T21 | **القِصَر** (الظاهرة)؛ «عطل قصر» | short circuit (the event) | — | «دائرة القصر» (calque of *short circuit* read as "short circuit[ry]"; used in Egyptian texts); «الدارة القصيرة» (literal); «التماس» (Levant) | [game] «مستوى القصر» (`grBrief`); lab title «القصر الكهربائي · Short circuit» (research/28 §4.3). Arabic Wikipedia has no article under any of these (R2S-22) | owner sign-off pending |
+| T22 | **تيار العطل** | fault current (generic: whatever flows into the fault) | I_f | — | [game] «تيار العطل» 10× (hints, `lgFlag`) | owner sign-off pending |
+| T23 | **تيار القصر** (IEC: «تيار القصر الابتدائي المتماثل») | short-circuit current (IEC 60909 initial symmetrical) | I″k; I″k3 (three-phase), I″k1 (طور–أرض), I″k2 (طور–طور) | «التيار الأقصى» (confuses with the maximum case, T29); «تيار الدائرة القصيرة» | [P]; [S-AR] research/23 decision 7 names «تيار القصر» as the glossary card; FahadApp's calculator speaks of an approximate short-circuit current (R2S-12) | owner sign-off pending |
+| T24 | **التيار الذي قاسه القاطع** / «تيار الطور عند القاطع» | current measured at the breaker (≠ fault current in general) | — | calling it «تيار العطل» (the bug fixed in D-039) | [game] D-039 text «قاس قاطع المغذّي تيار طور … A» | owner sign-off pending |
+| T25 | **مستوى القصر** | short-circuit power / fault level at a busbar | S″k (MVA); also quoted in kA | «قدرة القصر» (accepted synonym; one word kept) | [game] `grBrief` «مستوى القصر في محطة التحويل» | owner sign-off pending |
+| T26 | **عطل ثلاثي الأطوار**؛ **عطل طور–أرض**؛ **عطل طور–طور**؛ **عطل طورين–أرض** | three-phase; single-line-to-earth; line-to-line; double-line-to-earth | 3PH, SLG, LL, DLG (internal codes; UI shows the Arabic) | «عطل أحادي الطور» (does not say "to earth") | [game] `type_3PH`, `type_SLG` «طور واحد إلى الأرض», `type_LL`, `type_DLG` | owner sign-off pending |
+| T27 | **عطل أرضي** | earth fault | — (SLG/DLG when the type matters) | «عطل جراوند»; «عطل الأرضي» | [game] `rtu_tripE` «فصل حماية (عطل أرضي)»; IEC and SEC use British "earth" (R2S-25) | owner sign-off pending |
+| T28 | **التيار المتبقي** | residual current | 3I₀ | «التيار الصفري» (that is I₀, a third of it); «تيار الأرض» (only when it truly returns through earth) | [game] glossary «التيار المتبقي (3I₀)», `relayDetail` | owner sign-off pending |
+| T29 | **الحالة القصوى / الحالة الدنيا** | maximum / minimum case (IEC 60909) | max / min | «أقصى تيار / أدنى تيار» as case names | [game] `grLevel_max` «أقصى», `grLevel_min` «أدنى» (keep as short labels) | owner sign-off pending |
+| T30 | **معامل الجهد** | voltage factor | c (cmax, cmin) | «عامل التصحيح» (that is KT, T31); «معامل c» alone | [P]; research/27 SC.c_* | owner sign-off pending |
+| T31 | **معامل تصحيح المحوّل** | network transformer correction factor | K_T | «معامل المحوّل» | [P]; research/27 SC.KT; shown as "a calculation correction" (PLAN §3.2 item 13) | owner sign-off pending |
+| T32 | **تيار الذروة**؛ **معامل الذروة** | peak short-circuit current; peak factor | ip; κ | «التيار الأعظمي»; «القيمة القصوى» (confuse with max case) | [P]; research/27 SC.kappa | owner sign-off pending |
+| T33 | **التيار الحراري المكافئ** | thermal equivalent short-time current | Ith | «تيار التحمل» | [P] («للمتقدمين» only) | owner sign-off pending |
+| T34 | **الممانعة**؛ **المقاومة**؛ **المفاعلة** | impedance; resistance; reactance | Z; R; X | «المعاوقة» (Levant); «المقاومة» for impedance (wrong: R ≠ Z) | [P] | owner sign-off pending |
+| T35 | **ممانعة الشبكة المغذّية** (اختصارًا «ممانعة المصدر») | network feeder impedance | Z_Q | «ممانعة الشبكة» alone (ambiguous) | [P]; research/27 SC.ZQ | owner sign-off pending |
+| T36 | **المركّبات المتماثلة**؛ **التتابع الموجب / السالب / الصفري** | symmetrical components; positive / negative / zero sequence | Z1, Z2, Z0; I1, I2, I0 | «التسلسل الصفري»; «المتتابعة الصفرية» (both seen; one word kept) | [P] | owner sign-off pending |
+| T37 | **نظام الوحدة النسبية** (الطريقة)؛ **قيمة بالوحدة النسبية** (العدد) | per-unit system; per-unit value | pu | «القيمة النسبية» alone for the method (too general); «الوحدة المئوية»; «بالمئة» (that is %) | [S-AR] research/23 decision 7 names «نظام الوحدة النسبية» as the glossary card title; no Arabic Wikipedia article exists (R2S-22) | owner sign-off pending |
+| T38 | **القدرة الأساس / الجهد الأساس / التيار الأساس / الممانعة الأساس** | base power / voltage / current / impedance | S_base, V_base, I_base, Z_base | «القاعدة» | [P] | owner sign-off pending |
+| T39 | **جهد الممانعة** (للمحوّل) | short-circuit (impedance) voltage of a transformer | uk (%), ukr (%) | «نسبة الممانعة» (accepted in speech); «Z%» as the written term | [P]; game nameplate shows "Z 5 %/6 %" (keep the symbol) | owner sign-off pending |
+| T40 | **أطراف الجهد المنخفض للمحوّل** | LV terminals (transformer LV busbar) | — | «مخرج المحوّل» | [game] `grCase_lv` | owner sign-off pending |
+| T41 | **نقطة توصيل المشترك** | customer connection point | — | «عدّاد المشترك» | [P]; research/27 C-18 label | owner sign-off pending |
+
+### B3. Protection (`idmt`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T42 | **مرحّل** (ج. مرحّلات)؛ «مرحّل حماية» | (protection) relay | — ; ANSI 50/51, 50N/51N | «ريليه»/«ريلاي» (spoken; "also heard"); «متمم» (Levant); «مُرحِّل» without shadda is fine in body text | [game] «مرحّل» 12× (`relayRecord`, `measuredVsActual`, `grading*`) | owner sign-off pending |
+| T43 | **مرحّل IDMT** (أول ذكر: «مرحّل زيادة تيار بزمن عكسي (IDMT)») | IDMT overcurrent relay | IDMT | «مرحّل زمن عكسي محدد أدنى» (word-by-word calque no Saudi engineer says; `Pages.tsx:132` must change); «مرحّل الزمن العكسي ذو الحد الأدنى المحدد» | teacher review #11; R4 | owner sign-off pending |
+| T44 | **زيادة التيار**؛ «عنصر زيادة تيار الطور»، «عنصر العطل الأرضي» | overcurrent; phase / earth-fault element | I>, I>>; IN> | «فرط التيار» (accepted synonym; one word kept) | [game] `elementPhase` «زيادة تيار الطور», `elementEarth` «العطل الأرضي» | owner sign-off pending |
+| T45 | **تيار الضبط** | current setting (pickup) | Is | **«تيار الالتقاط»** (calque of *pickup*; the game uses it in `grPickup`, `grLoadOf`, `grChk_load` — change those to «تيار الضبط» in the platform round). Note: «التقاط الحمل البارد» (cold-load *pickup*) is a different idea and keeps its word. | IEC 60255-151 calls Is the "setting value" (research/21 D2.1); [P] | owner sign-off pending |
+| T46 | **مضاعف الضبط** | multiple of setting | M = I/Is | «PSM» as the label (electromechanical "plug setting multiplier"; shown once in the glossary because textbooks use it); «نسبة التيار» | research/21 D2.1 writes M = I/Is; [P] | owner sign-off pending |
+| T47 | **TMS** (أول ذكر: «مضاعف ضبط الزمن (TMS)») | time multiplier setting | TMS (IEC); TD "time dial" (IEEE) | «معامل الزمن»; «زمن الضبط» (implies seconds: a known error, idmt W-04); «قرص الزمن» for the IEC setting (that is the IEEE TD) | R4; [game] grading UI label "TMS" (`Grading.tsx:71`) | owner sign-off pending |
+| T48 | **منحنى الزمن–التيار** | time–current characteristic | TCC | «منحنى الحماية» | [game] `grTcc` «منحنيات الزمن–التيار» | owner sign-off pending |
+| T49 | **عكسي قياسي / عكسي جدًا / عكسي للغاية / عكسي طويل الزمن** | standard / very / extremely / long-time inverse | SI, VI, EI, LTI (IEC 60255-151); MI/VI/EI (IEEE C37.112) | «عكسي عادي»; «شديد العكسية» | [game] `curve_IEC_SI/VI/EI` | owner sign-off pending |
+| T50 | **زمن التشغيل** (للمرحّل)؛ **زمن فتح القاطع**؛ **زمن إزالة العطل** (= تشغيل + فتح) | relay operating time; breaker opening time; fault clearing time | t; t_CB; t_clear | «زمن الفصل» for the relay alone (the game's «فصل» is the breaker opening; keep «فصل» for the event) | [game] `grScore` «زمن تشغيل المرحّلات»; [P] | owner sign-off pending |
+| T51 | **يفصل** (الفعل)؛ **فصل** (الحدث) | trip / a trip | — | «يتريّب» (spoken) | [game] `relayRecord` «فصل {cb}», `rtu_tripE` | owner sign-off pending |
+| T52 | **التنسيق** (الحماية)؛ **هامش التنسيق** | grading / coordination; grading margin (coordination time interval) | CTI | «التدرّج»; «الفاصل الزمني» alone | [game] mode name «التنسيق», `grChk_cti` «هامش التنسيق» | owner sign-off pending |
+| T53 | **التمييز** | discrimination / selectivity | — | «الانتقائية» (accepted synonym; one word kept) | [game] `grChk_lvWindow` «(التمييز)» | owner sign-off pending |
+| T54 | **تيار العطل المارّ** (أقصاه: «أقصى تيار عطل مارّ») | through-fault current (the fault current that passes a device to a fault beyond it) | — | **«عطل عابر»** (in Arabic usage «عابر» = *transient*; it would mislead); «العطل الخارجي» | [P] | owner sign-off pending |
+| T55 | **مرحلة الضبط العالي** | high-set (instantaneous) stage | I>> | «المرحلة اللحظية» (accepted synonym in text, not as the label) | [game] `grHighSet` | owner sign-off pending |
+| T56 | **الحماية الاحتياطية** | back-up protection | — | «الحماية الثانوية» | [game] `grChk_backup` | owner sign-off pending |
+| T57 | **إعادة الضبط** (للمرحّل بعد زوال التيار) | relay reset | — | — (the game also uses «إعادة الضبط» for the *Reset settings* button `grReset`; in labs say «إعادة ضبط المرحّل» to avoid the clash) | [P] | owner sign-off pending |
+| T58 | **أدنى تيار انصهار**؛ **أدنى تيار قطع** | minimum melting current; rated minimum breaking current | Imin; I3 | «تيار الذوبان» | [P]; research/27 FU.MV_* | owner sign-off pending |
+| T59 | **التيار الاصطلاحي لعدم الانصهار / للانصهار**؛ **البوابات** | conventional non-fusing / fusing current; gates (pre-arcing time gates) | Inf (1.25·In), If (1.6·In) | — | [P]; research/27 FU.gG_* | owner sign-off pending |
+
+## C. Game strings that break these rules (for the platform round, D-034)
+
+Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.
+
+| Where | Now | Change to | Rule |
+|---|---|---|---|
+| `brandTag`, `subtitle`, `gsSub`, `grBrief`, `grCase_bus` (7 uses) | «13.8 ك.ف» | «13.8 kV» | R2 |
+| `packageSub`, `grBrief` | «ك.ف.أ», «م.ف.أ» | «kVA», «MVA» | R2 |
+| `log_ratingExceeded` and 2 more | «ك.أ» | «kA» | R2 |
+| grading strings (`grPickup`, `grLoadOf`, `grChk_*`, `grLegend`, `grNote`) | «(أ)», « أ», «ث», «م.ث» | «A», «s», «ms» | R2 |
+| `cableInfo`-type strings, `ins_currentsV` (9 uses) | «أمبير» | «A» | R2 |
+| `grPickup`, `grLoadOf`, `grChk_load` | «تيار الالتقاط» / «الالتقاط» | «تيار الضبط» / «الضبط» | T45 |
+| `Pages.tsx:118` | «محطة تحويل (١٣٢/١٣٫٨ ك.ف)» and «١٣٫٨ ك.ف» in the definition | «(132/13.8 kV)» | R1, R2 |
+| `Pages.tsx:132` | «مرحّل زمن عكسي محدد أدنى» | «مرحّل IDMT» + definition «مرحّل زيادة تيار يقل زمن تشغيله كلما زاد التيار (منحنيات IEC 60255-151)» | T43 |
+| `Pages.tsx:124` | «مقاومة تأريض نقطة التعادل» | «مقاومة تأريض التعادل (NER)» | T17 |
+| `Pages.tsx:129` | «٣ دقائق»، «٥ دقائق» | keep Arabic-Indic only if the digits setting is Arabic *and* they are prose counts; "3 minutes" is a quantity → «3 دقائق» | R1 |
+| `i18n.ts:38` | `t()` converts every template digit | convert only `{ordinal}` slots; quantities always Western | R1 |
+
+## D. Open questions for the owner (term table only)
+
+1. **Neutral**: «التعادل» (game today) or «النيوترال» (FahadApp, Saudi, R2S-14)? The draft keeps «التعادل».
+2. **Relay**: «مرحّل» in writing with «ريليه» only as "also heard" — is that how you would write a Saudi field report?
+3. **Busbar**: «قضيب التوزيع» or «قضبان التوزيع» (plural, common in Arabic textbooks)?
+4. **Setting current**: switch the game from «تيار الالتقاط» to «تيار الضبط» (T45)? It is a visible change for existing players.
+5. **Through-fault**: «تيار العطل المارّ» — natural to you, or is there a field word?
+6. Should the hallway test of research/28 §6 (5 Saudi students or engineers) include rows T16, T42, T45, T54?
