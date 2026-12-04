@@ -359,6 +359,8 @@ export class Simulation {
   }
 
   private lastEnergiseT = 0;
+  /** read-only: time (ms) the faulted section was last energised (used by «لماذا؟» case extraction; not hashed) */
+  get lastEnergiseMs(): number { return this.lastEnergiseT; }
 
   /** Segment id adjacent to the CB when the fault splits its first cable (A side: from-half; B side: to-half "#2"). */
   private cbSegment(cbId: string, firstCable: string): string {
