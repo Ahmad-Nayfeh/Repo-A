@@ -1033,3 +1033,16 @@ button.wide { width: 100%; }
 .k-input { min-height: 44px; width: 9em; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--panel2); color: var(--text); font: inherit; font-family: var(--mono); text-align: left; }
 .k-sol summary { cursor: pointer; min-height: 32px; }
 .k-worked ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; }
+.k-lbl { font-size: .9rem; color: var(--muted); }
+.k-two { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.k-relay { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: var(--r); margin: 0; }
+.k-relay legend { padding: 0 6px; font-weight: 600; }
+.k-readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.k-readout div { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; }
+.k-readout dt { font-size: .76rem; color: var(--muted); }
+.k-readout dd { margin: 2px 0 0; font-family: var(--mono); font-size: 1.05rem; }
+.k-slider label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.k-slider output { font-family: var(--mono); color: var(--text); unicode-bidi: isolate; }
+.k-choices { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.k-choice { min-height: 40px; font-size: .9rem; }
+.k-ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--mono); }
