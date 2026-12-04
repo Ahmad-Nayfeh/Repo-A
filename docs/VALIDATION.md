@@ -109,8 +109,29 @@ Not yet a golden test: CT158 §3.5 (30 kV network with transformer zero-sequence
 | **Cross-engine determinism**: bot-run state hash in the browser equals Node's (easy/normal/hard) | pass (V8) | **pass on Chromium 153, Firefox 155 (SpiderMonkey), WebKit 26.6 (JavaScriptCore)** — CI run 43453723047: "15 passed" (5 tests × 3 engines) |
 | Full shift to the shift report with stars and share text | pass | " |
 
+## 7b. Independent Python cross-check (`validation/`, platform round, 2026-12-04)
+
+Run `bash validation/run_all.sh` (numpy 2.4.6, pandapower 3.5.6). The script bundles the TypeScript engine, evaluates it on a fixed case list (`validation/dump_engine.ts`) and compares with references written from the formulas, not from the TypeScript. It is gate 6 of `scripts/gates.mjs`; `deploy-site.sh` refuses to publish if it fails.
+
+| Area | Script | Named cases | Comparisons | Failed | References |
+|---|---|---|---|---|---|
+| Short circuit (MV 3PH/SLG/LL/DLG with NER, C0 on/off, cable midpoint, LV terminals with KT at c 1.05/1.10, min case, Dyn11 MV-side currents, closed ring, Ith 60 Hz) | `check_sc.py` | 40 | 265 | 0 | pandapower `calc_sc`; own numpy harness (with C0, Dyn11 shifts) |
+| Per-unit (bases, change of base, feeder and transformer z, one-line chains) | `check_pu.py` | 35 | 150 | 0 | numpy restatement; research/20 E5.1 printed values |
+| Three-phase (Y/Δ, ±30°, neutral, sequence components, unbalance incl. ACB, S and p(t), Δ↔Y) | `check_3ph.py` | 16 | 416 | 0 | numpy restatement; research/20 E3.1–E3.3 printed values |
+
+One documented difference (shown as KNOWN, not a failure): **D-1**, minimum-case earth faults. The frozen game path heats only R1; pandapower also heats R0 as IEC 60909-0 §7.1.2 asks. The labs' path heats R0 when θe is given (D-040), and the harness row with heated R0 equals pandapower.
+
+## 7c. Lab numbers (`tests/unit/*-lab.test.ts`)
+
+Every number a lab shows is computed by the engine at run time; the lab specs (docs/labs/*.md) list the expected values and the unit tests pin them:
+- IDMT (`idmt-lab.test.ts`): E1–E4, C1–C7 keys and wrong-answer values, the grading steps, gG gates.
+- Short circuit (`sc-lab.test.ts`): I″k3 vs distance (game and max case), the 8 kA distance (3.877 / 4.71 km), SLG with the NER (1008 → 619 A), solid earthing (5.00 kA), the per-unit chain (33.14 / 22.47 kA), IEC max case (35.87 / 36.95 kA, κ 1.603, ip 81.3 kA), the Dyn11 MV side (1039.6 A; 618 / 618 / 0 A), κ and ip at the busbar and 2 km, LL and DLG, seeded-item sanity, bidi runs.
+- Three-phase (`3ph-lab.test.ts`, `threephase.test.ts`): E3.1–E3.3, constant balanced p(t), Q2 55.4 kW, seeded-item sanity, deterministic trig vs Math within 4e-15.
+
+Two independent review rounds per lab recomputed these numbers in Python (research/REVIEW-idmt-lab.md, REVIEW-round2-labs.md, REVIEW-round3-labs.md).
+
 ## 8. Not validated (stated openly)
 
 - Saudi-specific numbers that are assumptions (crew times, customers per substation, cold-load pickup, NER current, FPI thresholds, switchgear duty counts) — no public data; labelled `assumption` in the in-game Model notes.
-- Phase-unbalanced behaviour, transients, transformer thermal ageing — not modelled in v1 (FIDELITY F9).
+- Phase-unbalanced behaviour in the game, transients, transformer thermal ageing — not modelled in the game (FIDELITY F9). The three-phase lab computes unbalanced LV loads with its own engine module; the game does not.
 - The reference bot ("par") is a documented heuristic, not an optimum; the "informed reference" is not a strict lower bound (it shares the backfeed heuristic).
