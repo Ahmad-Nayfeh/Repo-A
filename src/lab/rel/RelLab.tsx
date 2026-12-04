@@ -211,6 +211,8 @@ function Screen2() {
   const all = MODES.map((m) => [year(m, false), year(m, true)]);
   const y = all[MODES.indexOf(mode)]![mb ? 1 : 0]!;
   const r0 = year('remote', false).ix;
+  // Review REL-I1: the FLISR year rows and note name C10's answer (A2 at the peak stays out); shown once screen 3 is open.
+  const hideAuto = mode === 'auto' && store.get('gs.labrel.open.3') !== '1';
   return (
     <>
       <p><Rx t={S.intro2} /> <SourceChip c={RL.ring} /></p>
@@ -226,14 +228,16 @@ function Screen2() {
         <YearBars title={S.saifiT} yLabel={S.saifiY} vals={all.map((p) => p.map((q) => q.ix.saifi))} sel={[MODES.indexOf(mode), mb ? 1 : 0]} frac={2} />
         <YearBars title={S.saidiT} yLabel={S.saidiY} vals={all.map((p) => p.map((q) => q.ix.saidi))} sel={[MODES.indexOf(mode), mb ? 1 : 0]} frac={0} />
         <Readout rows={[[S.saidiL, num(y.ix.saidi, 1)], [S.saifiL, num(y.ix.saifi, 2)], [S.caidiL, Number.isFinite(y.ix.caidi) ? num(y.ix.caidi, 1) : '—'], [S.maifiL, num(y.ix.maifi, 2)], [S.ensYL, num(y.ix.ens / 1000, 1)]]} />
-        <div class="table-wrap">
-          <table class="k-table" data-test="year">
+        {hideAuto ? <p class="k-note" data-test="year-later"><Rx t={S.yearLater} /></p> : <>
+        <div class="table-wrap" tabIndex={0} role="region" aria-label={tx(S.yearTable)}>
+          <table class="k-table k-tight" data-test="year">
             <caption><Rx t={S.yearTable} /> <SourceChip c={RL.times} /></caption>
             <thead><tr><th><Rx t={S.thEvent} /></th><th><Rx t={S.thCi} /></th><th dir="ltr">customer·min</th><th><Rx t={S.thMci} /></th></tr></thead>
             <tbody>{y.per.map((e, i) => <tr key={i}><th><Rx t={S.ev[i]!} /></th><td dir="ltr">{num(e.ci, 0)}</td><td dir="ltr">{num(e.cmi, 0)}</td><td dir="ltr">{num(e.mci, 0)}</td></tr>)}</tbody>
           </table>
         </div>
         {mode === 'auto' && <p class="k-note"><Rx t={S.yearNote} /></p>}
+        </>}
       </>}
     </>
   );

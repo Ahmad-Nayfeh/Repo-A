@@ -88,11 +88,12 @@ export const S = {
   barNo: T('بلا قاطع إضافي', 'no extra breaker'), barMb: T('بقاطع إضافي', 'with the extra breaker'),
   saidiL: T('SAIDI (min)', 'SAIDI (min)'), saifiL: T('SAIFI', 'SAIFI'), caidiL: T('CAIDI (min)', 'CAIDI (min)'), maifiL: T('MAIFI', 'MAIFI'), ensYL: T('ENS (MWh)', 'ENS (MWh)'),
   yearTable: T('أحداث السنة', 'The year\'s events'),
-  thEvent: T('الحدث', 'Event'), thCi: T('انقطاعات مستمرة', 'Sustained'), thCmi: T('customer·min', 'customer·min'), thMci: T('لحظية', 'Momentary'),
+  thEvent: T('الحدث', 'Event'), thCi: T('انقطاعات مستمرة', 'Sust.'), thCmi: T('customer·min', 'customer·min'), thMci: T('لحظية', 'Mom.'),
   ev: [
     T('كابل A2–A3، ليلًا', 'Cable A2–A3, night'), T('كابل A1–A2، ذروة الصيف', 'Cable A1–A2, summer peak'), T('كابل B2–B1، ليلًا', 'Cable B2–B1, night'),
-    T('كابل A4–B3 (نقطة الفتح)، ذروة', 'Cable A4–B3 (NOP cable), peak'), T('محوّل B2، فصله المصهر (240 min)', 'Transformer at B2, fuse blown (240 min)'), T('كابل A3–A4، ذروة', 'Cable A3–A4, peak'),
+    T('كابل A4–B3 (نقطة الفتح)، ذروة', 'Cable A4–B3 (NOP cable), peak'), T('محوّل B2، فصله المصهر (240 min)', 'B2 transformer, fuse blown (240 min)'), T('كابل A3–A4، ذروة', 'Cable A3–A4, peak'),
   ],
+  yearLater: T('جدول أحداث السنة مع FLISR الآلي يظهر بعد أن تجيب عن أسئلة الشاشة 3، لأنه يكشف إحدى إجاباتها.', 'The year\'s events under automatic FLISR appear after you answer screen 3\'s questions, because the table gives one of its answers away.'),
   yearNote: T('مع FLISR الآلي يبقى في SAIFI حدثان: المحوّل (لا يساعده تبديل الحلقة) ووحدة A2 في الذروة، لأن المغذّي B لا يحملها.', 'With automatic FLISR two events stay in SAIFI: the transformer (ring switching cannot help it) and A2 at the peak, because feeder B cannot carry it.'),
   // screen 3
   intro3: T('ذروة الصيف، عطل في أحد كابلات المغذّي A، وفصل قاطع المغذّي A. على هذه الحلقة كل RMU مؤتمتة بمؤشرات ثلاثية الأطوار، و FLISR يعمل في ثلاث مراحل: تحديد موقع العطل، وعزله، ثم استعادة التغذية.', 'Summer peak, a fault on one of feeder A\'s cables, and feeder A\'s breaker has tripped. On this ring every RMU is automated with three-phase FPIs, and FLISR works in three stages: locate the fault, isolate it, then restore supply.'),

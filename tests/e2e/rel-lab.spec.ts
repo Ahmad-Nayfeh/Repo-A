@@ -155,3 +155,23 @@ test('rel lab at 360 px: no sideways scroll after answering, Arabic step lines r
     await page.locator('dialog.sheet .sheet-head button').click();
   }
 });
+
+test('rel lab: FLISR year table waits for screen 3 (REL-I1); table axe-clean at 360 px English (REL-I2)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await init(page, 'en');
+  await page.goto('./#/lab/rel');
+  await screen(page, 1);
+  await answerAll(page);
+  await page.locator('input[name=mode2][value=auto]').check({ force: true });
+  await expect(page.locator('[data-test=year-later]')).toHaveCount(1);
+  await expect(page.locator('[data-test=year]')).toHaveCount(0);
+  await expect(body(page)).not.toContainText('feeder B cannot carry it');
+  await screen(page, 2);
+  await answerAll(page);
+  await screen(page, 1);
+  await page.locator('input[name=mode2][value=auto]').check({ force: true });
+  await expect(page.locator('[data-test=year] tbody tr')).toHaveCount(6);
+  await axeClean(page);
+  const clipped = await page.locator('.table-wrap').evaluate((w) => w.scrollWidth - w.clientWidth);
+  expect(clipped).toBeLessThanOrEqual(0);
+});

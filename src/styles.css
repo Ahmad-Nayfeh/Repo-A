@@ -1059,6 +1059,7 @@ button.wide { width: 100%; }
 .k-table caption { text-align: start; color: var(--muted); padding-bottom: 4px; }
 .k-table th, .k-table td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: start; }
 .k-table td { font-family: var(--mono); }
+.k-table.k-tight th, .k-table.k-tight td { padding: 4px 6px; }
 .k-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .k-check input { width: 20px; height: 20px; accent-color: var(--accent); }
 .sheet-body a.btn { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
