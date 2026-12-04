@@ -4,6 +4,7 @@ import type { Selection } from './NetworkView';
 import { analyze } from './hints';
 import { t, store } from '../i18n/i18n';
 import type { CityView } from '../three/city';
+import { SOFTWARE_GL, glRenderer } from '../three/gpu';
 
 /** WebGL available? (checked once; the 2D mimic is the fallback) */
 export function webglOk(): boolean {
@@ -18,9 +19,7 @@ export function gpuGlOk(): boolean {
     const c = document.createElement('canvas');
     const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
     if (!gl) return false;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const r = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).toLowerCase();
-    return !/swiftshader|llvmpipe|softpipe|software|basic render/.test(r);
+    return !SOFTWARE_GL.test(glRenderer(gl));
   } catch { return false; }
 }
 
@@ -39,9 +38,8 @@ export function ThreeView({ s, selection, onSelect, close = false }: { s: GameSe
     let dead = false;
     import('../three/city').then(({ CityView }) => {
       if (dead || !host.current) return;
-      const q = store.get('gs.q3d'); // 'low' | 'high' override (settings, tests)
-      const low = q ? q === 'low' : typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches;
-      view.current = new CityView(host.current, s.scenario, { onPick: (p) => onSel.current({ kind: 'site', id: p.id }), quality: low ? 'low' : 'high' });
+      // quality: the player's override (settings, tests); otherwise chosen from the GPU inside the lazy chunk (tiers.ts)
+      view.current = new CityView(host.current, s.scenario, { onPick: (p) => onSel.current({ kind: 'site', id: p.id }), quality: store.get('gs.q3d') });
       (window as unknown as { __city: unknown }).__city = view.current; // test seam
       setState('ready');
     }).catch(() => setState('error'));

@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
-import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import type { Scenario } from '../engine/scenario/district';
 import type { Simulation } from '../engine/sim';
@@ -16,6 +15,8 @@ import { windowAtlas, flowTex } from './textures';
 import { nightSky } from './sky';
 import { buildWorld, carsMesh, GRID, LightMap, ROAD, type LightSrc } from './world';
 import { equipMats, gridStation, rmuKiosk, utilityTruck } from './equipment';
+import { dprCap, gpuFacts, pickTier, probeVerdict, reducedMotionQuery, type Tier } from './tiers';
+import { beacon, blackoutLevel, faultPulse } from './anim';
 
 /**
  * Realistic night view of the district (D-023, research/14 and 17). Render layer only: it reads the simulation, never
@@ -28,9 +29,15 @@ import { equipMats, gridStation, rmuKiosk, utilityTruck } from './equipment';
  */
 const S = 6;
 const ASSET = (p: string) => `./assets3d/${p}`;
+/** Strength of the reflections from the runtime environment (it replaced a 1.27 MB night HDR used at 0.1). */
+const ENV_INTENSITY = 0.1;
+const ENV_TINT = new THREE.Color(0.86, 0.92, 1);
 
 export interface Pick { kind: 'site'; id: string }
-export interface CityOpts { onPick: (p: Pick) => void; quality?: 'high' | 'low' }
+/** `quality`: the player's override (`gs.q3d`: low | medium | high); empty = automatic by GPU (tiers.ts). */
+export interface CityOpts { onPick: (p: Pick) => void; quality?: string | null }
+/** Ambient motion (traffic, cable flow, beacons) settles this long after the last input or state change. */
+const AMBIENT_MS = 20_000;
 
 type V2 = { x: number; z: number };
 const snap = (v: number) => Math.round(v / GRID) * GRID;
@@ -42,8 +49,28 @@ export class CityView {
   private camera: THREE.PerspectiveCamera;
   private controls: MapControls;
   private composer: EffectComposer;
-  private clock = new THREE.Clock();
   private raf = 0;
+  /** on-demand loop (D-051): a frame is drawn only while something moves; then the loop stops until invalidate() */
+  private running = false;
+  private last = 0;
+  /** animation time (s), advanced only while frames are drawn; dt capped */
+  private t = 0;
+  private ambientUntil = 0;
+  private visible = true;
+  private onscreen = true;
+  private shadowStale = false;
+  private io: IntersectionObserver | null = null;
+  private mq = reducedMotionQuery();
+  /** prefers-reduced-motion: no flicker, pulse, traffic or flow; camera flights and fades cut */
+  reduced = !!this.mq?.matches;
+  /** frames drawn since creation (tests: the loop goes idle) */
+  frames = 0;
+  readonly tier: Tier;
+  /** test seam: when an array is set on window.__cityTrace, each frame pushes the animation time and feeder levels */
+  private trace: { t: number; lv: number[] }[] | null = null;
+  private tween: { from: THREE.Vector3; to: THREE.Vector3; camFrom: THREE.Vector3; camTo: THREE.Vector3; t0: number } | null = null;
+  private envRT: THREE.WebGLRenderTarget | null = null;
+  private extraTex: THREE.Texture[] = [];
   /** feeder groups: index into the shared light-level uniform (0 = rest of the city, always supplied) */
   private groups = new Map<string, { idx: number; level: number; target: number }>();
   private cables = new Map<string, { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }>();
@@ -67,11 +94,15 @@ export class CityView {
 
   constructor(private host: HTMLElement, private sc: Scenario, private opts: CityOpts) {
     const w = host.clientWidth || 800, h = host.clientHeight || 500;
-    const low = opts.quality === 'low';
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1 : 2));
+    // no preserveDrawingBuffer: nothing reads the canvas back (no screenshot/share feature), and it costs tiled mobile GPUs
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const facts = gpuFacts(this.renderer.getContext());
+    this.tier = pickTier(opts.quality, facts);
+    this.mobile = facts.mobile;
+    const low = this.tier === 'low';
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap(this.tier, facts.mobile)));
     this.renderer.setSize(w, h);
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; // night mood: ACES (Neutral is for equipment close-ups)
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = !low;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -97,47 +128,66 @@ export class CityView {
     this.build();
     this.frameAll();
 
-    // the composer renders off-screen, so the canvas 'antialias' flag does not apply: MSAA on the target (R17-21)
-    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: low ? 0 : 4 });
+    // the composer renders off-screen, so the canvas 'antialias' flag does not apply: MSAA on the target (R17-21).
+    // Every tier uses MSAA ×4 (cheap on tiled mobile GPUs) instead of the former SMAA pass on the low tier.
+    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
     this.composer = new EffectComposer(this.renderer, rt);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    if (!low) { const ao = new GTAOPass(this.scene, this.camera, w, h); ao.blendIntensity = 0.75; this.composer.addPass(ao); }
+    if (this.tier === 'high') { const ao = new GTAOPass(this.scene, this.camera, w, h); ao.blendIntensity = 0.75; this.composer.addPass(ao); }
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.62, 0.42, 0.86));
     this.composer.addPass(new OutputPass());
-    if (low) this.composer.addPass(new SMAAPass());
 
-    this.renderer.domElement.addEventListener('pointerup', this.onPointer);
-    this.renderer.domElement.addEventListener('pointerdown', this.onDown);
-    this.ro = new ResizeObserver(() => this.resize());
+    const cv = this.renderer.domElement;
+    cv.addEventListener('pointerup', this.onPointer);
+    cv.addEventListener('pointerdown', this.onDown);
+    cv.addEventListener('wheel', this.wake, { passive: true });
+    cv.addEventListener('webglcontextlost', this.onLost);
+    cv.addEventListener('webglcontextrestored', this.wake);
+    this.controls.addEventListener('change', this.invalidate);
+    this.controls.addEventListener('start', this.wake);
+    this.ro = new ResizeObserver(() => { this.resize(); this.invalidate(); });
     this.ro.observe(host);
-    this.loop();
+    document.addEventListener('visibilitychange', this.onVisibility);
+    if (typeof IntersectionObserver === 'function') {
+      this.io = new IntersectionObserver((es) => { this.onscreen = es.some((e) => e.isIntersecting); if (this.onscreen) this.invalidate(); });
+      this.io.observe(host);
+    }
+    this.mq?.addEventListener?.('change', this.onMotionPref);
+    this.trace = (window as unknown as { __cityTrace?: CityView['trace'] }).__cityTrace ?? null;
+    this.probeTier();
+    this.wake();
   }
+  private mobile = false;
 
   // ---------------- world building ----------------
   private world(p: { x: number; y: number }): V2 { return { x: p.x * S, z: p.y * S }; }
 
   private build() {
-    const sc = this.sc, scene = this.scene, low = this.opts.quality === 'low';
+    const sc = this.sc, scene = this.scene, low = this.tier === 'low';
     const rng = Rng.stream(sc.seed, 'city');
     const tl = new THREE.TextureLoader();
     const tex = (name: string, srgb = false) => {
-      const t = tl.load(ASSET(`tex/${name}.webp`));
+      const t = tl.load(ASSET(`tex/${name}.webp`), () => this.invalidate());
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
       return t;
     };
 
-    // sky dome (moon, stars, skyglow); the CC0 night HDRI only feeds reflections
+    // sky dome (moon, stars, skyglow); faint reflections from a runtime RoomEnvironment through PMREM (no HDR file)
     const moonDir = new THREE.Vector3(-0.45, 0.42, 0.35).normalize();
     this.sky = nightSky(moonDir); scene.add(this.sky);
-    new HDRLoader().load(ASSET('sky_qwantani_moonrise_1k.hdr'), (hdr) => {
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      scene.environment = hdr; scene.environmentIntensity = 0.1;
-    });
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const room = new RoomEnvironment();
+    // moonlit tint: the white studio room becomes a cool night sky (matches the former HDR's colour within a few levels)
+    room.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (m) { m.color?.multiply(ENV_TINT); m.emissive?.multiply(ENV_TINT); } });
+    this.envRT = pmrem.fromScene(room, 0.04);
+    room.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
+    pmrem.dispose();
+    scene.environment = this.envRT.texture; scene.environmentIntensity = ENV_INTENSITY;
     scene.add(new THREE.HemisphereLight(0x3f5488, 0x2a2018, 0.2));
     const moon = new THREE.DirectionalLight(0x9fb4ff, 0.3);
     moon.position.copy(moonDir).multiplyScalar(900); moon.target.position.set(0, 0, 0);
-    moon.castShadow = !low; moon.shadow.mapSize.set(2048, 2048);
+    moon.castShadow = !low; moon.shadow.mapSize.setScalar(this.tier === 'high' ? 2048 : 1024);
     Object.assign(moon.shadow.camera, { left: -520, right: 520, top: 420, bottom: -420, near: 10, far: 2400 });
     moon.shadow.bias = -0.0004; moon.shadow.normalBias = 0.4;
     scene.add(moon, moon.target);
@@ -265,7 +315,7 @@ export class CityView {
 
   /** Night traffic: instanced cars (saloons and SUVs) on the street grid with head- and tail-lights. */
   private buildTraffic(rng: Rng, x0: number, x1: number, z0: number, z1: number) {
-    const n = this.opts.quality === 'low' ? 30 : 70;
+    const n = this.tier === 'low' ? 30 : 70;
     const cols = [0xf2f2f2, 0xf2f2f2, 0xcfd3d8, 0x1d1f24, 0x7d838c, 0x8a1f1f, 0x203a6b, 0xb8a37c, 0xeeeeee];
     const cars: NonNullable<CityView['traffic']>['cars'] = [];
     const count = [0, 0];
@@ -313,9 +363,11 @@ export class CityView {
     const vf = THREE.MathUtils.degToRad(this.camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * this.camera.aspect);
     const dist = Math.max(W / (2 * Math.tan(hf / 2)), D * 1.6 / (2 * Math.tan(vf / 2))) * 1.05;
     const dir = new THREE.Vector3(-0.08, 0.7, 0.71).normalize();
+    this.tween = null;
     this.controls.target.set(cx, 0, cz);
     this.camera.position.set(cx, 0, cz).addScaledVector(dir, dist);
     this.controls.update();
+    this.wake();
   }
 
   /** Fly to a site. `close` = inspection distance: the equipment fills the view (doors, flags, plates readable). */
@@ -325,13 +377,17 @@ export class CityView {
     const camFrom = this.camera.position.clone();
     const camTo = to.clone().add(close ? new THREE.Vector3(-2.8, 1.5, 6.6) : new THREE.Vector3(-35, 62, 88));
     if (close) this.controls.minDistance = 3;
-    const t0 = performance.now();
-    const step = () => {
-      const k = Math.min(1, (performance.now() - t0) / 900); const e = k * k * (3 - 2 * k);
-      this.controls.target.lerpVectors(from, to, e); this.camera.position.lerpVectors(camFrom, camTo, e);
-      if (k < 1) requestAnimationFrame(step);
-    };
-    step();
+    if (this.reduced) { // reduced motion: cut, no flight
+      this.tween = null; this.controls.target.copy(to); this.camera.position.copy(camTo); this.controls.update();
+    } else this.tween = { from, to, camFrom, camTo, t0: performance.now() };
+    this.wake();
+  }
+  private stepTween(now: number): boolean {
+    const tw = this.tween; if (!tw) return false;
+    const k = Math.min(1, (now - tw.t0) / 900), e = k * k * (3 - 2 * k);
+    this.controls.target.lerpVectors(tw.from, tw.to, e); this.camera.position.lerpVectors(tw.camFrom, tw.camTo, e);
+    if (k >= 1) this.tween = null;
+    return k < 1;
   }
 
   // ---------------- state sync ----------------
@@ -384,74 +440,132 @@ export class CityView {
     }
     if (this.flagIM.instanceColor) this.flagIM.instanceColor.needsUpdate = true;
     if (this.lampIM.instanceColor) this.lampIM.instanceColor.needsUpdate = true;
+    // draw only when the scene actually changed (the host re-renders for unrelated reasons too)
+    const key = this.stateKey();
+    if (key !== this.lastKey) { this.lastKey = key; this.wake(); }
+  }
+  private lastKey = '';
+  private stateKey(): string {
+    let k = '';
+    for (const g of this.groups.values()) k += g.target;
+    for (const c of this.cables.values()) k += c.mat.emissive.getHexString() + (c.mesh.userData.faulted ? 'f' : '');
+    for (const tr of this.trucks) k += tr.target + ',';
+    for (const s of this.sites.values()) k += s.label.className + s.label.innerHTML;
+    const f = this.flagIM.instanceColor?.array, l = this.lampIM.instanceColor?.array;
+    if (f) k += Array.prototype.join.call(f, ''); if (l) k += Array.prototype.join.call(l, '');
+    return k;
   }
 
   // ---------------- loop & input ----------------
-  private loop = () => {
+  /** Request frames. Safe to call often: at most one loop runs, and only while visible and on screen. */
+  invalidate = () => {
+    if (this.running || this.disposed || !this.visible || !this.onscreen) return;
+    this.running = true; this.last = performance.now();
+    this.raf = requestAnimationFrame(this.loop);
+  };
+  /** Input or a state change: ambient motion resumes for AMBIENT_MS, and frames are drawn. */
+  private wake = () => { this.ambientUntil = performance.now() + AMBIENT_MS; this.invalidate(); };
+  private get ambient() { return !this.reduced && this.tier !== 'low' && performance.now() < this.ambientUntil; }
+  private onVisibility = () => {
+    this.visible = document.visibilityState !== 'hidden';
+    if (!this.visible) { cancelAnimationFrame(this.raf); this.running = false; } else this.wake();
+  };
+  private onMotionPref = () => { this.reduced = !!this.mq?.matches; this.wake(); };
+  private onLost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(this.raf); this.running = false; };
+
+  private loop = (now: number) => {
     if (this.disposed) return;
-    const raw = this.clock.getDelta(), dt = Math.min(0.05, raw), t = this.clock.elapsedTime;
-    this.flow.offset.x -= dt * 0.9;
+    const raw = Math.max(0, (now - this.last) / 1000); this.last = now;
+    const dt = Math.min(0.05, raw); this.t += dt;
+    const t = this.t, reduced = this.reduced, ambient = this.ambient;
+    let busy = false;
+    if (ambient) {
+      this.flow.offset.x -= dt * 0.9;
+      this.moveTraffic(Math.min(0.1, raw));
+      this.shadowStale = true; busy = true;
+    }
     for (const c of this.cables.values()) {
       if (c.mat.emissiveMap) c.mat.emissiveMap.offset.x = this.flow.offset.x;
-      if (c.mesh.userData.faulted) c.mat.emissiveIntensity = 1.2 + 1.4 * (0.5 + 0.5 * Math.sin(t * 6));
+      if (c.mesh.userData.faulted) c.mat.emissiveIntensity = faultPulse(t, !ambient);
     }
     const lv = U.uLv.value;
     for (const g of this.groups.values()) {
       if (g.level !== g.target) {
-        g.level += Math.sign(g.target - g.level) * Math.min(Math.abs(g.target - g.level), dt * 1.6);
-        // flicker on the way down: lights do not fade evenly in a blackout
-        lv[g.idx] = g.target < g.level && g.level > 0.15 ? g.level * (0.75 + 0.25 * Math.sin(t * 40)) : g.level;
-        this.lmDirty = true;
+        // reduced motion: the lights go out (or back) at once, no fade and no flicker
+        g.level = reduced ? g.target : g.level + Math.sign(g.target - g.level) * Math.min(Math.abs(g.target - g.level), dt * 1.6);
+        // flicker on the way down (lights do not fade evenly in a blackout), at most 2.5 Hz (WCAG 2.3.1)
+        lv[g.idx] = blackoutLevel(g.level, g.target, t, reduced);
+        this.lmDirty = true; busy ||= g.level !== g.target;
       }
     }
     if (this.lmDirty) { this.lightMap.draw(lv); this.lmDirty = false; }
-    for (const b of this.beacons) b.emissiveIntensity = Math.sin(t * 9) > 0 ? 6 : 0.2;
-    this.moveTraffic(Math.min(0.1, raw));
-    this.probe(raw);
+    for (const b of this.beacons) b.emissiveIntensity = beacon(t, !ambient);
+    for (const tr of this.trucks) {
+      const next = tr.path[0]; if (!next) continue;
+      if (reduced) { // reduced motion: the truck is simply there
+        const end = tr.path[tr.path.length - 1]!, prev = tr.path.length > 1 ? tr.path[tr.path.length - 2]! : tr.obj.position;
+        const d = end.clone().sub(prev); if (d.lengthSq() > 0.01) tr.obj.rotation.y = Math.atan2(d.x, d.z);
+        tr.obj.position.copy(end); tr.path = []; this.shadowStale = true; continue;
+      }
+      const d = next.clone().sub(tr.obj.position); const len = d.length();
+      if (len < 0.5) { tr.obj.position.copy(next); tr.path.shift(); busy = true; continue; }
+      const v = Math.min(len, Math.min(0.5, raw) * 70); // ~250 km/h on screen: time is compressed in the game
+      tr.obj.position.addScaledVector(d.normalize(), v);
+      tr.obj.rotation.y = Math.atan2(d.x, d.z);
+      this.shadowStale = true; busy = true;
+    }
+    if (this.stepTween(now)) busy = true;
+    if (this.controls.update()) busy = true; // damping still moving
     const dist = this.camera.position.distanceTo(this.controls.target);
     // lamp haze only when the camera is close (from far away it reads as white rings)
     if (this.cones) (this.cones.material as THREE.MeshBasicMaterial).opacity = 0.05 * THREE.MathUtils.clamp((240 - dist) / 160, 0, 1);
     // label level of detail: far away only the RMU number shows, so labels never pile up (owner feedback)
     this.labels.domElement.classList.toggle('far', dist > 330);
-    for (const tr of this.trucks) {
-      const next = tr.path[0]; if (!next) continue;
-      const d = next.clone().sub(tr.obj.position); const len = d.length();
-      if (len < 0.5) { tr.obj.position.copy(next); tr.path.shift(); continue; }
-      const v = Math.min(len, Math.min(0.5, raw) * 70); // ~250 km/h on screen: time is compressed in the game
-      tr.obj.position.addScaledVector(d.normalize(), v);
-      tr.obj.rotation.y = Math.atan2(d.x, d.z);
-    }
-    if (++this.frame % 60 === 0) this.renderer.shadowMap.needsUpdate = true;
-    this.controls.update();
+    // the moon shadow is redrawn about once a second while vehicles move, and once more when they stop
+    if (this.shadowStale && (++this.frame % 60 === 0 || !busy)) { this.renderer.shadowMap.needsUpdate = true; this.shadowStale = false; }
     this.sky.position.copy(this.camera.position);
     this.composer.render();
     this.labels.render(this.scene, this.camera);
-    this.raf = requestAnimationFrame(this.loop);
+    this.frames++;
+    this.trace?.push({ t, lv: lv.slice(0, this.groups.size) });
+    // ambient frames keep the loop alive until AMBIENT_MS after the last input; the next frame then draws the steady state
+    if (busy) this.raf = requestAnimationFrame(this.loop); else this.running = false;
   };
 
-  private probeN = 0; private probeT = 0; private probed = false;
-  /** Frame-time probe (research/17 §6.10): if the first ~2 s average over 45 ms, fall back to the light tier. */
-  private probe(raw: number) {
-    if (this.probed || this.opts.quality === 'low') return;
-    this.probeN++; this.probeT += raw;
-    if (this.probeT < 2.5) return;
-    this.probed = true;
-    if (this.probeT / this.probeN > 0.045) {
-      for (const p of this.composer.passes) if (p instanceof GTAOPass) p.enabled = false;
-      this.renderer.shadowMap.enabled = false;
-      if (this.cones) this.cones.visible = false;
-      this.renderer.setPixelRatio(1); this.resize();
-    }
+  /** Current feeder light levels (tests). */
+  levels(): number[] { return U.uLv.value.slice(0, this.groups.size); }
+
+  /**
+   * Short frame-time probe at start (research/17 §6.10, X2 §3.2): a few synchronous frames, each closed by a 1-pixel
+   * read so the GPU work is counted. A slow median drops the tier one step (one-way; never oscillates). Skipped when
+   * the player chose a quality or the tier is already low.
+   */
+  private probeTier() {
+    if (this.opts.quality || this.tier === 'low') return;
+    const gl = this.renderer.getContext(), px = new Uint8Array(4), ms: number[] = [];
+    try {
+      this.composer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // warm-up: shader compile
+      for (let i = 0; i < 3; i++) { const t0 = performance.now(); this.composer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms.push(performance.now() - t0); }
+    } catch { return; }
+    this.probeMs = ms;
+    const next = probeVerdict(this.tier, ms);
+    if (next === this.tier) return;
+    (this as { tier: Tier }).tier = next;
+    if (next !== 'high') for (const p of this.composer.passes) if (p instanceof GTAOPass) p.enabled = false;
+    if (next === 'low') { this.renderer.shadowMap.enabled = false; if (this.cones) this.cones.visible = false; }
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap(next, this.mobile))); this.resize();
   }
+  probeMs: number[] = [];
 
   private down = { x: 0, y: 0 };
-  private onDown = (e: PointerEvent) => { this.down = { x: e.clientX, y: e.clientY }; };
+  private ray = new THREE.Raycaster();
+  private onDown = (e: PointerEvent) => { this.down = { x: e.clientX, y: e.clientY }; this.wake(); };
   private onPointer = (e: PointerEvent) => {
     if (Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 6) return; // a drag, not a tap
     const r = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, this.camera);
-    const hit = ray.intersectObjects(this.pickables, false)[0];
+    this.ray.setFromCamera(ndc, this.camera);
+    const hit = this.ray.intersectObjects(this.pickables, false)[0];
     if (hit?.object.userData.pick) this.opts.onPick(hit.object.userData.pick as Pick);
   };
 
@@ -462,10 +576,43 @@ export class CityView {
     this.renderer.setSize(w, h); this.composer.setSize(w, h); this.labels.setSize(w, h);
   }
 
+  /**
+   * Free every GPU resource (D-051): geometries, materials and every texture they hold (maps, uniforms), the shared
+   * light-map and window atlases, the PMREM environment, the composer's render targets and passes, then the context.
+   * renderer.info.memory reads zero afterwards (e2e test), so rebuilding the district does not grow GPU memory.
+   */
   dispose() {
-    this.disposed = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.controls.dispose();
-    this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); const mm = m.material; if (Array.isArray(mm)) mm.forEach((x) => x.dispose()); else (mm as THREE.Material | undefined)?.dispose(); });
-    this.lightMap.tex.dispose();
-    this.renderer.dispose(); this.renderer.domElement.remove(); this.labels.domElement.remove();
+    if (this.disposed) return;
+    this.disposed = true; cancelAnimationFrame(this.raf); this.running = false;
+    this.ro.disconnect(); this.io?.disconnect(); this.controls.dispose();
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.mq?.removeEventListener?.('change', this.onMotionPref);
+    const cv = this.renderer.domElement;
+    cv.removeEventListener('pointerup', this.onPointer); cv.removeEventListener('pointerdown', this.onDown);
+    cv.removeEventListener('wheel', this.wake); cv.removeEventListener('webglcontextlost', this.onLost); cv.removeEventListener('webglcontextrestored', this.wake);
+    const tex = new Set<THREE.Texture>(this.extraTex);
+    const texOf = (v: unknown) => { if (v && (v as THREE.Texture).isTexture) tex.add(v as THREE.Texture); };
+    const mats = new Set<THREE.Material>();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      (m as unknown as THREE.InstancedMesh).dispose?.();
+      const mm = m.material; if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) mats.add(x);
+    });
+    for (const m of mats) {
+      for (const v of Object.values(m)) texOf(v);
+      const u = (m as THREE.ShaderMaterial).uniforms; if (u) for (const x of Object.values(u)) texOf(x?.value);
+      m.dispose();
+    }
+    for (const x of Object.values(U)) texOf(x.value);
+    texOf(this.flow); texOf(this.scene.environment); texOf(this.scene.background);
+    for (const x of tex) x.dispose();
+    U.uLm.value = U.uWinA.value = U.uWinB.value = null;
+    this.envRT?.dispose(); this.scene.environment = null;
+    for (const p of this.composer.passes) p.dispose();
+    this.composer.dispose();
+    this.renderer.renderLists.dispose();
+    this.renderer.dispose(); this.renderer.forceContextLoss();
+    cv.remove(); this.labels.domElement.remove();
   }
 }

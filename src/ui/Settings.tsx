@@ -70,7 +70,7 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
         <Seg id="st-view" label={t('st_mapDefault')} value={view} onChange={(v) => { setView(v); store.set('gs.viewV3', '1'); store.set('gs.view', v); }}
           options={[{ v: '3d', label: t('mapCity') }, { v: '2d', label: t('mapDiagram') }]} />
         <Seg id="st-q3d" label={t('st_q3d')} value={q3d} onChange={(v) => { setQ(v); if (v === 'auto') { try { localStorage.removeItem('gs.q3d'); } catch { /* storage unavailable */ } } else store.set('gs.q3d', v); }}
-          options={[{ v: 'auto', label: t('q_auto') }, { v: 'low', label: t('q_low') }, { v: 'high', label: t('q_high') }]} />
+          options={[{ v: 'auto', label: t('q_auto') }, { v: 'low', label: t('q_low') }, { v: 'medium', label: t('q_medium') }, { v: 'high', label: t('q_high') }]} />
       </Group>}
 
       <Transfer />
