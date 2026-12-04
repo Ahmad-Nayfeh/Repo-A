@@ -250,3 +250,7 @@ The pedagogy specs (docs/labs/idmt.md, sc.md, docs/terms.md) left 13 questions. 
 - CTI 0.30 s includes the breaker: the margin formula is t_up − t_down ≥ CTI (no t_CB added); W-05 in idmt.md.
 - PLAN §3.1 wording: an SLG with NER gives "about 1 kA or less, falling with distance" (855 A at 2 km, 619 A at 7 km).
 - Out of this build: a date/condition parameter for replay links; CT-ratio practice item P3 stays in «للمتقدمين» only.
+
+## D-042 — Game strings follow the unit and term rules (terms.md §C)
+
+Arabic game text now writes units in Latin (kV, kVA, MVA, kA, A, s, ms, km) after Western digits, uses «تيار الضبط» for the setting current, «مرحّل IDMT» in the glossary, and «مقاومة تأريض التعادل (NER)». Prose that names a unit in words («0.1 ثانية») stays as prose. The digits setting stays as it is: Western digits by default; a player who explicitly chooses Arabic-Indic digits gets them in templates (their own choice; quantities in params stay Western). No physics or rule changed; the pinned baseline passes.
