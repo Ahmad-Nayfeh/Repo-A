@@ -12,6 +12,16 @@ import { recordEvidence } from './evidence';
 export type Text = { ar: string; en: string };
 export const tx = (s: Text) => (lang.value === 'ar' ? s.ar : s.en);
 
+/** Latin/number runs inside Arabic prose, isolated LTR so "SI 400 A, TMS 0.1" keeps its order (D-034). */
+const RUN = /([A-Za-z0-9ΔαΣκ](?:(?:[A-Za-z0-9 .,·=≥≤<>+\-−\/′°%×_″₀ΔαΣκ:]|\([^()\u0600-\u06FF]*\))*(?:[A-Za-z0-9°%″₀]|\([^()\u0600-\u06FF]*\)))?)/g; // brackets only as balanced Latin groups
+export function bidi(text: string) {
+  if (lang.value !== 'ar') return text;
+  const parts = text.split(RUN);
+  return parts.map((x, i) => (i % 2 ? <bdi key={i} dir="ltr">{x}</bdi> : x));
+}
+/** Render a bilingual text with bidi isolation of Latin runs. */
+export function Rx({ t: s }: { t: Text }) { return <>{bidi(tx(s))}</>; }
+
 /** Source chip next to a value; status S/A values are always marked as unconfirmed or assumed. */
 export function SourceChip({ c }: { c: Canon<unknown> }) {
   const flag = c.status === 'S' ? t('src_unverified') : c.status === 'A' ? t('src_assumed') : '';
@@ -46,19 +56,19 @@ export function Quiz({ items, onDone }: { items: QuizItem[]; onDone?: (score: nu
   return (
     <section class="k-quiz" aria-labelledby={`q-${q.id}`}>
       <p class="k-prog">{t('quiz_n', { n: i + 1, of: items.length })}</p>
-      <h3 id={`q-${q.id}`}>{tx(q.stem)}</h3>
+      <h3 id={`q-${q.id}`}><Rx t={q.stem} /></h3>
       {q.enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en">{q.enStem}</p>}
       <div class="k-opts" role="group">
         {q.options.map((o) => (
           <button key={o.id} class={`k-opt ${pick && o.id === q.answer ? 'right' : ''} ${pick === o.id && !ok ? 'wrong' : ''}`}
-            aria-pressed={pick === o.id} disabled={!!pick && pick !== o.id && o.id !== q.answer} onClick={() => choose(o.id)}>{tx(o.text)}</button>
+            aria-pressed={pick === o.id} disabled={!!pick && pick !== o.id && o.id !== q.answer} onClick={() => choose(o.id)}><Rx t={o.text} /></button>
         ))}
       </div>
       {pick && (
         <div class={`k-fb ${ok ? 'ok' : 'no'}`} role="status">
           <b>{ok ? t('quiz_right') : t('quiz_wrong')}</b>
-          {!ok && q.wrong[pick] && <p>{tx(q.wrong[pick]!)}</p>}
-          <p>{tx(q.solution)}</p>
+          {!ok && q.wrong[pick] && <p><Rx t={q.wrong[pick]!} /></p>}
+          <p><Rx t={q.solution} /></p>
           <button class="primary" onClick={next}>{t('lab_next')}</button>
         </div>
       )}
@@ -97,7 +107,7 @@ export function Challenge({ prompt, answer, unit, tol = 0.02, absTol, hint, solu
       </div>
       <div role="status" class={`k-fb ${state === 'ok' ? 'ok' : state === 'idle' ? '' : 'no'}`}>
         {state === 'bad' && <p>{t('chal_bad')}</p>}
-        {state === 'no' && <p>{why ? tx(why) : t('chal_no')}{hint && tries >= 1 && !why ? ` ${tx(hint)}` : ''}</p>}
+        {state === 'no' && <p>{why ? <Rx t={why} /> : t('chal_no')}{hint && tries >= 1 && !why ? ` ${tx(hint)}` : ''}</p>}
         {state === 'ok' && <p><b>{t('quiz_right')}</b> {num(answer, 3)} {unit}</p>}
       </div>
       {(state === 'ok' || tries >= 2) && <details class="k-sol" open={state === 'ok'}><summary>{t('chal_solution')}</summary>{solution}</details>}
@@ -113,11 +123,11 @@ export function WorkedExample({ title, steps, fadeFrom = Infinity }: { title: Te
   const [open, setOpen] = useState<number>(-1);
   return (
     <section class="k-worked">
-      <h3>{tx(title)}</h3>
+      <h3><Rx t={title} /></h3>
       <ol>
         {steps.map((s, k) => (
           <li key={k}>
-            <b>{tx(s.label)}</b>
+            <b><Rx t={s.label} /></b>
             {k < fadeFrom || open >= k ? <div>{s.body}</div> : <button class="ghost" onClick={() => setOpen(k)}>{t('worked_try')}</button>}
           </li>
         ))}
@@ -153,12 +163,12 @@ export function FadedSteps({ title, steps, blank, tol = 0.02, onDone }: { title:
   };
   return (
     <section class="k-worked">
-      <h3>{tx(title)}</h3>
+      <h3><Rx t={title} /></h3>
       <ol>
         {steps.map((s, i) => (
           <li key={i}>
-            <b>{tx(s.label)}</b>
-            {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> {tx(s.note)}</small>}</div>
+            <b><Rx t={s.label} /></b>
+            {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> <Rx t={s.note} /></small>}</div>
               : i === k ? (
                 <div class="k-num-row">
                   <span class="k-ltr">{s.formula} =</span>

@@ -14,7 +14,14 @@ for (const lang of ['ar', 'en'] as const) {
     await page.locator('[data-test=fault]').focus();
     for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
     expect(await page.locator('[data-test=fault]').getAttribute('aria-valuetext')).not.toBe(before);
-    await expect(page.locator('[data-test=verdict]')).toBeVisible();
+    // C3: the wrong-answer map recognises the uncapped answer, then the right answer passes
+    await page.locator('[data-test=c3]').fill('0.262');
+    await page.locator('[data-test=c3]').press('Enter');
+    await expect(page.locator('.k-chal').filter({ has: page.locator('[data-test=c3]') }).locator('.k-fb.no')).toContainText(/20/);
+    await page.locator('[data-test=c3]').fill('0.287');
+    await page.locator('[data-test=c3]').press('Enter');
+    await expect(page.locator('.k-chal').filter({ has: page.locator('[data-test=c3]') }).locator('.k-fb.ok')).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.idmt.time') || '{}').n)).toBe(1);
     for (const k of [0, 1, 2]) {
       await page.locator('.lab-step').nth(k).click();
       const r = await new AxeBuilder({ page } as never).include('.lab').analyze();

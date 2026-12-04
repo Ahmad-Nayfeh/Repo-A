@@ -1047,3 +1047,21 @@ button.wide { width: 100%; }
 .k-choice { min-height: 40px; font-size: .9rem; }
 .k-ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--mono); }
 .k-note { color: var(--muted); }
+.k-h { margin: 4px 0 0; font-size: 1.05rem; }
+.k-lamps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.k-lamps li { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.k-lamps li i { width: 12px; height: 12px; border-radius: 50%; background: var(--dead); flex: none; }
+.k-lamps li.on { color: var(--text); } .k-lamps li.on i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.k-lamps .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.k-table { border-collapse: collapse; font-size: .9rem; }
+.k-table caption { text-align: start; color: var(--muted); padding-bottom: 4px; }
+.k-table th, .k-table td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: start; }
+.k-table td { font-family: var(--mono); }
+.k-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.k-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.sheet-body a.btn { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
+.k-worked .k-num-row, .k-chal .k-num-row { flex-wrap: wrap; }
+.k-worked li > div { overflow-wrap: anywhere; }
+.k-worked .k-note { display: block; }
+.lab, .lab-body, .lab-body > * { min-width: 0; }
+.k-readout dd { overflow-wrap: anywhere; }

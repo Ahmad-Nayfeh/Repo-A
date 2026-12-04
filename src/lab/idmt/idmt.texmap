@@ -1,5 +1,5 @@
 {
-  "law": "t = \\mathrm{TMS}\\cdot\\frac{k}{\\left(I/I_s\\right)^{\\alpha}-1}",
-  "live": "t = \\class{slot-tms}{0}\\cdot\\frac{\\class{slot-k}{0}}{\\left(\\class{slot-i}{0}/\\class{slot-is}{0}\\right)^{\\class{slot-a}{0}}-1} = \\class{slot-t}{0}\\ \\mathrm{s}",
-  "margin": "\\Delta t = t_{\\mathrm{up}} - \\left(t_{\\mathrm{down}} + t_{\\mathrm{CB}}\\right) \\ge \\mathrm{CTI}"
+  "law": "t = \\mathrm{TMS}\\cdot\\frac{k}{M^{\\alpha}-1},\\qquad M=\\frac{I}{I_s}\\ \\ (M\\le 20)",
+  "live": "t = \\class{slot-tms}{0}\\cdot\\frac{\\class{slot-k}{0}}{\\class{slot-m}{0}^{\\,\\class{slot-a}{0}}-1} = \\class{slot-t}{0}\\ \\mathrm{s}",
+  "margin": "t_{\\mathrm{up}}\\!\\left(I_{\\max}\\right) - t_{\\mathrm{down}}\\!\\left(I_{\\max}\\right) \\ge \\mathrm{CTI}=0.3\\ \\mathrm{s}"
 }
