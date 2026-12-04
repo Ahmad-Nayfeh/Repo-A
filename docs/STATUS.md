@@ -1,8 +1,16 @@
 # STATUS — read this first
 
-_Last updated: 2026-11-13 (session 1)_
+_Last updated: 2026-12-04 (platform round, branch `claude/tayyar-platform`)_
 
-## Current phase
+## Current phase — Tayyar platform (labs + game + one engine)
+- Renamed «تيّار · Tayyar» (D-031). Plan: PLAN.md; decisions D-030…D-047 in docs/DECISIONS.md; research in research/ (REPORT.md, SOURCES.md, reviews round 1–4).
+- Labs built: IDMT protection and grading, short circuit (game call vs IEC 60909 max case, per-unit through Dyn11), three-phase systems. Specs in docs/labs/. Link game → IDMT lab («لماذا؟») and each lab → game («في الشبكة»).
+- Engine: threephase.ts, per-unit, IEC 60909 path, deterministic dmath (sin/cos/atan2 in degrees). Cross-checked in Python: validation/ (SC, PU, 3PH; docs/VALIDATION.md).
+- Game frozen: pinned baseline of 120 seeded runs; new behaviour opt-in.
+- Gates: `node scripts/gates.mjs` (8 gates); 25 e2e; Lighthouse and offline results in docs/RELEASE-CHECKLIST.md.
+- What is simplified, unverified or left out: docs/LIMITS.md. Owner tasks: docs/NEEDS-AHMAD.md.
+
+## Earlier phase (kept for history)
 v3 shipped (D-019…D-029): realistic 3D night city (default), one integrated career (control room, work orders, SLD design review, RMU inspection, SCADA/RTU points, codex, certifications), lesson voice, select-before-execute. Published at https://ahmadnayfeh.com/apps/grid-shift/app/. Not done: engine depth (3-position switches, tee-off CB relay and transformer faults, SF6 states, ATS automaton), re-recording the explainer video, pedestrians.
 
 ## What exists (evidence)
