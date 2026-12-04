@@ -1,0 +1,1 @@
+{ "idmt": "t = \\mathrm{TMS}\\cdot\\frac{k}{(I/I_s)^{\\alpha}-1}", "ik": { "tex": "I''_k = \\class{slot-ik}{0}\\,\\mathrm{kA}", "display": false } }

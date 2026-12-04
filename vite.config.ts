@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+// @ts-expect-error plain ESM build helper without types
+import { mathml } from './scripts/vite/mathml.mjs';
 import { readFileSync } from 'node:fs';
 
 const version = (JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }).version;
@@ -10,6 +12,7 @@ export default defineConfig({
   base: process.env.BASE ?? './',
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
+    mathml(),
     preact(),
   ],
   build: { target: 'es2022', sourcemap: false },
