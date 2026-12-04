@@ -22,6 +22,7 @@ export interface LabMeta {
 export const LABS: LabMeta[] = [
   { id: 'idmt', type: 'procedure', ready: false, load: () => import('./idmt/IdmtLab') },
   { id: 'sc', type: 'procedure', ready: false, load: () => import('./sc/ScLab') },
+  { id: '3ph', type: 'concept', ready: false, load: () => import('./3ph/ThreePhLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */

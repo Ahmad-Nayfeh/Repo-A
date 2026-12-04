@@ -328,6 +328,7 @@ export const en = {
   lab_none: 'The lab is being prepared. Labs appear here when they are complete.', lab_building: 'This lab is being built.', lab_unknown: 'There is no lab with this name.',
   lab_idmt: 'IDMT protection and grading', lab_idmt_d: 'When a relay trips, and why the one nearest the fault trips first.',
   lab_sc: 'Short-circuit current', lab_sc_d: 'How large the fault current on your feeder is, and why an earth fault differs.',
+  lab_3ph: 'Three-phase systems', lab_3ph_d: 'Line and phase values, the neutral current, and why total power is constant.',
   mode_q: 'Where do you start?', mode_student: 'Electrical engineering student', mode_newDist: 'New to distribution', mode_engineer: 'Engineer',
   mode_skip: 'Skip for now', mode_change: 'Change starting point',
   src_unverified: 'unconfirmed', src_assumed: 'assumption', quiz_n: 'Question {n} of {of}', quiz_score: 'Score: {n} of {of}', quiz_right: 'Correct.', quiz_wrong: 'Not quite.', chal_answer: 'Your answer', chal_check: 'Check', chal_bad: 'Type a number, such as 12.5', chal_no: 'Not close enough.', chal_solution: 'Step-by-step solution', worked_try: 'Try this step, then reveal it',

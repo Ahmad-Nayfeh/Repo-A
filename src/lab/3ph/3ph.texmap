@@ -1,0 +1,5 @@
+{
+  "ull": "U_{LL}=\\sqrt{3}\\,U_{ph}",
+  "in": "I_N=I_a+I_b+I_c",
+  "p": "P=\\sqrt{3}\\,U_{LL}\\,I_L\\cos\\varphi"
+}

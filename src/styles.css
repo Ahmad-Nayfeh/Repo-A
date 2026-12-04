@@ -1077,3 +1077,10 @@ button.wide { width: 100%; }
 .k-need { margin: 8px 0; padding: 6px 10px; border: 1px dashed var(--line); border-radius: var(--r-sm); }
 .k-need summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .lab-head > button { min-width: 44px; min-height: 44px; }
+.k-phasor svg { max-width: 320px; margin: 0 auto; }
+.k-phasor .phasor line { stroke-width: 2.2; fill: none; }
+.k-phasor .phasor text { stroke: none; font-family: var(--mono); font-size: 11px; }
+.k-phasor .ah path { stroke: none; }
+.k-greyed { opacity: .45; text-decoration: line-through; }
+.lab-body[hidden] { display: none !important; }
+.lab-body p bdi, .lab-body h3 bdi, .k-opt bdi { white-space: nowrap; }
