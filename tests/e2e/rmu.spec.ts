@@ -150,6 +150,9 @@ test.describe('RMU gallery and field', () => {
     await press(page, 'op-open');
     await idle(page);
     expect(await frames(page) - a).toBeLessThanOrEqual(3);
+    // a focus scroll can wake one late frame (intersection observer); after that nothing animates
+    await page.waitForTimeout(500);
+    await idle(page);
     const b = await frames(page);
     await page.waitForTimeout(1000);
     expect(await frames(page) - b).toBe(0);
