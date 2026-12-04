@@ -154,6 +154,21 @@ Legend for "Justification": **[S-AR]** a Saudi or Arabic engineering source in r
 | T97 | **تبريد طبيعي بالزيت والهواء** | oil natural, air natural | ONAN (stays Latin); ONAF, OF, OD | translated letters (not used on SEC nameplates) | [P]; IEC 60076-2; SEC 51-SDMS-04 | owner sign-off pending |
 | T98 | **ثابت زمن الزيت / ثابت زمن الملف** | oil / winding time constant | τo, τw (min) | «زمن الاستجابة» (vague) | [P]; IEC 60076-7 Table 5 | owner sign-off pending |
 
+### B8. MV cable sizing (`cable`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T99 | **سعة التيار** (المستمرة)؛ **السعة المصحّحة** | current-carrying capacity (ampacity); corrected rating | I0; Iz | «الأمبيرية» (calque); «قدرة الكابل» (power, not current) | [P]; IEC 60287 "current rating"; SCC catalogue "current carrying capacity" | owner sign-off pending |
+| T100 | **معامل التصحيح** | correction (derating) factor | k | «معامل التخفيض» (accepted synonym; some factors are above 1) | [P]; SCC catalogue pp. 79–81 | owner sign-off pending |
+| T101 | **المقاومة الحرارية للتربة** | soil thermal resistivity | ρ (K·m/W) | «الموصلية الحرارية» (the inverse quantity) | [P]; IEC 60287-3-1 | owner sign-off pending |
+| T102 | **معامل التجميع** | grouping factor | kg | «معامل التقارب» (vague) | [P] | owner sign-off pending |
+| T103 | **هبوط الجهد** | voltage drop | ΔU (V), Δu (%) | «انخفاض الجهد» (accepted in text; one term kept) | [P]; SEC DPS §2.4 | owner sign-off pending |
+| T104 | **التحمّل الحراري للقصر** | short-circuit thermal withstand | I²t = k²S² | «تحمّل التيار القصير» (ambiguous with dynamic withstand) | [P]; IEC 60949 | owner sign-off pending |
+| T105 | **تسخين أديباتي** (دون أن تخرج الحرارة) | adiabatic heating | — | «تسخين معزول» (confuses with insulation) | [P]; IEC 60949 | owner sign-off pending |
+| T106 | **الشاشة المعدنية** (للكابل) | metallic screen | — | «الدرع» (armour is a different layer) | [P]; IEC 60502-2 | owner sign-off pending |
+| T107 | **المقطع** (مساحة مقطع الموصل) | (conductor) cross-section | S (mm²) | «القطر» (a diameter, not an area) | [P] | owner sign-off pending |
+| T108 | **التصنيف الدوري** | cyclic rating | — | «السعة المتغيرة» (vague) | [P]; IEC 60853 | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

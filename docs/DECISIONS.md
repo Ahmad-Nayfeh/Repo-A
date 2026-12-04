@@ -427,6 +427,20 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - Validation: `validation/check_load.py`, a separate dump `validation/dump_load.ts` and an independent Python IEC implementation, wired into `validation/run_all.sh`: 593 comparisons over 37 named cases, 0 failed (VALIDATION §7b). Unit `tests/unit/load-lab.test.ts` (10 tests), e2e `tests/e2e/load-lab.spec.ts` (4 tests: both languages with axe, gate and leak check, 360 px Arabic).
 - Release follows the labs' rule: after independent review rounds converge.
 
+## D-062 — MV cable sizing lab (`cable`) built, not yet released (EXPANSION item 8, «مكتب التصميم»)
+
+- Spec docs/labs/cable.md: four objectives (`cable.amp`, `cable.vd`, `cable.sc`, `cable.size`); four screens with C1–C10; wrong-answer maps W-01…W-15; worked examples E1 (full), E2 and E3 (faded); five «تحقّق» items, three of them seeded.
+- **Ampacity stays given data** (REPORT §8: no IEC 60287): the base rating and its correction factors come from one document, the Saudi Cable Company MV catalogue (pp. 79–81, 155; R and X pp. 151, 157), re-read 2026-12-04; status V with page chips. The lab offers only tabulated points (`factorAt` throws off the table): no interpolation, no extrapolation. The game cable keeps its SEC DPS 2004 values (Table 1.5 300 A, Table 1.9 R/X).
+- **278 vs 285 A (PLAN §11, U13):** the lab shows the game's current value 278 A (SCC route 384 × 0.90 × 0.82 × 0.98 = 277.7 A) marked «قيمة اللعبة الحالية» with a D chip, beside 285 A by DPS Table 1.8 (300 × 0.95). The owner's pick is still pending; the game is not changed.
+- Voltage drop: ΔU ≈ √3·I·L·(R cosφ + X sinφ), the full phasor value beside it. The 1.5 % primary-feeder figure is labelled a 2004 planning guideline (DPS Table 1.3, current status unknown); the binding rule shown is ±5 % (Distribution Code PC.5.1.3.3).
+- Fault withstand: I²t = k²S² with k from IEC 60949 constants (Al XLPE 90 → 250 °C, 94.48; status D, 0.8 % above the catalogue's 0.0937 kA/mm² for 1 s). Screen 3 starts from the `sc` lab's 11.37 kA at 2 km and the `idmt` lab's 0.287 s (game relay via `operateTime`), and links both labs. The screen's 7.0 kA 1 s stays an assumption (A).
+- Engine `src/engine/cable.ts` (pure; dmath `log` for k) and data `src/data/cables.ts`; the game engine is not touched.
+- Predict first as `tx`: items appear one after another; controls open after every item has had an attempt (`gs.labcable.*`). «افهم» paragraphs, formulas and examples, «للمتقدمين» notes, «في الشبكة» 278 A card and every «تحقّق» item wait for the screen whose key they could name.
+- Registry `{ id: 'cable', type: 'procedure', ready: false }`, ORDER after `idmt`; i18n `lab_cable`, `lab_cable_d`. Map: `LAB_SKILLS.cable`, `cable` in `ALL_LABS` and the lab place, and «مكتب التصميم» (`design`) now holds `cable` and is ready when the lab is open (href `#/lab/cable`).
+- **Overload «لماذا؟» not wired.** The results screen (src/ui/Results.tsx) has no return path from a lab, so a plain link would drop the finished shift; the clean way is a `why` payload kind `overload` (PLAN's future why-kinds) carrying the replay, as the idmt trip link does. Left for that round; the lab's «في الشبكة» does not claim the link.
+- Validation: `validation/check_cable.py` with a separate dump `validation/dump_cable.ts`, wired into `validation/run_all.sh`: 94 comparisons over 29 named cases (tables typed again from the PDFs, numpy/cmath restatements, SCC p. 82, research/20 E6.1/E6.2 printed values).
+- Release follows the labs' rule: after independent review rounds converge.
+
 ## D-063 — Reliability and FLISR lab (`rel`) released
 
 - Review round 1 (research/REVIEW-rel-r1.md) found two Important items: REL-I1, the FLISR year table and note on screen 2 named C10's answer before its attempt; REL-I2, the English year table was cut off at 360/390 px and its scrolling wrapper failed axe `scrollable-region-focusable`. Fixed in 4e2d005: the FLISR year rows and note render only once screen 3's gate is open; the table uses tighter cell padding, shorter English headers (spelled out in `<abbr title>`), and a focusable labelled wrapper. A new e2e test covers both.

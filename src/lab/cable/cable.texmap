@@ -1,0 +1,7 @@
+{
+  "iz": "I_z=I_0\\,k_\\theta\\,k_\\rho\\,k_d\\,k_g",
+  "du": "\\Delta U\\approx\\sqrt{3}\\,I\\,L\\,(R\\cos\\varphi+X\\sin\\varphi)",
+  "dup": "\\Delta u=100\\,\\frac{\\Delta U}{U_n}\\ \\%",
+  "i2t": "I^2\\,t=k^2\\,S^2,\\ \\ S=\\frac{I\\sqrt{t}}{k}",
+  "k": "k=K\\sqrt{\\ln\\frac{\\theta_f+\\beta}{\\theta_i+\\beta}}"
+}

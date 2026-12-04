@@ -332,6 +332,7 @@ export const en = {
   lab_load: 'Loading in summer heat and EV charging', lab_load_d: 'Transformer hot-spot against load and summer air, insulation ageing, and what home EV chargers and managed charging do.',
   lab_power: 'AC power and power factor', lab_power_d: 'RMS and phase, P, Q and S, and why capacitors are fitted up to 0.95 lagging.',
   lab_rel: 'Reliability and restoration', lab_rel_d: 'Who is off and for how long, SAIDI, SAIFI and CAIDI, and how FLISR locates, isolates and restores.',
+  lab_cable: 'Sizing an MV cable', lab_cable_d: 'Current rating with correction factors from published tables, voltage drop along a feeder, I²t fault withstand, and choosing the smallest section that passes all three.',
   lab_tx: 'Distribution transformer', lab_tx_d: 'Ratio and uk, voltage drop, losses and efficiency, the tap changer, Dyn11, and parallel operation.',
   mode_q: 'Where do you start?', mode_student: 'Electrical engineering student', mode_newDist: 'New to distribution', mode_engineer: 'Engineer',
   mode_skip: 'Skip for now', mode_change: 'Change starting point',

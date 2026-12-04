@@ -65,6 +65,13 @@ describe('places', () => {
     expect(visiblePlaces(ctx([...READY, 'tx', 'rel'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'auto', 'codex']);
     expect(visiblePlaces(ctx([])).map((p) => p.id)).toEqual(['control', 'codex']);
   });
+  it('the design office appears with the cable lab and opens it; the lab lives there', () => {
+    expect(visiblePlaces(ctx([...READY, 'cable'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'codex', 'design']);
+    const d = PLACES.find((p) => p.id === 'design')!;
+    expect(d.href(ctx(['cable']))).toBe('#/lab/cable');
+    expect(placeOfLab('cable')).toBe('design');
+    expect(progress(d, ctx(['cable'], { 'cable.amp': [3, 3] }))).toEqual({ done: 1, total: 4, started: true });
+  });
   it('the transformer yard opens the tx lab when it is ready, else power', () => {
     const yard = PLACES.find((p) => p.id === 'yard')!;
     expect(yard.href(ctx(READY))).toBe('#/lab/power');

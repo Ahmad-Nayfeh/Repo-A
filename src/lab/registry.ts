@@ -4,7 +4,7 @@ import type { ComponentType } from 'preact';
  * The lab catalogue (PLAN §3.1, D-036). A lab appears in the catalogue only when `ready` (ship rule: every gate
  * passed and its links work). Each lab is its own lazy chunk, loaded on #/lab/<id>.
  */
-export type LabId = 'idmt' | 'sc' | '3ph' | 'power' | 'tx' | 'rel' | 'load';
+export type LabId = 'idmt' | 'sc' | '3ph' | 'power' | 'tx' | 'rel' | 'load' | 'cable';
 export type StartMode = 'student' | 'newDist' | 'engineer';
 
 import type { WhyTripCase } from '../why/payload';
@@ -27,13 +27,14 @@ export const LABS: LabMeta[] = [
   { id: 'tx', type: 'concept', ready: true, load: () => import('./tx/TxLab') },
   { id: 'rel', type: 'procedure', ready: true, load: () => import('./rel/RelLab') },
   { id: 'load', type: 'concept', ready: false, load: () => import('./load/LoadLab') },
+  { id: 'cable', type: 'procedure', ready: false, load: () => import('./cable/CableLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */
 export const ORDER: Record<StartMode, LabId[]> = {
-  student: ['power', '3ph', 'tx', 'load', 'sc', 'idmt', 'rel'],
-  newDist: ['sc', 'idmt', 'rel', 'tx', 'load', '3ph', 'power'],
-  engineer: ['idmt', 'sc', 'rel', 'tx', 'load', '3ph', 'power'],
+  student: ['power', '3ph', 'tx', 'load', 'sc', 'idmt', 'cable', 'rel'],
+  newDist: ['sc', 'idmt', 'cable', 'rel', 'tx', 'load', '3ph', 'power'],
+  engineer: ['idmt', 'sc', 'cable', 'rel', 'tx', 'load', '3ph', 'power'],
 };
 
 /** Labs shown: ready ones, plus all when the developer flag `gs.dev.labs` is set (never in a release check). */

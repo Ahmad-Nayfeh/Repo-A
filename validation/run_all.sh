@@ -47,5 +47,12 @@ node "$tmp/dump_load.mjs" validation/out
 python3 validation/check_load.py validation/out/load.json || fail=1
 
 echo
+echo "== MV cable sizing (validation/dump_cable.ts, validation/check_cable.py)"
+npx --no-install esbuild validation/dump_cable.ts --bundle --platform=node --format=esm --log-level=warning \
+  --outfile="$tmp/dump_cable.mjs"
+node "$tmp/dump_cable.mjs" validation/out
+python3 validation/check_cable.py validation/out/cable.json || fail=1
+
+echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi
 echo "CROSS-CHECK PASSED"

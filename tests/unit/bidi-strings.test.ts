@@ -7,6 +7,8 @@ import * as PW from '../../src/lab/power/strings';
 import * as TX from '../../src/lab/tx/strings';
 import * as LO from '../../src/lab/load/strings';
 import * as RE from '../../src/lab/rel/strings';
+import * as CA from '../../src/lab/cable/strings';
+import { CB } from '../../src/data/cables';
 import { stepText, swName } from '../../src/lab/rel/RelLab';
 import { s1, flisr, MODES } from '../../src/lab/rel/model';
 import { lang } from '../../src/i18n/i18n';
@@ -36,7 +38,8 @@ describe('bidi runs cover every Arabic lab string', () => {
   const all = [...arabic(P3), ...arabic(SC), ...arabic(ID), ...arabic(PW), ...arabic(PW.S.q1(450, 0.8)), ...arabic(PW.S.q3(15, 60)),
     ...arabic(TX), ...arabic(TX.S.q1(1500, 4.5)), ...arabic(TX.S.q2(1000, 0.8, 0.85)), ...arabic(TX.S.q3(500, 0.35)),
     ...arabic(RE), ...relRuntime().map((x) => x.ar),
-    ...arabic(LO), ...arabic(LO.S.q1(43.5, true)), ...arabic(LO.S.q1(30, false)), ...arabic(LO.S.q2(113)), ...arabic(LO.S.q3(3, 116, 86)), ...arabic(LO.S.q4(350, 12, 7.4))];
+    ...arabic(LO), ...arabic(LO.S.q1(43.5, true)), ...arabic(LO.S.q1(30, false)), ...arabic(LO.S.q2(113)), ...arabic(LO.S.q3(3, 116, 86)), ...arabic(LO.S.q4(350, 12, 7.4)),
+    ...arabic(CA), ...arabic(CB), ...arabic(CA.S.q1(240, 45, 1.5, 1.25)), ...arabic(CA.S.q2(185, 200, 2.5, 0.85)), ...arabic(CA.S.q3(12, 0.4)), CA.S.later.ar.replace('{n}', '3')];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('no stray LTR characters', () => {
     const bad: string[] = [];
