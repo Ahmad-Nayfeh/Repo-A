@@ -330,6 +330,7 @@ export const en = {
   lab_sc: 'Short-circuit current', lab_sc_d: 'How large the fault current on your feeder is, and why an earth fault differs.',
   mode_q: 'Where do you start?', mode_student: 'Electrical engineering student', mode_newDist: 'New to distribution', mode_engineer: 'Engineer',
   mode_skip: 'Skip for now', mode_change: 'Change starting point',
+  lab_fromGame: 'From the control room', lab_steps: 'Lab steps', lab_step_try: 'Try', lab_step_understand: 'Understand', lab_step_check: 'Check', lab_adv: 'Going further', lab_inGrid: 'In the grid', lab_next: 'Next',
   nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings',
   st_display: 'Language & display', st_digitsNote: 'Applies to Arabic text', st_sound: 'Sound', st_soundFx: 'Sound effects', st_voice: 'Lesson 1 narration (Arabic)',
   st_map: 'Map', st_mapDefault: 'Default map view', mapCity: '3D city', mapDiagram: 'Diagram (2D)', st_q3d: '3D quality', q_auto: 'Automatic', q_low: 'Low (lighter)', q_high: 'High',

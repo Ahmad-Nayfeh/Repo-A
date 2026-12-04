@@ -363,11 +363,14 @@ export function shortCircuitExt(netIn: Network, loc: FaultLocation, type: FaultT
       const t = types.get(cb.type)!;
       const kv = busById.get(cb.from)!.vnKV;
       const zb = zBase(kv);
-      const r = opts.thetaEndC !== undefined ? t.r20 * (1 + 0.004 * (opts.thetaEndC - 20)) : maxCase ? t.r20 : t.rOp;
+      // IEC 60909-0 §7.1.2 heats line and return conductors, so an explicit θe also scales R0 (D-040, validation D-1).
+      // Without θe the game convention (rOp on R1 only) is kept, so this path still equals the game path.
+      const heat = opts.thetaEndC !== undefined ? 1 + 0.004 * (opts.thetaEndC - 20) : 1;
+      const r = opts.thetaEndC !== undefined ? t.r20 * heat : maxCase ? t.r20 : t.rOp;
       const ya = div(cx(1), cx((r * cb.lengthKm) / zb, (xs * t.x * cb.lengthKm) / zb));
       addBranch(y1, ia, ib, ya);
       let yz = cx(0);
-      if (t.r0 > 0 || t.x0 > 0) { yz = div(cx(1), cx((t.r0 * cb.lengthKm) / zb, (t.x0 * cb.lengthKm) / zb)); addBranch(y0, ia, ib, yz); }
+      if (t.r0 > 0 || t.x0 > 0) { yz = div(cx(1), cx((heat * t.r0 * cb.lengthKm) / zb, (t.x0 * cb.lengthKm) / zb)); addBranch(y0, ia, ib, yz); }
       const bc = omega * t.c0nF * 1e-9 * cb.lengthKm * zb;
       if (bc > 0) { addShunt(y0, ia, cx(0, bc / 2)); addShunt(y0, ib, cx(0, bc / 2)); }
       cab.push({ id: cb.id, a: ia, b: ib, y1: ya, y0: yz, kv });

@@ -137,4 +137,13 @@ describe('peak and thermal equivalent current', () => {
     const rad = shortCircuit(lvNet(400), { bus: 'LV' }, '3PH', MAX(1.05));
     expect(rel(r.kappa, rad.kappa)).toBeLessThan(1e-12);
   });
+  it('explicit θe heats R0 as well as R1 (IEC 60909-0 §7.1.2, D-040); without θe the game convention holds', () => {
+    const sc = generateScenario(101, 'easy');
+    const cab = sc.net.cables[0]!;
+    const hot = shortCircuit(sc.net, { cable: cab.id, frac: 0.5 }, 'SLG', { maxCase: false, cFactor: 1.0, includeTransformers: true, thetaEndC: 90 });
+    const net2 = structuredClone(sc.net);
+    for (const t of net2.cableTypes) { t.r0 *= 1.28; t.r20 *= 1.28; }
+    const ref = shortCircuit(net2, { cable: cab.id, frac: 0.5 }, 'SLG', { maxCase: false, cFactor: 1.0, includeTransformers: true, thetaEndC: 20 });
+    expect(rel(hot.ikA, ref.ikA)).toBeLessThan(1e-12);
+  });
 });

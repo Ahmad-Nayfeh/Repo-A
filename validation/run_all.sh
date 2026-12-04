@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Engine cross-check (PLAN §8 "Cross-check" [A]): evaluate the TypeScript engine on the fixed case list, then compare
+# with pandapower / own numpy harnesses. Exits non-zero if any comparison fails (or if a step cannot run).
+#   bash validation/run_all.sh            # from anywhere; works in the repository root
+#   STRICT=1 bash validation/run_all.sh   # also fail on the diagnosed, documented model differences (KNOWN D-n)
+# Needs: node + this repo's node_modules (esbuild), python3 with numpy and pandapower (3.5.6 tested).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+echo "== versions"
+node --version
+python3 -c "import numpy, pandapower; print('numpy', numpy.__version__, '| pandapower', pandapower.__version__)"
+
+echo "== engine dump (esbuild bundle of validation/dump_engine.ts)"
+npx --no-install esbuild validation/dump_engine.ts --bundle --platform=node --format=esm --log-level=warning \
+  --outfile="$tmp/dump_engine.mjs"
+node "$tmp/dump_engine.mjs" validation/out
+
+fail=0
+echo
+echo "== short circuit (validation/check_sc.py)"
+python3 validation/check_sc.py validation/out/engine.json || fail=1
+echo
+echo "== per-unit (validation/check_pu.py)"
+python3 validation/check_pu.py validation/out/engine.json || fail=1
+
+echo
+if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi
+echo "CROSS-CHECK PASSED"

@@ -230,3 +230,9 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
   - lesson stars are now best-of (they were overwritten, `session.ts`);
   - a passing grading now records `complete('grading', 20)`, which was never recorded, so the protection job never paid;
   - the results text now says the feeder breaker *measured* the phase and earth currents (it was mislabelled "fault current"), with A instead of «أمبير».
+
+## D-040 — Zero-sequence cable resistance at end temperature (validation finding D-1)
+
+The pandapower cross-check (`validation/check_sc.py`) showed minimum-case earth-fault currents 5.9–6.3 % above pandapower. Cause: the engine heated only R1/R2 of cables; IEC 60909-0 §7.1.2 heats line *and return* conductors, so R0 must scale too.
+
+Decision: in the labs' per-unit path, an explicit `thetaEndC` now scales R0 by the same factor 1 + 0.004(θe − 20). Without `thetaEndC` that path keeps the game convention, so it still equals the game path, and the frozen game path (rOp on R1 only) is unchanged; the pinned baseline proves this. The game difference stays listed as known D-1 in the cross-check and in the "simplified" list. Labs that teach minimum earth-fault currents must pass `thetaEndC`.

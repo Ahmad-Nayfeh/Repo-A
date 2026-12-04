@@ -6,3 +6,4 @@ playwright-report/
 tests/golden/.fetched/
 .scratch/
 public/docs/
+validation/out/
