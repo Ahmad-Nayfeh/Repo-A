@@ -5,6 +5,7 @@ import * as SC from '../../src/lab/sc/strings';
 import * as ID from '../../src/lab/idmt/strings';
 import * as PW from '../../src/lab/power/strings';
 import * as TX from '../../src/lab/tx/strings';
+import * as LO from '../../src/lab/load/strings';
 import * as RE from '../../src/lab/rel/strings';
 import { stepText, swName } from '../../src/lab/rel/RelLab';
 import { s1, flisr, MODES } from '../../src/lab/rel/model';
@@ -34,7 +35,8 @@ function arabic(o: unknown, out: string[] = [], seen = new Set<unknown>()): stri
 describe('bidi runs cover every Arabic lab string', () => {
   const all = [...arabic(P3), ...arabic(SC), ...arabic(ID), ...arabic(PW), ...arabic(PW.S.q1(450, 0.8)), ...arabic(PW.S.q3(15, 60)),
     ...arabic(TX), ...arabic(TX.S.q1(1500, 4.5)), ...arabic(TX.S.q2(1000, 0.8, 0.85)), ...arabic(TX.S.q3(500, 0.35)),
-    ...arabic(RE), ...relRuntime().map((x) => x.ar)];
+    ...arabic(RE), ...relRuntime().map((x) => x.ar),
+    ...arabic(LO), ...arabic(LO.S.q1(43.5, true)), ...arabic(LO.S.q1(30, false)), ...arabic(LO.S.q2(113)), ...arabic(LO.S.q3(3, 116, 86)), ...arabic(LO.S.q4(350, 12, 7.4))];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('no stray LTR characters', () => {
     const bad: string[] = [];

@@ -1,0 +1,6 @@
+{
+  "hs": "\\theta_h=\\theta_a+\\Delta\\theta_{or}\\left[\\frac{1+K^2R}{1+R}\\right]^{x}+\\Delta\\theta_{hr}\\,K^{y}",
+  "v": "V=2^{(\\theta_h-98)/6}",
+  "l": "L=\\sum_n V_n\\,\\Delta t_n",
+  "o": "D\\theta_o=\\frac{\\Delta t}{k_{11}\\tau_o}\\left(\\left[\\frac{1+K^2R}{1+R}\\right]^{x}\\Delta\\theta_{or}-(\\theta_o-\\theta_a)\\right)"
+}

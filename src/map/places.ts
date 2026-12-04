@@ -28,8 +28,9 @@ export const LAB_SKILLS: Record<string, string[]> = {
   power: ['power.ac', 'power.pq', 'power.cable', 'power.pfc'],
   tx: ['tx.ratio', 'tx.reg', 'tx.eff', 'tx.tap', 'tx.dyn', 'tx.par'],
   rel: ['rel.ci', 'rel.idx', 'rel.flisr'],
+  load: ['load.hs', 'load.age', 'load.day', 'load.ev'],
 };
-export const ALL_LABS = ['idmt', 'sc', '3ph', 'power', 'tx', 'rel'];
+export const ALL_LABS = ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load'];
 export const PROFICIENT = 3;
 
 export interface Place {
@@ -48,8 +49,8 @@ const firstOpen = (c: PlaceCtx, labs: string[]) => labs.find((l) => c.open(l));
 
 export const PLACES: Place[] = [
   { id: 'control', labs: [], measure: 'certs', ready: () => true, href: () => '#/' },
-  { id: 'lab', labs: ['idmt', 'sc', '3ph', 'power', 'tx', 'rel'], measure: 'skills', ready: (c) => ALL_LABS.some((l) => c.open(l)), href: () => '#/lab' },
-  { id: 'yard', labs: ['tx', 'power'], chips: true, measure: 'skills', ready: (c) => !!firstOpen(c, ['tx', 'power']), href: (c) => `#/lab/${firstOpen(c, ['tx', 'power']) ?? 'tx'}` },
+  { id: 'lab', labs: ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load'], measure: 'skills', ready: (c) => ALL_LABS.some((l) => c.open(l)), href: () => '#/lab' },
+  { id: 'yard', labs: ['tx', 'load', 'power'], chips: true, measure: 'skills', ready: (c) => !!firstOpen(c, ['tx', 'load', 'power']), href: (c) => `#/lab/${firstOpen(c, ['tx', 'load', 'power']) ?? 'tx'}` },
   { id: 'auto', labs: ['rel'], measure: 'skills', ready: (c) => c.open('rel'), href: () => '#/lab/rel' },
   { id: 'codex', labs: [], measure: 'cards', ready: () => true, href: () => '#/codex' },
   // Not built yet (EXPANSION §2 items 3, 8, 9): they appear when their content ships and `ready` says so.

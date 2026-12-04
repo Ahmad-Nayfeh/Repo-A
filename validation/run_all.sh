@@ -40,5 +40,12 @@ echo "== reliability indices and FLISR (validation/check_rel.py)"
 python3 validation/check_rel.py validation/out/engine.json || fail=1
 
 echo
+echo "== transformer loading, IEC 60076-7 (validation/dump_load.ts, validation/check_load.py)"
+npx --no-install esbuild validation/dump_load.ts --bundle --platform=node --format=esm --log-level=warning \
+  --outfile="$tmp/dump_load.mjs"
+node "$tmp/dump_load.mjs" validation/out
+python3 validation/check_load.py validation/out/load.json || fail=1
+
+echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi
 echo "CROSS-CHECK PASSED"

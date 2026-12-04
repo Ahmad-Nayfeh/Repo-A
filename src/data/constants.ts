@@ -93,3 +93,32 @@ export const RL = {
   rating: k('RL.rating_3x300', 300, 'A', 'KSA-02 (3×300 Al, 35 °C ground)', 'V', 'SEC DPS 2004', 'SEC DPS 2004'),
   ens: k('RL.ens', 'ENS = Σ P·t', 'kWh', 'derived (energy = average load × time); not an IEEE 1366 index', 'D', 'مشتق', 'derived'),
 } as const;
+
+/**
+ * Transformer loading under summer heat and EV charging (the `load` lab, docs/labs/load.md §0). Thermal model:
+ * IEC 60076-7:2005 read through IS 2026 (Part 7):2009 [TH-02] (research/05 §1); SEC rating basis T12-01 (research/12).
+ * Riyadh July normals read on 2026-12-04: NOAA 1991–2020 table (as reproduced on the Riyadh Wikipedia page, station
+ * "Riyadh Old", WMO 40438) and the JMA ClimatView normals list for station 40438 (monthly mean only).
+ */
+export const LD = {
+  secRise: k('LD.sec_rise', [45, 98, 35] as const, 'K top-oil rise, °C hot-spot, °C design ambient', 'T12-01 §5.2.1, §5.2.9 Table 6 (research/12 T12-b, T12-i)', 'V',
+    'SEC 51-SDMS-04 §5.2.9', 'SEC 51-SDMS-04 §5.2.9'),
+  grad: k('LD.grad', 18, 'K (hot-spot to top-oil at rated load = 98 − 35 − 45)', 'derived from T12-b, T12-i (research/12 "Derived for the engine")', 'D', 'مشتق', 'derived'),
+  onan: k('LD.iec_onan', 'x 0.8, y 1.6, τo 180 min, τw 4 min, k11 1, k21 1, k22 2', '', 'TH-02 Table 5 (IEC 60076-7:2005, distribution ONAN; research/05 §1.4)', 'V',
+    'IEC 60076-7:2005 الجدول 5', 'IEC 60076-7:2005 Table 5'),
+  ageing: k('LD.ageing', 'V = 2^((θh − 98)/6)', '', 'TH-02 §6 eq. (2), Table 2 (non-thermally-upgraded paper)', 'V',
+    'IEC 60076-7:2005 المعادلة 2', 'IEC 60076-7:2005 eq. 2'),
+  limits: k('LD.limits', [120, 140] as const, '°C hot-spot (normal cyclic; long-time emergency, gas bubbles above 140)', 'TH-02 Table 4, §7.2.1 (research/05 §1.3)', 'V',
+    'IEC 60076-7:2005 الجدول 4', 'IEC 60076-7:2005 Table 4'),
+  kiosk: k('LD.kiosk', 7.5, 'K extra top-oil rise (500 kVA, one unit in a kiosk: Table 6 value 15 K divided by 2, eq. 11)', 'TH-02 §8.3 Table 6, eq. (11) (research/05 §1.4)', 'V',
+    'IEC 60076-7:2005 الجدول 6', 'IEC 60076-7:2005 Table 6'),
+  riyadh: k('LD.riyadh_july', [29.4, 43.4, 36.9] as const, '°C July mean daily min, mean daily max (NOAA 1991–2020), monthly mean (JMA)', 'NOAA 1991–2020 normals via the Riyadh Wikipedia climate table (station Riyadh Old); JMA ClimatView normals, station 40438; both read 2026-12-04', 'Vs',
+    'NOAA 1991–2020، الرياض، يوليو (قُرئ 2026-12-04)', 'NOAA 1991–2020, Riyadh, July (read 2026-12-04)'),
+  dayShape: k('LD.day_shape', 'half-cosine, min 05:00, max 15:00', '', 'lab assumption (shape of the daily cycle)', 'A', 'شكل اليوم افتراضي', 'assumed daily shape'),
+  loadShape: k('LD.load_shape', 'game LOAD_SHAPE_SUMMER, PF 0.85', '', 'params.ts LOAD_SHAPE_SUMMER: peak timing KSA-22, KSA-37; shape [A]', 'A',
+    'شكل الحمل الصيفي في اللعبة (افتراضي، توقيت الذروة من KSA-22)', 'the game\'s summer load shape (assumed; peak timing from KSA-22)'),
+  ev: k('LD.ev_kw', [7.4, 11] as const, 'kW (230 V × 32 A single-phase; √3 × 400 V × 16 A three-phase)', 'derived from the 230/400 V supply (research/01) and common 32 A / 16 A home charger ratings', 'D',
+    'مشتق: 230 V × 32 A و √3 × 400 V × 16 A', 'derived: 230 V × 32 A and √3 × 400 V × 16 A'),
+  evDay: k('LD.ev_day', '10 kWh per car per day; arrivals 18:00–21:00; managed starts 23:00–05:00; PF 1', '', 'lab assumption (research/X1 X-U7: no Saudi residential EV profile found)', 'A',
+    'افتراض المختبر (لا توجد بيانات سعودية منشورة)', 'lab assumption (no published Saudi data)'),
+} as const;

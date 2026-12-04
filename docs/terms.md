@@ -139,6 +139,21 @@ Legend for "Justification": **[S-AR]** a Saudi or Arabic engineering source in r
 | T87 | **قاطع محمي إضافي** (تقسيم المغذّي) | mid-feeder protected breaker (sectionalising) | — | «مقسّم» alone (a sectionaliser is a different device that does not break fault current) | [P] | owner sign-off pending |
 | T88 | **التغذية العكسية** (عبر نقطة الفتح) | backfeed (through the normally open point) | NOP | «التغذية من الطرف الآخر» (accepted in text) | [P]; game term kept | owner sign-off pending |
 
+### B7. Transformer loading (`load`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T89 | **النقطة الأسخن** (درجة حرارة النقطة الأسخن في الملف) | hot-spot (temperature) | θh | «البقعة الساخنة» (calque); «أعلى حرارة في المحوّل» (vague: the oil is meant too) | [P]; IEC 60076-7 "hot-spot temperature" | owner sign-off pending |
+| T90 | **الزيت العلوي**؛ **ارتفاع الزيت العلوي** (فوق الهواء) | top oil; top-oil temperature rise | θo; Δθor | «زيت القمة» (heard in speech) | [P]; IEC 60076-7; SEC 51-SDMS-04 "top oil temperature rise" | owner sign-off pending |
+| T91 | **فرق النقطة الأسخن** (عن الزيت العلوي) | hot-spot-to-top-oil gradient | Δθhr | «تدرّج النقطة الأسخن» (gradient as a slope reads wrong in Arabic) | [P] | owner sign-off pending |
+| T92 | **معدّل التقادم النسبي** | relative ageing rate | V | «معدّل الشيخوخة» (accepted synonym; one term kept in the lab); «سرعة الاهتراء» | [P]; IEC 60076-7 eq. 2–3 | owner sign-off pending |
+| T93 | **فقد العمر** | loss of life | L (h or days) | «استهلاك العمر» (accepted in text); «العمر المفقود» | [P]; IEC 60076-7 eq. 4 | owner sign-off pending |
+| T94 | **ورق الكرافت** / **الورق المحسّن حراريًا** | Kraft (non-thermally-upgraded) paper / thermally upgraded paper | — | «الورق العادي» (vague) | [P]; IEC 60076-7 §6.2 | owner sign-off pending |
+| T95 | **كشك** (محوّل داخل كشك) | kiosk (enclosure) | — | «غرفة المحوّل» (a room is a different case in Table 6) | [P]; IEC 60076-7 Table 6 | owner sign-off pending |
+| T96 | **الشحن المُدار** / **الشحن عند الوصول** | managed (smart) charging / charging on arrival | — | «الشحن الذكي» (marketing name, mentioned once) | [P] | owner sign-off pending |
+| T97 | **تبريد طبيعي بالزيت والهواء** | oil natural, air natural | ONAN (stays Latin); ONAF, OF, OD | translated letters (not used on SEC nameplates) | [P]; IEC 60076-2; SEC 51-SDMS-04 | owner sign-off pending |
+| T98 | **ثابت زمن الزيت / ثابت زمن الملف** | oil / winding time constant | τo, τw (min) | «زمن الاستجابة» (vague) | [P]; IEC 60076-7 Table 5 | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

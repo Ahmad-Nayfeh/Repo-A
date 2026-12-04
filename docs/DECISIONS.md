@@ -399,3 +399,30 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - Page `src/rmu/` (lazy chunk 20.5 KB gzip + 1.9 KB CSS; the entry gained only `places.ts` and two route lines): `#/gallery/rmu`, `#/field/isolate`, `#/field/restore`; RTL page, LTR stage, Latin units via the bidi wrapper. Field: bilingual disclaimer (generic training; not a substitute for employer rules, switching schedules, permits or authorised persons; never work live), five-rules checklist tied to the steps, switching log, hint, first-attempt evidence `field.isolate` / `field.restore` per step (item `field.<proc>.<step>`).
 - `ready: false` in `RMU_PLACES` (`src/rmu/places.ts`): the catalogue shows both cards only with the developer flag; the map can read `RMU_PLACES.gallery/field.ready` and `.href`, and `FIELD_SKILLS` for `LAB_SKILLS`. Release after independent review rounds, as for the labs.
 - Tests: `tests/unit/switchgear.test.ts` (every illegal transition refused with its code, exhaustive reachable-state invariants, procedure refusals, restore order); `tests/e2e/rmu.spec.ts` (renders at the low tier under SwiftShader, catalogue link, whole isolation and restoration from the keyboard, refusals announced, reduced motion, 360 px, axe serious/critical clean, dispose to zero memory).
+
+## D-061 — Transformer loading lab (`load`) built, not yet released (EXPANSION item 6, X1 heat + EV)
+
+- Spec docs/labs/load.md: four objectives (`load.hs`, `load.age`, `load.day`, `load.ev`); four screens with C1–C10; wrong-answer maps W-01…W-17; faded worked examples E1/E2; six «تحقّق» items, four of them seeded.
+- Engine: new pure helpers in `src/engine/loading.ts`:
+  - SEC rating basis on IEC parameters; steady state; loss of life;
+  - Riyadh air profile; load shape; EV fleet power and |S| with EVs;
+  - a periodic day at 1-min steps with the exact exponential update and two warm-up days.
+- `src/engine/thermal.ts` is used read-only, so no game or golden output changed (§3b goldens and baseline pass unchanged). Numbers use dmath only (ESLint rule).
+- Parameters:
+  - SEC 51-SDMS-04: Δθor 45 K and θh 98 °C at 35 °C, giving Δθhr 18 K (derived, D).
+  - The other parameters come from IEC 60076-7:2005 Table 5 distribution ONAN.
+  - R comes from the SEC 500 kVA loss maxima (`TRAFOS`, the `tx` lab's unit).
+  - Kiosk: +7.5 K on the top-oil rise (Table 6, eq. 11).
+  - Paper: Kraft. SEC's paper type was not found; its 98 °C rated hot-spot is the IEC Kraft reference. The lab says so, and upgraded paper is shown for comparison only.
+- Climate: Riyadh July mean daily min and max 29.4 / 43.4 °C (NOAA 1991–2020) and the 36.9 °C monthly mean (JMA 40438). Both were read on 2026-12-04 through a secondary page (status Vs) and carry dated chips. The daily half-cosine shape (minimum 05:00, maximum 15:00) is an assumption.
+- Load shape: the game's `LOAD_SHAPE_SUMMER` at PF 0.85. The brief asked for an evening AC peak, but the data we hold (KSA-22, the game shape) put the residential summer peak near 15:00, so no evening peak was invented. The evening peak in the lab comes from charging on arrival. **Owner to confirm** whether a measured Saudi evening-peak profile exists.
+- EVs:
+  - Chargers: 7.4 kW single-phase and 11 kW three-phase (D).
+  - Assumptions (A), with chips: 10 kWh per car per day; PF 1; starts spread over 18:00–21:00 (on arrival) or 23:00–05:00 (managed).
+  - Phases: balanced (LIMITS).
+- Honesty: every screen shows that this is the IEC method at given parameters, not a real transformer, and that the utility's loading guide governs. The governance question was dropped from the quiz because that always-visible note would leak its key; Q5 (time constants) replaced it.
+- Predict first as `power`/`tx`/`rel`: items appear one after another; the controls open after every item has had an attempt. Quiz options are shuffled by `optionOrder`. No key appears before its attempt in any stem, solution, note, readout, plot, aria label or sheet; an e2e test checks this.
+- Registry: `{ id: 'load', type: 'concept', ready: false }`. ORDER places it after `tx` for every audience. i18n `lab_load`, `lab_load_d`.
+- Map: the map test requires every ORDER lab to have skills and a place, so `src/map/places.ts` (the D-056 map area) gained `LAB_SKILLS.load`, `load` in `ALL_LABS` and in the lab place, and `load` beside `tx` and `power` in the yard place. This is a small edit in another workstream's file.
+- Validation: `validation/check_load.py`, a separate dump `validation/dump_load.ts` and an independent Python IEC implementation, wired into `validation/run_all.sh`: 593 comparisons over 37 named cases, 0 failed (VALIDATION §7b). Unit `tests/unit/load-lab.test.ts` (10 tests), e2e `tests/e2e/load-lab.spec.ts` (4 tests: both languages with axe, gate and leak check, 360 px Arabic).
+- Release follows the labs' rule: after independent review rounds converge.
