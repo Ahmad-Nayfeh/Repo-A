@@ -23,7 +23,7 @@ export const LABS: LabMeta[] = [
   { id: 'idmt', type: 'procedure', ready: true, load: () => import('./idmt/IdmtLab') },
   { id: 'sc', type: 'procedure', ready: true, load: () => import('./sc/ScLab') },
   { id: '3ph', type: 'concept', ready: true, load: () => import('./3ph/ThreePhLab') },
-  { id: 'power', type: 'concept', ready: false, load: () => import('./power/PowerLab') },
+  { id: 'power', type: 'concept', ready: true, load: () => import('./power/PowerLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */
