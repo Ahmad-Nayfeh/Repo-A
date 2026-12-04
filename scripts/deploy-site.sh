@@ -5,6 +5,7 @@
 # Usage:
 #   scripts/deploy-site.sh /path/to/ahmadnayfeh.com-checkout            build, copy, commit, push to main
 #   scripts/deploy-site.sh /path/to/ahmadnayfeh.com-checkout --no-push  the same, but stop before the push
+#   ... --hotfix   run the gates without the Python cross-check (urgent fixes only)
 #
 # What it does: builds the game, updates the site checkout (git pull --rebase on main), empties and refills
 # ONLY public/apps/grid-shift/app/, commits only that folder, pulls again and pushes to main.
@@ -12,8 +13,10 @@
 # (content/apps/details/grid-shift.ts) and the game links to it with ../#video. Details: docs/site-move.md
 set -euo pipefail
 site="${1:?path to a checkout of Ahmad-Nayfeh/ahmadnayfeh.com}"
-push=1
-[ "${2:-}" = "--no-push" ] && push=0
+push=1; hotfix=""
+for a in "${@:2}"; do
+  case "$a" in --no-push) push=0 ;; --hotfix) hotfix="--hotfix" ;; esac
+done
 here="$(cd "$(dirname "$0")/.." && pwd)"
 rel="public/apps/grid-shift/app"
 
@@ -31,7 +34,8 @@ if [ -n "$(git -C "$site" status --porcelain)" ]; then
   echo "Refusing: the site checkout has uncommitted changes" >&2; exit 1
 fi
 
-(cd "$here" && node scripts/build_docs.mjs && npx vite build)
+# Release gates (PLAN §9): tests, pinned baseline, Python cross-check (skipped with --hotfix), budgets. Builds dist/.
+(cd "$here" && node scripts/gates.mjs $hotfix) || { echo "Refusing: a release gate failed (see above)" >&2; exit 1; }
 if grep -rIlE --exclude-dir=docs 'ahmad-nayfeh\.github\.io|ahmadnayfeh\.vercel\.app|about/#video' "$here/dist" >/dev/null; then  # docs/ = historical records
   echo "Refusing: the build still contains an old address" >&2; exit 1
 fi
