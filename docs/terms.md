@@ -169,6 +169,38 @@ Legend for "Justification": **[S-AR]** a Saudi or Arabic engineering source in r
 | T107 | **المقطع** (مساحة مقطع الموصل) | (conductor) cross-section | S (mm²) | «القطر» (a diameter, not an area) | [P] | owner sign-off pending |
 | T108 | **التصنيف الدوري** | cyclic rating | — | «السعة المتغيرة» (vague) | [P]; IEC 60853 | owner sign-off pending |
 
+### B9. Rooftop PV on LV feeders (`pv`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T109 | **السعة الاستيعابية** (للمغذّي) | hosting capacity | kW | «القدرة الاستيعابية» (accepted in text); «سعة الاستضافة» (calque) | [P]; SERA 2026's own word | owner sign-off pending |
+| T110 | **السريان العكسي للقدرة** | reverse power flow | — | «التغذية العكسية» (kept for T88, backfeed through the NOP) | [P]; pv.md §8 | owner sign-off pending |
+| T111 | **العاكس** | inverter | — | «المحوّل» (taken by the transformer); «الإنفرتر» (also heard) | [P]; SEC PV standard v3.2 | owner sign-off pending |
+| T112 | **الحماية البينية** | interface protection | — | «حماية الربط» (accepted in text) | [P]; SEC PV standard v3.2 §6.9.4 | owner sign-off pending |
+| T113 | **فقد المصدر / الانعزال** | loss of mains / islanding | LoM | «الجزيرة» (calque) | [P]; IEC 62116 | owner sign-off pending |
+| T114 | **عمى الحماية** | protection blinding | — | «تعمية الحماية» (accepted synonym) | [P] | owner sign-off pending |
+| T115 | **الفصل الخاطئ** (فصل المغذّي السليم) | sympathetic tripping | — | «الفصل التعاطفي» (calque) | [P] | owner sign-off pending |
+| T116 | **منحنى البطة**؛ **منحنى الحمل الصافي** عند أول ذكر | duck curve; net-load curve | — | — | [P]; CAISO usage | owner sign-off pending |
+
+### B10. RMU explorer and field procedures («المعرض»، «الميدان»)
+
+Safety vocabulary: every row needs the owner's sign-off before the two pages are released (D-060, review RMU-I1…I5, m-6).
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T117 | **مفتاح عزل** | disconnector | — | «الفاصل» (vague: also any separating device); «سكينة» (spoken) | [P]; T06 already rejects «مفتاح عزل» for the load-break switch | owner sign-off pending |
+| T118 | **المفتاح ثلاثي الأوضاع** (مغلق / مفتوح / مؤرَّض) | three-position switch (closed / open / earthed) | I / O / ⏚ | «مفتاح ثلاثي» alone | [P]; SEC 32-SDMS-01 §5.5 positions | owner sign-off pending |
+| T119 | **مفتاح التأريض**؛ «أرّض» (الفعل)؛ «مؤرَّض» | earthing switch; to earth; earthed | — | «مفتاح الأرضي»; «جراوند» | [P]; T18 «التأريض» | owner sign-off pending |
+| T120 | **تصريح العمل**؛ «أصدر / ألغى التصريح» | permit to work; issue / cancel the permit | PTW | «إذن العمل» (accepted in speech; one term kept) | [P]; research/07 §3.2 | owner sign-off pending |
+| T121 | **الشخص المخوَّل**؛ **المسؤول عن العمل** | authorised person; person in charge of the work | — | «الشخص المفوَّض» (accepted synonym; one term kept); «المشرف» (a job title, not a role in the rules) | [P]; research/07 §3.1–3.2 | owner sign-off pending |
+| T122 | **برنامج التبديل** | switching schedule (programme) | — | «برنامج التشغيل» (operation in general); «برنامج المناورة» (heard; owner to say whether Saudi practice prefers it) | [P]; research/07 §3.1 | owner sign-off pending |
+| T123 | **كاشف الجهد**؛ «اختبر الكاشف» (على مصدر حيّ معروف) | voltage detector; prove the detector | VDS | «فاحص الجهد»; «تستر» (spoken) | [P]; research/07 §3.6 | owner sign-off pending |
+| T124 | **التحقّق من غياب الجهد** | verify absence of voltage (prove dead) | — | «إثبات الموت» (calque of *prove dead*) | [P]; EN 50110-1 rule 3 as publicly summarised | owner sign-off pending |
+| T125 | **مؤشّرات وجود الجهد** | voltage presence indicating system | VPIS | «لمبات الجهد» (spoken) | [P]; IEC 62271-213 (S) | owner sign-off pending |
+| T126 | **إعادة التوصيل**؛ «أمّن ضد إعادة التوصيل» | reconnection; secure against reconnection | — | «إعادة التشغيل» (ambiguous: restart) | [P]; EN 50110-1 rule 2 | owner sign-off pending |
+| T127 | **لافتة «خطر – حيّ»**؛ **بطاقة «لا تشغّل»** | "Danger – live" notice; "Do not operate" tag | — | «يافطة» (spoken) | [P]; research/07 §3.1 | owner sign-off pending |
+| T128 | **فحص تطابق الأطوار** | phasing (phase comparison) | — | «مطابقة الفاز» (spoken loan) | [P]; research/07 §3.7; T01 | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.
@@ -196,3 +228,4 @@ Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string ch
 5. **Through-fault**: «تيار العطل المارّ» — natural to you, or is there a field word?
 6. Should the hallway test of research/28 §6 (5 Saudi students or engineers) include rows T16, T42, T45, T54?
 7. Power terms (T60–T71): «المفاقيد» or «الفواقد» for losses; «القدرة غير الفعّالة» or «القدرة الردّية» for reactive power?
+8. Reverse flow vs backfeed: the pv lab uses «السريان العكسي للقدرة» (T110) for PV export back through the transformer and keeps «التغذية العكسية» (T88) for backfeed through the NOP. Agree, or should T88 be renamed?

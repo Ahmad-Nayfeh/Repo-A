@@ -54,5 +54,12 @@ node "$tmp/dump_cable.mjs" validation/out
 python3 validation/check_cable.py validation/out/cable.json || fail=1
 
 echo
+echo "== rooftop PV on LV feeders (validation/dump_pv.ts, validation/check_pv.py)"
+npx --no-install esbuild validation/dump_pv.ts --bundle --platform=node --format=esm --log-level=warning \
+  --outfile="$tmp/dump_pv.mjs"
+node "$tmp/dump_pv.mjs" validation/out
+python3 validation/check_pv.py validation/out/pv.json || fail=1
+
+echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi
 echo "CROSS-CHECK PASSED"

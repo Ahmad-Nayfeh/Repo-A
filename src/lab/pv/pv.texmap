@@ -1,0 +1,8 @@
+{
+  "drop": "\\Delta U\\approx\\frac{P\\,R+Q\\,X}{U}",
+  "rise0": "\\Delta U_{\\uparrow}\\approx\\frac{P_{g}\\,R}{U}",
+  "rise": "\\Delta U_{\\uparrow}\\approx\\frac{P_{g}\\,R-Q_{abs}\\,X}{U}",
+  "host": "P_{host}\\approx\\frac{\\Delta U_{max}\\,U}{R_T+r\\,L}",
+  "i": "I=\\frac{P}{\\sqrt{3}\\,U\\,\\mathrm{PF}}",
+  "qp": "\\frac{Q}{P}\\Big|_{\\Delta U=0}=\\frac{R}{X}"
+}

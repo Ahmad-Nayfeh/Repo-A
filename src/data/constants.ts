@@ -122,3 +122,69 @@ export const LD = {
   evDay: k('LD.ev_day', '10 kWh per car per day; arrivals 18:00–21:00; managed starts 23:00–05:00; PF 1', '', 'lab assumption (research/X1 X-U7: no Saudi residential EV profile found)', 'A',
     'افتراض المختبر (لا توجد بيانات سعودية منشورة)', 'lab assumption (no published Saudi data)'),
 } as const;
+
+/**
+ * Rooftop PV on LV feeders (the `pv` lab, docs/labs/pv.md §0, PV-E01…E28). Every SEC v3.2 and SERA 2026 value carries
+ * a dated chip (spec §8): SEC's PV standard is the 2020 issue (open question X-U2: still current under SERA 2026?), the
+ * SERA regulation was published in Umm Al-Qura on 13 Nov 2026. Sources opened on 2026-12-04. The old ECRA 15 % / 3 %
+ * rule is history only. PVGIS profiles are frozen as fetched (a later PVGIS release may differ).
+ */
+const SEC32 = 'KSA-01 = SEC Technical Standards for the Connection of small-scale solar PV systems, v3.2 (DNV GL, 3 Mar 2020); re-read 2026-12-04';
+export const PV = {
+  secStd: k('PV.sec_v32', 'v3.2 (2020)', '', `${SEC32}, §1, §4 (PV-E01)`, 'V', 'معايير SEC لربط الأنظمة الشمسية v3.2 (2020)', 'SEC PV connection standard v3.2 (2020)'),
+  immunity: k('PV.op_range', [0.9, 1.1] as const, 'pu of nominal voltage, continuous operation (inverter immunity, not the supply band)', `${SEC32}, §6.5 Tables 1–2 (PV-E02)`, 'V',
+    'SEC v3.2 §6.5 (2020)', 'SEC v3.2 §6.5 (2020)'),
+  band: k('PV.band', [380, 420] as const, 'V (±5 % of 400 V) at any customer connection point', `${SEC32}, §6.9.7.1 Table 3 (PV-E03)`, 'V',
+    'SEC v3.2 §6.9.7.1 (2020)', 'SEC v3.2 §6.9.7.1 (2020)'),
+  qCap: k('PV.q_capability', 0.95, 'cos φ at P = 1 pu, absorbing or producing (generator convention in SEC fn. 4)', `${SEC32}, §6.8.1 and fn. 4 (PV-E05)`, 'V',
+    'SEC v3.2 §6.8.1 (2020)', 'SEC v3.2 §6.8.1 (2020)'),
+  modes: k('PV.q_modes', 'fixed Q, fixed cos φ, cos φ(P), Q(V); defaults Q = 0, cos φ = 1', '', `${SEC32}, §6.8.2, §6.8.2.1 (PV-E06)`, 'V',
+    'SEC v3.2 §6.8.2 (2020)', 'SEC v3.2 §6.8.2 (2020)'),
+  qv: k('PV.qv_default', { v1: 0.9, v2: 0.95, v3: 1.05, v4: 1.1, qMax: 0.33 }, 'pu of Vnom; Qmax per unit of Pnom ("e.g. 0.33"), linear between the points', `${SEC32}, §6.8.2.3 (PV-E08)`, 'V',
+    'SEC v3.2 §6.8.2.3 (2020)', 'SEC v3.2 §6.8.2.3 (2020)'),
+  curtail: k('PV.curtail', 'power reduction at rising voltage allowed', '', `${SEC32}, §6.8.3 (PV-E09)`, 'V', 'SEC v3.2 §6.8.3 (2020)', 'SEC v3.2 §6.8.3 (2020)'),
+  reconnect: k('PV.reconnect', { s: 300, v: [0.95, 1.05], f: [59.5, 60.05] }, 's at least, within the voltage (pu) and frequency (Hz) window', `${SEC32}, §6.9.1, §6.9.3 (PV-E10)`, 'V',
+    'SEC v3.2 §6.9.3 (2020)', 'SEC v3.2 §6.9.3 (2020)'),
+  interface: k('PV.interface', '27< 90 % 0.4 s; 27<< 40 % 0.3 s; 59> 110 % 3 s; 59>> 120 % 0.2 s; 81>> 62.5 Hz 0.1 s; 81< 57.5 Hz 1800 s; 81<< 57 Hz 30 s', '', `${SEC32}, §6.9.4, Annex B Table 4 (PV-E11)`, 'V',
+    'SEC v3.2 الملحق B (2020)', 'SEC v3.2 Annex B (2020)'),
+  lom: k('PV.lom', 2, 's to cease energising after an island forms; all PV off before the MV reclose', `${SEC32}, §6.9.4 (PV-E12)`, 'V', 'SEC v3.2 §6.9.4 (2020)', 'SEC v3.2 §6.9.4 (2020)'),
+  faultI: k('PV.fault_current', 1.2, '× rated current (SEC wording: "of the PV panel")', `${SEC32}, §6.4 (PV-E13)`, 'V', 'نصّ SEC v3.2 §6.4 (2020)', 'SEC v3.2 §6.4 wording (2020)'),
+  imbalance: k('PV.imbalance', 16, 'A maximum phase imbalance (3.52 kW at 220 V) for ≤ 11 kW single/two-phase units', `${SEC32}, §6.9.7.2 (PV-E14)`, 'V', 'SEC v3.2 §6.9.7 (2020)', 'SEC v3.2 §6.9.7 (2020)'),
+  ecra: k('PV.ecra_old', [15, 3] as const, '% of the feeding transformer rating; % of last year\'s peak load (ECRA V02/19; replaced 13 Nov 2026)', 'SEC Guidelines for consumers, consultants and contractors v3 (2021), §7.2.4, §7.2.6 (PV-E15); framework replaced by PV-E16', 'V',
+    'إرشادات SEC v3 (قاعدة سابقة)', 'SEC guidelines v3 (former rule)'),
+  sera: k('PV.sera_2026', 'السعة الاستيعابية: السعة القصوى المجمّعة للتيار المتردد من مصادر الطاقة التي يمكن ربطها بجزء من الشبكة الكهربائية دون تجاوز الحدود الفنية', '',
+    'SERA Board Decision 9/68/2026, Renewable Energy for Self-Consumption Regulation, Umm Al-Qura 13 Nov 2026 (uqn.gov.sa 4002392, 4002394), Art. 1/2, 5/1/10, 6/1/4, 7/5, 8/3 (PV-E16, PV-E17); read 2026-12-04 via a fetch summary quoting the Arabic', 'V',
+    'لائحة SERA للاستهلاك الذاتي، م 1/2 (أم القرى 13 نوفمبر 2026)', 'SERA self-consumption regulation, Art. 1/2 (Umm Al-Qura, 13 Nov 2026)'),
+  categories: k('PV.sera_categories', '1–11 kW; > 11–50 kW; > 50 kW–2 MW; > 2–50 MW; capacity ≤ contracted load', '', 'SERA 2026 regulation Art. 6/1/4, 7/5 (PV-E17)', 'V',
+    'لائحة SERA 2026، م 6 و 7 (13 نوفمبر 2026)', 'SERA 2026 regulation, Art. 6 and 7 (13 Nov 2026)'),
+  pvgis: k('PV.pvgis', {
+    mar: [0, 0, 0, 0, 0, 0, 0.88, 100.48, 329.57, 593.23, 796.85, 950.08, 1003.42, 959.71, 853.75, 635.19, 398.63, 146.34, 0, 0, 0, 0, 0, 0],
+    jun: [0, 0, 0, 0, 0, 0, 45.8, 228.03, 452.31, 662.92, 826.98, 937.22, 965.92, 929.52, 810.27, 636.16, 421.02, 200.08, 36.67, 0, 0, 0, 0, 0],
+    dec: [0, 0, 0, 0, 0, 0, 0, 76.11, 315.16, 546.21, 743.08, 857.13, 895.04, 834.22, 696.94, 469.35, 204.91, 0.17, 0, 0, 0, 0, 0, 0],
+  }, 'W/m², hourly average G(i) on a 25° plane, azimuth 7°, local time UTC+3',
+  'JRC PVGIS 5.3 DRcalc, PVGIS-SARAH3 2005–2023, 24.713 N 46.675 E (PV-E20); fetched 2026-12-04 (frozen)', 'V',
+  'PVGIS 5.3 · الرياض (جُلب 2026-12-04)', 'PVGIS 5.3 · Riyadh (fetched 2026-12-04)'),
+  yield: k('PV.pvgis_yield', [2248.2, 2416.93, 1777.24, 1646.14] as const, 'kWh/m²·a horizontal, kWh/m²·a at 25°/7°, kWh/kWp·a at 25°/7°, kWh/kWp·a horizontal (14 % loss)', 'JRC PVGIS 5.3 PVcalc, Riyadh (PV-E19); fetched 2026-12-04', 'V',
+    'PVGIS 5.3 · الرياض (جُلب 2026-12-04)', 'PVGIS 5.3 · Riyadh (fetched 2026-12-04)'),
+  iec61727: k('PV.iec61727', 10, 'kVA or less (scope of the specific recommendations)', 'IEC 61727:2004 Ed. 2.0 preview (scope, contents only) (PV-E21)', 'V', 'IEC 61727 (النطاق)', 'IEC 61727 (scope)'),
+  ieee: k('PV.ieee1547_b', { v1: 0.92, v2: 0.98, v3: 1.02, v4: 1.08, qMax: 0.44 }, 'pu; Qmax per unit of S rated (Category B default volt-var)', 'A. Huque (EPRI), IEEE 1547-2018 slides, Sandia PV Systems Symposium, 2 May 2018 (PV-E22)', 'Vs',
+    'IEEE 1547-2018 (عبر EPRI 2018)', 'IEEE 1547-2018 (via EPRI 2018)'),
+  ieeeIsland: k('PV.ieee1547_island', 2, 's to trip after an unintentional island (default)', 'Maryland PSC MSDS, 19 Oct 2022 (PV-E23)', 'Vs', 'IEEE 1547-2018 (عبر Maryland PSC)', 'IEEE 1547-2018 (via Maryland PSC)'),
+  lit: k('PV.dg_protection', 'blinding, failure to auto-reclose, islanding, loss of mains, sympathetic (false) tripping', '', 'Ogden & Yang, Aston University (PV-E24)', 'Vs', 'مفهوم عام (أدبيات)', 'general concept (literature)'),
+  // Lab cable data not held elsewhere in src/data (R is PF.lvR): X and the rating of 4×300 Al XLPE.
+  lvX: k('CAB.X_4x300Al', 0.100, 'Ω/km at 60 Hz', 'AC-10 (SEC DPS 2004 Table 1.9), research/27 CAB', 'V', 'SEC DPS 2004', 'SEC DPS 2004'),
+  lvAmp: k('CAB.I_4x300Al_LV', 310, 'A', 'AC-10 (SEC DPS 2004 Table 1.5)', 'V', 'SEC DPS 2004 الجدول 1.5', 'SEC DPS 2004 Table 1.5'),
+  // Assumptions (spec §9), each labelled in the app.
+  load: k('PV.load_profile', [180, 160, 150, 145, 145, 150, 170, 180, 170, 160, 155, 155, 160, 165, 170, 180, 200, 240, 290, 320, 330, 320, 290, 230], 'kW, hours 0–23 (a March day under the 500 kVA unit)',
+    'lab assumption (PV-E26; research/X1 X-U7: no sourced Saudi residential profile)', 'A', 'ملف حمل افتراضي للتمرين', 'assumed load profile for the exercise'),
+  derate: k('PV.derate', 0.86, 'AC output per kWp per kW/m² (PVGIS default 14 % system loss as one factor)', 'lab assumption (PV-E27)', 'A', 'تقريب: فاقد 14 %', 'approximation: 14 % loss'),
+  stiff: k('PV.stiff_mv', 13.8, 'kV held at the transformer (no MV impedance), tap 3 → 400 V at no load', 'lab assumption (spec §9; the sc lab covers source impedance)', 'A',
+    'افتراض: جهد متوسط ثابت 13.8 kV', 'assumption: MV held at 13.8 kV'),
+  r90: k('PV.r_90', 90, '°C conductor temperature of the cable R (a cooler midday conductor gives a slightly smaller rise)', 'lab assumption (spec §9; DPS R is the 90 °C AC value)', 'A',
+    'افتراض: R عند 90 °C', 'assumption: R at 90 °C'),
+  lumped: k('PV.lumped', 'all customers at the feeder end', '', 'lab assumption (spec §9; spread evenly the end rise is about half)', 'A',
+    'افتراض: البيوت مجمّعة في آخر المغذّي', 'assumption: houses lumped at the feeder end'),
+  bus410: k('PV.bus_410', 410.256, 'V no-load busbar on tap 4 (400/0.975); SEC practice not found (spec §13 Q5)', 'lab assumption (tx lab tap table T12-01)', 'A',
+    'افتراض: 410 V (الوضع 4)', 'assumption: 410 V (tap 4)'),
+  model: k('PV.model', 'computed', '', 'derived: src/engine/pv.ts, cross-checked in validation/check_pv.py (PV-E28)', 'D', 'ناتج النموذج', 'model result'),
+} as const;
