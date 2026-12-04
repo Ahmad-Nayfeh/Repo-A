@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 // @ts-expect-error plain ESM build helper without types
 import { mathml } from './scripts/vite/mathml.mjs';
+// @ts-expect-error plain ESM build helper without types
+import { serviceWorker } from './scripts/vite/sw.mjs';
 import { readFileSync } from 'node:fs';
 
 const version = (JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }).version;
@@ -14,6 +16,7 @@ export default defineConfig({
   plugins: [
     mathml(),
     preact(),
+    serviceWorker(),
   ],
   build: { target: 'es2022', sourcemap: false },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },

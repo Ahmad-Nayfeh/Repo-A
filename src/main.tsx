@@ -1,3 +1,4 @@
+import { registerSW } from './sw-register';
 import { render } from 'preact';
 // fonts are bundled (OFL), no third-party requests: IBM Plex Sans Arabic for text, Plex Mono for numbers; Noto as fallback
 import '@fontsource/ibm-plex-sans-arabic/400.css';
@@ -15,4 +16,5 @@ import { initNative } from './native';
 
 applyDocLang();
 render(<App />, document.getElementById('app')!);
+registerSW();
 initNative();
