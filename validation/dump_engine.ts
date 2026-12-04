@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { shortCircuit, type FaultLocation, type FaultType, type ScOptions, type BranchFault } from '../src/engine/shortcircuit';
 import { bases, changeBase, feederZ, transformerZ, ukrFromPk, oneLine, toPu, fromPu, type OneLineElement, type OneLineSource } from '../src/engine/perunit';
 import { CABLE_3x300AL, SOURCE, TRAFOS } from '../src/data/params';
+import { phaseSet, lineVoltages, starLoad, deltaLoad, sequence, unbalance, power, instantPower, deltaToStar, starToDelta, polar, type Three } from '../src/engine/threephase';
 import type { Network, CableType } from '../src/engine/model';
 import type { C } from '../src/engine/math/complex';
 
@@ -194,6 +195,37 @@ for (const ch of chains) {
   });
 }
 
+// ── three-phase cases (research/20 §C3.4 E3.1–E3.3 plus unbalanced, ACB, delta and power cases) ─────────────────
+type TpCase = { name: string; seq: 'ABC' | 'ACB'; vLL: number; conn: 'Y4' | 'D'; z: [number, number][]; out: unknown };
+const tp: TpCase[] = [];
+const cj = (x: C) => [x.re, x.im];
+const tj = (x: Three) => x.map(cj);
+const TP_CASES: Omit<TpCase, 'out'>[] = [
+  { name: 'E3.1 star balanced 16+j12', seq: 'ABC', vLL: 400, conn: 'Y4', z: [[16, 12], [16, 12], [16, 12]] },
+  { name: 'E3.1 delta balanced 16+j12', seq: 'ABC', vLL: 400, conn: 'D', z: [[16, 12], [16, 12], [16, 12]] },
+  { name: 'star unbalanced R 2.3094/2.8868/3.849 (E3.2 currents)', seq: 'ABC', vLL: 400, conn: 'Y4', z: [[400 / Math.sqrt(3) / 100, 0], [400 / Math.sqrt(3) / 80, 0], [400 / Math.sqrt(3) / 60, 0]] },
+  { name: 'same, ACB', seq: 'ACB', vLL: 400, conn: 'Y4', z: [[400 / Math.sqrt(3) / 100, 0], [400 / Math.sqrt(3) / 80, 0], [400 / Math.sqrt(3) / 60, 0]] },
+  { name: 'star one phase open-ish (1e6 Ω)', seq: 'ABC', vLL: 400, conn: 'Y4', z: [[5, 1], [1e6, 0], [5, 1]] },
+  { name: 'star mixed R/L/C', seq: 'ABC', vLL: 400, conn: 'Y4', z: [[10, 0], [6, 8], [6, -8]] },
+  { name: 'delta unbalanced 10/20/30 Ω', seq: 'ABC', vLL: 400, conn: 'D', z: [[10, 0], [20, 0], [30, 0]] },
+  { name: 'delta unbalanced inductive, ACB', seq: 'ACB', vLL: 13800, conn: 'D', z: [[300, 200], [250, 50], [400, 300]] },
+  { name: 'MV star balanced 13.8 kV, 0.85 PF', seq: 'ABC', vLL: 13800, conn: 'Y4', z: [[161.9, 100.3], [161.9, 100.3], [161.9, 100.3]] },
+  { name: 'LV star 380 V legacy, unbalanced', seq: 'ABC', vLL: 380, conn: 'Y4', z: [[3, 1], [4, 2], [2.5, 0.5]] },
+  { name: 'star capacitive balanced', seq: 'ACB', vLL: 400, conn: 'Y4', z: [[0, -20], [0, -20], [0, -20]] },
+];
+for (const k of TP_CASES) {
+  const v = phaseSet(k.vLL / Math.sqrt(3), k.seq);
+  const z = k.z.map(([a, b]) => ({ re: a, im: b })) as Three;
+  if (k.conn === 'Y4') {
+    const r = starLoad(v, z), sq = sequence(r.i);
+    tp.push({ ...k, out: { v: tj(v), vl: tj(lineVoltages(v)), i: tj(r.i), iN: cj(r.iN), s0: cj(sq.s0), s1: cj(sq.s1), s2: cj(sq.s2), unb: unbalance(r.i, k.seq), S: cj(power(v, r.i)), p: [0, 37, 90, 200].map((t) => instantPower(v, r.i, t).p) } });
+  } else {
+    const vl = lineVoltages(v), r = deltaLoad(vl, z), sq = sequence(r.iLine);
+    tp.push({ ...k, out: { v: tj(v), vl: tj(vl), iPh: tj(r.iPh), iLine: tj(r.iLine), s1: cj(sq.s1), s2: cj(sq.s2), unb: unbalance(r.iLine, k.seq), S: cj(power(vl, r.iPh)), Sline: cj(power(v, r.iLine)), y: tj(deltaToStar(z[0], z[1], z[2])), back: tj(starToDelta(...deltaToStar(z[0], z[1], z[2]))) } });
+  }
+}
+tp.push({ name: 'polar 100∠−120, 60∠+120 (E3.2 phasors)', seq: 'ABC', vLL: 0, conn: 'Y4', z: [], out: { a: cj(polar(80, -120)), b: cj(polar(60, 120)), c: cj(polar(1, 37.5)) } });
+
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu }, null, 1));
-console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases`);
+writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu, tp }, null, 1));
+console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases, ${tp.length} three-phase cases`);

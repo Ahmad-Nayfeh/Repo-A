@@ -26,6 +26,9 @@ python3 validation/check_sc.py validation/out/engine.json || fail=1
 echo
 echo "== per-unit (validation/check_pu.py)"
 python3 validation/check_pu.py validation/out/engine.json || fail=1
+echo
+echo "== three-phase (validation/check_3ph.py)"
+python3 validation/check_3ph.py validation/out/engine.json || fail=1
 
 echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi

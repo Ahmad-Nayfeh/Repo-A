@@ -145,3 +145,50 @@ export function pow(x: number, y: number): number {
 export function exp2(x: number): number {
   return exp(x * LN2);
 }
+
+// ── trigonometry in degrees (three-phase lab, phasor display) ────────────────────────────────────────────────
+// Exact for multiples of 30° and 45° (table), otherwise reduced to [0°, 45°] and evaluated by a Taylor series with
+// only + − × ÷, so every engine gives the same bits. Accuracy ≤ 2e-16 absolute.
+const RAD = 0.017453292519943295; // π/180
+function sinRad(x: number): number { // |x| ≤ π/4
+  const x2 = x * x;
+  let term = x, sum = x;
+  for (let n = 1; n < 12; n++) { term *= -x2 / ((2 * n) * (2 * n + 1)); sum += term; }
+  return sum;
+}
+function cosRad(x: number): number { // |x| ≤ π/4
+  const x2 = x * x;
+  let term = 1, sum = 1;
+  for (let n = 1; n < 12; n++) { term *= -x2 / ((2 * n - 1) * (2 * n)); sum += term; }
+  return sum;
+}
+const EXACT: Record<number, [number, number]> = {
+  0: [0, 1], 30: [0.5, Math.sqrt(3) / 2], 45: [Math.SQRT1_2, Math.SQRT1_2], 60: [Math.sqrt(3) / 2, 0.5], 90: [1, 0],
+};
+/** [sin, cos] of an angle in degrees. */
+export function sinCosDeg(deg: number): [number, number] {
+  let d = deg % 360; if (d < 0) d += 360;
+  const q = Math.floor(d / 90), r = d - 90 * q; // r in [0, 90)
+  let s: number, c: number;
+  const ex = EXACT[r];
+  if (ex) [s, c] = ex;
+  else if (r <= 45) { s = sinRad(r * RAD); c = cosRad(r * RAD); }
+  else { s = cosRad((90 - r) * RAD); c = sinRad((90 - r) * RAD); }
+  switch (q) { case 0: return [s, c]; case 1: return [c, -s]; case 2: return [-s, -c]; default: return [-c, s]; }
+}
+/** atan2 in degrees, (−180°, 180°]; display and tests only. */
+export function atan2Deg(y: number, x: number): number {
+  if (x === 0 && y === 0) return 0;
+  const ax = Math.abs(x), ay = Math.abs(y);
+  const swap = ay > ax;
+  let t = swap ? ax / ay : ay / ax; // [0, 1]
+  // two half-angle reductions: atan(t) = 2·atan(t / (1 + √(1 + t²))), then series on |t| ≤ 0.2
+  t = t / (1 + Math.sqrt(1 + t * t)); t = t / (1 + Math.sqrt(1 + t * t));
+  const t2 = t * t;
+  let term = t, sum = t;
+  for (let n = 1; n < 20; n++) { term *= -t2; sum += term / (2 * n + 1); }
+  let a = 4 * sum / RAD; // degrees in [0, 45]
+  if (swap) a = 90 - a;
+  if (x < 0) a = 180 - a;
+  return y < 0 ? -a : a;
+}
