@@ -304,3 +304,10 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - N-I2: 3ph C2 and C3 appear only after C1 has been tried (C3's stem names 400 V); screen 1 no longer shows total power (C7's answer, a screen-3 item).
 - idmt C3 (review Minor, fixed because it records evidence): the fully worked E1 already showed the answer 0.287 s. C3 now asks the same fault at TMS 0.15 (0.400 s; the cap-missed answer 0.363 s is in the wrong map).
 - Left as Minor (listed in the review): sc readouts can be set to an item's values by hand; the 3ph advanced sheet shows I0 for 100/80/60 A; no live announcement when a gate opens; template-function strings not in the bidi test.
+
+## D-049 — Round-5 review (research/REVIEW-round5-labs.md) and lab freeze
+
+- N-I1, N-I2 and the idmt C3 change confirmed fixed (no sideways scroll at 360/390 px on any step of the three labs; no 3ph answer visible before its attempt; C3 numbers recomputed in Python).
+- N5-I1 (Important): a minus sign right before a number («−0.866·80») sat outside the LTR run and was drawn on the wrong side in Arabic, so the C5 solution read as a false equation. A run may now start with a sign when a digit follows; the bidi unit test fails on any sign left just before a digit run (checked: it fails on the old pattern). Browser check: in the C5 solution, «100» is left of «30» and «−0.866» keeps its sign.
+- 3ph gate attempts now persist per screen (`gs.lab3ph.done.N`), so switching screens does not ask again (round-5 Minor).
+- Convergence: no Critical or Important finding is open after this fix. The labs idmt, sc and 3ph are set `ready: true`. Remaining Minor items stay in the round 3–5 review files.

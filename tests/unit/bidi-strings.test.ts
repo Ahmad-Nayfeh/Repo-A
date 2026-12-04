@@ -22,7 +22,11 @@ describe('bidi runs cover every Arabic lab string', () => {
     const bad: string[] = [];
     for (const s of all) {
       const parts = s.split(new RegExp(BIDI_RUN.source, 'g'));
-      parts.forEach((p, i) => { if (i % 2 === 0 && /[A-Za-z0-9Ωφθ∠]/.test(p)) bad.push(`${p} ⟵ ${s}`); });
+      parts.forEach((p, i) => {
+        if (i % 2 === 0 && /[A-Za-z0-9Ωφθ∠]/.test(p)) bad.push(`${p} ⟵ ${s}`);
+        // a sign left just before a run that starts with a digit is drawn on the wrong side in RTL (review N5-I1)
+        if (i % 2 === 0 && /[−-]$/.test(p) && /^[0-9]/.test(parts[i + 1] ?? '')) bad.push(`sign: ${p}|${parts[i + 1]} ⟵ ${s}`);
+      });
     }
     expect(bad).toEqual([]);
   });

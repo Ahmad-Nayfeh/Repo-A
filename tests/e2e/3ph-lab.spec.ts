@@ -57,12 +57,13 @@ test('3ph lab at 360 px: no sideways scroll after answering (review N-I1)', asyn
   await page.addInitScript(() => { localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', 'ar'); localStorage.setItem('gs.mode', 'student'); });
   await page.goto('./#/lab/3ph');
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await expect(page.locator('[data-test=c3]')).toHaveCount(0);
   for (const scr of [0, 1, 2]) {
     await page.locator(`input[name=screen][value="${scr}"]`).check({ force: true });
     await page.locator('.lab-body:not([hidden]) .k-quiz .k-opt').first().click();
     expect(await wide()).toBeLessThanOrEqual(0);
   }
-  // C2 and C3 appear only after C1 (review N-I2)
+  // C2 and C3 appeared only after C1 was tried (review N-I2), and stay after switching screens (attempts persist)
   await page.locator('input[name=screen][value="0"]').check({ force: true });
-  await expect(page.locator('[data-test=c3]')).toHaveCount(0);
+  await expect(page.locator('[data-test=c3]')).toHaveCount(1);
 });

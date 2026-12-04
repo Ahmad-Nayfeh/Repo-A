@@ -37,9 +37,11 @@ function Field({ label, children }: { label: Text; children: preact.ComponentChi
 function useGate(screen: number, ids: string[]) {
   const key = `gs.lab3ph.open.${screen}`;
   const [open, setOpen] = useState(() => store.get(key) === '1');
-  const [done, setDone] = useState<string[]>([]);
+  const dKey = `gs.lab3ph.done.${screen}`; // attempts survive switching screens (round-5 Minor)
+  const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(store.get(dKey) || '[]') as string[]; } catch { return []; } });
   const mark = (id: string) => setDone((d) => {
     const n = d.includes(id) ? d : [...d, id];
+    store.set(dKey, JSON.stringify(n));
     if (ids.every((x) => n.includes(x))) { store.set(key, '1'); setOpen(true); }
     return n;
   });
