@@ -2,8 +2,8 @@ import { t, lang } from '../i18n/i18n';
 import { Icon } from './icons';
 
 /** Routes that show the app navigation (phones: bottom tab bar; wide screens: top bar). Never the game screens. */
-export const NAV_ROUTES: Record<string, 'home' | 'codex' | 'settings'> = {
-  '/': 'home', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
+export const NAV_ROUTES: Record<string, 'home' | 'lab' | 'codex' | 'settings'> = {
+  '/': 'home', '/lab': 'lab', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
 };
 
 export function NavBar({ path }: { path: string }) {
@@ -11,6 +11,7 @@ export function NavBar({ path }: { path: string }) {
   const cur = NAV_ROUTES[path];
   const items = [
     { id: 'home', href: '#/', icon: 'house', label: t('nav_home') },
+    { id: 'lab', href: '#/lab', icon: 'flask', label: t('nav_lab') },
     { id: 'codex', href: '#/codex', icon: 'book', label: t('nav_codex') },
     { id: 'settings', href: '#/settings', icon: 'sliders', label: t('nav_settings') },
   ];

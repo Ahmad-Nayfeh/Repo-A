@@ -1,0 +1,32 @@
+import type { ComponentType } from 'preact';
+
+/**
+ * The lab catalogue (PLAN §3.1, D-036). A lab appears in the catalogue only when `ready` (ship rule: every gate
+ * passed and its links work). Each lab is its own lazy chunk, loaded on #/lab/<id>.
+ */
+export type LabId = 'idmt' | 'sc' | '3ph' | 'power' | 'tx';
+export type StartMode = 'student' | 'newDist' | 'engineer';
+
+export interface LabProps { go: (hash: string) => void; screen?: string; payload?: string; ret?: string }
+
+export interface LabMeta {
+  id: LabId;
+  type: 'concept' | 'procedure';
+  ready: boolean;
+  load: () => Promise<{ default: ComponentType<LabProps> }>;
+}
+
+export const LABS: LabMeta[] = [
+  { id: 'idmt', type: 'procedure', ready: false, load: () => import('./idmt/IdmtLab') },
+  { id: 'sc', type: 'procedure', ready: false, load: () => import('./sc/ScLab') },
+];
+
+/** Recommended learner order per start mode (PLAN §2); build order is separate. */
+export const ORDER: Record<StartMode, LabId[]> = {
+  student: ['power', '3ph', 'tx', 'sc', 'idmt'],
+  newDist: ['sc', 'idmt', 'tx', '3ph', 'power'],
+  engineer: ['idmt', 'sc', 'tx', '3ph', 'power'],
+};
+
+/** Labs shown: ready ones, plus all when the developer flag `gs.dev.labs` is set (never in a release check). */
+export function visibleLabs(devAll: boolean): LabMeta[] { return LABS.filter((l) => l.ready || devAll); }

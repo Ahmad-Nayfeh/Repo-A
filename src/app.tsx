@@ -7,6 +7,7 @@ import { Review } from './career/Review';
 import { Inspect } from './career/Inspect';
 import { CodexPage } from './career/Codex';
 import { Settings } from './ui/Settings';
+import { Catalogue, LabRoute } from './lab/Catalogue';
 import { NavBar, NAV_ROUTES } from './ui/NavBar';
 import { GameSession, dailySeed, dailyDifficulty, todayUTC, decodeActions, TRAINING, ENGINE_VERSION, dailyResult } from './ui/session';
 import type { Difficulty } from './engine/scenario/district';
@@ -93,6 +94,8 @@ export function App() {
       {route.path === '/notes' && <ModelNotes go={go} />}
       {route.path === '/glossary' && <Glossary go={go} />}
       {route.path === '/about' && <About go={go} />}
+      {route.path === '/lab' && <Catalogue />}
+      {route.path.startsWith('/lab/') && <LabRoute id={route.path.slice(5).split('/')[0]!} q={route.q} go={go} />}
       {route.path === '/settings' && <Settings theme={theme} setTheme={setThemeS} />}
     </main>
   );
