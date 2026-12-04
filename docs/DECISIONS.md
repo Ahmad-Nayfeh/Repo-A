@@ -210,3 +210,9 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - Each lab begins with a content spec (docs/labs/<id>.md): objectives → skills, ≥ 5 wrong-answer models, worked example on the game district, typed challenges, quiz templates; trace gate. Reason: teacher T1, T8, T9, T13.
 - 3-step flow جرّب → افهم → تحقّق; «للمتقدمين» and «في الشبكة» are sheets; formulas end «افهم». Challenges are predict-then-set or entry-with-attempts; slider wiggling never counts as evidence. Reason: teacher T5–T7.
 - A think-aloud with real students cannot happen in this build: owner task; labs carry "not yet tested with learners" until then.
+
+## D-038 — Plan converged (2026-12-04)
+- Three review passes on PLAN.md: engineer (20 findings), teacher (20), then an independent convergence check of rev 2 (2 Critical, 5 Important, 5 Minor). The convergence check's Critical items were text-level (replay path vs import rule; payload missing mode/training/date). All of them are applied in rev 2.1, and no finding changes the architecture. Criterion met: the last review asked only for text fixes, so the plan is treated as converged and the build starts.
+- The replay for «لماذا؟» always runs in ghost mode, so it can never overwrite a player's scores.
+- Progress merge rules are set per key family (lower CML and grading score are better; sets are unioned).
+- Gates are split into automated (deploy refuses to publish on failure) and a manual signed checklist.

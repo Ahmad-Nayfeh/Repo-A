@@ -1,6 +1,6 @@
 # PLAN — Tayyar (تيّار) as one platform: «غرفة التحكم» + «المختبر»
 
-Status: **revision 2 (2026-12-04)**. Draft 1 was written after research rounds 1–3 (research/REPORT.md,
+Status: **revision 2.1 (2026-12-04), converged**. Draft 1 was written after research rounds 1–3 (research/REPORT.md,
 research/AUDIT.md, research/18–28). It then had two independent critical reviews:
 - research/REVIEW-plan-engineer.md (20 findings, 5 blockers);
 - research/REVIEW-plan-teacher.md (20 findings, 4 critical).
@@ -101,6 +101,20 @@ Each lab starts with `docs/labs/<id>.md`, reviewed before any UI code for that l
 9. **Exam badge**: «مرتبط بـ …» only where research/28 §4.3 allows. Tapping it opens the source sheet (document, version and date, [V]/[S]).
 10. **Formulas**: the 1–2 working formulas that end «افهم», plus the «للمتقدمين» list.
 11. **«للمدرّس»**: 2–3 discussion questions and preset links. Optional; Minor.
+12. **Opening state and prerequisites:**
+    - The lab **opens on «شبكتك»** (the game district values) with a «من غرفة التحكم» tag; textbook presets come second.
+    - A one-screen «تحتاج هذا» refresher covers any prerequisite from a lab later in the learner's order, without blocking:
+      - √3 and line/phase in `tx` and `power`;
+      - per-unit in `sc`.
+13. **Lab-specific musts from the reviews:**
+    - `idmt`:
+      - a challenge in which the 20·Is cap changes the answer;
+      - IEEE "TD" labelled as the IEEE multiplier, with the note that vendor dials differ;
+      - IEC instantaneous reset labelled as an engine and relay-setting choice.
+    - `sc`:
+      - kA as the main unit;
+      - the reason I″k1 > I″k3 at the LV terminals (Z0T = ZT);
+      - KT shown as a calculation correction.
 
 **Trace gate:** every challenge and quiz item traces to an objective, and every objective has at least one challenge and one quiz item.
 
@@ -176,13 +190,14 @@ Each lab starts with `docs/labs/<id>.md`, reviewed before any UI code for that l
 | Module | Work |
 |---|---|
 | `math/*` | add display-only `atan2`/`hypot`/polar helpers (outside the hashed path, enforced by the lint rule) |
-| `shortcircuit.ts` | **Opt-in transformer support**: `ScOptions.includeTransformers` (default false, so the node set, order and LU stay byte-identical). With it on, the Y matrices are built **in per-unit** (S_base, V_base per voltage zone), the transformer is Z1 = Z2 series and Z0 is LV-side only for Dyn. **Dyn11 sequence shifts**: +30° positive, −30° negative, applied when MV-side branch currents are reconstructed, which exposes the MV-side phase currents for LV faults. New fields, each defaulting to today's behaviour: `Source.skMinMVA` (default = `skMVA`); `cQ` for the feeder Z_Q, separate from the fault-side `c` that builds E and KT (default: both = `cFactor`); `applyKT` (default false); `thetaEndC` (default: none, so the current `rOp` is used); `kappaMethod` (`'radial'` default, or `'C'`); `ithFreqHz` (60). `ip` is reported per fault type (ip1 = κ·√2·I″k1), and the old `ipA` is kept as "3PH basis". The LV no-load voltage (400 vs 415/433 V), which sets tr, goes to R&D before this step |
+| `shortcircuit.ts` | **Opt-in transformer support**: `ScOptions.includeTransformers` (default false, so the node set, order and LU stay byte-identical). With it on, the Y matrices are built **in per-unit** (S_base, V_base per voltage zone), the transformer is Z1 = Z2 series and Z0 is LV-side only for Dyn. **Dyn11 sequence shifts**: +30° positive, −30° negative, applied when MV-side branch currents are reconstructed, which exposes the MV-side phase currents for LV faults. New fields, each defaulting to today's behaviour: `Source.skMinMVA` (default = `skMVA`); `cQ` for the feeder Z_Q, separate from the fault-side `c` that builds E and KT (default: both = `cFactor`); `applyKT` (default false); `thetaEndC` (default: none, so the current `rOp` is used); `kappaMethod` (`'radial'` default, or `'C'`); `ithFreqHz` (60). `ip` is reported per fault type (ip1 = κ·√2·I″k1), and the old `ipA` is kept as "3PH basis". **Resistance:** today `maxCase` selects `r20` or `rOp` (`shortcircuit.ts:155`); that stays the default, and `thetaEndC` overrides it only when given. **Rated LV voltage:** 0.4 kV by default, a field on the transformer type (research/29 B-01, [S]). **Z0 and KT:** Z0T = ZT on the LV side with the LV neutral solidly earthed, and Dyn blocks Z0 to the MV side (research/27 SC.Z0T). KT = 0.95·cmax/(1 + 0.6·xT) applies to Z1, Z2 and Z0T, never to 3·ZN, and in the maximum case only (research/27 SC.KT). **Result shape:** a new `transformers: Map<id, {hv: BranchFault, lv: BranchFault}>` gives the MV-side and LV-side phase currents and 3I0 in amperes of each side. `z1/z2/z0` are always returned in **ohms at the fault-bus voltage**. Per-unit is internal only. **Tests:** flag off gives bit-identical results (baseline); flag on, an MV fault equals the flag-off result within 1e-9 relative; the LV golden values of research/27 §4.4 hold; the Dyn11 MV-side ratios of §8 hold |
 | `protection.ts` | **Grading check with a sweep**: the worst margin on a log sweep from 1.1·max(Is) to the maximum through-fault; reports the worst point. The counter-example (EI 100 A/1.0 under SI 300 A/0.15) is a test vector. **Fuses split**: (a) MV back-up (IEC 60282-1) uses the illustrative K/((I/Imin)²−1) curve, the no-clearing zone below I3 and the 12·In/0.1 s inrush gate, labelled "illustrative generic fuse – not a product curve"; (b) LV gG (IEC 60269) shows the verified gate box and the conventional currents only. If a curve is ever drawn it is a monotone log-log interpolation with a test that it passes every gate for all 20 ratings |
 | `powerflow.ts` | expose bus/branch P, Q; shunt capacitor; existing outputs unchanged |
-| **new** `ac.ts`, `power.ts`, `threephase.ts`, `perunit.ts`, `transformer.ts` | the core-five physics (research/20 C1–C5, canonical values research/27) |
+| **new** `perunit.ts` | in the engine round (the SC transformer build and `sc` screen 3 need it) |
+| **new** `threephase.ts`, `ac.ts`, `power.ts`, `transformer.ts` | built in **their own lab rounds**, after each lab spec has fixed the objectives (research/20 C1–C4, canonical values research/27) |
 | **later** `cable.ts`, `earthing.ts`, `motor.ts` | with labs 6–10 |
 | `src/data/constants/*.ts` | research/27 values (id, value, unit, source, status, UI chip); `check_sources.mjs` extended |
-| «لماذا؟» payload | `{v: ENGINE_VERSION, kind, seed, difficulty, actions prefix to t}`; the lab **replays through `GameSession`** to the event. Tolerance: ±1 ms plus breaker time. The single-interval worked example is shown only for one-interval trips; otherwise the travel sum is shown. `relayRecords` stays unhashed. Designed in the engine round |
+| «لماذا؟» payload | **Game kinds** (`tripAgain`, `trip`, later `overload`) carry `{v, kind, mode, seed, difficulty, training?, date?, actions prefix to t}`. These are the same fields `Demo.tsx:82` uses, so the daily condition and the training overrides are rebuilt exactly. **`gradingCheck`** carries `{v, seed, settings}`, matching `#/grading?s=&r=` (`Grading.tsx:35`). Its inline card sits on the grading result panel, not the shift results screen. **Replay path:** a new `src/why/replay.ts`, outside `src/lab`, rebuilds the case. It always uses `ghost: true`, so a replay never writes scores, stars or career. Labs receive only a plain data object (`WhyCase`) and never import the game. A deterministic replay must match the game **exactly**. The ±1 ms + breaker-time tolerance applies only to a lab's own constant-current *recompute* in the worked example. The single-interval worked example is shown only for one-interval trips; otherwise the travel sum is shown. `relayRecords` stays unhashed. `ENGINE_VERSION` moves from `src/ui/session.ts:11` to `src/engine/version.ts`, and `session.ts` re-exports it |
 
 **The game's grading mode** keeps its numbers in this build (D-033 option b):
 - the transformer is modelled as an HV-referred fake cable, with no KT;
@@ -225,13 +240,28 @@ The lab labels these values "simplified grading model" and shows the `sc` lab va
   - each lab ≤ 35;
   - math runtime 0.
 
-  Lab strings and the glossary body stay out of the entry chunk.
+  Lab strings and the glossary body stay out of the entry chunk. **If the entry budget is exceeded:**
+  - first, lazy-load the start-mode card, the bridge card, the migration of rarely present key families, and `workbox-window`;
+  - then trim the 54 KiB of unused entry JS that Lighthouse reports;
+  - never raise the budget silently. Any change is logged in DECISIONS.
+- **Lint for determinism:** ESLint `no-restricted-properties` bans `Math.pow/exp/log/sin/cos/atan2` in an explicit file glob (`src/engine/{sim,bot,evidence,shortcircuit,protection,powerflow,topology,model}.ts`, `src/engine/scenario/**`). `scripts/check-imports.mjs` walks the import graph from `sim.ts` and fails if a file outside that glob is reachable.
 - **Progress v2** (`gs.p`):
   - Schema: research/28 §4.4 (career, game, skills, labs, why, miss).
-  - **Migration is an idempotent max-merge from the old `gs.*` keys, run at every start.**
+  - **Migration is an idempotent merge from the old `gs.*` keys, run at every start.** The merge rule depends on the key family:
+    - "better" depends on the family:
+      - stars: higher (`gs.training.*`);
+      - `gs.best.*` CML: lower;
+      - `gs.grading.*` `scoreS`: lower;
+    - XP and counters: maximum;
+    - sets (`career.done`, certificates, codex seen): union;
+    - daily results: keep the first finished result per date and version;
+    - settings (`gs.lang`, `gs.digits`, sound and others): the most recently written value wins;
+    - lab and skill records: newest `updatedAt` wins.
+
+    Each rule gets a test.
   - The game writes through one writer API that dual-writes the old keys and `gs.p` for one release.
   - **A TY1 import merges, never deletes:** it keeps `gs.p.labs` and `skills`, then re-runs the merge.
-  - Exports are `TY2.`; `TY1.` is still read.
+  - Exports are `TY2.`; `TY1.` is still read. Old APKs and old web tabs cannot read `TY2.`. Settings therefore offers «رمز للإصدار القديم» (a TY1 export of game progress only) for one release, and the import error for an unknown prefix says «حدّث التطبيق».
   - Mastery for v1 is Familiar → Proficient: 3 correct in a row without hints. A misconception error resets the streak; a slip freezes it.
   - There is one due-review queue: +2/+7/+21/+60 days, interleaved, 5–8 items.
   - **Mastered and the transfer flag are deferred**; the `skills` schema keeps room for them.
@@ -240,7 +270,7 @@ The lab labels these values "simplified grading model" and shows the `sc` lab va
 - **Integration lands in the platform round, not at the end:**
   - the next-step card (research/28 §4.3 rule, by mode);
   - the inbox kinds «تدريب» and «مراجعة»;
-  - lab XP into `career.xp`;
+  - lab XP into `career.xp`, and a skills strip on the control-room screen;
   - certificate OR-routes;
   - removal of the locks;
   - codex idea/term kinds;
@@ -259,17 +289,18 @@ The lab labels these values "simplified grading model" and shows the `sc` lab va
 
 Each step is: build → independent reviews (correctness; pedagogy and Arabic; design and QA at 390 px) → fix → re-review. It repeats until no Critical or Important finding remains.
 
-1. **Engine round.** Steps:
-   - the pinned baseline;
-   - opt-in SC transformer in per-unit with the Dyn11 shifts and the new options;
+1. **Engine round, limited to what labs 1–2 need.** Steps:
+   - the pinned baseline (done: `tests/baseline/`, commit 0ee0095);
+   - `engine/version.ts`;
+   - `perunit.ts`;
+   - opt-in SC transformer with the Dyn11 shifts and the new options;
    - the grading sweep;
    - the fuse split;
    - `grading-core`;
-   - the «لماذا؟» payload;
-   - `ac/power/threephase/perunit/transformer`;
-   - constants;
-   - lint rules;
-   - `validation/*.py` (§8 cross-check cases).
+   - the «لماذا؟» replay module and payloads;
+   - constants for SC and protection;
+   - lint rules and `check-imports`;
+   - `validation/*.py` for per-unit and SC (§8 cases), with three-phase added in the `3ph` round.
 2. **Platform round.** Steps:
    - tabs and routes, kit, glossary with the term table, build-time MathML;
    - progress v2 with merge migration, TY2 and non-destructive TY1;
@@ -280,29 +311,35 @@ Each step is: build → independent reviews (correctness; pedagogy and Arabic; d
    - SW, budgets, and gates in `deploy-site.sh`.
 3. **Lab `idmt` (pilot).** Spec → build → review → kit API freeze.
 4. **Lab `sc`, then the «لماذا؟» `gradingCheck`/`tripAgain`/`trip` cards.**
-5. **Labs `3ph` → `power` → `tx`.** Each is spec → build → review.
+5. **Labs `3ph` → `power` → `tx`.** Each is spec → engine module + validation → build → review.
 6. **Polish/release round.** Steps:
    - accessibility, Lighthouse (AR + EN), offline, fonts, APK;
    - docs: README AR/EN, SOURCES, VALIDATION, the simplified/unverified/left-out list;
    - GitHub Release.
 7. Labs 6–10, only if the core is complete; otherwise they go in §11.
 
-## 8. Quality gates (release only when all pass; `deploy-site.sh` runs the gate script)
+## 8. Quality gates (release only when all pass)
+
+Gates are of two kinds:
+- **[A] Automated.** `scripts/gates.mjs` runs tests, tsc, lint, check-imports, budgets and the Python cross-check. `deploy-site.sh` refuses to publish if it fails. `--hotfix` skips only the Python step, and that skip is logged.
+- **[M] Manual.** A signed checklist in `docs/RELEASE-CHECKLIST.md` is completed before a release: Lighthouse, phone screenshots, offline APK, frame time, Arabic/pedagogy review.
+
+Below, each gate is marked [A] or [M].
 
 | Gate | Check |
 |---|---|
-| Baseline | game outputs equal the pinned baseline (§4 step 0); the game's exact SC call gives pinned results; `includeTransformers` off gives a bit-identical Z1/Z0 |
-| Engine validation | unit tests from independently solved worked examples (research/20, 21, 27 §4), tolerances stated |
-| Cross-check | `validation/*.py`, ≥ 10 cases each for three-phase, per-unit and SC. SC cases are named: MV 3PH/SLG/LL/DLG with NER (C0 = 0 vs pandapower; own numpy harness with C0); fault at a cable midpoint; LV terminal 3PH/SLG at c 1.05 and 1.10 with KT (research/27 §4.4); minimum case; Dyn11 MV-side currents for LV 3PH/LL/SLG (1:1:1; 2/√3:1/√3:1/√3; 1/√3:1/√3:0); closed ring with method C; Ith at 60 Hz (own harness). Also: transformer (pandapower trafo, OC/SC, regulation 3.990 % and 4.161 % with labels), power/PF (numpy, E2.1–E2.3), IDMT (pandapower `OCRelay`) |
-| Physics sanity | power conservation; balanced 3φ gives I_N = 0; relay time **non-increasing** for I > Is, **strictly decreasing** for 1.1·Is ≤ I ≤ 20·Is on inverse curves, constant above 20·Is (test with M > 20); κ ∈ [1.02, 2.0]; efficiency peak where Pcu = P0; total 3φ instantaneous power constant when balanced; LV gG gates (if a curve exists) |
-| Labelling | regulation "IEC 60076-8 (U2 = rated)" 3.990 %; Dyn11 "LV leads HV by +30° (ABC)"; C-18 busbar vs connection point; c/KT note; 1.1·Is and 20·Is chips; the game's minimum-case value labelled; grading's simplified model labelled; source chip on every limit |
-| No regressions | all existing unit/golden/e2e tests; old `gs.*` and TY1 import; **TY1 import onto a v2 profile keeps lab progress; double migration is idempotent; old keys written after migration merge; stars best-of**; an existing TY1 profile sees exactly one lab entry in the hero and one in the inbox |
-| Pedagogy spec | the trace gate (§3.2); challenge types (i)/(ii) only count as evidence; every quiz item shows its worked solution |
-| Arabic | the term table is used consistently; acronyms allowed; Western digits for quantities everywhere, the game included; no «ك.ف» in readouts |
-| Budgets | entry ≤ 130 KB gzip, kit ≤ 25, lab ≤ 35, math runtime 0 |
-| Lighthouse | Performance ≥ 90 and Accessibility ≥ 90 (target 100), mobile, Arabic and English |
-| Offline | the web works offline after the first visit; the APK works with the network blocked |
-| Phone | 390×844 screenshots of every lab step; step 1 sim and controls visible together; frame time under 4× CPU throttle |
+| Baseline [A] | game outputs equal the pinned baseline (§4 step 0); the game's exact SC call gives pinned results; `includeTransformers` off gives a bit-identical Z1/Z0 |
+| Engine validation [A] | unit tests from independently solved worked examples (research/20, 21, 27 §4), tolerances stated |
+| Cross-check [A] | `validation/*.py`, ≥ 10 cases each for three-phase, per-unit and SC. SC cases are named: MV 3PH/SLG/LL/DLG with NER (C0 = 0 vs pandapower; own numpy harness with C0); fault at a cable midpoint; LV terminal 3PH/SLG at c 1.05 and 1.10 with KT (research/27 §4.4); minimum case; Dyn11 MV-side currents for LV 3PH/LL/SLG (1:1:1; 2/√3:1/√3:1/√3; 1/√3:1/√3:0); closed ring with method C; Ith at 60 Hz (own harness). Also: transformer (pandapower trafo, OC/SC, regulation 3.990 % and 4.161 % with labels), power/PF (numpy, E2.1–E2.3), IDMT (pandapower `OCRelay`) |
+| Physics sanity [A] | power conservation; balanced 3φ gives I_N = 0; relay time **non-increasing** for I > Is, **strictly decreasing** for 1.1·Is ≤ I ≤ 20·Is on inverse curves, constant above 20·Is (test with M > 20); κ ∈ [1.02, 2.0]; efficiency peak where Pcu = P0; total 3φ instantaneous power constant when balanced; LV gG gates (if a curve exists) |
+| Labelling [A: e2e text checks] | regulation "IEC 60076-8 (U2 = rated)" 3.990 %; Dyn11 "LV leads HV by +30° (ABC)"; C-18 busbar vs connection point; c/KT note; 1.1·Is and 20·Is chips; the game's minimum-case value labelled; grading's simplified model labelled; source chip on every limit |
+| No regressions [A] | all existing unit/golden/e2e tests; old `gs.*` and TY1 import; **TY1 import onto a v2 profile keeps lab progress; double migration is idempotent; old keys written after migration merge; stars best-of**; an existing TY1 profile sees exactly one lab entry in the hero and one in the inbox |
+| Pedagogy spec [A: trace script + M: review] | the trace gate (§3.2); challenge types (i)/(ii) only count as evidence; every quiz item shows its worked solution |
+| Arabic [M] | the term table is used consistently; acronyms allowed; Western digits for quantities everywhere, the game included; no «ك.ف» in readouts |
+| Budgets [A] | entry ≤ 130 KB gzip, kit ≤ 25, lab ≤ 35, math runtime 0 |
+| Lighthouse [M] | Performance ≥ 90 and Accessibility ≥ 90 (target 100), mobile, Arabic and English |
+| Offline [M] | the web works offline after the first visit; the APK works with the network blocked |
+| Phone [M] | 390×844 screenshots of every lab step; step 1 sim and controls visible together; frame time under 4× CPU throttle |
 
 ## 9. Teams (separate agents, separate briefs)
 
@@ -356,6 +393,17 @@ Each step is: build → independent reviews (correctness; pedagogy and Arabic; d
 | T16 no learner tries a lab | Important | §11 owner think-aloud on `idmt` before lab 2 is released; owner signs the terms |
 | T17–T20 | Minor | §3.4 short debrief; §2 locks; §3.2 item 11; §5 English |
 
+Convergence review of rev 2 (one more independent reviewer) found 2 Critical, 5 Important and 5 Minor problems, plus partly-resolved items. All of them are applied in rev 2.1:
+- N1/N2: replay path and payload fields;
+- N3/N4: 0.4 kV default, result shape, Z0T/KT;
+- N5: merge rules per key family;
+- N6: narrower engine round;
+- N7: [A]/[M] gates;
+- N8–N12: tolerance scope, lint mechanism, budget fallback, TY1 export for old versions, `engine/version.ts`;
+- partial items: §3.2 items 12–13, the skills strip, the NCEES re-check.
+
+Note on `overload`: until `cable` exists, only two game kinds ship (`tripAgain`, optional `trip`) plus `gradingCheck`. This is accepted and stated.
+
 Rejected or partly rejected:
 - **T1 move LTI/IEEE to later.** These are kept in «للمتقدمين», not removed, because the engine already has them validated and game relays use them.
 - **T16 as a hard gate before lab 2.** A think-aloud needs real students, which this build cannot provide. It becomes an owner task, and the lab is labelled "not yet tested with learners".
@@ -381,5 +429,6 @@ Rejected or partly rejected:
   - MathML in Android WebView;
   - frame time on a mid-range phone;
   - the SCE PDFs from the Wayback links (research/REPORT.md §9 U1);
+  - re-check that the NCEES FE E&C specification (July 2020) is still current before release (Release team, done in the release round);
   - the 278/285 pick;
   - review of the «لماذا؟» and `miss` counters after release.
