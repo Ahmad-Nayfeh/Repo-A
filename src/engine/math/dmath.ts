@@ -167,7 +167,7 @@ const EXACT: Record<number, [number, number]> = {
 };
 /** [sin, cos] of an angle in degrees. */
 export function sinCosDeg(deg: number): [number, number] {
-  let d = deg % 360; if (d < 0) d += 360;
+  let d = deg % 360; if (d < 0) d += 360; if (d >= 360) d -= 360; // −1e-15 + 360 rounds to 360
   const q = Math.floor(d / 90), r = d - 90 * q; // r in [0, 90)
   let s: number, c: number;
   const ex = EXACT[r];
@@ -190,5 +190,5 @@ export function atan2Deg(y: number, x: number): number {
   let a = 4 * sum / RAD; // degrees in [0, 45]
   if (swap) a = 90 - a;
   if (x < 0) a = 180 - a;
-  return y < 0 ? -a : a;
+  return y < 0 && a !== 180 ? -a : a; // keep (−180°, 180°]
 }

@@ -10,7 +10,7 @@ export function LinPlot({ x, y, series, markers = [], dots = [], xLabel, yLabel,
 }) {
   const px = (v: number) => L + ((v - x[0]) / (x[1] - x[0])) * (W - L - R);
   const py = (v: number) => T + (1 - (Math.min(Math.max(v, y[0]), y[1]) - y[0]) / (y[1] - y[0])) * (H - T - B);
-  const ticks = (a: number, b: number, s: number) => { const o: number[] = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) o.push(Math.round(v * 1e6) / 1e6); return o; };
+  const ticks = (a: number, b: number, s: number) => { const o: number[] = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) o.push(Math.round(v * 1e6) / 1e6 + 0) /* +0 turns −0 into 0 */; return o; };
   const d = (pts: [number, number][]) => pts.filter(([a, b]) => Number.isFinite(b) && a >= x[0] && a <= x[1]).map(([a, b], i) => `${i ? 'L' : 'M'}${px(a).toFixed(1)} ${py(b).toFixed(1)}`).join('');
   return (
     <figure class="k-plot" dir="ltr">

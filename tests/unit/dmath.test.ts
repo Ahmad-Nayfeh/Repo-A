@@ -49,3 +49,17 @@ describe('dmath', () => {
     expect(rel(exp2((110 - 98) / 6), 4)).toBeLessThan(1e-15); // IEC 60076-7 V(110 °C) = 4
   });
 });
+
+describe('degree trig edge cases (review T-I1)', () => {
+  it('tiny negative angles reduce to ~0°, not 360° → [−1, 0]', async () => {
+    const { sinCosDeg, atan2Deg } = await import('../../src/engine/math/dmath');
+    for (const d of [-1e-15, -1e-14, -2.8e-14, -720 - 1e-15]) {
+      const [s, c] = sinCosDeg(d);
+      expect(Math.abs(s)).toBeLessThan(1e-12);
+      expect(c).toBeCloseTo(1, 12);
+    }
+    expect(sinCosDeg(360)).toEqual([0, 1]);
+    expect(atan2Deg(-0, -1)).toBe(180);
+    expect(atan2Deg(-1e-300, -1)).toBe(180);
+  });
+});

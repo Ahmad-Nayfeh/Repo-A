@@ -9,6 +9,20 @@ import type { CityView } from '../three/city';
 export function webglOk(): boolean {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
+/**
+ * WebGL backed by a GPU (not a software rasteriser such as SwiftShader or llvmpipe). The 3D city is the first-run
+ * default only then: on a software renderer it costs seconds of main-thread time per frame (Lighthouse on #/play: 49).
+ */
+export function gpuGlOk(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const r = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).toLowerCase();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/.test(r);
+  } catch { return false; }
+}
 
 /**
  * Realistic 3D view (D-023). Lazy-loads three.js and the city builder; the 2D mimic stays available.

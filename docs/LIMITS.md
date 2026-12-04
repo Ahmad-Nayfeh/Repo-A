@@ -8,7 +8,7 @@ The rule behind this file: a learner or an engineer must be able to see where th
 
 | What | Simplification | Where the learner sees it | Record |
 |---|---|---|---|
-| Game network | Solved balanced per phase, except during earth faults; no LV phase-by-phase loads | Model notes; 3ph lab «في الشبكة» honest note | FIDELITY F9, 3ph.md §7 |
+| Game network | Solved balanced per phase, except during unbalanced faults (SLG, DLG, LL); no LV phase-by-phase loads | Model notes; 3ph lab «في الشبكة» honest note | FIDELITY F9, 3ph.md §7 |
 | Short circuit, game call | c = 1.0, operating R, no KT, no transformer in the MV calculation | sc lab names it «حساب اللعبة» next to «الحالة القصوى IEC 60909» | D-033, D-045 |
 | Short circuit, labs | Simplified IEC 60909: equivalent source, radial feeder, Dyn11 only, κ method C; no motors, generators or 3-winding transformers | sc «للمتقدمين»; exam badge «تطبيقي · فوق FE» | sc.md §9–§10 |
 | Minimum case, game path | Earth faults heat R1 only (IEC asks for R0 too) | — (the labs heat R0 when θe is given) | D-040, VALIDATION §7b D-1 |
@@ -54,7 +54,7 @@ The rule behind this file: a learner or an engineer must be able to see where th
 
 ## بالعربية (ملخّص)
 
-- **ما بُسّط:** اللعبة تحسب الشبكة متوازنة لكل طور إلا في الأعطال الأرضية؛ حساب اللعبة للقصر بـ c = 1.0 دون KT، والمختبر يعرض بجانبه «الحالة القصوى IEC 60909» المبسّطة؛ منحنيات المرحّلات قياسية مع سقف 20·Is؛ مرحّل التفرّع في مختبر IDMT افتراضي؛ منحنى مصهر الجهد المتوسط توضيحي.
+- **ما بُسّط:** اللعبة تحسب الشبكة متوازنة لكل طور إلا في الأعطال غير المتوازنة (طور–أرض، طوران–أرض، طور–طور)؛ حساب اللعبة للقصر بـ c = 1.0 دون KT، والمختبر يعرض بجانبه «الحالة القصوى IEC 60909» المبسّطة؛ منحنيات المرحّلات قياسية مع سقف 20·Is؛ مرحّل التفرّع في مختبر IDMT افتراضي؛ منحنى مصهر الجهد المتوسط توضيحي.
 - **ما لم يُتحقق منه بعد:** مستوى القصر 450 MVA، ومقاومة التأريض 1000 A، وعتبة مؤشرات العطل الأرضي، ونافذة 0.4 s، والاختيار بين 278 و 285 A، وجدول المصطلحات العربية — كلها معلّمة في التطبيق ومذكورة في NEEDS-AHMAD.
 - **ما تُرك لهذه النسخة:** مختبرا القدرة والمحوّل، وروابط «لماذا؟» إلى مختبري القصر والأطوار الثلاثة، وتحديث نسخة المحرك، ومستوى «متقن»، واختبار المختبرات مع متعلّمين حقيقيين.
 - **ما لا ندّعيه أبدًا:** أنه إعداد رسمي لاختبار، أو صلة بأي جهة رسمية، أو مطابقة أي منشأة لأي كود.

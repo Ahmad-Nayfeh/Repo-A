@@ -19,12 +19,20 @@ for (const lng of ['ar', 'en'] as const) {
     }
     await page.locator('input[name=screen][value="0"]').check({ force: true });
     await page.locator('input[name=screen][value="1"]').check({ force: true });
+    // predict first (review T-I3): no drawing or readout until C4 and C5 have been tried
+    await expect(page.locator('.lab-body:not([hidden]) .k-phasor')).toHaveCount(0);
+    await expect(page.locator('[data-test=locked]')).toBeVisible();
+    await page.locator('.lab-body:not([hidden]) .k-quiz .k-opt').first().click();
     const c5 = page.locator('[data-test=c5]');
     await c5.fill('240'); await c5.press('Enter');
+    await expect(page.locator('.lab-body:not([hidden]) .k-phasor')).toBeVisible();
+    await expect(page.locator('[data-test=locked]')).toHaveCount(0);
+    const ax = await new AxeBuilder({ page } as never).include('.lab').analyze();
+    expect(ax.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
     await expect(page.locator('.k-chal', { has: c5 }).locator('[role=status]')).toContainText(lng === 'ar' ? 'حسابيًا' : 'magnitudes');
     await c5.fill('34.6'); await c5.press('Enter');
     await expect(page.locator('.k-chal', { has: c5 }).locator('.k-fb.ok')).toBeVisible();
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.3ph.neutral') || '{}').n)).toBe(1);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.3ph.neutral') || '{}').n)).toBe(2) // C4 (quiz) + C5, one first attempt each;
     const dup = await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
     expect(dup).toEqual([]);
     for (const s of ['understand', 'check'] as const) {

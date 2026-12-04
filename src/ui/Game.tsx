@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { dailyCondition, type GameSession } from './session';
 import { NetworkView, type Selection } from './NetworkView';
-import { ThreeView, webglOk } from './ThreeView';
+import { ThreeView, webglOk, gpuGlOk } from './ThreeView';
 import { store } from '../i18n/i18n';
 import { t, fmt, clock } from '../i18n/i18n';
 import type { Action, ActionResult, Justification } from '../engine/sim';
@@ -43,8 +43,8 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
   const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches);
   const [engineer, setEngineer] = useState(false);
   const [mode3d, setMode3d] = useState(() => {
-    // the realistic city is the default again for everyone who switched to the old diagram before v3 (owner feedback)
-    if (store.get('gs.viewV3') !== '1') { store.set('gs.viewV3', '1'); store.set('gs.view', '3d'); }
+    // the realistic city is the first-run default (owner feedback), except on a software WebGL renderer (D-046)
+    if (store.get('gs.viewV3') !== '1') { store.set('gs.viewV3', '1'); store.set('gs.view', gpuGlOk() ? '3d' : '2d'); }
     return store.get('gs.view') !== '2d' && webglOk();
   });
   const toggleView = () => { const v = !mode3d; setMode3d(v); store.set('gs.view', v ? '3d' : '2d'); };

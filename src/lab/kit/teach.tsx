@@ -13,7 +13,7 @@ export type Text = { ar: string; en: string };
 export const tx = (s: Text) => (lang.value === 'ar' ? s.ar : s.en);
 
 /** Latin/number runs inside Arabic prose, isolated LTR so "SI 400 A, TMS 0.1" keeps its order (D-034). */
-const RUN = /([A-Za-z0-9ΔαΣκ√|](?:(?:[A-Za-z0-9 .,·=≥≤<>+\-−–→\/′°%×_″₀ΔαΣκ:√|]|\([^()؀-ۿ]*\))*(?:[A-Za-z0-9°%″₀>′|]|\([^()؀-ۿ]*\)))?)/g; // brackets only as balanced Latin groups
+const RUN = /([A-Za-z0-9ΔαΣκ√|Ωφθ∠](?:(?:[A-Za-z0-9 .,·=≥≤<>+\-−–→\/′°%×_″₀ΔαΣκ:√|Ωφθ∠]|\([^()؀-ۿ]*\))*(?:[A-Za-z0-9°%″₀>′|Ωφθ]|\([^()؀-ۿ]*\)))?)/g; // brackets only as balanced Latin groups
 export { RUN as BIDI_RUN };
 export function bidi(text: string) {
   if (lang.value !== 'ar') return text;
@@ -79,8 +79,9 @@ export function Quiz({ items, onDone, onAnswer }: { items: QuizItem[]; onDone?: 
 
 /** Numeric challenge: the learner types a value; checked against the engine's answer with a relative tolerance. */
 export interface WrongEntry { value: number; why: Text; tol?: number; absTol?: number; /** a safe-but-not-optimal method: accepted with this note */ accept?: boolean }
-export function Challenge({ prompt, enStem, answer, unit, tol = 0.02, absTol, hint, solution, onSolved, wrongMap = [], skill, item, test }: {
+export function Challenge({ prompt, enStem, answer, unit, tol = 0.02, absTol, hint, solution, onSolved, onTry, wrongMap = [], skill, item, test }: {
   prompt: ComponentChildren; enStem?: string; answer: number; unit: string; tol?: number; absTol?: number; hint?: Text; solution: ComponentChildren; onSolved?: () => void;
+  /** called on every valid attempt (predict-first gates, review T-I3) */ onTry?: () => void;
   /** known wrong methods: if the entry is within the entry's (or the key's) tolerance of `value`, show `why` (docs/labs wrong-answer maps) */
   wrongMap?: WrongEntry[]; skill?: string; /** evidence item id (recorded once per item; D-037) */ item?: string; test?: string;
 }) {
@@ -98,6 +99,7 @@ export function Challenge({ prompt, enStem, answer, unit, tol = 0.02, absTol, hi
     setState(exact ? 'ok' : w?.accept ? 'note' : 'no'); setTries((n) => n + 1);
     setWhy(exact ? null : w?.why ?? null);
     if (skill && tries === 0) recordEvidence(skill, good, item);
+    onTry?.();
     if (good) onSolved?.();
   };
   return (

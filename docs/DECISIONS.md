@@ -282,3 +282,17 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - S-I2: the SLG formula is |2Z1 + Z0| with Z0 = Z0Q + Z0L + 3Rn (3Rn no longer counted twice).
 - S-I3: predict items (sc C1, C5, C9, C10) come before the plots and readouts that answer them.
 - S-I4: per-unit refresher before screen 3, c defined before the toggles, KT named «معامل تصحيح المحوّل», English first mention of "fault level". Remaining Minor items stay in the review file.
+
+## D-046 — Game routes: performance on weak or software-rendered devices
+
+- Lighthouse (headless Chrome, simulated slow CPU) scored `#/play` 49: the 3D city drew through software WebGL. The first-run view is now 3D only when the WebGL renderer is a real GPU (`gpuGlOk()` in ThreeView.tsx rejects SwiftShader, llvmpipe, softpipe, "software", "basic render"); otherwise 2D. A player's own choice (`gs.view`) is never overridden after first run.
+- In the 2D view, each live cable used an SVG Gaussian-blur filter that was redrawn under the flow animation every frame. It is now a static wide, faint halo line (same look, no filter).
+- Result (3 runs each, same machine): `#/play?s=6` performance 91–93, accessibility 100; `#/daily` 87–90 (median 88), accessibility 100; labs 95+; home 94. Daily stays just under 90 in this lab measurement; the remaining time is the game's own start-up scripting. Recorded as a known gap, not hidden (docs/RELEASE-CHECKLIST.md).
+
+## D-047 — Round-3 review of the labs (research/REVIEW-round3-labs.md)
+
+- T-I1: `sinCosDeg` returned [−1, 0] for tiny negative angles (−1e-15 + 360 rounds to 360). The reduction now folds 360 back to 0; `atan2Deg` keeps (−180°, 180°]. Unit tests added.
+- T-I2: the Latin-run isolation regex now covers Ω, φ, θ and ∠. A unit test runs every Arabic string of the three labs through it and fails on any Latin letter, digit or symbol left outside a run. "بالـ A" uses a no-break space so the unit never wraps alone.
+- T-I3: predict first, enforced. On each 3ph «جرّب» screen the check items come first; the controls, the diagram and the readouts open only after every item has had one attempt (right or wrong), so first-try evidence measures prediction. An opened screen stays open (`gs.lab3ph.open.N`). The intro no longer states 400 V (C1's answer).
+- T-I4: the neutral-current polygon labels Ib, Ic and In at the middle of their sides (the tips meet by construction).
+- Minor items fixed now: Q1 "0 A" wrong answer, the "−0" axis tick, contrast of the greyed √3 shortcut, the game described as balanced except for unbalanced faults (SLG, DLG, LL). Other Minor items stay listed in the review file.

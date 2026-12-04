@@ -68,7 +68,7 @@ Formulas: `U_{LL}=\sqrt{3}\,U_{ph}`, `I_N=I_a+I_b+I_c`, `P=\sqrt{3}\,U_{LL}\,I_L
 
 ## 7. «في الشبكة»
 
-- The game solves the 13.8 kV network as balanced per phase except during earth faults. An SLG fault is the strongest unbalance: seed 28 (normal), 3I₀ = 843 A. Link `#/play?v=1&s=28&d=normal`.
+- The game solves the 13.8 kV network as balanced per phase except during unbalanced faults (SLG, DLG, LL). An SLG fault is the strongest unbalance: seed 28 (normal), 3I₀ = 843 A. Link `#/play?v=1&s=28&d=normal`.
 - Honest note: the game has no LV phase-by-phase loads; LV unbalance is lab-only.
 
 ## 8. Lab-specific musts

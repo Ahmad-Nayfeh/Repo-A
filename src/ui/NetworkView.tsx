@@ -48,7 +48,6 @@ export function NetworkView({ s, selection, onSelect, ringFilter, vertical = fal
   return (
     <svg class={`net v2 ${vertical ? 'vertical' : ''}`} viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`} dir="ltr" role="group" aria-label={t('networkView')} preserveAspectRatio="xMidYMid meet">
       <defs>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.9" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
         <filter id="winglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="0.6" /></filter>
         <pattern id="hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.6" class="hatch" /></pattern>
         <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" class="gridline" /></pattern>
@@ -79,7 +78,8 @@ export function NetworkView({ s, selection, onSelect, ringFilter, vertical = fal
                   onKeyDown={(e) => key(e, select)}>
                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="cable-hit" />
                   {permit && <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="cable-permit" stroke="url(#hatch)" />}
-                  <line x1={x1} y1={y1} x2={x2} y2={y2} class={`cable ${live ? 'live' : 'dead'} ${suspect ? 'suspect' : ''}`} filter={live ? 'url(#glow)' : undefined} />
+                  {live && <line x1={x1} y1={y1} x2={x2} y2={y2} class="cable-halo" />}
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} class={`cable ${live ? 'live' : 'dead'} ${suspect ? 'suspect' : ''}`} />
                   {live && <line x1={x1} y1={y1} x2={x2} y2={y2} class="flow" />}
                   {earthed && <g class="earth-g" transform={`translate(${mx} ${my - 3.2})`}><path d="M0 -1.6V0M-1.6 0H1.6M-1.05 0.75H1.05M-0.5 1.5H0.5" class="earth-sym" /></g>}
                   {located === cid && <g class="fault-mark" transform={`translate(${mx} ${my})`}><circle r="1.9" /><path d="M0.3 -1.3 -0.7 0.2H0.1L-0.3 1.3 0.8 -0.3H0Z" /></g>}

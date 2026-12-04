@@ -178,7 +178,7 @@ test('3D city: loads lazily, labels every RMU, a label tap opens its device card
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(() => { localStorage.setItem('gs.view', '3d'); localStorage.setItem('gs.q3d', 'low'); localStorage.setItem('gs.lang', 'en'); });
+  await page.addInitScript(() => { localStorage.setItem('gs.view', '3d'); localStorage.setItem('gs.viewV3', '1'); localStorage.setItem('gs.q3d', 'low'); localStorage.setItem('gs.lang', 'en'); });
   await page.goto('/#/tutorial');
   const hasGl = await page.evaluate(() => { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); });
   test.skip(!hasGl, 'no WebGL in this browser');
