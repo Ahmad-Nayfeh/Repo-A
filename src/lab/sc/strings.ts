@@ -1,0 +1,134 @@
+import type { Text, QuizItem } from '../kit/teach';
+
+/** Short-circuit lab text (docs/labs/sc.md; terms docs/terms.md). Western digits, Latin units, kA as the main unit. */
+const T = (ar: string, en: string): Text => ({ ar, en });
+
+export const S = {
+  title: T('القصر الكهربائي', 'Short circuit'),
+  scr: [T('ثلاثي الأطوار والمسافة', '3PH and distance'), T('عطل طور–أرض', 'Phase-to-earth'), T('خلف المحوّل', 'Behind the transformer')],
+  scrL: T('الشاشة', 'Screen'),
+  calc: { game: T('حساب اللعبة (c = 1.0)', 'Game call (c = 1.0)'), max: T('الحالة القصوى IEC 60909 (c = 1.1)', 'IEC 60909 max case (c = 1.1)') },
+  dist: T('بعد العطل عن المحطة', 'Fault distance from the station'),
+  xKm: T('المسافة (km)', 'Distance (km)'), yKA: T('تيار القصر (kA)', 'Fault current (kA)'),
+  plot1: T('تيار القصر الثلاثي مقابل المسافة', 'Three-phase fault current vs distance'),
+  plot2: T('عطل طور–أرض مقابل ثلاثي الأطوار', 'Phase-to-earth vs three-phase'),
+  s1intro: T('«شبكتك»: مستوى القصر في محطة التحويل 450 MVA، وكابل 3×300 Al إلى RMU. حرّك مكان العطل وراقب التيار. لاحظ أن المنحنى ليس خطًا مستقيمًا.', '«Your grid»: fault level at the grid station 450 MVA, and a 3×300 Al cable to the RMU. Move the fault and watch the current. Notice the curve is not a straight line.'),
+  sqrt3: T('تذكير: التيار = جهد الطور ÷ الممانعة، وجهد الطور = U/√3.', 'Reminder: current = phase voltage ÷ impedance, and phase voltage = U/√3.'),
+  ZQ: T('ممانعة الشبكة المغذّية', 'Source impedance'), ZL: T('ممانعة الكابل', 'Cable impedance'), Zs: T('الممانعة الكلية (جمع مركّب)', 'Total impedance (complex sum)'), Ik3: T('تيار القصر الثلاثي', 'Three-phase fault current'),
+  E1: T('مثال 1: عطل ثلاثي الأطوار على بعد 2 km', 'Example 1: three-phase fault 2 km away'),
+  E2: T('مثال 2: عطل ثلاثي الأطوار على بعد 3 km', 'Example 2: three-phase fault 3 km away'),
+  c1: T('عند 2 km التيار 11.37 kA. توقّع التيار عند 4 km (بالـ kA).', 'At 2 km the current is 11.37 kA. Predict the current at 4 km (in kA).'),
+  c1w: T('المسافة تضاعفت، لكن ممانعة المصدر لم تتضاعف؛ لذلك لا ينقص التيار إلى النصف.', 'The distance doubled, but the source impedance did not; so the current does not halve.'),
+  c2: T('احسب I″k3 عند 3 km بنفسك (Z_Q = 0.0296 + j0.4222 Ω، والكابل 0.130 + j0.108 Ω/km).', 'Work out I″k3 at 3 km yourself (Z_Q = 0.0296 + j0.4222 Ω, cable 0.130 + j0.108 Ω/km).'),
+  w01: T('نسيت ممانعة الشبكة المغذّية؛ الكابل وحده لا يحدّ التيار.', 'You left out the source impedance; the cable alone does not limit the current.'),
+  w02: T('قسمت جهد الخط على الممانعة؛ استعمل جهد الطور U/√3.', 'You divided line voltage by the impedance; use the phase voltage U/√3.'),
+  w03: T('جمعت مقادير الممانعات كأرقام عادية؛ اجمعها كأعداد مركّبة لأن R/X تختلف.', 'You added impedance magnitudes as plain numbers; add them as complex numbers because R/X differ.'),
+  w04: T('هذه قيمة قضيب التوزيع في المحطة؛ التيار يقل بعيدًا عنها.', 'That is the station busbar value; the current is lower further out.'),
+  c3: T('حرّك المسافة إلى النقطة التي ينخفض فيها I″k3 إلى 8 kA (= 20 × Is لمرحّل المغذّي)، ثم تحقّق.', 'Move the distance to where I″k3 falls to 8 kA (= 20 × Is of the feeder relay), then check.'),
+  c3ok: T('بعد 3.88 km يخرج المرحّل من سقفه ويبطؤ (انظر مختبر IDMT). في الحالة القصوى النقطة 4.71 km.', 'Beyond 3.88 km the relay leaves its cap and slows (see the IDMT lab). In the max case the point is 4.71 km.'),
+  c3no: T('ليست قريبة بما يكفي من 8 kA.', 'Not close enough to 8 kA.'),
+  check: T('تحقّق', 'Check'),
+  s2intro: T('العطل نفسه على بعد 2 km، لكن بين طور والأرض. الشبكة مؤرّضة عبر مقاومة تأريض التعادل (NER) مقنّنة 1000 A.', 'The same fault 2 km out, but phase to earth. The network is earthed through a 1000 A neutral earthing resistor (NER).'),
+  earthing: { ner: T('NER 1000 A', 'NER 1000 A'), solid: T('تأريض مباشر', 'Solid earthing') },
+  slg: T('طور–أرض I″k1', 'Phase-to-earth I″k1'), tph: T('ثلاثي الأطوار I″k3', 'Three-phase I″k3'),
+  Z0: T('الممانعة الصفرية Z0 (المصدر + الكابل + 3Rn، مع سعة الشبكة)', 'Zero-sequence Z0 (source + cable + 3Rn, with network capacitance)'),
+  Z1x2: T('2Z1', '2Z1'), Zsum: T('|2Z1 + Z0|', '|2Z1 + Z0|'), Ik1: T('تيار عطل طور–أرض', 'Phase-to-earth fault current'),
+  E1b: T('مثال 1: طور–أرض على بعد 2 km', 'Example 1: phase-to-earth 2 km away'),
+  E2b: T('مثال 2: طور–أرض عند قضيب المحطة', 'Example 2: phase-to-earth at the station busbar'),
+  earthEl: T('عنصر العطل الأرضي للمغذّي (SI 150 A، TMS 0.1) يفصل في 0.395 s؛ عنصر الطور كان سيحتاج 0.914 s.', 'The feeder earth element (SI 150 A, TMS 0.1) trips in 0.395 s; the phase element would have needed 0.914 s.'),
+  s3intro: T('الآن عطل عند أطراف الجهد المنخفض (0.4 kV) لمحوّل Dyn11 عند RMU. لنجمع ممانعات على جهدين مختلفين نستعمل نظام الوحدة النسبية على قدرة أساس 100 MVA.', 'Now a fault at the low-voltage (0.4 kV) terminals of a Dyn11 transformer at the RMU. To add impedances on two voltages we use the per-unit system on a 100 MVA base.'),
+  kva: T('قدرة المحوّل', 'Transformer rating'), rmuKm: T('بعد RMU', 'RMU distance'),
+  pu: {
+    b: T('الأسس على 13.8 kV', 'Bases at 13.8 kV'), zq: T('ممانعة المصدر z_Q', 'Source z_Q'), zc: T('ممانعة الكابل z_C', 'Cable z_C'), sum1: T('المجموع حتى RMU', 'Sum to the RMU'),
+    zt: T('ممانعة المحوّل على قدرته (u_R من Pk)', 'Transformer z on its own rating (u_R from Pk)'), cb: T('تغيير الأساس إلى 100 MVA', 'Change of base to 100 MVA'),
+    lv: T('التيار الأساس على 0.4 kV', 'Base current at 0.4 kV'), sum2: T('المجموع حتى أطراف الجهد المنخفض', 'Sum to the LV terminals'), ik: T('تيار القصر عند أطراف الجهد المنخفض', 'Fault current at the LV terminals'),
+  },
+  E1c: T('مثال 1: محوّل 1500 kVA عند RMU على بعد 2 km', 'Example 1: 1500 kVA at an RMU 2 km away'),
+  E2c: T('مثال 2: محوّل 1000 kVA عند RMU على بعد 3 km', 'Example 2: 1000 kVA at an RMU 3 km away'),
+  c8: T('محوّل 1000 kVA (uk 6 %) عند RMU على بعد 3 km، وتيار القصر عندها 9.31 kA. احسب I″k3 عند أطراف الجهد المنخفض (c = 1.0، بالـ kA).', '1000 kVA transformer (uk 6 %) at an RMU 3 km away, where the fault current is 9.31 kA. Compute I″k3 at the LV terminals (c = 1.0, in kA).'),
+  w07: T('جمعت uk على قدرة المحوّل مع ممانعات على 100 MVA؛ غيّر الأساس أولًا.', 'You added uk on the transformer rating to impedances on 100 MVA; change the base first.'),
+  w08: T('استعملت التيار الأساس لجهة 13.8 kV؛ عند 0.4 kV يتغيّر الأساس. (651 A هو ما يراه مرحّل 13.8 kV.)', 'You used the 13.8 kV base current; at 0.4 kV the base changes. (651 A is what the 13.8 kV relay sees.)'),
+  w09: T('التيار الأساس = S/(√3·U)؛ نسيت √3.', 'Base current = S/(√3·U); you left out √3.'),
+  w10: T('هذا تقدير «مصدر لا نهائي» In/uk: حدّ أعلى سريع، لكنه يهمل ممانعة الشبكة والكابل.', 'That is the "infinite source" estimate In/uk: a quick upper bound that ignores the network and cable impedance.'),
+  iec: T('قيمة IEC 60909 (الحالة القصوى: cQ 1.1، c 1.05 على الجهد المنخفض، KT، R عند 20 °C)', 'IEC 60909 value (max case: cQ 1.1, c 1.05 on LV, KT, R at 20 °C)'),
+  mvSees: T('ما يراه مرحّل 13.8 kV', 'What the 13.8 kV relay sees'),
+  atTerm: T('عند أطراف المحوّل، لا عند نقطة توصيل المشترك.', 'At the transformer terminals, not at the customer connection point.'),
+  idea: T('الفكرة', 'The idea'),
+  u: [
+    T('عند القصر لا يحدّ التيار إلا الممانعة بين المصدر ومكان العطل: ممانعة الشبكة المغذّية (من مستوى القصر في المحطة) ثم ممانعة الكابل. لذلك ابدأ دائمًا بالمصدر، ثم أضف الكابل.', 'In a short circuit only the impedance between the source and the fault limits the current: the source impedance (from the fault level at the station) and then the cable. So always start from the source, then add the cable.'),
+    T('الممانعتان تُجمعان كأعداد مركّبة، لا كأرقام عادية، لأن نسبة R/X تختلف بينهما. وكلما ابتعد العطل زادت ممانعة الكابل، فقلّ التيار، لكن ليس بالتناسب: ممانعة المصدر ثابتة لا تتضاعف مع المسافة.', 'The two impedances add as complex numbers, not plain numbers, because their R/X differ. The further the fault, the larger the cable impedance and the lower the current, but not in proportion: the source impedance stays fixed.'),
+    T('في عطل طور–أرض يمرّ التيار في مسار التتابع الصفري، وفيه مقاومة تأريض التعادل (NER) مضروبة في 3. على شبكتنا تحدّ الـ NER التيار عند 1 kA تقريبًا قرب المحطة، ويقل مع المسافة لأن مقاومة الكابل الصفرية تضاف إليها. لذلك يفصل هذا العطل عنصر العطل الأرضي، لا عنصر الطور.', 'In a phase-to-earth fault the current flows in the zero-sequence path, which contains the NER times 3. On our network the NER limits the current to about 1 kA near the station, and it falls with distance because the cable\'s zero-sequence resistance adds to it. So this fault is tripped by the earth-fault element, not the phase element.'),
+    T('لنقل العطل عبر المحوّل نستعمل نظام الوحدة النسبية: نختار قدرة أساس واحدة، ونحوّل ممانعة المحوّل من قدرته المقنّنة إليها، فتجمع الممانعات على جانبي المحوّل مباشرة. الجهد الأساس يتغيّر عند المحوّل، وكذلك التيار الأساس.', 'To carry the fault through the transformer we use per-unit: choose one base power, convert the transformer impedance from its own rating to it, and the impedances on both sides add directly. The base voltage changes at the transformer, and so does the base current.'),
+    T('عند أطراف الجهد المنخفض لمحوّل Dyn11 يكون عطل طور–أرض أكبر قليلًا من العطل الثلاثي، لأن مسار التتابع الصفري هناك هو المحوّل وحده (ملف الدلتا يحجب المصدر). أما مرحّل 13.8 kV فيرى هذا العطل تيارًا في طورين فقط بلا تيار متبقٍّ، فلا يراه عنصره الأرضي.', 'At the LV terminals of a Dyn11 transformer a phase-to-earth fault is slightly larger than a three-phase fault, because the zero-sequence path there is the transformer alone (the delta winding blocks the source). The 13.8 kV relay sees this fault as current in two phases only, with no residual current, so its earth element does not see it.'),
+  ],
+  f1: T('تيار القصر الثلاثي', 'Three-phase fault current'), f2: T('تيار عطل طور–أرض', 'Phase-to-earth fault current'),
+  c4: T('استكشف: غيّر مستوى القصر في المحطة وطريقة الحساب.', 'Explore: change the station fault level and the calculation setting.'),
+  sk: T('مستوى القصر S″k', 'Fault level S″k'), bus: T('قضيب المحطة', 'Station busbar'), at2: T('على بعد 2 km', 'At 2 km'),
+  c4n1: T('مقنّن المهمات 21 kA يُبلغ عند قضيب المحطة فقط فوق 501.9 MVA.', 'The 21 kA switchgear rating is reached at the busbar only above 501.9 MVA.'),
+  c4n2: T('عند قضيب المحطة لا يغيّر c شيئًا: ممانعة المصدر تُشتق من S″k بالـ c نفسه فيُلغى.', 'At the busbar c changes nothing: the source impedance is derived from S″k with the same c, so it cancels.'),
+  c11: T('استكشف تصحيحات IEC عند أطراف الجهد المنخفض.', 'Explore the IEC corrections at the LV terminals.'),
+  ktOn: T('KT مفعّل', 'KT on'), r20: T('R عند 20 °C', 'R at 20 °C'),
+  ktNote: T('KT ليس جهازًا ولا خاصية للمحوّل؛ يصحّح المبالغة حين نستعمل cmax على ممانعة المحوّل. مع c = 1.05 و KT = 0.963 يكادان يلغيان بعضهما (c·KT = 1.011).', 'KT is not a device or a transformer property; it corrects the overestimate when cmax is applied to the transformer impedance. With c = 1.05 and KT = 0.963 they nearly cancel (c·KT = 1.011).'),
+  adv: {
+    kappa: T('معامل الذروة κ وتيار الذروة ip = κ·√2·I″k: عند القضيب κ 1.814 و ip 48.3 kA؛ عند 2 km κ 1.271 و ip 20.4 kA. القاطع يُقيَّم بتيار القطع I″k وتيار الوصل ip.', 'Peak factor κ and peak current ip = κ·√2·I″k: at the busbar κ 1.814, ip 48.3 kA; at 2 km κ 1.271, ip 20.4 kA. A breaker is rated for breaking I″k and making ip.'),
+    ith: T('التيار الحراري المكافئ Ith (عند 60 Hz) يقيس تسخين الموصّل خلال زمن العطل.', 'The thermal equivalent current Ith (at 60 Hz) measures conductor heating over the fault duration.'),
+    types: T('أنواع أخرى على بعد 2 km (حساب اللعبة): طور–طور 9.85 kA (0.866 × الثلاثي، بلا 3I₀)؛ طوران–أرض 10.05 kA مع 3I₀ = 433 A.', 'Other types at 2 km (game call): phase-to-phase 9.85 kA (0.866 × 3PH, no 3I₀); two-phase-to-earth 10.05 kA with 3I₀ = 433 A.'),
+    c18: T('قيمة 1500 kVA عند أطراف المحوّل (35.9 kA في الحالة القصوى) أعلى من مستوى التصميم 30 kA في كود التوزيع 2026، لكن ذلك المستوى عند نقطة توصيل المشترك بعد كابل الجهد المنخفض. لا نحكم هنا بالمطابقة.', 'The 1500 kVA value at the transformer terminals (35.9 kA max case) is above the Distribution Code 2026 design level of 30 kA, but that level is at the customer connection point, after the LV cable. No compliance claim is made here.'),
+    minCase: T('الحالة الدنيا: c 1.0 على 13.8 kV و 0.95 على الجهد المنخفض؛ وفي وضع التنسيق يُستعمل 0.5·S″k وعطل طور–طور.', 'Minimum case: c 1.0 on 13.8 kV and 0.95 on LV; the grading mode uses 0.5·S″k and a phase-to-phase fault.'),
+  },
+  grid: {
+    g2: T('في نتائج المناوبة ترى «تيار العطل» و«التيار الأرضي». البذرة 6 (عادي): ثلاثي الأطوار على 2.08 km، 10.98 kA.', 'Shift results show "fault current" and "earth current". Seed 6 (normal): three-phase at 2.08 km, 10.98 kA.'),
+    g5: T('عطل طور–أرض يفصله العنصر الأرضي: البذرة 28 (عادي)، 2.10 km، 3I₀ = 843 A.', 'A phase-to-earth fault tripped by the earth element: seed 28 (normal), 2.10 km, 3I₀ = 843 A.'),
+    g4: T('مؤشرات مرور العطل الأرضية فقط لا ترى عطلًا ثلاثي الأطوار أو طور–طور، لأن 3I₀ = 0.', 'Earth-only fault passage indicators cannot see a three-phase or phase-to-phase fault, because 3I₀ = 0.'),
+    open: T('افتح في اللعبة', 'Open in the game'),
+  },
+  q1: (sk: number, d: number) => T(`مستوى القصر في محطة التحويل ${sk} MVA و R/X = 0.07. عطل ثلاثي الأطوار على بعد ${d} km على كابل 3×300 Al (0.130 + j0.108 Ω/km). احسب I″k3 بالـ kA (حساب اللعبة: c = 1.0).`, `Fault level ${sk} MVA at the grid station, R/X 0.07. Three-phase fault ${d} km along a 3×300 Al cable (0.130 + j0.108 Ω/km). I″k3 in kA (c = 1.0)?`),
+  q1r20: T('استعملت R عند 20 °C؛ حساب اللعبة يستعمل R عند حرارة التشغيل.', 'You used R at 20 °C; the game call uses operating-temperature R.'),
+  q3: (kva: number, uk: number, ik: string) => T(`محوّل ${kva} kVA، 13.8/0.4 kV، Dyn11، uk = ${uk} %، موصول عند RMU تيار القصر عندها ${ik} kA. احسب I″k3 عند أطراف الجهد المنخفض (c = 1.0، بالـ kA).`, `${kva} kVA Dyn11 transformer, 13.8/0.4 kV, uk ${uk} %, at an RMU with ${ik} kA. I″k3 at the LV terminals (c = 1.0, in kA)?`),
+  newQ: T('سؤال جديد', 'New question'),
+} as const;
+
+const mcq = (id: string, stem: Text, enStem: string, opts: [string, Text][], answer: string, wrong: Record<string, Text>, solution: Text): QuizItem =>
+  ({ id, stem, enStem, options: opts.map(([i, text]) => ({ id: i, text })), answer, wrong, solution });
+
+export const C5 = mcq('c5', T('العطل نفسه على بعد 2 km صار طور–أرض، مع NER 1000 A. كم تيار العطل تقريبًا؟', 'The same fault 2 km out is now phase-to-earth, with a 1000 A NER. About how large is the fault current?'), 'SLG fault 2 km out with a 1000 A NER: fault current?',
+  [['a', T('نحو 11 kA مثل الثلاثي', 'About 11 kA, like 3PH')], ['b', T('نحو 1 kA أو أقل قليلًا', 'About 1 kA or a little less')], ['c', T('1000 A بالضبط عند كل مسافة', 'Exactly 1000 A at every distance')], ['d', T('333 A', '333 A')]], 'b',
+  { a: T('الـ NER في مسار التتابع الصفري تحدّ التيار بشدة.', 'The NER in the zero-sequence path limits the current strongly.'), c: T('1000 A هو مقنّن الـ NER عند ممانعة صفرية؛ مقاومة الكابل الصفرية تضاف إليها.', '1000 A is the NER rating at zero impedance; the cable\'s zero-sequence resistance adds to it.'), d: T('هذا I₀؛ تيار العطل هو 3I₀.', 'That is I₀; the fault current is 3I₀.') },
+  T('المحرك: 855 A (0.86 kA). 3Rn = 23.9 Ω تهيمن على المسار، ومقاومة الكابل الصفرية 1.9 Ω/km تضاف.', 'Engine: 855 A (0.86 kA). 3Rn = 23.9 Ω dominates the path, and the cable\'s 1.9 Ω/km zero-sequence resistance adds to it.'));
+
+export const C6 = mcq('c6', T('مؤشرات مرور عطل أرضية فقط بين المحطة والعطل، والعطل ثلاثي الأطوار. أيها يُظهر مرور العطل؟', 'Earth-only fault passage indicators between the station and the fault; the fault is three-phase. Which ones flag?'), 'Earth-only FPIs, 3PH fault: which flag?',
+  [['a', T('كلها حتى العطل', 'All up to the fault')], ['b', T('لا شيء', 'None')], ['c', T('الأقرب فقط', 'Only the nearest')]], 'b',
+  { a: T('المؤشر الأرضي يقيس 3I₀، وهو صفر في عطل ثلاثي متوازن.', 'An earth FPI measures 3I₀, which is zero in a balanced three-phase fault.'), c: T('لا يوجد 3I₀ في أي مكان على المغذّي.', 'There is no 3I₀ anywhere on the feeder.') },
+  T('3I₀ = 0 تمامًا للعطل الثلاثي وطور–طور (المحرك: 0.000 A في كل فرع).', '3I₀ = 0 exactly for three-phase and phase-to-phase faults (engine: 0.000 A in every branch).'));
+
+export const C9 = mcq('c9', T('عند أطراف الجهد المنخفض لمحوّل 1500 kVA العطل الثلاثي 35.87 kA (الحالة القصوى). عطل طور–أرض في النقطة نفسها:', 'At the LV terminals of a 1500 kVA transformer the 3PH fault is 35.87 kA (max case). A phase-to-earth fault at the same point is:'), 'LV terminals of a Dyn11: SLG vs 3PH?',
+  [['a', T('أكبر', 'Larger')], ['b', T('نحو 58 % منه', 'About 58 % of it')], ['c', T('نحو 1 kA', 'About 1 kA')]], 'a',
+  { b: T('58 % (1/√3) هي نسبة تيار الطور على جهة 13.8 kV، لا تيار العطل.', '58 % (1/√3) is the 13.8 kV-side phase current ratio, not the fault current.'), c: T('هذا صحيح على شبكة 13.8 kV مع NER، لا على جهة الجهد المنخفض المؤرّضة مباشرة.', 'That holds on the 13.8 kV network with an NER, not on the solidly earthed LV side.') },
+  T('36.95 kA > 35.87 kA: مسار التتابع الصفري هو المحوّل وحده (Z0T = ZT)، والمصدر يضيف إلى Z1 فقط، فيصبح 2Z1 + Z0 أصغر من 3Z1.', '36.95 kA > 35.87 kA: the zero-sequence path is the transformer alone (Z0T = ZT), and the source adds to Z1 only, so 2Z1 + Z0 is smaller than 3Z1.'));
+
+export const C10 = mcq('c10', T('عطل طور–أرض نفسه عند أطراف الجهد المنخفض. ماذا يرى مرحّل المغذّي على 13.8 kV؟', 'The same LV phase-to-earth fault. What does the 13.8 kV feeder relay see?'), 'LV SLG behind a Dyn11: what does the MV relay see?',
+  [['a', T('3I₀ نحو 36 kA ÷ 34.5', '3I₀ of about 36 kA ÷ 34.5')], ['b', T('تيار في طورين، بلا 3I₀', 'Current in two phases, no 3I₀')], ['c', T('لا شيء', 'Nothing at all')]], 'b',
+  { a: T('ملف الدلتا لا يمرّر التتابع الصفري إلى جهة 13.8 kV.', 'The delta winding does not pass zero sequence to the 13.8 kV side.'), c: T('تيار الطورين موجود (618 A)، لكن لا تيار أرضي.', 'The two-phase current is there (618 A), but no earth current.') },
+  T('618 / 618 / 0 A على جهة 13.8 kV؛ عنصر الطور 1.600 s؛ العنصر الأرضي لا يبدأ.', '618 / 618 / 0 A on the 13.8 kV side; phase element 1.600 s; the earth element does not start.'));
+
+export const Q2 = mcq('q2', T('على شبكة 13.8 kV مؤرّضة عبر NER مقنّنة 1000 A، وقع عطل طور–أرض على بعد 5 km من المحطة. أي قيمة أقرب لتيار العطل؟', '13.8 kV network earthed through a 1000 A NER. Phase-to-earth fault 5 km from the station. Closest fault current?'), '13.8 kV network earthed through a 1000 A NER. SLG fault 5 km from the station. Closest fault current?',
+  [['a', T('6.8 kA (مثل الثلاثي)', '6.8 kA (as 3PH)')], ['b', T('0.70 kA', '0.70 kA')], ['c', T('1.00 kA بالضبط', 'Exactly 1.00 kA')], ['d', T('0.23 kA', '0.23 kA')]], 'b',
+  { a: T('الـ NER تحدّ تيار طور–أرض بشدة.', 'The NER strongly limits the phase-to-earth current.'), c: T('1000 A عند ممانعة صفرية فقط؛ مقاومة الكابل الصفرية تضاف مع المسافة.', '1000 A only at zero impedance; the cable\'s zero-sequence resistance adds with distance.'), d: T('هذا I₀ (ثلث تيار العطل).', 'That is I₀ (a third of the fault current).') },
+  T('المحرك: 696 A عند 5 km. Z0 = المصدر + الكابل (1.9 Ω/km × 5) + 3Rn (23.9 Ω).', 'Engine: 696 A at 5 km. Z0 = source + cable (1.9 Ω/km × 5) + 3Rn (23.9 Ω).'));
+
+export const S2 = {
+  reveal: T('أظهر المنحنى كاملًا', 'Show the whole curve'),
+  calcL: T('طريقة الحساب', 'Calculation setting'),
+  earthL: T('التأريض', 'Earthing'),
+  earthT: T('زمن العنصر الأرضي', 'Earth element time'),
+  noTrip: T('لا يفصل', 'No trip'),
+  rmu: T('RMU', 'RMU'), gs: T('محطة التحويل', 'Grid station'), fault: T('العطل', 'Fault'),
+  kvaL: T('قدرة المحوّل', 'Transformer'),
+  puRes: T('حساب اللعبة بالوحدة النسبية', 'Game call, per-unit'),
+  e2steps: T('الخطوات الأولى معطاة؛ أكمل.', 'The first steps are given; complete the rest.'),
+  c2final: T('الخطوة الأخيرة: احسب I″k3 بالـ kA.', 'Last step: compute I″k3 in kA.'),
+  c8final: T('الخطوة الأخيرة: I″k3 عند أطراف الجهد المنخفض بالـ kA.', 'Last step: I″k3 at the LV terminals in kA.'),
+  cL: T('معامل الجهد c', 'Voltage factor c'),
+  slgNote: T('مع التأريض المباشر يقترب عطل طور–أرض من الثلاثي قرب المحطة.', 'With solid earthing the phase-to-earth fault approaches the three-phase value near the station.'),
+  rmuIk: T('تيار القصر عند RMU', 'Fault current at the RMU'),
+};

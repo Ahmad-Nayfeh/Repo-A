@@ -1,5 +1,6 @@
 import { useId, useState } from 'preact/hooks';
 import { num, parseNum } from './format';
+import { bidi } from './teach';
 
 /**
  * Lab controls (research/22 §2, PRD-24/25): native range input, aria-valuetext with the unit, ≥ 44 px targets,
@@ -62,7 +63,7 @@ export function Choices({ name, options, value, onChange, disabled }: {
       {options.map((o) => (
         <label key={o.id} class={`k-choice ${value === o.id ? 'on' : ''}`}>
           <input type="radio" name={name} value={o.id} checked={value === o.id} disabled={disabled} onChange={() => onChange(o.id)} />
-          <span>{o.label}</span>
+          <span>{bidi(o.label)}</span>
         </label>
       ))}
     </div>

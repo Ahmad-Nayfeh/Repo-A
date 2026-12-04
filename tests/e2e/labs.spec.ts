@@ -28,8 +28,15 @@ for (const lang of ['ar', 'en'] as const) {
       const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
     }
-    await page.locator('.k-opt').first().click();
-    await expect(page.locator('.k-quiz .k-fb')).toBeVisible();
+    await page.locator('.lab-body:not([hidden]) .k-opt').first().click();
+    await expect(page.locator('.lab-body:not([hidden]) .k-quiz .k-fb')).toBeVisible();
+    // no template leaks, raw floats or duplicate ids anywhere in the lab (review R-1, R-2, I-5)
+    for (const k of [0, 1, 2]) {
+      await page.locator('.lab-step').nth(k).click();
+      expect(await page.locator('.lab-body:not([hidden])').innerText()).not.toMatch(/\$<|<Rx|\{S\.|NaN|undefined|\d\.\d{9,}/);
+    }
+    const dup = await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
+    expect(dup).toEqual([]);
     expect(errs).toEqual([]);
   });
 }

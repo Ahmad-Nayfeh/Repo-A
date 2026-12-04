@@ -42,9 +42,7 @@ export function LogLog({ x, y, series, bands = [], markers = [], boxes = [], dot
   const xt = decTicks(lx0, lx1), yt = decTicks(ly0, ly1);
   return (
     <figure class="k-plot" dir="ltr">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="ll-t ll-d" preserveAspectRatio="xMidYMid meet">
-        <title id="ll-t">{title}</title>
-        <desc id="ll-d">{desc}</desc>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${desc}`} preserveAspectRatio="xMidYMid meet">
         {bands.map((b, i) => <rect key={`b${i}`} class={`band ${b.cls}`} x={px(Math.max(b.x0, x[0]))} y={T} width={Math.max(0, px(Math.min(b.x1, x[1])) - px(Math.max(b.x0, x[0])))} height={H - T - B} />)}
         {xt.map((k) => <line key={`gx${k.v}`} class={k.major ? 'grid major' : 'grid'} x1={px(k.v)} x2={px(k.v)} y1={T} y2={H - B} />)}
         {yt.map((k) => <line key={`gy${k.v}`} class={k.major ? 'grid major' : 'grid'} x1={L} x2={W - R} y1={py(k.v)} y2={py(k.v)} />)}
@@ -56,7 +54,7 @@ export function LogLog({ x, y, series, bands = [], markers = [], boxes = [], dot
         {markers.map((m, i) => (
           <g key={`m${i}`} class={`marker ${m.cls}`}>
             <line x1={px(m.x)} x2={px(m.x)} y1={T} y2={H - B} />
-            <text x={px(m.x) + 3} y={T + 10 + 11 * i}>{m.label}</text>
+            <text x={px(m.x) > W - 90 ? px(m.x) - 3 : px(m.x) + 3} text-anchor={px(m.x) > W - 90 ? 'end' : 'start'} y={T + 10 + 11 * i}>{m.label}</text>
           </g>
         ))}
         {series.map((s) => <path key={s.id} class={`trace ${s.cls}`} d={path(s.pts)} stroke-dasharray={s.dash ? '5 4' : undefined} />)}

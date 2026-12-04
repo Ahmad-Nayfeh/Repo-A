@@ -10,5 +10,5 @@ export function Formula({ mathml, slots, label }: { mathml: string; slots?: Reco
     if (!ref.current || !slots) return;
     for (const [k, v] of Object.entries(slots)) ref.current.querySelectorAll(`.${CSS.escape(k)}`).forEach((el) => { el.textContent = v; });
   });
-  return <span ref={ref} class="formula" dir="ltr" role={label ? 'math' : undefined} aria-label={label} dangerouslySetInnerHTML={{ __html: mathml }} />;
+  return <span ref={ref} class="formula" dir="ltr" title={label} dangerouslySetInnerHTML={{ __html: mathml }} />;
 }

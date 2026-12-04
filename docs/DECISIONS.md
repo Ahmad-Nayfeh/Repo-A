@@ -254,3 +254,22 @@ The pedagogy specs (docs/labs/idmt.md, sc.md, docs/terms.md) left 13 questions. 
 ## D-042 — Game strings follow the unit and term rules (terms.md §C)
 
 Arabic game text now writes units in Latin (kV, kVA, MVA, kA, A, s, ms, km) after Western digits, uses «تيار الضبط» for the setting current, «مرحّل IDMT» in the glossary, and «مقاومة تأريض التعادل (NER)». Prose that names a unit in words («0.1 ثانية») stays as prose. The digits setting stays as it is: Western digits by default; a player who explicitly chooses Arabic-Indic digits gets them in all game text (their own choice; the labs always show quantities in Western digits). No physics or rule changed; the pinned baseline passes.
+
+## D-043 — Lab kit after the independent IDMT review (research/REVIEW-idmt-lab.md)
+
+The review found 2 Critical and 16 Important items. Fixed in the kit and the IDMT lab:
+- R-1 (JSX inside template strings shown as text) and R-2 (unrounded TMS in Q1). The e2e tests now fail on `$<`, `<Rx`, `{S.`, `NaN`, `undefined`, long float tails and duplicate ids in the page text.
+- Evidence (I-1, I-2, I-4, K-5, K-6): each item records evidence once per learner (`recordEvidence(skill, ok, item)`, list in `gs.evItems`). Grading passes count only within one TMS step of the optimum; C4's lamps are judged on «افحص», not live. Quiz evidence is recorded per answer. Seeded items use a per-learner base and a persisted per-item counter (`itemSeed`), so a return visit shows a new instance. Lab steps stay mounted while hidden, so switching steps keeps entries.
+- Challenge: English stem, per-entry tolerance in the wrong-answer map, an "accepted with a note" result (idmt Q2: one step high), and the solution after the first answer.
+- FadedSteps: per-step tolerance; a full example opens one step at a time.
+- Bidi runs include √, |, –, → and a trailing > (I>>); unit test of the run pattern.
+- IDMT text: first mentions of IDMT and TMS, a «تحتاج هذا» refresher, M defined, the calculator note, the 1.1·Is band on every grading and family plot, C1 before the plot (predict first), advanced items 4 (textbook mixed curves) and 6 (CT ratio, no evidence), terms per terms.md (RMU, إبرة الإطلاق, مفتاح فصل الحمل, ينصهر, عكسي طويل الزمن, إعادة ضبط المرحّل, زمن التشغيل), E-4 (earth element trips first, not alone).
+
+Deferred, with reason (Minor or larger than this round): complex R/X entry fields (K-4a; magnitudes are entered and the complex values are shown), a generic log/lin `Plot` (LinPlot was added instead), accessible data tables for plots (X-2), refined margin sweep (E-1, verdicts unchanged), digit grouping rule (A-5), teacher presets and the exam badge slot (K-10).
+
+## D-044 — Short-circuit lab build choices (docs/labs/sc.md)
+
+- Three screens are a choice row inside «جرّب»; `?screen=2|3` opens a screen directly.
+- Screen 1 E2 (3 km) shows Z_Q, Z_L and |Z|; its last step is challenge C2 with the W-01…W-04 map (the spec says E2's blank is C2's first attempt). Screen 3 E2 (1000 kVA, 3 km) blanks the base change and the LV sum; its last step is C8 with the W-07…W-10 map.
+- C1 hides the curve beyond 2 km until it is solved or the learner asks to see it.
+- No «لماذا؟» link into this lab yet: the game's evidence panel links trips to IDMT only. Listed in PLAN as a later link.

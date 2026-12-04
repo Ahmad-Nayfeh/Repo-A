@@ -36,7 +36,7 @@ export function LabShell({ title, fromGame, step, onStep, go, steps, advanced, i
           </li>
         ))}
       </ol>
-      <div class="lab-body">{steps[step]}</div>
+      {STEPS.map((s) => <div key={s} class="lab-body" hidden={s !== step}>{steps[s]}</div>)}
       <footer class="lab-foot">
         {advanced && <button class="ghost" onClick={() => setSheet('adv')}><Icon name="book" size={16} /> {t('lab_adv')}</button>}
         {inGrid && <button class="ghost" onClick={() => setSheet('grid')}><Icon name="house" size={16} /> {t('lab_inGrid')}</button>}

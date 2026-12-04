@@ -1,8 +1,8 @@
 import { shortCircuit } from '../../engine/shortcircuit';
-import { elementTime, type ElementSetting } from '../../engine/protection';
+import { CURVES, elementTime, type ElementSetting } from '../../engine/protection';
 import { marginSweep } from '../../engine/coordination';
-import type { Network } from '../../engine/model';
-import { CABLE_3x300AL, PROTECTION, SOURCE, SYSTEM, TRAFOS } from '../../data/params';
+import { PROTECTION, SYSTEM, TRAFOS } from '../../data/params';
+import { radial } from '../kit/grid';
 import { PR } from '../../data/constants';
 
 /**
@@ -11,16 +11,6 @@ import { PR } from '../../data/constants';
  */
 const KV = SYSTEM.mvKV.value;
 
-export function radial(km: number): Network {
-  const nerOhm = (KV * 1000) / Math.sqrt(3) / SOURCE.nerCurrentA.value;
-  return {
-    buses: [{ id: 'GS', kind: 'source', vnKV: KV }, { id: 'RMU', kind: 'rmu', vnKV: KV }, { id: 'LV', kind: 'lv', vnKV: 0.4 }],
-    sources: [{ id: 'S', bus: 'GS', vSetPu: 1, skMVA: SOURCE.skMVA.value, rx: SOURCE.rx.value, earthing: { kind: 'resistance', rOhm: nerOhm }, z0OverZ1: SOURCE.z0OverZ1.value }],
-    cableTypes: [CABLE_3x300AL], cables: [{ id: 'C', from: 'GS', to: 'RMU', type: CABLE_3x300AL.id, lengthKm: km }],
-    switches: [], transformerTypes: TRAFOS, transformers: [{ id: 'T', hv: 'RMU', lv: 'LV', type: 'T1500', vector: 'Dyn11' }],
-    loads: [], fpis: [], relays: [], fMainsHz: SYSTEM.fHz.value,
-  } as Network;
-}
 
 /** 3PH current at the RMU as the game computes it (c 1.0, operating-temperature R). */
 export const gameFault = (km: number) => shortCircuit(radial(km), { bus: 'RMU' }, '3PH', { cFactor: 1.0, maxCase: false }).ikA;
@@ -41,7 +31,7 @@ export const INT = TRAFOS.find((t) => t.id === 'T1500')!.sMVA * 1000 / (Math.sqr
 /** Steps S1–S5 of §3 for one current. */
 export function steps(s: ElementSetting, iA: number) {
   const M = iA / s.pickupA, Mc = Math.min(M, 20);
-  const a = s.curve === 'IEC_SI' ? 0.02 : s.curve === 'IEC_VI' ? 1 : 2;
+  const a = s.curve === 'DT' ? 0 : CURVES[s.curve].alpha;
   const den = Math.pow(Mc, a) - 1;
   const t = elementTime(s, iA);
   return { M, Mc, capped: M > 20, den, t, clear: t + T_CB };

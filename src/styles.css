@@ -1037,7 +1037,7 @@ button.wide { width: 100%; }
 .k-two { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .k-relay { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: var(--r); margin: 0; }
 .k-relay legend { padding: 0 6px; font-weight: 600; }
-.k-readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.k-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 0; }
 .k-readout div { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; }
 .k-readout dt { font-size: .76rem; color: var(--muted); }
 .k-readout dd { margin: 2px 0 0; font-family: var(--mono); font-size: 1.05rem; }
@@ -1066,3 +1066,14 @@ button.wide { width: 100%; }
 .lab, .lab-body, .lab-body > * { min-width: 0; }
 .k-readout dd { overflow-wrap: anywhere; }
 .why-link { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); font-weight: 600; }
+/* sc lab one-line */
+.k-oneline { width: 100%; max-width: 420px; height: auto; display: block; margin: 4px auto; }
+.k-oneline .ol-src, .k-oneline .ol-tx { fill: none; stroke: var(--accent); stroke-width: 2; }
+.k-oneline .ol-cable { stroke: var(--text); stroke-width: 3; }
+.k-oneline .ol-rmu { fill: var(--panel2); stroke: var(--text); stroke-width: 1.5; }
+.k-oneline .ol-flt { fill: none; stroke: var(--warn); stroke-width: 2.5; }
+.k-oneline .tick { fill: var(--muted); font-size: 10px; }
+.k-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.k-need { margin: 8px 0; padding: 6px 10px; border: 1px dashed var(--line); border-radius: var(--r-sm); }
+.k-need summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.lab-head > button { min-width: 44px; min-height: 44px; }
