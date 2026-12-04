@@ -14,7 +14,7 @@ async function answerAll(page: Page) {
   for (let k = 0; k < 5; k++) {
     if (await page.locator('[data-test=locked]').count() === 0) return;
     const quiz = body(page).locator('.k-quiz:has(.k-opt:not([disabled])):not(:has(.k-fb))').first();
-    if (await quiz.count()) { await quiz.locator('.k-opt').first().click(); continue; }
+    if (await quiz.count()) { await quiz.locator('.k-opt[data-opt=a]').click(); continue; }
     const inp = body(page).locator('.k-chal input').last();
     await inp.fill('1'); await inp.press('Enter');
   }
@@ -36,13 +36,13 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(body(page).locator('.k-plot')).toHaveCount(0);
     await expect(page.locator('[data-test=c11]')).toHaveCount(0);
     await expect(body(page)).not.toContainText('389.7');
-    await body(page).locator('.k-quiz .k-opt').first().click(); // C10 wrong (+5 %)
+    await body(page).locator('.k-quiz .k-opt[data-opt=a]').click(); // C10 wrong (+5 %)
     await expect(body(page).locator('.k-quiz .k-fb')).toContainText(lng === 'ar' ? 'لفّات أكثر' : 'more turns');
     const c11 = page.locator('[data-test=c11]');
     await c11.fill('370.7'); await c11.press('Enter');
     await expect(page.locator('.k-chal', { has: c11 }).locator('[role=status]')).toContainText(lng === 'ar' ? 'عكست الاتجاه' : 'reversed the direction');
     await expect(page.locator('[data-test=locked]')).toBeVisible(); // C12 not yet tried
-    await body(page).locator('.k-quiz').nth(1).locator('.k-opt').nth(1).click(); // C12 right
+    await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=b]').click(); // C12 right
     await expect(page.locator('[data-test=locked]')).toHaveCount(0);
     await expect(body(page).locator('.k-plot')).toHaveCount(1);
     await c11.fill('389.74'); await c11.press('Enter');
@@ -80,7 +80,8 @@ test('tx lab: no answer visible before its attempt (screens 1, 2, 3, 5, 6)', asy
   // screen 1: C1 first; C2's answer (1443) and C3 not before
   await expect(body(page)).not.toContainText('1443');
   await expect(page.locator('[data-test=c2], [data-test=c3]')).toHaveCount(0);
-  await body(page).locator('.k-quiz .k-opt').first().click();
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click();
+  await expect(body(page)).not.toContainText('1443'); // C1's solution must not give C2's key (review TX-I1)
   await expect(page.locator('[data-test=c3]')).toHaveCount(0);
   const c2 = page.locator('[data-test=c2]');
   await c2.fill('2500'); await c2.press('Enter');
@@ -93,17 +94,18 @@ test('tx lab: no answer visible before its attempt (screens 1, 2, 3, 5, 6)', asy
   // screen 2: C5 after C4; first-order answer is named as the approximation; C6 after C5
   await screen(page, 1);
   await expect(page.locator('[data-test=c5]')).toHaveCount(0);
-  await body(page).locator('.k-quiz .k-opt').nth(1).click();
+  await body(page).locator('.k-quiz .k-opt[data-opt=b]').click();
+  await expect(body(page)).not.toContainText('3.99'); // C4's solution must not give C5's key (review TX-I2)
   const c5 = page.locator('[data-test=c5]');
   await c5.fill('3.89'); await c5.press('Enter');
   await expect(page.locator('.k-chal', { has: c5 }).locator('[role=status]')).toContainText('approximate');
   await expect(page.locator('[data-test=locked]')).toBeVisible();
-  await body(page).locator('.k-quiz').nth(1).locator('.k-opt').nth(1).click();
+  await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=b]').click();
   await expect(page.locator('[data-test=locked]')).toHaveCount(0);
   await expect(body(page)).toContainText('complete');
   // screen 3: C9 (kVA of max efficiency) after C8
   await screen(page, 2);
-  await body(page).locator('.k-quiz .k-opt').first().click();
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click();
   await expect(page.locator('[data-test=c9]')).toHaveCount(0);
   const c8 = page.locator('[data-test=c8]');
   await c8.fill('5.6'); await c8.press('Enter');
@@ -116,15 +118,15 @@ test('tx lab: no answer visible before its attempt (screens 1, 2, 3, 5, 6)', asy
   await screen(page, 4);
   await expect(body(page).locator('.k-quiz')).toHaveCount(1);
   await expect(body(page)).not.toContainText('3I0 on the MV');
-  await body(page).locator('.k-quiz .k-opt').first().click();
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click();
   await expect(body(page).locator('.k-quiz .k-fb').first()).toContainText('Dyn1');
-  await body(page).locator('.k-quiz').nth(1).locator('.k-opt').first().click();
+  await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=a]').click();
   await expect(body(page)).toContainText('3I0 on the MV');
   // screen 6: C16's stem (a circulating current) only after C15; IEC approximation accepted with a note
   await screen(page, 5);
   await expect(page.locator('[data-test=c16]')).toHaveCount(0);
   await expect(body(page)).not.toContainText('308');
-  await body(page).locator('.k-quiz .k-opt').first().click();
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click();
   const c16 = page.locator('[data-test=c16]');
   await c16.fill('300.7'); await c16.press('Enter');
   await expect(page.locator('.k-chal', { has: c16 }).locator('.k-fb.ok')).toContainText('IEC approximation');

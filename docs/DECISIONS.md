@@ -362,3 +362,8 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - Safety: the tap screen states that the off-load changer is moved only with the transformer switched off on both sides, isolated, proved dead and earthed, and the lab never shows a live operation. Dyn11 ‖ Dyn1 is shown as forbidden with its circulating current (12.03 kA); the zero-sequence screen links to the sc lab (`#/lab/sc?s=3`).
 - Predict first as in `power`: items appear one after another within each screen, because later stems name earlier answers (C11's tap 4 answers C10; C16's stem describes a circulating current, which answers C15). New Arabic terms T72–T79 in docs/terms.md §B5 (owner sign-off pending).
 - `ready: false`: the lab opens only with the developer flag until its independent review rounds converge (D-045…D-049, D-053/D-054).
+
+## D-058 — Review round 1 of the `tx` lab (research/REVIEW-tx-r1.md); option order in every quiz
+- TX-I1/TX-I2: C1's and C4's solutions gave C2's and C5's keys (1443.4 A, 3.99 %). Both solutions now explain the reason without the numbers; e2e checks the keys are absent after C1/C4.
+- TX-I3: the tap-changer safety card repeated C12's key; it now shows only when screen 4 opens.
+- TX-I4 (all labs): the key sat in the same place (12 of 13 tx keys were "b") and options were never reordered. `Quiz` now places each item's key in a slot fixed by a hash of the item id (`optionOrder` in teach.tsx): stable between visits, different between items. Key slots across the labs are now spread (tx 4/4/5). Tests pick options by `data-opt` id, not position.

@@ -45,6 +45,20 @@ export interface QuizItem {
   wrong: Record<string, Text>; solution: Text;
 }
 
+/** FNV-1a 32-bit of a string (option order only; no game state depends on it). */
+function h32(s: string): number { let h = 0x811c9dc5; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+/**
+ * Fixed per-item option order: sorted by a hash of item id + option id, so the key is not always in the same place
+ * (review TX-I4: 12 of 13 keys were option b) and the order is stable between visits and in tests.
+ */
+export function optionOrder(q: QuizItem): QuizItem['options'] {
+  const key = q.options.find((o) => o.id === q.answer);
+  const rest = q.options.filter((o) => o !== key);
+  if (!key) return q.options;
+  const at = h32(`pos:${q.id}`) % q.options.length; // the key's slot comes from the item id alone
+  return [...rest.slice(0, at), key, ...rest.slice(at)];
+}
+
 /** Multiple choice; after any answer the worked solution is shown (PLAN §3.4). */
 export function Quiz({ items, onDone, onAnswer }: { items: QuizItem[]; onDone?: (score: number) => void; onAnswer?: (id: string, ok: boolean) => void }) {
   const [i, setI] = useState(0);
@@ -61,8 +75,8 @@ export function Quiz({ items, onDone, onAnswer }: { items: QuizItem[]; onDone?: 
       <h3 id={`q-${q.id}`}><Rx t={q.stem} /></h3>
       {q.enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en">{q.enStem}</p>}
       <div class="k-opts" role="group">
-        {q.options.map((o) => (
-          <button key={o.id} class={`k-opt ${pick && o.id === q.answer ? 'right' : ''} ${pick === o.id && !ok ? 'wrong' : ''}`}
+        {optionOrder(q).map((o) => (
+          <button key={o.id} data-opt={o.id} class={`k-opt ${pick && o.id === q.answer ? 'right' : ''} ${pick === o.id && !ok ? 'wrong' : ''}`}
             aria-pressed={pick === o.id} disabled={!!pick && pick !== o.id && o.id !== q.answer} onClick={() => choose(o.id)}><span><Rx t={o.text} /></span></button>
         ))}
       </div>

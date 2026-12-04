@@ -76,3 +76,7 @@ Everything is on branch `claude/tayyar-platform` (gates pass, 26 e2e, labs revie
 4. **Learners.** Let 3–5 students try the IDMT lab while thinking aloud; until then the labs claim no proven learning benefit (LIMITS §3).
 5. **Checks that need you** (all marked in the app, nothing blocked): term sign-off (§9), 278 A vs 285 A cable rating, re-download the SEC spec PDFs from the Wayback links in research/REPORT.md §9 U1, re-check the NCEES FE E&C specification is still the July 2020 one.
 6. Known gap: Lighthouse performance on `#/daily` is 87–90 (target 90) in the container measurement; other routes 91–97 (docs/RELEASE-CHECKLIST.md).
+
+## 11. New tab bar and the district map (2026-12-04, D-056) — please look
+
+The app now opens the shift as before, and a new tab «الخريطة» shows the whole district as an illustrated map (control room, lab, transformer yard, codex; the automation centre appears when its lab is released). The tabs are now «المناوبة · الخريطة · الموسوعة · الإعدادات» (before: غرفة التحكم · المختبر · الموسوعة · الإعدادات); the lab catalogue is reached from the map. This renames D-032's tabs, so it needs your yes or no. Research/X3 also suggests moving settings into a «ملفي» (profile) tab later; not done.

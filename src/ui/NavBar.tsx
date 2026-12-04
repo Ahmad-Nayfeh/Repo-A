@@ -1,17 +1,20 @@
 import { t, lang } from '../i18n/i18n';
 import { Icon } from './icons';
 
-/** Routes that show the app navigation (phones: bottom tab bar; wide screens: top bar). Never the game screens. */
-export const NAV_ROUTES: Record<string, 'home' | 'lab' | 'codex' | 'settings'> = {
-  '/': 'home', '/lab': 'lab', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
+/**
+ * Routes that show the app navigation (phones: bottom tab bar; wide screens: top bar). Never the game screens.
+ * Tabs (D-056): المناوبة (the shift, `/`), الخريطة (the district map; the lab catalogue sits under it), الموسوعة, الإعدادات.
+ */
+export const NAV_ROUTES: Record<string, 'home' | 'map' | 'codex' | 'settings'> = {
+  '/': 'home', '/map': 'map', '/lab': 'map', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
 };
 
 export function NavBar({ path }: { path: string }) {
   void lang.value;
   const cur = NAV_ROUTES[path];
   const items = [
-    { id: 'home', href: '#/', icon: 'house', label: t('nav_home') },
-    { id: 'lab', href: '#/lab', icon: 'flask', label: t('nav_lab') },
+    { id: 'home', href: '#/', icon: 'house', label: t('nav_shift') },
+    { id: 'map', href: '#/map', icon: 'map', label: t('nav_map') },
     { id: 'codex', href: '#/codex', icon: 'book', label: t('nav_codex') },
     { id: 'settings', href: '#/settings', icon: 'sliders', label: t('nav_settings') },
   ];

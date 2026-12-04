@@ -335,7 +335,7 @@ export const en = {
   mode_skip: 'Skip for now', mode_change: 'Change starting point',
   src_unverified: 'unconfirmed', src_assumed: 'assumption', quiz_n: 'Question {n} of {of}', quiz_score: 'Score: {n} of {of}', quiz_right: 'Correct.', quiz_wrong: 'Not quite.', chal_answer: 'Your answer', chal_check: 'Check', chal_bad: 'Type a number, such as 12.5', chal_no: 'Not close enough.', chal_solution: 'Step-by-step solution', worked_try: 'Try this step, then reveal it',
   fade_revealed: 'This step was revealed; carry on.', fade_next: 'Next step', why: 'Why? Open it in the lab', why_case: 'Your case from the control room', lab_fromGame: 'From the control room', lab_steps: 'Lab steps', lab_step_try: 'Try', lab_step_understand: 'Understand', lab_step_check: 'Check', lab_adv: 'Going further', lab_inGrid: 'In the grid', lab_next: 'Next',
-  nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings',
+  nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings', nav_shift: 'Shift', nav_map: 'Map',
   st_display: 'Language & display', st_digitsNote: 'Applies to Arabic text', st_sound: 'Sound', st_soundFx: 'Sound effects', st_voice: 'Lesson 1 narration (Arabic)',
   st_map: 'Map', st_mapDefault: 'Default map view', mapCity: '3D city', mapDiagram: 'Diagram (2D)', st_q3d: '3D quality', q_auto: 'Automatic', q_low: 'Low (lighter)', q_medium: 'Medium', q_high: 'High',
   st_about: 'About', st_version: 'Engine version {v}',

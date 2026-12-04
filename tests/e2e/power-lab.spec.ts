@@ -14,7 +14,7 @@ async function answerAll(page: Page) {
   for (let k = 0; k < 4; k++) {
     if (await page.locator('[data-test=locked]').count() === 0) return;
     const quiz = body(page).locator('.k-quiz:has(.k-opt:not([disabled])):not(:has(.k-fb))').first();
-    if (await quiz.count()) { await quiz.locator('.k-opt').first().click(); continue; }
+    if (await quiz.count()) { await quiz.locator('.k-opt[data-opt=a]').click(); continue; }
     const inp = body(page).locator('.k-chal input').last();
     await inp.fill('1'); await inp.press('Enter');
   }
@@ -37,12 +37,12 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(page.locator('[data-test=locked]')).toBeVisible();
     await expect(page.locator('[data-test=c11]')).toHaveCount(0);
     await expect(body(page)).not.toContainText('850 kW');
-    await body(page).locator('.k-quiz .k-opt').first().click(); // C10 wrong (falls)
+    await body(page).locator('.k-quiz .k-opt[data-opt=a]').click(); // C10 wrong (falls)
     const c11 = page.locator('[data-test=c11]');
     await c11.fill('526.8'); await c11.press('Enter');
     await expect(page.locator('.k-chal', { has: c11 }).locator('[role=status]')).toContainText(lng === 'ar' ? 'عوّضت Q كلها' : 'compensated all of Q');
     await expect(page.locator('[data-test=locked]')).toBeVisible(); // C12 not yet tried
-    await body(page).locator('.k-quiz').nth(1).locator('.k-opt').nth(1).click(); // C12 right
+    await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=b]').click(); // C12 right
     await expect(page.locator('[data-test=locked]')).toHaveCount(0);
     await expect(body(page).locator('.k-plot')).toHaveCount(2);
     await c11.fill('247.4'); await c11.press('Enter');
@@ -76,11 +76,11 @@ test('power lab: no answer visible before its attempt (screens 1–3)', async ({
   await expect(body(page)).not.toContainText('Impedance');
   await expect(page.locator('[data-test=c3]')).toHaveCount(0);
   await expect(body(page)).not.toContainText('lagging'); // the sign convention answers C2 (review P1-I1)
-  await body(page).locator('.k-quiz .k-opt').first().click();
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click();
   await expect(body(page)).not.toContainText('lagging');
   await expect(body(page).locator('.k-quiz')).toHaveCount(2);
   await expect(page.locator('[data-test=c3]')).toHaveCount(0);
-  await body(page).locator('.k-quiz').nth(1).locator('.k-opt').nth(1).click();
+  await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=b]').click();
   const c3 = page.locator('[data-test=c3]');
   await c3.fill('7.97'); await c3.press('Enter');
   await expect(page.locator('.k-chal', { has: c3 }).locator('[role=status]')).toContainText('at right angles');
@@ -88,7 +88,7 @@ test('power lab: no answer visible before its attempt (screens 1–3)', async ({
   // screen 3: the loss ratio item comes after the current item
   await screen(page, 2);
   await expect(page.locator('[data-test=c8], [data-test=c9]')).toHaveCount(0);
-  await body(page).locator('.k-quiz .k-opt').first().click();
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click();
   await expect(page.locator('[data-test=c9]')).toHaveCount(0);
   const c8 = page.locator('[data-test=c8]');
   await c8.fill('468.75'); await c8.press('Enter');

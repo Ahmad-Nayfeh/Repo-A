@@ -22,7 +22,7 @@ for (const lng of ['ar', 'en'] as const) {
     // predict first (review T-I3): no drawing or readout until C4 and C5 have been tried
     await expect(page.locator('.lab-body:not([hidden]) .k-phasor')).toHaveCount(0);
     await expect(page.locator('[data-test=locked]')).toBeVisible();
-    await page.locator('.lab-body:not([hidden]) .k-quiz .k-opt').first().click();
+    await page.locator('.lab-body:not([hidden]) .k-quiz .k-opt[data-opt=a]').click();
     const c5 = page.locator('[data-test=c5]');
     await c5.fill('240'); await c5.press('Enter');
     await expect(page.locator('.lab-body:not([hidden]) .k-phasor')).toBeVisible();
@@ -60,7 +60,7 @@ test('3ph lab at 360 px: no sideways scroll after answering (review N-I1)', asyn
   await expect(page.locator('[data-test=c3]')).toHaveCount(0);
   for (const scr of [0, 1, 2]) {
     await page.locator(`input[name=screen][value="${scr}"]`).check({ force: true });
-    await page.locator('.lab-body:not([hidden]) .k-quiz .k-opt').first().click();
+    await page.locator('.lab-body:not([hidden]) .k-quiz .k-opt[data-opt=a]').click();
     expect(await wide()).toBeLessThanOrEqual(0);
   }
   // C2 and C3 appeared only after C1 was tried (review N-I2), and stay after switching screens (attempts persist)

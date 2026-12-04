@@ -204,11 +204,12 @@ function Screen4() {
         <p class="k-note"><Rx t={S.ref4} /> <SourceChip c={TR.band} /></p>
         <Readout rows={[[S.nlL, `${num(a.noLoad, 1)} V`], [S.olL, `${num(a.onLoad, 1)} V`], [S.devL, `${a.onLoad >= 400 ? '+' : '−'}${num(Math.abs(a.onLoad / 400 - 1) * 100, 2)} %`]]} />
         <p role="status" data-test="band"><Rx t={ok ? S.inBand : S.outBand} /></p>
+        {/* the safety card repeats C12's key: shown once the screen opens (review TX-I3) */}
+        <aside class="k-worked">
+          <h3><Rx t={S.safeH} /></h3>
+          <p><Rx t={S.c12s} /></p>
+        </aside>
       </>}
-      <aside class="k-worked">
-        <h3><Rx t={S.safeH} /></h3>
-        <p><Rx t={S.c12s} /></p>
-      </aside>
     </>
   );
 }

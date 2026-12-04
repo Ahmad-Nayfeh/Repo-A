@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
 import { lang, applyDocLang, store, t } from './i18n/i18n';
 import { Home, ModelNotes, Glossary, About } from './ui/Pages';
 import { Game } from './ui/Game';
@@ -16,6 +17,13 @@ import { generateScenario } from './engine/scenario/district';
 import { runBot } from './engine/bot';
 import { TUTORIAL } from './ui/tutorial';
 import type { Action } from './engine/sim';
+
+/** #/map loads its own chunk (D-056): the illustration and its styles stay out of the entry. */
+function MapRoute() {
+  const [C, setC] = useState<ComponentType | null>(null);
+  useEffect(() => { let alive = true; void import('./map/MapPage').then((m) => { if (alive) setC(() => m.MapPage); }); return () => { alive = false; }; }, []);
+  return C ? <C /> : <p class="muted">{t('loading')}</p>;
+}
 
 function parseHash(): { path: string; q: URLSearchParams } {
   const h = location.hash.replace(/^#/, '') || '/';
@@ -87,6 +95,7 @@ export function App() {
         }} />}
       {inGame && !session && !notice && <p class="muted">{t('loading')}</p>}
       {route.path === '/' && <Home go={go} />}
+      {route.path === '/map' && <MapRoute />}
       {route.path === '/grading' && <Grading key={route.q.get('s') ?? '1'} seed={Number(route.q.get('s') ?? 1) >>> 0} initial={route.q.get('r')} onExit={() => go('#/')} />}
       {route.path === '/workshop' && <CodexPage go={go} />}
       {route.path === '/codex' && <CodexPage go={go} />}
