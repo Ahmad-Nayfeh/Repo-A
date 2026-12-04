@@ -15,10 +15,10 @@ for (const lang of ['ar', 'en'] as const) {
     for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
     expect(await page.locator('[data-test=fault]').getAttribute('aria-valuetext')).not.toBe(before);
     // C3: the wrong-answer map recognises the uncapped answer, then the right answer passes
-    await page.locator('[data-test=c3]').fill('0.262');
+    await page.locator('[data-test=c3]').fill('0.363');
     await page.locator('[data-test=c3]').press('Enter');
     await expect(page.locator('.k-chal').filter({ has: page.locator('[data-test=c3]') }).locator('.k-fb.no')).toContainText(/20/);
-    await page.locator('[data-test=c3]').fill('0.287');
+    await page.locator('[data-test=c3]').fill('0.400');
     await page.locator('[data-test=c3]').press('Enter');
     await expect(page.locator('.k-chal').filter({ has: page.locator('[data-test=c3]') }).locator('.k-fb.ok')).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.idmt.time') || '{}').n)).toBe(1);

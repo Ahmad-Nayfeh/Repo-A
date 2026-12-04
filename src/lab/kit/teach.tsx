@@ -18,7 +18,8 @@ export { RUN as BIDI_RUN };
 export function bidi(text: string) {
   if (lang.value !== 'ar') return text;
   const parts = text.split(RUN);
-  return parts.map((x, i) => (i % 2 ? <bdi key={i} dir="ltr">{x}</bdi> : x));
+  // short runs never break ("400 V"); a long equation may wrap at its spaces so a 360 px screen does not scroll (review N-I1)
+  return parts.map((x, i) => (i % 2 ? <bdi key={i} dir="ltr" class={x.length > 22 ? 'k-long' : undefined}>{x}</bdi> : x));
 }
 /** Render a bilingual text with bidi isolation of Latin runs. */
 export function Rx({ t: s }: { t: Text }) { return <>{bidi(tx(s))}</>; }

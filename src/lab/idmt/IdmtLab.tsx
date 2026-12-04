@@ -179,6 +179,8 @@ export default function IdmtLab({ go, payload, whyCase }: LabProps) {
       <span class="lg c3"><i aria-hidden="true" /><Rx t={S.band} /></span><span class="lg c1"><i aria-hidden="true" /><Rx t={S.cap} /></span>
     </LogLog>
   );
+  /** C3 checks the cap on a setting the worked examples do not show (review round 4: E1 already solves the TMS 0.1 case). */
+  const F15 = { ...F_GAME, tms: 0.15 };
   const fades: [number, number[]][] = [[2, []], [4, [4]], [5, [3, 4]], [7, [0, 1, 2, 3, 4]]];
 
   const tryStep = (
@@ -200,9 +202,9 @@ export default function IdmtLab({ go, payload, whyCase }: LabProps) {
       <p class="k-note"><Rx t={S.mLine} /> <Rx t={S.calc} /></p>
       {fades.map(([km, blank], k) => <FadedSteps key={km} title={S.E(k + 1, km)} steps={eSteps(gameFault(km))} blank={blank} onDone={k === 3 ? (ok) => recordEvidence('idmt.time', ok, 'idmt.e4') : undefined} />)}
       <p class="k-note"><Rx t={S.eNotice} /></p>
-      <Challenge prompt={<p><Rx t={S.c3} /></p>} enStem={S.enStem.c3} item="idmt.c3" answer={steps(F_GAME, gameFault(2)).clear} absTol={0.015} unit="s" skill="idmt.time" test="c3"
-        wrongMap={[{ value: 0.1 * 0.14 / (Math.pow(gameFault(2) / 400, 0.02) - 1) + T_CB, why: S.c3w.cap }, { value: steps(F_GAME, gameFault(2)).t, why: S.c3w.cb }, { value: 0.1, why: S.c3w.tms }, { value: 0.16, why: S.c3w.tms }]}
-        solution={<p class="k-ltr">M = 28.42 → 20; t = 0.1·0.14/(20^0.02 − 1) = {s3(steps(F_GAME, gameFault(2)).t)} s; + 0.06 = {s3(steps(F_GAME, gameFault(2)).clear)} s</p>} />
+      <Challenge prompt={<p><Rx t={S.c3} /></p>} enStem={S.enStem.c3} item="idmt.c3" answer={steps(F15, gameFault(2)).clear} absTol={0.015} unit="s" skill="idmt.time" test="c3"
+        wrongMap={[{ value: 0.15 * 0.14 / (Math.pow(gameFault(2) / 400, 0.02) - 1) + T_CB, why: S.c3w.cap }, { value: steps(F15, gameFault(2)).t, why: S.c3w.cb }, { value: 0.15, why: S.c3w.tms }, { value: 0.15 + T_CB, why: S.c3w.tms }]}
+        solution={<p class="k-ltr">M = 28.42 → 20; t = 0.15·0.14/(20^0.02 − 1) = {s3(steps(F15, gameFault(2)).t)} s; + 0.06 = {s3(steps(F15, gameFault(2)).clear)} s</p>} />
       <Quiz items={[C2]} onAnswer={(id, ok) => recordEvidence('idmt.read', ok, `idmt.${id}`)} />
     </>
   );

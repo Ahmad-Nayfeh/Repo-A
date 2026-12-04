@@ -296,3 +296,11 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - T-I3: predict first, enforced. On each 3ph «جرّب» screen the check items come first; the controls, the diagram and the readouts open only after every item has had one attempt (right or wrong), so first-try evidence measures prediction. An opened screen stays open (`gs.lab3ph.open.N`). The intro no longer states 400 V (C1's answer).
 - T-I4: the neutral-current polygon labels Ib, Ic and In at the middle of their sides (the tips meet by construction).
 - Minor items fixed now: Q1 "0 A" wrong answer, the "−0" axis tick, contrast of the greyed √3 shortcut, the game described as balanced except for unbalanced faults (SLG, DLG, LL). Other Minor items stay listed in the review file.
+
+## D-048 — Round-4 review of the labs (research/REVIEW-round4-labs.md)
+
+- Round-3 items T-I1, T-I2, T-I4 confirmed fixed; T-I3 partly.
+- N-I1: long Latin runs (worked solutions) no longer forced onto one line: a run longer than 22 characters may wrap at its spaces (`bdi.k-long`); short runs such as «400 V» still never break. An e2e test checks for no sideways scroll at 360 px after answering.
+- N-I2: 3ph C2 and C3 appear only after C1 has been tried (C3's stem names 400 V); screen 1 no longer shows total power (C7's answer, a screen-3 item).
+- idmt C3 (review Minor, fixed because it records evidence): the fully worked E1 already showed the answer 0.287 s. C3 now asks the same fault at TMS 0.15 (0.400 s; the cap-missed answer 0.363 s is in the wrong map).
+- Left as Minor (listed in the review): sc readouts can be set to an item's values by hand; the 3ph advanced sheet shows I0 for 100/80/60 A; no live announcement when a gate opens; template-function strings not in the bidi test.

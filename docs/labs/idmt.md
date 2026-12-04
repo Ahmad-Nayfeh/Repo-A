@@ -109,7 +109,7 @@ Evidence rule: (i) and (ii) write skill evidence on first-attempt success (slip 
 |---|---|---|---|---|---|---|
 | C1 | (i) predict-then-set | `idmt.read` | SI 400 A, TMS 0.1 on the plot; cursor hidden. | Commit t at 2 000 A, then drag the cursor. | `abs(pred − elementTime(SI400/0.1, 2000))/0.428 ≤ 0.10` | Engine 0.428 s. If pred ≈ 0.297 → "you read at 4 000 A (M 10)". |
 | C2 | (i) categorical | `idmt.read` | Same relay; **1.1·Is band shaded** (400–440 A) with label «بدء التشغيل غير مضمون». | At 420 A choose: (a) trips in about 14 s; (b) start not guaranteed; (c) never trips. | answer = b | The equation gives 14.3 s, but the standard guarantees start only from 1.1·Is = 440 A (7.34 s). Below that, the device may or may not start. |
-| C3 | (i) predict-then-set | `idmt.time` | «شبكتك», 3PH at 2 km (the fixture), the relay card shows SI 400 A, TMS 0.1, breaker 0.06 s. | Commit the fault clearing time, then run the fault. | `abs(pred − 0.287) ≤ 0.015` | Wrong map: 0.262 → W-03 (cap); 0.227 → breaker forgotten; 0.1 or 0.16 → W-01. |
+| C3 | (i) predict-then-set | `idmt.time` | «شبكتك», 3PH at 2 km (the fixture), the relay card shows SI 400 A, TMS **0.15** (changed in round 4, D-048: E1 already shows the TMS 0.1 answer), breaker 0.06 s. | Commit the fault clearing time, then run the fault. | `abs(pred − 0.400) ≤ 0.015` | Wrong map: 0.262 → W-03 (cap); 0.227 → breaker forgotten; 0.1 or 0.16 → W-01. |
 | C4 | (ii) set-by-entry, attempts counted | `idmt.settings` | Tee-off relay T for 1500 kVA; SI fixed. Is in 10 A steps, TMS in 0.025 steps. Three rule lamps: load, inrush, LV window. | Set Is and TMS so all three lamps pass. | `Is ≥ 1.5·62.76` ∧ `elementTime(T, 753.1) > 0.1` ∧ `elementTime(T, 1039.6) ≥ 0.4` | After success: "one minimal set is Is 120 A, TMS 0.15 (0.476 s at 1 040 A)". Other passing sets (Is 100/0.15, 130/0.125) are accepted. After 3 failures: offer §4B "T settings". |
 | C5 | (ii) set-by-entry | `idmt.cti` | **The 20·Is cap changes the answer.** T = SI 120/0.15 (from C4) at the RMU 2 km away; F = SI 400 A, TMS free (0.05–1, step 0.025). Max through-fault 12 189 A shown. | Set TMS_F. | `marginSweep(T, F, 12189.2, {ctiS: 0.3}).ok` | Optimum **0.300**. 0.275 fails (worst 0.283 s at 8 005 A): that is the answer if the cap is ignored on both relays (W-03). 0.325 passes but is reported "over-graded by one step" (W-05). After 3 failures: §4B. |
 | C6 | (ii) set-by-entry | `idmt.cti` | Same pair, RMU at 5 km. The screen shows **two** currents: "fault in the game today" 6 764 A and "maximum through-fault" 7 709 A. | Set TMS_F. | `marginSweep(T, F, 7709.4, {ctiS: 0.3}).ok` | Optimum **0.300**. 0.275 (graded at 6 764 A) fails with 0.291 s at 7 709 A (W-04). Here M_F = 19.3: the cap is not active, which is why 2 km and 5 km give the same TMS for different reasons. |
@@ -242,7 +242,7 @@ Constants table beside the first formula: SI k 0.14, α 0.02 · VI 13.5, 1 · EI
 
 | Must | Where |
 |---|---|
-| A challenge in which the 20·Is cap changes the answer | C5 (0.300 vs 0.275, which fails) and C3/E1 (0.287 vs 0.262) |
+| A challenge in which the 20·Is cap changes the answer | C5 (0.300 vs 0.275, which fails) and E1 (0.287 vs 0.262) and C3 at TMS 0.15 (0.400 vs 0.363) |
 | 1.1·Is shading | C2, P1; plot band 400–440 A on every curve |
 | Sweep counter-example (EI under SI) | C7, Q3, P8 |
 | Fuse split (MV back-up illustrative; LV gG gates only) | §10 item 5, C9 |
@@ -255,7 +255,7 @@ Constants table beside the first formula: SI k 0.14, α 0.02 · VI 13.5, 1 · EI
 ### «جرّب»
 - Sim: the F relay curve on log–log axes (current left to right), 1.1·Is band shaded, cap region marked «سقف 20·Is (اصطلاح مصنّعين)», a fault-current cursor.
 - Opening move: E1 (full, step by step), then E2 (last step blank).
-- First challenge: **C3** (predict the fixture clearing time; the learner has just seen E1, so this is retrieval, not a guess). Then C1, C2.
+- First challenge: **C3** (the fixture fault at TMS 0.15: the learner has just seen E1 at TMS 0.1, so this is transfer, not copying). Then C1, C2.
 
 ### «افهم»
 «الفكرة» (5 paragraphs):

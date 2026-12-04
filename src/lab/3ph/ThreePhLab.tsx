@@ -37,13 +37,13 @@ function Field({ label, children }: { label: Text; children: preact.ComponentChi
 function useGate(screen: number, ids: string[]) {
   const key = `gs.lab3ph.open.${screen}`;
   const [open, setOpen] = useState(() => store.get(key) === '1');
-  const [, setDone] = useState<string[]>([]);
+  const [done, setDone] = useState<string[]>([]);
   const mark = (id: string) => setDone((d) => {
     const n = d.includes(id) ? d : [...d, id];
     if (ids.every((x) => n.includes(x))) { store.set(key, '1'); setOpen(true); }
     return n;
   });
-  return { open, mark };
+  return { open, mark, done: (id: string) => open || done.includes(id) };
 }
 function Predict({ children }: { children: preact.ComponentChildren }) {
   return <div class="k-predict"><p class="k-note"><Rx t={S.predict} /></p>{children}</div>;
@@ -66,12 +66,13 @@ function Screen1() {
       <p><Rx t={S.intro1} /></p>
       <Predict>
         <Quiz items={[C1]} onAnswer={(id, ok) => { recordEvidence('3ph.yd', ok, `3ph.${id}`); g.mark('c1'); }} />
+        {g.done('c1') && <>{/* C3's stem names 400 V, C1's answer: show it only after C1 (review N-I2) */}
         <Challenge prompt={<p><Rx t={S.c2} /></p>} enStem={S.c2.en} answer={20 * Math.sqrt(3)} tol={0.01} unit="A" skill="3ph.yd" item="3ph.c2" test="c2" onTry={() => g.mark('c2')}
           wrongMap={[{ value: 20, why: S.w04 }, { value: 20 / Math.sqrt(3), why: S.w05 }, { value: 60, why: S.w3x }]}
           solution={<p class="k-ltr">Ia = Iab − Ica = √3 · 20 A ∠−30° = {num(20 * Math.sqrt(3), 2)} A</p>} />
         <Challenge prompt={<p><Rx t={S.c3} /></p>} enStem={S.c3.en} answer={U_PH / 20} tol={0.01} unit="A" skill="3ph.yd" item="3ph.c3" test="c3" onTry={() => g.mark('c3')}
           wrongMap={[{ value: 20, why: S.c3w }, { value: 400 * Math.sqrt(3) / 20, why: S.c3d }]}
-          solution={<p class="k-ltr">I = 230.94 V / 20 Ω = {num(U_PH / 20, 3)} A</p>} />
+          solution={<p class="k-ltr">I = 230.94 V / 20 Ω = {num(U_PH / 20, 3)} A</p>} /></>}
       </Predict>
       {!g.open ? <Locked /> : <>
       <Field label={S.connL}><Choices name="conn" value={conn} options={[{ id: 'Y', label: tx(S.conn.Y) }, { id: 'D', label: tx(S.conn.D) }]} onChange={(v) => setConn(v as 'Y' | 'D')} /></Field>
@@ -80,7 +81,7 @@ function Screen1() {
         <span class="lg c2"><i aria-hidden="true" />V</span><span class="lg c3"><i aria-hidden="true" />Vab</span><span class="lg c1"><i aria-hidden="true" />I (×{num(vMax / iMax, 0)})</span>
       </Phasors>
       <Readout rows={[[S.vPh, `${num(conn === 'Y' ? abs(r.v[0]) : abs(r.vl[0]), 1)} V`], [S.vLL, `${num(abs(r.vl[0]), 1)} V`], [S.shift, deg(ang(r.vl[0]) - ang(r.v[0]))]]} />
-      <Readout rows={[[S.iPh, `${num(abs(r.iPh[0]), 3)} A`], [S.iL, `${num(abs(r.iLine[0]), 3)} A`], [S.pTot, `${num(r.S.re, 0)} W`]]} />
+      <Readout rows={[[S.iPh, `${num(abs(r.iPh[0]), 3)} A`], [S.iL, `${num(abs(r.iLine[0]), 3)} A`]]} />
       </>}
     </>
   );

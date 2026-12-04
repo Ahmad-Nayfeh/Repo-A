@@ -23,7 +23,7 @@ export const S = {
   E: (n: number, km: number) => T(`مثال ${n}: عطل ثلاثي الأطوار عند RMU على بعد ${km} km`, `Example ${n}: three-phase fault at the RMU ${km} km away`),
   eNotice: T('لاحظ: من 2 إلى 7 km نقص التيار إلى أقل من النصف، لكن زمن الإزالة تغيّر من 0.287 إلى 0.324 s فقط، لأن منحنى SI مسطّح عند M الكبيرة؛ وعند 2 km السقف هو الذي يحدّد الزمن.',
     'Notice: from 2 to 7 km the current falls by more than half, but the clearing time only moves from 0.287 to 0.324 s, because the SI curve is flat at high M; and at 2 km the cap sets the time.'),
-  c3: T('عطل ثلاثي الأطوار عند RMU على بعد 2 km: التيار 11 369 A. توقّع زمن إزالة العطل (المرحّل + القاطع).', 'Three-phase fault at the RMU 2 km away: 11 369 A. Predict the fault clearing time (relay + breaker).'),
+  c3: T('العطل نفسه عند RMU على بعد 2 km (11 369 A)، لكن المرحّل مضبوط هذه المرة على TMS = 0.15 (المنحنى SI وتيار الضبط 400 A كما في اللعبة). احسب زمن إزالة العطل (المرحّل + القاطع).', 'The same fault at the RMU 2 km away (11 369 A), but this time the relay is set to TMS 0.15 (SI curve and 400 A setting as in the game). Compute the fault clearing time (relay + breaker).'),
   c3w: { cap: T('نسيت سقف 20·Is: M هنا 28.42، فاستخدم 20.', 'You missed the 20·Is cap: M is 28.42 here, so use 20.'), cb: T('هذا زمن تشغيل المرحّل وحده؛ أضف 0.06 s لفتح القاطع.', 'That is the relay time alone; add 0.06 s for the breaker.'), tms: T('TMS ليس زمنًا بالثواني؛ هو مضاعف بلا وحدة.', 'TMS is not seconds; it is a dimensionless multiplier.') },
   c1: T('المرحّل نفسه (SI 400 A، TMS 0.1). ما زمن تشغيل المرحّل عند 2000 A؟ اكتب توقعك ثم تحقّق.', 'The same relay (SI 400 A, TMS 0.1). What is the relay time at 2000 A? Commit your estimate, then check.'),
   c1w: T('هذه قراءة عند 4000 A (M = 10). عند 2000 A تكون M = 5.', 'That is the reading at 4000 A (M = 10). At 2000 A, M = 5.'),
@@ -84,7 +84,7 @@ export const S = {
   advMixed: T('مثال من الكتب: EI 100 A و TMS 1.0 تحت SI 300 A و TMS 0.15. عند أقصى عطل الهامش 0.343 s (ناجح)، لكن أسوأ هامش −1.707 s عند 414 A: المنحنى الأدنى أبطأ من الأعلى هناك.', 'Textbook case: EI 100 A, TMS 1.0 under SI 300 A, TMS 0.15. At the maximum fault the margin is 0.343 s (passes), but the worst margin is −1.707 s at 414 A: the lower curve is slower than the upper one there.'),
   advCt: T('محوّل تيار 400/1 على مرحّل SI بتيار ضبط ثانوي 1.0 A و TMS 0.1. عطل 4000 A في الابتدائي. ما زمن التشغيل بالثواني؟', 'A 400/1 CT feeds an SI relay set to 1.0 A secondary, TMS 0.1. Fault 4000 A primary. Operating time in seconds?'),
   advCtW: T('حسبت M بالتيار الابتدائي مقسومًا على 1 A؛ حوّل التيار إلى الثانوي أولًا (4000/400 = 10 A).', 'You computed M with the primary current over 1 A; convert to secondary first (4000/400 = 10 A).'),
-  enStem: { c3: 'Three-phase fault at the RMU 2 km away: 11 369 A. Predict the clearing time (relay + breaker).', c1: 'SI 400 A, TMS 0.1. Relay time at 2000 A?' },
+  enStem: { c3: 'Same 2 km fault (11 369 A), SI 400 A, TMS 0.15. Clearing time (relay + breaker)?', c1: 'SI 400 A, TMS 0.1. Relay time at 2000 A?' },
   sol: T('الحل', 'Solution'),
   adv: {
     curves: T('عائلات المنحنيات عند Is و TMS نفسيهما. في IEEE يُسمّى المضاعف TD (C37.112)، وتختلف أقراص الأجهزة بين المصنّعين.', 'Curve families at the same Is and TMS. In IEEE the multiplier is called TD (C37.112), and device dials differ between vendors.'),
