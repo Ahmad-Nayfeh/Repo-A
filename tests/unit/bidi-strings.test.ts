@@ -5,6 +5,20 @@ import * as SC from '../../src/lab/sc/strings';
 import * as ID from '../../src/lab/idmt/strings';
 import * as PW from '../../src/lab/power/strings';
 import * as TX from '../../src/lab/tx/strings';
+import * as RE from '../../src/lab/rel/strings';
+import { stepText, swName } from '../../src/lab/rel/RelLab';
+import { s1, flisr, MODES } from '../../src/lab/rel/model';
+import { lang } from '../../src/i18n/i18n';
+
+/** The rel lab builds its step lines and switch names at run time: collect them in Arabic. */
+function relRuntime(): { ar: string }[] {
+  const was = lang.value; lang.value = 'ar';
+  const out = [...MODES.flatMap((m) => s1(m).p.steps), ...[0, 1, 2, 3].flatMap((c) => [...flisr(c, 1).steps, ...flisr(c, 0.62).steps])].map((x) => ({ ar: stepText(x) }));
+  out.push(...['A1.L', 'A4.R', 'B1.R', 'CB-A', 'CB-B'].map((x) => ({ ar: swName(x) })));
+  out.push(...[RE.S.q1(2500, 400, 150, 20, 40, 120), RE.S.q3(40, 90), RE.S.cbName('A'), RE.S.mbName('A2 (نحو A3)'), RE.S.cable('A1', 'A2')].map((x) => ({ ar: x.ar })));
+  lang.value = was;
+  return out;
+}
 
 /** Every Arabic lab string: no Latin letter, digit or symbol may stay outside an isolated LTR run (review T-I2). */
 function arabic(o: unknown, out: string[] = [], seen = new Set<unknown>()): string[] {
@@ -19,7 +33,8 @@ function arabic(o: unknown, out: string[] = [], seen = new Set<unknown>()): stri
 
 describe('bidi runs cover every Arabic lab string', () => {
   const all = [...arabic(P3), ...arabic(SC), ...arabic(ID), ...arabic(PW), ...arabic(PW.S.q1(450, 0.8)), ...arabic(PW.S.q3(15, 60)),
-    ...arabic(TX), ...arabic(TX.S.q1(1500, 4.5)), ...arabic(TX.S.q2(1000, 0.8, 0.85)), ...arabic(TX.S.q3(500, 0.35))];
+    ...arabic(TX), ...arabic(TX.S.q1(1500, 4.5)), ...arabic(TX.S.q2(1000, 0.8, 0.85)), ...arabic(TX.S.q3(500, 0.35)),
+    ...arabic(RE), ...relRuntime().map((x) => x.ar)];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('no stray LTR characters', () => {
     const bad: string[] = [];

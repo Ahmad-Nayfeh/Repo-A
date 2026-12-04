@@ -330,6 +330,7 @@ export const en = {
   lab_sc: 'Short-circuit current', lab_sc_d: 'How large the fault current on your feeder is, and why an earth fault differs.',
   lab_3ph: 'Three-phase systems', lab_3ph_d: 'Line and phase values, the neutral current, and why total power is constant.',
   lab_power: 'AC power and power factor', lab_power_d: 'RMS and phase, P, Q and S, and why capacitors are fitted up to 0.95 lagging.',
+  lab_rel: 'Reliability and restoration', lab_rel_d: 'Who is off and for how long, SAIDI, SAIFI and CAIDI, and how FLISR locates, isolates and restores.',
   lab_tx: 'Distribution transformer', lab_tx_d: 'Ratio and uk, voltage drop, losses and efficiency, the tap changer, Dyn11, and parallel operation.',
   mode_q: 'Where do you start?', mode_student: 'Electrical engineering student', mode_newDist: 'New to distribution', mode_engineer: 'Engineer',
   mode_skip: 'Skip for now', mode_change: 'Change starting point',

@@ -7,6 +7,7 @@ import { RelayState, elementTime } from './protection';
 import { Rng, Hasher } from './rng';
 import type { Scenario, RingInfo } from './scenario/district';
 import { narrowInterval } from './evidence';
+import { customerMinutes } from './reliability';
 import { LOAD_SHAPE_SUMMER, WINTER_FACTOR, COLD_LOAD, OPERATIONS, CABLE_3x300AL, SYSTEM } from '../data/params';
 
 /**
@@ -762,28 +763,17 @@ export class Simulation {
     }
   }
 
-  /** Customer-minutes with a sustained-interruption threshold; Ofgem merges restorations shorter than the threshold. */
+  /**
+   * Customer-minutes with a sustained-interruption threshold; Ofgem merges restorations shorter than the threshold.
+   * The rule itself lives in reliability.ts (shared with the rel lab); same arithmetic and order as before.
+   */
   private cml(thresholdMin: number, mergeShortRestorations: boolean): { cml: number; ci: number } {
-    let cml = 0, ci = 0;
-    const thr = thresholdMin * MIN;
-    for (const l of this.net.loads) {
+    return customerMinutes(this.net.loads.map((l) => {
       const iv = [...this.outages.get(l.id)!];
       const off = this.loadOff.get(l.id);
       if (off !== null && off !== undefined) iv.push([off, this.t]);
-      const merged: [number, number][] = [];
-      for (const [a, b] of iv) {
-        const last = merged[merged.length - 1];
-        if (mergeShortRestorations && last && a - last[1] < thr) last[1] = b; // short restoration ignored [OP-02 §2.27]
-        else merged.push([a, b]);
-      }
-      let interrupted = false;
-      for (const [a, b] of merged) {
-        const d = b - a;
-        if (d >= thr) { cml += (l.customers * d) / MIN; interrupted = true; }
-      }
-      if (interrupted) ci += l.customers;
-    }
-    return { cml, ci };
+      return { customers: l.customers, intervals: iv };
+    }), thresholdMin * MIN, mergeShortRestorations, MIN);
   }
 
   metrics(): Metrics {

@@ -1,0 +1,6 @@
+{
+  "saidi": "\\mathrm{SAIDI}=\\frac{\\sum N_i\\,r_i}{N_T}",
+  "saifi": "\\mathrm{SAIFI}=\\frac{\\sum N_i}{N_T}",
+  "caidi": "\\mathrm{CAIDI}=\\frac{\\mathrm{SAIDI}}{\\mathrm{SAIFI}}=\\frac{\\sum N_i\\,r_i}{\\sum N_i}",
+  "ens": "\\mathrm{ENS}=\\sum P_i\\,r_i"
+}

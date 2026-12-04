@@ -125,6 +125,20 @@ Legend for "Justification": **[S-AR]** a Saudi or Arabic engineering source in r
 | T78 | **التيار الدائر** | circulating current | Ic | «تيار التدوير»; «التيار المتسرّب بين المحوّلين» (wrong idea) | [P]; IEC 60076-8 eq. 56 | owner sign-off pending |
 | T79 | **ملف الطور** (الابتدائي / الثانوي) | phase winding (primary / secondary) | D (delta), y (star), n (neutral brought out) | «لفّة» for the whole winding (that is one turn) | [P]; vector-group letters stay Latin (T04, R3) | owner sign-off pending |
 
+### B6. Reliability and FLISR (`rel`)
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T80 | **انقطاع مستمر / انقطاع لحظي** | sustained / momentary interruption | > 5 min / ≤ 5 min (IEEE 1366) | «انقطاع دائم» (confused with a permanent fault); «انقطاع مؤقت» (vague about the threshold) | [P]; IEEE 1366 via LBNL 2018 | owner sign-off pending |
+| T81 | **دقائق انقطاع المشتركين** | customer minutes lost / interrupted | CML, CMI; Σ N·t | «دقائق الانقطاع» alone (loses the customer weighting) | [P]; Ofgem RIIO-ED2 | owner sign-off pending |
+| T82 | **انقطاعات المشتركين** | customer interruptions | CI | «عدد الأعطال» (wrong: counts customers, not faults) | [P] | owner sign-off pending |
+| T83 | **متوسط مدة الانقطاع لكل مشترك / متوسط عدد الانقطاعات لكل مشترك / متوسط مدة الانقطاع لكل مشترك منقطع** | SAIDI / SAIFI / CAIDI | acronyms stay Latin | translated acronyms (not used in Saudi reports) | [P]; SEC reports use the Latin acronyms | owner sign-off pending |
+| T84 | **الطاقة غير المغذّاة** | energy not supplied | ENS (kWh) | «الطاقة المفقودة» (reads as losses, T70) | [P]; derived, not an IEEE 1366 index | owner sign-off pending |
+| T85 | **تحديد موقع العطل وعزله واستعادة التغذية** | fault location, isolation and service restoration | FLISR | «الشبكة الذاتية الإصلاح» (self-healing; a marketing name, used once in «للمتقدمين» at most) | [P]; US DOE 2014 | owner sign-off pending |
+| T86 | **مؤشر مرور العطل**؛ «أشّر / لم يؤشّر» | fault passage indicator; flagged / not flagged | FPI | «كاشف العطل» (suggests it finds the fault itself) | [P]; game term kept (codex) | owner sign-off pending |
+| T87 | **قاطع محمي إضافي** (تقسيم المغذّي) | mid-feeder protected breaker (sectionalising) | — | «مقسّم» alone (a sectionaliser is a different device that does not break fault current) | [P] | owner sign-off pending |
+| T88 | **التغذية العكسية** (عبر نقطة الفتح) | backfeed (through the normally open point) | NOP | «التغذية من الطرف الآخر» (accepted in text) | [P]; game term kept | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

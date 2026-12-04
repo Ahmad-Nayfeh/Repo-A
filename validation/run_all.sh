@@ -35,6 +35,9 @@ python3 validation/check_power.py validation/out/engine.json || fail=1
 echo
 echo "== distribution transformer (validation/check_tx.py)"
 python3 validation/check_tx.py validation/out/engine.json || fail=1
+echo
+echo "== reliability indices and FLISR (validation/check_rel.py)"
+python3 validation/check_rel.py validation/out/engine.json || fail=1
 
 echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi

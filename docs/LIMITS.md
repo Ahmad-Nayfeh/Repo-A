@@ -22,6 +22,8 @@ The rule behind this file: a learner or an engineer must be able to see where th
 | Game load power factor | Fixed 0.85 at every substation (DPS 2004 planning basis), no capacitor banks | power «في الشبكة» honest note | power.md §7 |
 | Transformer lab | Balanced steady state at 60 Hz, equivalent star; magnetising branch left out of the voltage drop and the circulating current (P0 enters the efficiency only); same uk and ur on every tap; impedances referred to the LV side; SEC loss maxima used as the losses (they are limits, not typical values); constant-current load on screens 2 and 4, constant-impedance load on screen 6; thermal ageing only named, not computed; no inrush, saturation or harmonics | tx «للمتقدمين»; source chips «حدّ SEC الأقصى» | tx.md §9 |
 | Tap changing | Off-load (de-energised) taps only, shown with the switch-off, isolate, prove dead and earth sequence; no live operation and no on-load tap changer | tx screen 4 | tx.md §0 |
+| Reliability lab ring | Illustrative open ring (7 RMUs, 600 customers, loads and customer counts made up from the game layout); one repair time (6 h); night load = 62 % of peak; constant load during an outage for ENS; capacity check on head current only (no voltage drop); no lost communications, failed switches or second faults; no major event days | rel chips «قيم توضيحية» / «أزمنة افتراضية»; «للمتقدمين» | rel.md §9, D-057 |
+| Reliability lab step times | Crew dispatch, manual operation, FPI reading and remote breaker operation are the game's assumed values; driving, operator review and automatic times are lab assumptions inside the DOE ranges (automatic < 1 min, operator-validated ≥ 5 min) | rel screen 1 chip | rel.md §0, §3 |
 | Complex entry | Learners enter magnitudes; complex values are shown, not typed as R and X | sc E2/C2/C8 | D-043 (K-4a) |
 
 ## 2. Unverified or assumed (marked in the app with a source chip)
@@ -36,12 +38,14 @@ The rule behind this file: a learner or an engineer must be able to see where th
 | SEC transformer data (uk, P0, Pk, taps, Dyn11, 13.8 kV / 400 V) | Verified: SEC 51-SDMS-04 Rev.02 public PDF re-read 2026-12-04 (§5.2.2 Table 3, §5.2.6 Table 5, all five tap positions, §5.2.7, §5.2.8, §11). Losses are maxima. A *typical* ±2×2.5 % range from IEC practice was not read in a primary source and is not shown | transformer values, source chips in the tx lab | tx.md §0, research/12 T12-f |
 | Distribution Code 30 kA design level | Read at the customer connection point; no compliance claim made | sc «للمتقدمين» C-18 label | sc.md §10 item 6 |
 | Power factor rule 0.95 lagging | Verified (Distribution Code June 2026 PC.5.2.5, public PDF, re-read 2026-12-04). It applies to MV customers, and to LV customers only where the operator requires it; the lab uses it as an exercise target on the LV side, not as a compliance statement. The 2022 tariff threshold (0.90) is snippet-only and not shown | rule card with source chip | power.md §0 |
+| IEEE 1366 5-min boundary | An interruption of exactly 5.0 min is treated as momentary ("more than five minutes" is sustained); the exact boundary is not confirmed in a primary copy of the standard (research/07 GT-3, U) | rel «افهم» | rel.md §8 |
+| SEC SAIDI/SAIFI | Absolute values not public; the 2024 changes (−17 % / −19 %) are press snippets only (S) and the 36.4 % automation share is from SEC's FY2024 results (V). No SEC index value is shown | rel «للمتقدمين», chips | rel.md §0 |
 | Arabic terms | Proposed table, owner sign-off pending | all labs | docs/terms.md, NEEDS-AHMAD §9 |
 | NCEES FE E&C specification (July 2020) | To re-check before calling any item "FE level" | no FE badge is shown | PLAN §11 |
 
 ## 3. Left out (not in this release)
 
-- Lab `power` (AC power and power factor): built (docs/labs/power.md, D-050) but `ready: false` until its independent review rounds converge; it opens only with the developer flag. Lab `tx` (distribution transformer): built (docs/labs/tx.md, D-055) but `ready: false` until its independent review rounds converge; it opens only with the developer flag.
+- Lab `power` (AC power and power factor): built (docs/labs/power.md, D-050) but `ready: false` until its independent review rounds converge; it opens only with the developer flag. Lab `tx` (distribution transformer): built (docs/labs/tx.md, D-055) but `ready: false` until its independent review rounds converge; it opens only with the developer flag. Lab `rel` (reliability indices and FLISR): built (docs/labs/rel.md, D-057), `ready: false` on the same terms.
 - Teacher presets (`?preset=`), the exam badge slot in the lab frame, accessible data tables for plots, digit grouping rule (review Minor items).
 - «لماذا؟» links from the game into the sc and 3ph labs (only trips → IDMT exist).
 - The planned ENGINE_VERSION bump (rating check at the maximum case, grading via the transformer SC, ampacity pick, mid-current grading case).

@@ -69,3 +69,27 @@ export const TR = {
   parallel: k('TR.parallel', 'same clock number, same ratio, similar uk', '', 'AC-04 (IS 2026-8 = IEC 60076-8:1997) clause 6, eq. 56–59; re-read 2026-12-04', 'V',
     'IEC 60076-8 البند 6', 'IEC 60076-8 clause 6'),
 } as const;
+
+/**
+ * Reliability indices and FLISR (the `rel` lab, docs/labs/rel.md §0; research/07 §1–§2). SEC's absolute SAIDI/SAIFI are
+ * not public (research/X1 X-U3); only press reports of the 2024 changes exist, so they carry status S.
+ */
+export const RL = {
+  ieee: k('RL.ieee_5min', 5, 'min (sustained > 5 min; momentary up to 5 min)', 'OP-01 slide 3 (LBNL summary of IEEE 1366); OP-04', 'Vs',
+    'IEEE 1366 (عبر LBNL 2018)', 'IEEE 1366 (via LBNL 2018)'),
+  ofgem: k('RL.ofgem_3min', 3, 'min', 'OP-02 §2.7, §2.27; OP-03 §2.3', 'V', 'Ofgem RIIO-ED2 (المملكة المتحدة)', 'Ofgem RIIO-ED2 (UK)'),
+  flisr: k('RL.flisr_times', [1, 5] as const, 'min (automatic < 1; operator-validated ≥ 5)', 'OP-04 (DOE SGIG FLISR, 266 operations)', 'V',
+    'وزارة الطاقة الأمريكية 2014', 'US DOE 2014'),
+  epb: k('RL.epb', [[112, 61.8], [1.42, 0.69]] as const, 'SAIDI min, SAIFI (2010 → 2015)', 'OP-01 (EPB Chattanooga)', 'V',
+    'LBNL 2018 (EPB، الولايات المتحدة)', 'LBNL 2018 (EPB, USA)'),
+  secTrend: k('RL.sec_2024', [-17, -19] as const, '% change of SAIDI, SAIFI in 2024; absolute values not found', 'OP-27; research/X1 X-U3', 'S',
+    'تقارير صحفية عن نتائج SEC 2024', 'press reports of SEC 2024 results'),
+  secAuto: k('RL.sec_automation', 36.4, '% distribution automation, end 2024', 'KSA-13 (SEC FY2024 earnings release; re-read 2026-12-04)', 'V',
+    'SEC، نتائج 2024', 'SEC FY2024 results'),
+  restore: k('RL.dcode_restore', 'as soon as practicable', '', 'STD-17 PC.5.2.14 (Distribution Code June 2026, p. 48; read 2026-12-04)', 'V',
+    'كود التوزيع السعودي PC.5.2.14', 'Saudi Distribution Code PC.5.2.14'),
+  ring: k('RL.lab_ring', 'illustrative', '', 'lab assumption (game layout, district.ts)', 'A', 'قيم توضيحية', 'illustrative values'),
+  times: k('RL.step_times', 'illustrative', 'min', 'game OPERATIONS (crew, FPI read, manual op) and lab assumptions', 'A', 'أزمنة افتراضية', 'assumed times'),
+  rating: k('RL.rating_3x300', 300, 'A', 'KSA-02 (3×300 Al, 35 °C ground)', 'V', 'SEC DPS 2004', 'SEC DPS 2004'),
+  ens: k('RL.ens', 'ENS = Σ P·t', 'kWh', 'derived (energy = average load × time); not an IEEE 1366 index', 'D', 'مشتق', 'derived'),
+} as const;

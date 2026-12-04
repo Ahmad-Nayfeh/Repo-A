@@ -16,6 +16,7 @@ import { phaseSet, lineVoltages, starLoad, deltaLoad, sequence, unbalance, power
 import { seriesZ, inst, rms, complexPower, powerInfo, instantSplit, tanPhi, qcFor, qOf, currentAtPf, lineLoss3, withBank, capC, capQ, bankAt, truePf, resonanceOrder } from '../src/engine/power';
 import { div } from '../src/engine/math/complex';
 import { txData, ikInfinite, regulation, u2Held, tapPct, lvNoLoadPu, losses, efficiency, kMaxEff, groupShift, hvLineCurrents, dynTurns, parallel, loadZ, emf, zOnBase, shareIEC, type Group } from '../src/engine/transformer';
+import { customerMinutes, indices, restorationPlan, planEvents, yearEvents, kwOf, type Ring, type Timing, type Mode, type YearEvent } from '../src/engine/reliability';
 import type { Network, CableType } from '../src/engine/model';
 import type { C } from '../src/engine/math/complex';
 
@@ -343,6 +344,52 @@ for (const [name, ur, ux, k, pf, lead] of REG) {
     { v: cxj(r.v), iA: cxj(r.iA), iB: cxj(r.iB), iec: shareIEC(1200, 500, 5, 1000, 6), iecEx: shareIEC(27, 10, 10, 20, 12) });
 }
 
+
+// ── reliability indices and FLISR (research/07 §1, GT-1…GT-3; docs/labs/rel.md, the rel lab's cases) ─────────────
+// Inputs are written out in full (ring, times, year) so validation/check_rel.py rebuilds them without the lab code.
+const rel: { name: string; kind: string; in: unknown; out: unknown }[] = [];
+{
+  const relRec = (name: string, kind: string, input: unknown, out: unknown) => rel.push({ name, kind, in: input, out });
+  const ring: Ring = {
+    rmus: [['A1', 80, 45], ['A2', 120, 60], ['A3', 40, 30], ['A4', 80, 45], ['B3', 80, 55], ['B2', 120, 60], ['B1', 80, 55]].map(([id, customers, peakA]) => ({ id: id as string, customers: customers as number, peakA: peakA as number })),
+    nop: 3, ratingA: CABLE_3x300AL.ampacityA, midBreaker: null,
+  };
+  const tm: Timing = { manual: { dispatch: 10, drive: 15, hop: 6, fpiRead: 2, op: 5, remoteCb: 1 }, remote: { review: 3, op: 2, check: 2 }, auto: { locate: 0.25, op: 0.125, check: 0.125 }, repair: 360 };
+  const ix = (ev: { customers: number; minutes: number; kw?: number }[], nt: number) => { const r = indices(ev, nt); return { ...r, caidi: Number.isNaN(r.caidi) ? null : r.caidi }; };
+  relRec('GT-1 Ofgem merge 2 + (2) + 30 min', 'cm', { groups: [{ customers: 1, intervals: [[0, 2], [4, 34]] }], thr: 3, merge: true }, customerMinutes([{ customers: 1, intervals: [[0, 2], [4, 34]] }], 3, true));
+  relRec('GT-3 300 customers back at 4 min (Ofgem)', 'cm', { groups: [{ customers: 300, intervals: [[0, 4]] }], thr: 3, merge: true }, customerMinutes([{ customers: 300, intervals: [[0, 4]] }], 3, true));
+  relRec('GT-3 300 customers back at 4 min (IEEE)', 'cm', { groups: [{ customers: 300, intervals: [[0, 4]] }], thr: 5 + 1e-9, merge: false }, customerMinutes([{ customers: 300, intervals: [[0, 4]] }], 5 + 1e-9, false));
+  const idxCases: [string, [number, number, number?][], number][] = [
+    ['GT-2 / E1 10000 served, 300·40 + 200·75 + 100·360', [[300, 40], [200, 75], [100, 360]], 10000],
+    ['E2 2000 served, 250·12 + 150·50 + 60·180', [[250, 12], [150, 50], [60, 180]], 2000],
+    ['C11 4000 served, 500·1 + 300·12 + 100·200', [[500, 1], [300, 12], [100, 200]], 4000],
+    ['boundary 50·5.0 (momentary) + 70·5.01, 100 served', [[50, 5], [70, 5.01]], 100],
+    ['ENS one group 40 A for 90 min', [[1, 90, kwOf(40)]], 1],
+  ];
+  for (const [name, ev, nt] of idxCases) relRec(name, 'ix', { ev, nt }, ix(ev.map(([customers, minutes, kw]) => ({ customers, minutes, kw })), nt));
+  const plan = (r: Ring, c: number, mode: Mode, level: number) => { const p = restorationPlan(r, c, mode, tm, level); return { ...p, events: planEvents(r, p, level, 0.85, 13.8) }; };
+  for (const mode of ['manual', 'remote', 'auto'] as const) {
+    const p = plan(ring, 2, mode, 0.62);
+    relRec(`screen 1: cable A2–A3 at night, ${mode}`, 'plan', { ring, tm, cable: 2, mode, level: 0.62 }, { ...p, ix: ix(p.events, 600) });
+  }
+  for (const level of [1, 0.62]) for (let c = 0; c <= 7; c++) for (const mode of ['manual', 'auto'] as const) {
+    const p = plan(ring, c, mode, level);
+    relRec(`plan cable ${c} ${level === 1 ? 'peak' : 'night'} ${mode}`, 'plan', { ring, tm, cable: c, mode, level }, { ...p, ix: ix(p.events, 600) });
+  }
+  for (const c of [3, 1, 6]) {
+    const r = { ...ring, midBreaker: 2 }, p = plan(r, c, 'manual', 1);
+    relRec(`mid breaker after RMU 2: cable ${c} peak manual`, 'plan', { ring: r, tm, cable: c, mode: 'manual', level: 1 }, { ...p, ix: ix(p.events, 600) });
+  }
+  const year: YearEvent[] = [
+    { kind: 'cable', cable: 2, level: 0.62 }, { kind: 'cable', cable: 1, level: 1 }, { kind: 'cable', cable: 6, level: 0.62 },
+    { kind: 'cable', cable: 4, level: 1 }, { kind: 'tx', rmu: 'B2', minutes: 240, level: 1 }, { kind: 'cable', cable: 3, level: 1 },
+  ];
+  for (const mode of ['manual', 'remote', 'auto'] as const) for (const mb of [false, true]) {
+    const r = mb ? { ...ring, midBreaker: 2 } : ring;
+    relRec(`screen 2 year: ${mode}${mb ? ' + mid breaker' : ''}`, 'year', { ring: r, tm, year, mode }, ix(yearEvents(r, year, mode, tm, 0.85, 13.8).flat(), 600));
+  }
+}
+
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu, tp, pw, tx: txc }, null, 1));
-console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases, ${tp.length} three-phase cases, ${pw.length} power cases, ${txc.length} transformer cases`);
+writeFileSync(OUT, JSON.stringify({ generated: 'validation/dump_engine.ts', sc: scOut, pu, tp, pw, tx: txc, rel }, null, 1));
+console.log(`wrote ${OUT}: ${scOut.length} SC cases, ${pu.length} per-unit cases, ${tp.length} three-phase cases, ${pw.length} power cases, ${txc.length} transformer cases, ${rel.length} reliability cases`);
