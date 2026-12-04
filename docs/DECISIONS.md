@@ -180,3 +180,33 @@ Format: **D-NNN — title** (date). Context → Decision → Alternatives reject
 - Icon and splash: an open ring (a ring main with its open point) around a current bolt, amber on graphite; drawn in SVG (`branding/`), rendered to PNG with Chromium.
 - Not verified: running on a real phone or emulator (no KVM in the build container). Verified: apksigner (v2 signature), aapt2 badging (name, package, version, permissions = INTERNET only).
 - Site placement (owner, same day): Tayyar now has web + phone, so it is listed with Munazara and Voxa under "Web and phone, in sync" (the group note no longer says "one account", which Tayyar has not). Page laid out like Munazara's: APK as the main button, the browser as the second, its own page look (`app-theme-tayyar`), screenshots retaken from the current version.
+
+## D-032 — Identity: one app «تيّار», two rooms (2026-12-04)
+- Owner brief: grow Tayyar into a platform of interactive labs plus the game, sharing one engine. Research rounds 1–3 (research/REPORT.md) and two plan reviews (research/REVIEW-plan-*.md).
+- One brand; «غرفة التحكم» (game) and «المختبر» (labs); tabs غرفة التحكم · المختبر · الموسوعة · الإعدادات. Reason: D-027 "one game"; product evidence in research/28 §3.
+- Nothing is locked; the existing locks get OR-routes. Start mode (طالب / جديد في التوزيع / مهندس) only changes the recommended order; inferred for existing players. Reason: research/25, 28 §2 (no studied product gates competent users).
+
+## D-033 — Engine: one shared engine, game physics frozen (2026-12-04)
+- Every new engine behaviour is opt-in and defaults to today's output bit-for-bit; a pinned baseline is committed before any engine edit. Reason: engineer review E1–E4 (game networks do contain transformers; current hash tests cannot see drift).
+- Transformer SC is built in per-unit with Dyn11 ±30° sequence shifts (E2).
+- Game physics is frozen for this build; known simplifications (rating check on min case, grading fake-cable transformer with 0.5·S″k min, ampacity40C) are labelled in the labs and collected for one planned ENGINE_VERSION bump (E5, E11, E14).
+- Fuses split: MV back-up illustrative; LV gG gate box only (the illustrative formula cannot pass the gG gates, E6). Grading check sweeps the current range (E9).
+- «لماذا؟» payload = replay prefix through GameSession, tolerance ±1 ms + breaker time (E10).
+
+## D-034 — Platform conventions (2026-12-04)
+- Western digits for every quantity in the whole app (the game too); kV/A/s/ms in readouts; acronyms (RMU, IDMT, TMS, CT, NER, FPI, SCADA) allowed in Arabic. A term decision table comes before lab 1; owner signs it off. Reason: research/23 §4.2; teacher review T11.
+- Formulas: TeX → MathML at build time (Temml in Node), 0 KB math runtime. Draft 1's lazy runtime was reversed: Temml runtime is 59 KB gzip and the entry chunk has 11 KB headroom (E16).
+- Progress v2 `gs.p`: idempotent merge migration at every start; TY1 import merges and never deletes; TY2 export; Mastered deferred (teacher T10, engineer E15).
+- Budgets and all gates run inside deploy-site.sh.
+
+## D-035 — Links built with each lab (2026-12-04)
+- A lab does not ship without its «لماذا؟» kind, «في الشبكة», codex card and game addition. Integration (next-step card, inbox kinds, lab XP, bridge card) is in the platform round. Reason: teacher T2.
+- «لماذا؟» answers inline on the results screen first; priority gradingCheck → tripAgain → overload; `trip` is optional curiosity (every shift starts with that trip). Reason: teacher T4, research/25 §2.5.
+
+## D-036 — Lab order (2026-12-04)
+- Build order: idmt (kit pilot) → sc → 3ph → power → tx; labs 6–10 only after the core passes all gates. Learner order is separate, per start mode. Reason: engineer E20, teacher T3.
+
+## D-037 — Lab structure (2026-12-04)
+- Each lab begins with a content spec (docs/labs/<id>.md): objectives → skills, ≥ 5 wrong-answer models, worked example on the game district, typed challenges, quiz templates; trace gate. Reason: teacher T1, T8, T9, T13.
+- 3-step flow جرّب → افهم → تحقّق; «للمتقدمين» and «في الشبكة» are sheets; formulas end «افهم». Challenges are predict-then-set or entry-with-attempts; slider wiggling never counts as evidence. Reason: teacher T5–T7.
+- A think-aloud with real students cannot happen in this build: owner task; labs carry "not yet tested with learners" until then.
