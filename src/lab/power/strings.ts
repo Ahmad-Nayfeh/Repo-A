@@ -71,7 +71,7 @@ export const S = {
   c7: T('الحمل يبقى 150 kW، ومعامل القدرة ينزل من 1.0 إلى 0.7 متأخر. تيار الكابل…', 'The load stays at 150 kW while the power factor falls from 1.0 to 0.7 lagging. The cable current…'),
   c7o: [T('لا يتغيّر، لأن القدرة الفعّالة لم تتغيّر', 'does not change, because the active power is the same'), T('يزيد 1.43 مرة', 'rises 1.43 times'), T('ينقص', 'falls')],
   c7w: { a: T('التيار يتبع |S| لا P: I = P/(√3·U·PF).', 'The current follows |S|, not P: I = P/(√3·U·PF).'), c: T('PF في المقام؛ إذا نقص زاد التيار.', 'PF is in the denominator; when it falls the current rises.') },
-  c7s: T('I يتناسب مع 1/PF: 1/0.7 = 1.43، أي 216.5 A تصبح 309.3 A.', 'I is proportional to 1/PF: 1/0.7 = 1.43, so 216.5 A becomes 309.3 A.'),
+  c7s: T('I يتناسب مع 1/PF عند القدرة الفعّالة نفسها: 1/0.7 = 1.43، أي يزيد التيار 43 %.', 'At the same active power I is proportional to 1/PF: 1/0.7 = 1.43, so the current rises by 43 %.'),
   c8: T(`150 kW بمعامل قدرة 0.8 متأخر على 400 V ثلاثي الأطوار. احسب تيار الخط ${in_('A')}.`, '150 kW at 0.8 lagging on 400 V three-phase. Compute the line current in A.'),
   w10: T('أهملت معامل القدرة؛ هذا التيار عند PF = 1.', 'You left out the power factor; that is the current at PF = 1.'),
   w11: T('نسيت √3؛ في الثلاثي I = P/(√3·U·PF).', 'You forgot √3; for three-phase I = P/(√3·U·PF).'),

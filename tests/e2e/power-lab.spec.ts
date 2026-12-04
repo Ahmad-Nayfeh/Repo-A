@@ -75,7 +75,9 @@ test('power lab: no answer visible before its attempt (screens 1–3)', async ({
   await expect(body(page)).not.toContainText('325.3'); // the option «325 V» is fine; the worked value and readouts are not
   await expect(body(page)).not.toContainText('Impedance');
   await expect(page.locator('[data-test=c3]')).toHaveCount(0);
+  await expect(body(page)).not.toContainText('lagging'); // the sign convention answers C2 (review P1-I1)
   await body(page).locator('.k-quiz .k-opt').first().click();
+  await expect(body(page)).not.toContainText('lagging');
   await expect(body(page).locator('.k-quiz')).toHaveCount(2);
   await expect(page.locator('[data-test=c3]')).toHaveCount(0);
   await body(page).locator('.k-quiz').nth(1).locator('.k-opt').nth(1).click();

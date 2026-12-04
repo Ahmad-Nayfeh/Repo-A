@@ -338,3 +338,8 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - `src/three/overlay.ts`: `Overlay.hotspot()` (HTML labels anchored in 3D, role=button, Enter or Space activates; Arabic shaped by the browser) and `TextAlt` (visually hidden state table + polite live region). The city now publishes a table (site, supply, switch positions, customers, crews) and announces "R1-3: supply lost / restored". Its strings live in the lazy chunk (`src/three/strings.ts`), not the entry dictionaries. The canvas is focusable with role=application and a key-help label.
 - The city uses all four; its build, look and game logic are unchanged (same e2e results, same memory and idle numbers as D-051). Kit cost: about 2.4 KB gzip on the city chunk.
 - Not done here: equipment-scene pieces of X2 §3.1 (materials, geometry helpers, cutaways, a tiered post module, a generic Preact `Scene3D` host): they come with the first explorer (EXPANSION item 3).
+
+## D-053 — Review round 1 of the `power` lab (research/REVIEW-power-r1.md)
+- P1-I1 (Important): the sign-convention note («inductive load → lagging») sat above the questions and answered C2. It now appears only when screen 1 opens; the e2e test checks that "lagging" is absent before the attempts.
+- Minor items fixed because they touch evidence: the PF rule card (answers C12) moved inside the opened part of screen 4; C7's solution no longer gives 216.5 A (C8's first step); seeded Q3 now uses R and L where a 50 Hz answer is ≥ 8 % off, so it can no longer be accepted. Other Minor items stay in the review file.
+- Physics: all keys and wrong-answer values recomputed independently in Python by the reviewer; 60 Hz confirmed for KSA; the Distribution Code PC.5.2.5 wording checked against the June 2026 PDF.

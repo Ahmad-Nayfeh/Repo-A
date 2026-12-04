@@ -75,7 +75,6 @@ function Screen1() {
   return (
     <>
       <p><Rx t={S.intro1} /></p>
-      <p class="k-note"><Rx t={S.conv} /></p>
       <Predict>
         <Quiz items={[C1]} onAnswer={(id, ok) => { recordEvidence('power.ac', ok, `power.${id}`); g.mark('c1'); }} />
         {g.done('c1') && <Quiz items={[C2]} onAnswer={(id, ok) => { recordEvidence('power.ac', ok, `power.${id}`); g.mark('c2'); }} />}
@@ -84,6 +83,8 @@ function Screen1() {
           solution={<p class="k-ltr">X = 2π·60·0.05 = 18.85 Ω; |Z| = √(10² + 18.85²) = {num(abs(seriesZ(10, 0.05)), 3)} Ω; I = 230/{num(abs(seriesZ(10, 0.05)), 3)} = {num(key, 3)} A</p>} />}
       </Predict>
       {!g.open ? <Locked /> : <>
+        {/* the sign convention names «lagging» for inductive loads, C2's answer: shown once the screen opens (review P1-I1) */}
+        <p class="k-note"><Rx t={S.conv} /></p>
         <Slider label={tx(S.rL)} value={r} min={1} max={30} step={1} unit="Ω" frac={0} onChange={setR} test="r" />
         <Slider label={tx(S.lL)} value={l} min={0} max={100} step={5} unit="mH" frac={0} onChange={setL} test="l" />
         <Field label={S.cL}><Choices name="cap" value={String(cu)} options={[{ id: '0', label: tx(S.cNone) }, { id: '100', label: '100 µF' }, { id: '300', label: '300 µF' }]} onChange={(v) => setCu(Number(v))} /></Field>
@@ -210,12 +211,13 @@ function Screen4() {
         </Phasors>
         <Readout rows={[[S.pL, `${num(a.p / 1000, 0)} kW`], [S.qL, `${num(a.q / 1000, 1)} kvar`], [S.sL, `${num(a.s / 1000, 1)} kVA`], [S.loadL, `${num(a.loading * 100, 1)} %`], [S.iLine, `${num(a.iA, 0)} A`]]} />
         <dl class="k-readout"><div><dt><Rx t={S.pfL} /></dt><dd data-test="pf4"><PfOut pf={a.pf} kind={a.kind} /></dd></div></dl>
+        {/* the rule («no leading PF unless agreed») hints at C12: shown once the screen opens (review P1 m) */}
+        <aside class="k-worked">
+          <h3><Rx t={S.rule} /> <SourceChip c={PF.req} /></h3>
+          <p><Rx t={S.ruleTxt} /></p>
+          <p class="k-note"><Rx t={S.ruleLab} /></p>
+        </aside>
       </>}
-      <aside class="k-worked">
-        <h3><Rx t={S.rule} /> <SourceChip c={PF.req} /></h3>
-        <p><Rx t={S.ruleTxt} /></p>
-        <p class="k-note"><Rx t={S.ruleLab} /></p>
-      </aside>
     </>
   );
 }
@@ -260,8 +262,9 @@ export function q1(r: () => number): Made {
     solution: `tanφ1 = ${num(t1, 4)};  tanφ2 = ${num(t2, 4)};  Qc = ${p} × (${num(t1, 4)} − ${num(t2, 4)}) = ${num(qc, 1)} kvar` };
 }
 export function q3(r: () => number): Made {
-  const R = 5 + 5 * Math.floor(r() * 6);
-  const l = 20 + 10 * Math.floor(r() * 9);
+  // X must dominate enough that a 50 Hz answer falls outside the 2 % tolerance (≥ 8 % apart; review P1 m: 50 Hz was accepted on 4 of 54 seeds)
+  const R = 5 + 5 * Math.floor(r() * 3);
+  const l = 40 + 10 * Math.floor(r() * 7);
   const x = 2 * Math.PI * 60 * (l / 1000), z = abs(seriesZ(R, l / 1000)), i = 230 / z;
   return { prompt: S.q3(R, l), answer: i, skill: 'power.ac', unit: 'A',
     wrong: [{ value: 230 / (R + x), why: S.w02 }, { value: i * Math.SQRT2, why: S.w04 }, { value: 230 / abs(seriesZ(R, l / 1000, 0, 50)), why: S.w05 }],
