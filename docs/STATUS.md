@@ -7,7 +7,7 @@ _Last updated: 2026-12-05 (platform round, branch `claude/tayyar-platform`)_
 - Version 1.3.0 (2026-12-05), not deployed (D-075). Released labs (`ready: true`, each after independent review rounds with no Critical/Important finding left): IDMT, short circuit, three-phase, power and PF, transformer (D-059), reliability and FLISR (D-063), transformer loading in heat + EV (D-065), MV cable sizing (D-066), rooftop PV on LV feeders (D-069). Places: district map home (D-056), 3D RMU gallery «المعرض» and field procedures «الميدان» (D-068); 3D transformer cutaway in «المعرض» `#/gallery/tx` (D-072, released D-073). Earth lab released (D-071), voltages only until the owner picks a shock criterion. Specs in docs/labs/. Link game → IDMT lab («لماذا؟») and each lab → game («في الشبكة»).
 - Engine: threephase.ts, per-unit, IEC 60909 path, deterministic dmath (sin/cos/atan2 in degrees). Cross-checked in Python: validation/ (SC, PU, 3PH; docs/VALIDATION.md).
 - Game frozen: pinned baseline of 120 seeded runs; new behaviour opt-in.
-- 3D (D-051…D-054): the city runs on the 3D kit (`src/three/{stage,controls,overlay,tiers,anim}.ts`): GPU tiers with the `gs.q3d` override, on-demand loop, reduced motion, flicker ≤ 3 Hz, leak-free dispose, runtime environment (no HDR). Next 3D step: three.js r180 → r187 behind tests/e2e/three.spec.ts, then the RMU explorer.
+- 3D (D-051…D-054): the city runs on the 3D kit (`src/three/{stage,controls,overlay,tiers,anim}.ts`): GPU tiers with the `gs.q3d` override, on-demand loop, reduced motion, flicker ≤ 3 Hz, leak-free dispose, runtime environment (no HDR). three.js 0.187.0, pinned (D-076).
 - Gates: `node scripts/gates.mjs` (9 gates, incl. 3D chunk budgets and the entry-free-of-three check); e2e incl. tests/e2e/three.spec.ts; Lighthouse and offline results in docs/RELEASE-CHECKLIST.md.
 - Spaced, mixed review (D-067): a work order in the control-room inbox when lab skills are due (1 → 3 → 7 → 21 → 60 days, wrong → tomorrow), answered at `#/recall` with the labs' seeded items, interleaved across labs; optional skip tests on map places mark tested skills known. No new storage.
 - Motion setting (D-074): Settings «الحركة» = حسب الجهاز / مخفَّفة / كاملة (`gs.motion`), one helper `src/ui/motion.ts` + `html[data-motion]` for CSS and the 3D stage.
@@ -33,7 +33,7 @@ v3 shipped (D-019…D-029): realistic 3D night city (default), one integrated ca
 - Release 1 playtest: pass-after-fixes → fixes applied — docs/qc/REVIEW-release1-playtest.md (Re-verification) + D-015.
 
 ## Next (priority)
-0. Owner items in docs/NEEDS-AHMAD.md §12. Deferred (D-075): three.js r180 → r187; a separate map review round; Minor review items listed per lab in D-062…D-073.
+0. Owner items in docs/NEEDS-AHMAD.md §12. Deferred (D-075): a separate map review round (three.js r187 done, D-076); Minor review items listed per lab in D-062…D-073.
 1. ~~Independent review of Grading mode~~ done: docs/qc/REVIEW-grading.md — fail → fixes (D-018) → re-verification pass-after-fixes; GR-07 phone layout fixed afterwards (sticky compact status, failing-rule count, larger chart labels).
 2. Roadmap: home district & condition-of-the-day; earth-fault grading; Heatwave once LV transfer/demand response is modelled (D-016).
 

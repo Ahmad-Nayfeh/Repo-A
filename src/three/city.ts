@@ -92,7 +92,7 @@ export class CityView {
     const { w, h } = this.stage.size();
     const low = this.tier === 'low';
     this.renderer.shadowMap.enabled = !low;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false; // static city: re-rendered about once a second (moving vehicles only)
     this.overlay = new Overlay(host, w, h);
     this.scene.add(this.overlay.group);

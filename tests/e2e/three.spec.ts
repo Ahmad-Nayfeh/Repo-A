@@ -36,6 +36,7 @@ test.describe('3D city', () => {
   test('renders under SwiftShader at the tier the GPU gets; text alternative and keyboard label present', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() !== 'log' && m.type() !== 'info' && m.text().startsWith('THREE.')) errors.push(m.text()); }); // no three.js warnings (shader errors, deprecations)
     await open3d(page);
     await idle(page);
     // automatic tier: a software rasteriser is the low tier (width plays no part)

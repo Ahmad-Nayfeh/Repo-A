@@ -37,6 +37,7 @@ test.describe('transformer gallery', () => {
   test('renders at the low tier, reachable from the catalogue and the RMU gallery; parts table and lab links', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() !== 'log' && m.type() !== 'info' && m.text().startsWith('THREE.')) errors.push(m.text()); }); // no three.js warnings (shader errors, deprecations)
     await open(page, '/#/lab', { wait: false });
     await page.locator('[data-test=place-galleryTx]').click();
     await page.waitForFunction(() => !!(window as W).__tx, null, { timeout: 60_000 });

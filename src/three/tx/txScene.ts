@@ -155,7 +155,7 @@ export class TxScene {
     this.renderer.localClippingEnabled = true;
     const tier = this.stage.tier, low = tier === 'low';
     this.renderer.shadowMap.enabled = !low;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     const { w, h } = this.stage.size();
     this.overlay = new Overlay(host, w, h);

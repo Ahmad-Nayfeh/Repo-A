@@ -47,6 +47,7 @@ test.describe('RMU gallery and field', () => {
   test('gallery renders (low tier under SwiftShader) with hotspots, text alternative and the catalogue link', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() !== 'log' && m.type() !== 'info' && m.text().startsWith('THREE.')) errors.push(m.text()); }); // no three.js warnings (shader errors, deprecations)
     await open(page, '/#/lab');
     // reachable from the lab catalogue (developer flag while ready: false)
     await page.locator('[data-test=place-gallery]').click();
