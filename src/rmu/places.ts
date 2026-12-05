@@ -5,8 +5,8 @@
  * as for the labs: D-045…D-049); the routes work by direct link and with the developer flag `gs.dev.labs`.
  */
 export const RMU_PLACES = {
-  gallery: { ready: false, href: '#/gallery/rmu' },
-  field: { ready: false, href: '#/field/isolate' },
+  gallery: { ready: true, href: '#/gallery/rmu' },
+  field: { ready: true, href: '#/field/isolate' },
 } as const;
 
 /** Skill evidence ids recorded by the field procedures (src/lab/kit/evidence.ts; first attempt per step). */

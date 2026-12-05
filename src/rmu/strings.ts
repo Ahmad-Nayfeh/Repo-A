@@ -17,8 +17,8 @@ export const UI = {
   fieldTitle: T('الميدان: عزل قسم من الحلقة وإعادته', 'Field: isolating and restoring a ring section'),
   fieldIntro: T('قسم كابل يصل الوحدة A (الحلقة 2) بالوحدة B (الحلقة 1). أغلق مركز التحكم نقطة الفتح العادية، فصار القسم متغذّيًا من طرفيه. العمل المطلوب: تبديل نهاية الكابل في الوحدة A.',
     'A cable section joins RMU A (ring 2) to RMU B (ring 1). Control has closed the normally-open point, so the section is fed from both ends. The work: replace the cable termination at RMU A.'),
-  role: T('دورك: أنت الشخص المخوَّل الذي ينفّذ برنامج التبديل المعتمد بندًا بندًا، وفق قواعد جهة التشغيل. في الممارسة التي يتبعها هذا التمرين (دليل منشور لشركة توزيع بريطانية) يصدر الشخص المخوَّل نفسه تصريح العمل للمسؤول عن العمل بعد العزل والتأريض، ثم يبدأ العمل تحت التصريح. قواعد جهة عملك هي التي تحدّد من يحقّ له التبديل ومن يحقّ له إصدار التصريح.',
-    'Your role: you are the authorised person carrying out the approved switching schedule item by item, under the network operator\'s rules. In the practice this exercise follows (a UK distribution operator\'s published manual), the same authorised person issues the permit to work to the person in charge of the work once isolation and earths are in place; the work then starts under the permit. Your employer\'s rules decide who may switch and who may issue a permit.'),
+  role: T('دورك: أنت الشخص المخوَّل الذي ينفّذ برنامج التبديل المعتمد بندًا بندًا، وفق قواعد جهة التشغيل. في الممارسة التي يتبعها هذا التمرين (دليل منشور لشركة توزيع بريطانية) يصدر شخص مخوَّل أقدم تصريح العمل للمسؤول عن العمل بعد العزل والتأريض، ثم يبدأ العمل تحت التصريح. قواعد جهة عملك هي التي تحدّد من يحقّ له التبديل ومن يحقّ له إصدار التصريح.',
+    'Your role: you are the authorised person carrying out the approved switching schedule item by item, under the network operator\'s rules. In the practice this exercise follows (a UK distribution operator\'s published manual), a senior authorised person issues the permit to work to the person in charge of the work once isolation and earths are in place; the work then starts under the permit. Your employer\'s rules decide who may switch and who may issue a permit.'),
   generic: T('نموذج تعليمي عام، لا يمثّل تصميم أي مُصنِّع.', 'A generic teaching model; it shows no manufacturer\'s design.'),
   disclaimerAr: 'تدريب عام للتعلّم فقط. لا يحلّ محلّ قواعد السلامة في جهة عملك، ولا برامج التبديل المعتمدة، ولا تصاريح العمل، ولا الأشخاص المخوَّلين. لا تعمل أبدًا على معدّات حيّة.',
   disclaimerEn: 'Generic training only. It does not replace your employer\'s safety rules, approved switching schedules, permits to work or authorised persons. Never work on live equipment.',
@@ -73,7 +73,7 @@ export const UI = {
   reading: { live: T('يوجد جهد', 'voltage present'), dead: T('لا جهد', 'no voltage') },
   tripNote: T('فصل المرحّل القاطع. في الواقع: سجّل الفصل وأعلام المرحّل وأبلغ مركز التحكم قبل أي إعادة ضبط، ولا يُعاد إغلاق القاطع قبل معرفة سبب العطل وبتعليمات من مركز التحكم.',
     'The relay tripped the breaker. In practice: record the trip and the relay flags and report them to control before any reset; the breaker is not reclosed until the cause of the fault is known and control instructs it.'),
-  reclose: T('خطر: فصل المرحّل هذا القاطع بسبب عطل. إعادة إغلاقه قبل معرفة السبب قد تغلقه على العطل نفسه. أبلغ عن الفصل وأعلام المرحّل، ولا تُغلق إلا بعد معرفة السبب وبتعليمات من مركز التحكم. (العطل في هذا النموذج يبقى حتى «ابدأ من جديد».)',
+  reclose: T('فصل المرحّل هذا القاطع بسبب عطل. إعادة إغلاقه قبل معرفة السبب قد تغلقه على العطل نفسه. أبلغ عن الفصل وأعلام المرحّل، ولا تُغلق إلا بعد معرفة السبب وبتعليمات من مركز التحكم. (العطل في هذا النموذج يبقى حتى «ابدأ من جديد».)',
     'Danger: this breaker was tripped by its relay on a fault. Reclosing before the cause is known can close it straight back onto the fault. Report the trip and the relay flags, and close only once the cause is known and control instructs it. (In this model the fault stays until "Start again".)'),
 };
 
@@ -104,7 +104,7 @@ export const OPS = {
   lockMain: T('اقفل ذراع المفتاح وعلّق البطاقة', 'Padlock the switch shaft + tag'), unlockMain: T('أزِل قفل ذراع المفتاح', 'Remove the switch-shaft padlock'),
   lockEarth: T('اقفل ذراع التأريض', 'Padlock the earthing shaft'), unlockEarth: T('أزِل قفل ذراع التأريض', 'Remove the earthing-shaft padlock'),
   cbClose: T('أغلق القاطع', 'Close the CB'), cbOpen: T('افتح القاطع', 'Open the CB'),
-  replace: T('بدّل المصهرات الثلاثة', 'Replace the three fuses'),
+  replace: T('بدّل المصاهر الثلاثة', 'Replace the three fuses'),
   vpis: T('اقرأ مؤشّرات VPIS', 'Read the VPIS lamps'), detect: T('افحص غياب الجهد بالكاشف', 'Test for absence of voltage'),
   phase: T('افحص تطابق الأطوار', 'Check phasing'),
   prove: T('اختبر الكاشف على مصدر حيّ معروف', 'Prove the detector on a known live source'),
@@ -149,9 +149,9 @@ export const REFUSAL: Record<RefusalCode, Text> = {
   'test-open': T('منفذ اختبار الكابل مفتوح: أغلقه قبل رفع التأريض أو الإغلاق.', 'The cable test access is open: close it before removing the earth or closing.'),
   'cover-needs-earth': T('غطاء حجرة الكابل لا يُفتح إلا والوحدة مؤرَّضة. وراءه نهايات كابل قد تكون حيّة.', 'The cable cover opens only when the unit is earthed. Behind it are cable terminations that may be live.'),
   'test-needs-earth': T('منفذ اختبار الكابل لا يُفتح إلا والوحدة مؤرَّضة.', 'The cable test access opens only when the unit is earthed.'),
-  'fuse-blown': T('مصهر منصهر: إبرته فتحت الأقطاب الثلاثة. لا إغلاق قبل تبديل المصهرات (أرّض، افتح الغطاء، بدّل الثلاثة) ومعرفة سبب العطل.',
+  'fuse-blown': T('مصهر منصهر: إبرته فتحت الأقطاب الثلاثة. لا إغلاق قبل تبديل المصاهر (أرّض، افتح الغطاء، بدّل الثلاثة) ومعرفة سبب العطل.',
     'A fuse has blown: its striker opened all three poles. No closing until the fuses are replaced (earth, open the cover, replace all three) and the cause is known.'),
-  'cover-closed': T('المصهرات وراء غطاء حجرة الكابل: أرّض الوحدة ثم افتح الغطاء.', 'The fuses are behind the cable cover: earth the unit, then open the cover.'),
+  'cover-closed': T('المصاهر وراء غطاء حجرة الكابل: أرّض الوحدة ثم افتح الغطاء.', 'The fuses are behind the cable cover: earth the unit, then open the cover.'),
   'not-cb': T('هذه الوحدة ليس فيها قاطع.', 'This unit has no circuit-breaker.'),
   'not-fuse': T('هذه العملية لمخرج المحوّل فقط.', 'This operation is for the transformer tee-off only.'),
   'no-current': T('لا جهد على مخرج المحوّل، فلا تيار عطل.', 'The tee-off is not energised, so there is no fault current.'),
@@ -246,7 +246,7 @@ export function parts(tee: 'fuse' | 'cb'): Part[] {
     { id: 'cable', title: T('حجرة الكابلات', 'Cable compartment'), body: T('وراء الغطاء نهايات الكابلات. قفل ميكانيكي: لا يُفتح الغطاء إلا والوحدة مؤرَّضة، وما دام مفتوحًا لا يُرفع التأريض ولا يُغلق المفتاح.', 'Behind the cover are the cable terminations. Interlock: the cover opens only when the unit is earthed, and while it is open the earth cannot be removed and the switch cannot close.') },
     { id: 'bushing', inside: true, title: T('العوازل ونهايات الكابل', 'Bushings and cable connectors'), body: T('عوازل خارجية على جدار الخزان، عليها موصّلات T مغلّفة ومؤرَّضة الغلاف، تخرج منها كابلات أحادية القلب. يُربط غلاف كل كابل بقضيب التأريض.', 'Outer-cone bushings on the tank wall carry screened T-connectors with single-core cables. Each cable screen is bonded to the earth bar.'), labs: [LAB.sc] },
     tee === 'fuse'
-      ? { id: 'fuse', title: T('المصهرات (مفتاح بمصهر)', 'Fuses (fuse-switch)'), body: T('مصهرات الجهد المتوسط تحمي المحوّل من القصر. إذا انصهر واحد دفعت إبرته آلية المفتاح ففتحت الأطوار الثلاثة، فلا يبقى المحوّل على طورين. جرّب «عطل في جهة المحوّل».', 'Medium-voltage fuses protect the transformer against short circuits. When one blows, its striker trips the switch and opens all three phases, so the transformer is never left on two phases. Try "fault on the transformer side".'), labs: [LAB.tx] }
+      ? { id: 'fuse', title: T('المصاهر (مفتاح بمصهر)', 'Fuses (fuse-switch)'), body: T('مصهرات الجهد المتوسط تحمي المحوّل من القصر. إذا انصهر واحد دفعت إبرته آلية المفتاح ففتحت الأطوار الثلاثة، فلا يبقى المحوّل على طورين. جرّب «عطل في جهة المحوّل».', 'Medium-voltage fuses protect the transformer against short circuits. When one blows, its striker trips the switch and opens all three phases, so the transformer is never left on two phases. Try "fault on the transformer side".'), labs: [LAB.tx] }
       : { id: 'fuse', title: T('قاطع الدائرة والمرحّل', 'Circuit-breaker and relay'), body: T('القاطع يقطع تيار العطل؛ يفصله مرحّل تيار زائد وأرضي (50/51، 50N/51N) يتغذّى من محوّلات التيار. مفتاح العزل ثلاثي الأوضاع معه لا يتحرّك إلا والقاطع مفتوح.', 'The circuit-breaker breaks fault current; an overcurrent and earth-fault relay (50/51, 50N/51N) fed from current transformers trips it. The 3-position disconnector with it moves only with the breaker open.'), labs: [LAB.idmt, LAB.tx] },
     { id: 'earthBar', title: T('قضيب التأريض', 'Earth bar'), body: T('أرضيّة الوحدة الرئيسية في أسفل حجرات الكابلات. إليه تُربط أغلفة الكابلات وجسم الوحدة، ومنه إلى شبكة أرضيّة المحطة.', 'The unit\'s main earth at the bottom of the cable compartments. Cable screens and the enclosure connect to it, and it connects to the substation earth grid.') },
     { id: 'test', title: T('منفذ اختبار الكابل', 'Cable test access'), body: T('يسمح باختبار الكابل دون فكّ نهاياته. لا يُفتح إلا والوحدة مؤرَّضة، والاختبار يتمّ وفق إجراء اختبار معتمد ومن أشخاص مخوَّلين.', 'Lets the cable be tested without removing its terminations. It opens only when the unit is earthed; testing follows an approved test procedure by authorised persons.') },
