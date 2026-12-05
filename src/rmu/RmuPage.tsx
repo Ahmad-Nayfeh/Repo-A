@@ -215,7 +215,9 @@ function Gallery({ go }: { go: (h: string) => void }) {
     setNet(r.net);
     const fv = viewOf(r.net).rmus[0]!.fns[fn];
     const pos = `${tx(FN_NAME[fn]!)}: ${tx(POS[fv.sw]!)}${fv.cb ? ` · ${tx(fv.cb === 'closed' ? POS.cbClosed! : POS.cbOpen!)}` : ''} · VPIS ${tx(fv.vpis[0] ? POS.lampsOn! : POS.lampsOff!)}`;
-    const extra = (r.events.some((e) => e.endsWith('fuse-blown')) ? ` · ${tx(POS.fuseBlown!)}` : '') + (r.events.some((e) => e.endsWith('cb-trip')) ? `. ${tx(UI.tripNote)}` : '');
+    const extra = (r.events.some((e) => e.endsWith('fuse-blown')) ? ` · ${tx(POS.fuseBlown!)}` : '') + (r.events.some((e) => e.endsWith('cb-trip')) ? `. ${tx(UI.tripNote)}` : '')
+      // a successful earth in the gallery reminds of rule 3 (review RMU m-C)
+      + (o.op === 'set' && o.to === 'earthed' ? `. ${tx(UI.earthField)}` : '');
     setFb({ kind: 'ok', text: pos + extra }); say(pos + extra);
   };
   const reset = (k: 'fuse' | 'cb') => { setTee(k); setNet(singleNet(k)); setFb(null); setPart(null); };

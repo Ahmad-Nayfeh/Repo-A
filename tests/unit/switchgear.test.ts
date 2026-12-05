@@ -186,6 +186,18 @@ describe('switchgear engine: malformed operations (review m-10)', () => {
     }
     expect(refusal(n, { op: 'fault', port: 'A.t', phase: 5 as never })).toBe('unknown');
     expect(getFn(n, 'A.t')!.fuses).toHaveLength(3);
+  });  it('values outside their set are refused, so the closed → earthed chain through a bogus position is impossible (review m-B)', () => {
+    const n = singleNet('cb');
+    const bad: Op[] = [
+      { op: 'set', port: 'A.r2', to: 'x' as never }, { op: 'cb', port: 'A.t', to: 'x' as never },
+      { op: 'cover', port: 'A.r1', to: 'x' as never }, { op: 'test', port: 'A.r1', to: 'x' as never },
+      { op: 'lock', port: 'A.r1', shaft: 'x' as never, on: true }, { op: 'lock', port: 'A.r1', shaft: 'main', on: 'yes' as never },
+      { op: 'gas', rmu: 'A', ok: 'no' as never },
+    ];
+    for (const o of bad) expect(refusal(n, o), JSON.stringify(o)).toBe('unknown');
+    // the chain from review m-B: closed → 'x' is refused, so closed → earthed still needs open first
+    expect(getFn(n, 'A.r2')!.sw).toBe('closed');
+    expect(refusal(n, { op: 'set', port: 'A.r2', to: 'earthed' })).toBe('through-open');
   });
 });
 

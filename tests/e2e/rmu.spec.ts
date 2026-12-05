@@ -79,6 +79,7 @@ test.describe('RMU gallery and field', () => {
     // the legal path: open, earth, then the cover
     await press(page, 'op-open');
     await press(page, 'op-earth');
+    await expect(page.locator('[data-test=rmu-feedback]')).toContainText('tested voltage detector'); // review m-C
     await press(page, 'op-cover');
     await expect(page.locator('[data-test=rmu-feedback]')).toHaveClass(/rmu-fb-ok/);
   });
@@ -182,6 +183,17 @@ test.describe('RMU gallery and field', () => {
         // open every <details>, the state table included (review RMU-I3)
         await page.evaluate(() => document.querySelectorAll('.rmu-page details').forEach((d) => { (d as HTMLDetailsElement).open = true; }));
         await expect(page.locator('.rmu-table-wrap table'), at).toBeVisible();
+        // review RMU m-12: on the field pages the unit pins keep 44 px targets that neither overlap each other nor leave the stage
+        if (url.includes('field')) {
+          const boxes = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.rmu-spot-unit')].filter((e) => e.style.visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
+          const st = await page.locator('.rmu-stage').boundingBox();
+          expect(boxes.length, at).toBeGreaterThan(0);
+          for (const b of boxes) { expect(b.w, at).toBeGreaterThanOrEqual(44); expect(b.x, at).toBeGreaterThanOrEqual(st!.x - 0.5); expect(b.x + b.w, at).toBeLessThanOrEqual(st!.x + st!.width + 0.5); }
+          for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i]!, c = boxes[j]!;
+            expect(a.x + a.w <= c.x + 0.5 || c.x + c.w <= a.x + 0.5 || a.y + a.h <= c.y + 0.5 || c.y + c.h <= a.y + 0.5, `${at} pins ${i} ${j} overlap`).toBe(true);
+          }
+        }
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(over, at).toBeLessThanOrEqual(0);
         const r = await new AxeBuilder({ page } as never).include('.rmu-page').analyze();

@@ -332,6 +332,40 @@ export class RmuScene {
       const was = s.el.dataset.hidden === '1';
       if (show === was) { s.el.dataset.hidden = show ? '' : '1'; s.el.style.visibility = show ? '' : 'hidden'; if (!show && document.activeElement === s.el) s.el.blur(); }
     }
+    this.layoutCallouts();
+  }
+  /**
+   * Review RMU m-12: on a narrow stage the unit pins (A1…B3) sat on the mimic, VPIS lamps and indicators, and their 44 px
+   * targets overlapped. When two visible unit pins are closer than 46 px, each pin moves to a row along the stage's
+   * bottom edge (46 px apart, kept inside the stage) with a leader line back to its function; otherwise pins sit on
+   * their anchors as before.
+   */
+  private layoutCallouts() {
+    const W = this.renderer.domElement.clientWidth, H = this.renderer.domElement.clientHeight;
+    const units = this.spots.filter((s) => s.def.kind === 'unit' && s.el.dataset.hidden !== '1')
+      .map((s) => { const p = this.ndc.copy(s.world).project(this.camera); return { s, x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; })
+      .sort((a, b) => a.x - b.x);
+    const GAP = 46;
+    const tight = units.some((u, i) => i > 0 && Math.hypot(u.x - units[i - 1]!.x, u.y - units[i - 1]!.y) < GAP);
+    const xs = units.map((u) => u.x);
+    if (tight) {
+      for (let i = 1; i < xs.length; i++) xs[i] = Math.max(xs[i]!, xs[i - 1]! + GAP);
+      const over = xs.length ? xs[xs.length - 1]! - (W - 24) : 0;
+      if (over > 0) for (let i = 0; i < xs.length; i++) xs[i] = xs[i]! - over;
+      for (let i = 0; i < xs.length; i++) xs[i] = Math.max(xs[i]!, 24 + i * GAP);
+    }
+    const rowY = H - 26;
+    units.forEach((u, i) => {
+      const el = u.s.el, dx = tight ? xs[i]! - u.x : 0, dy = tight ? rowY - u.y : 0;
+      el.style.marginLeft = tight ? `${dx}px` : ''; el.style.marginTop = tight ? `${dy}px` : '';
+      el.classList.toggle('rmu-callout', tight);
+      let lead = el.querySelector<HTMLElement>('.lead');
+      if (!tight) { lead?.remove(); return; }
+      if (!lead) { lead = document.createElement('i'); lead.className = 'lead'; lead.setAttribute('aria-hidden', 'true'); el.prepend(lead); }
+      // from the pin's centre back to the anchor
+      lead.style.width = `${Math.hypot(dx, dy)}px`;
+      lead.style.transform = `rotate(${Math.atan2(-dy, -dx)}rad)`;
+    });
   }
   /** Ids of the hotspots currently shown (tests, the parts list). */
   visibleSpots(): string[] { return this.spots.filter((s) => s.el.dataset.hidden !== '1').map((s) => s.def.id); }

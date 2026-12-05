@@ -116,7 +116,7 @@ export function TxPage({ go }: { path: string; go: (h: string) => void }) {
           </div>
           <p class="rmu-live" ref={liveRef} role="status" aria-live="polite" hidden={state === 'ok'} />
           <details class="rmu-table">
-            <summary>{tx(UI.table)}</summary>
+            <summary>{B(UI.table)}</summary>
             <div class="rmu-table-wrap" tabIndex={0} role="region" aria-label={tx(UI.table)}>
               <table>
                 <thead><tr>{UI.head.map((h) => <th scope="col">{B(h)}</th>)}</tr></thead>
@@ -145,7 +145,7 @@ export function TxPage({ go }: { path: string; go: (h: string) => void }) {
             )}
           </section>
           <details class="rmu-src">
-            <summary>{tx(UI.sources)}</summary>
+            <summary>{B(UI.sources)}</summary>
             <ul>{TX_SOURCES.map((s) => <li>{B(s)}</li>)}</ul>
           </details>
         </div>

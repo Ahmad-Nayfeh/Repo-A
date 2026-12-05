@@ -71,6 +71,7 @@ export const UI = {
   global: T('إجراءات عامة', 'General actions'),
   sources: T('المصادر', 'Sources'),
   reading: { live: T('يوجد جهد', 'voltage present'), dead: T('لا جهد', 'no voltage') },
+  earthField: T('في الميدان: تحقّق من غياب الجهد بكاشف جهد مُختبَر قبل التأريض، فانطفاء VPIS وحده لا يكفي.', 'In the field: verify the absence of voltage with a tested voltage detector before earthing; dark VPIS lamps alone are not enough.'),
   tripNote: T('فصل المرحّل القاطع. في الواقع: سجّل الفصل وأعلام المرحّل وأبلغ مركز التحكم قبل أي إعادة ضبط، ولا يُعاد إغلاق القاطع قبل معرفة سبب العطل وبتعليمات من مركز التحكم.',
     'The relay tripped the breaker. In practice: record the trip and the relay flags and report them to control before any reset; the breaker is not reclosed until the cause of the fault is known and control instructs it.'),
   reclose: T('فصل المرحّل هذا القاطع بسبب عطل. إعادة إغلاقه قبل معرفة السبب قد تغلقه على العطل نفسه. أبلغ عن الفصل وأعلام المرحّل، ولا تُغلق إلا بعد معرفة السبب وبتعليمات من مركز التحكم. (العطل في هذا النموذج يبقى حتى «ابدأ من جديد».)',

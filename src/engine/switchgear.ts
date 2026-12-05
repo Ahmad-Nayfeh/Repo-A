@@ -203,7 +203,24 @@ export function shaftFor(from: SwPos, to: SwPos): Shaft { return from === 'close
  * Apply one operation. Refusal precedence (the most basic reason first): no change → 3-position rule → gas →
  * padlock → CB interlock → covers → fuses → safety (live / earthed parts).
  */
+const POS: readonly unknown[] = ['closed', 'open', 'earthed'];
+const OC: readonly unknown[] = ['closed', 'open'];
+/** Every field of an operation within its allowed set (the API can be called with any value; review RMU m-B). */
+export function validOp(o: Op): boolean {
+  switch (o.op) {
+    case 'set': return POS.includes(o.to);
+    case 'cb': case 'cover': case 'test': return OC.includes(o.to);
+    case 'lock': return (o.shaft === 'main' || o.shaft === 'earth') && typeof o.on === 'boolean';
+    case 'gas': return typeof o.ok === 'boolean';
+    case 'fault': return o.phase === undefined || o.phase === 0 || o.phase === 1 || o.phase === 2;
+    case 'replaceFuses': return true;
+    default: return false;
+  }
+}
+
 export function apply(net: Net, o: Op): Result {
+  // values outside their set are refused before anything else, so no state such as sw: 'x' can bypass the 3-position rule
+  if (!validOp(o)) return refuse('unknown', 'port' in o ? o.port : undefined);
   if (o.op === 'gas') {
     const r = getRmu(net, o.rmu); if (!r) return refuse('unknown');
     if (r.gasOk === o.ok) return refuse('same');
