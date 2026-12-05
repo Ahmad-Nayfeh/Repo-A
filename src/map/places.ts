@@ -5,7 +5,7 @@
  *
  * Pure data and pure functions: the map chunk (src/map/MapPage.tsx) draws them; tests/unit/map.test.ts checks them.
  */
-import { EXHIBITS } from '../rmu/places';
+import { EXHIBITS, RMU_PLACES } from '../rmu/places';
 
 export type PlaceId = 'control' | 'lab' | 'yard' | 'auto' | 'codex' | 'field' | 'gallery' | 'design';
 
@@ -64,7 +64,7 @@ export const PLACES: Place[] = [
   // «المعرض» (EXPANSION items 3–4): the 3D RMU and transformer exhibits, both listed as chips (D-072).
   { id: 'gallery', labs: [], measure: 'skills', links: EXHIBITS.filter((e) => e.ready), ready: () => EXHIBITS.some((e) => e.ready), href: () => '#/gallery' },
   // Not on the map yet: it appears when `ready` says so.
-  { id: 'field', labs: [], measure: 'skills', ready: () => false, href: () => '#/field' },
+  { id: 'field', labs: [], measure: 'skills', ready: () => RMU_PLACES.field.ready, href: () => RMU_PLACES.field.href },
 ];
 
 export const visiblePlaces = (c: PlaceCtx) => PLACES.filter((p) => p.ready(c));

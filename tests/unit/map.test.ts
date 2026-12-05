@@ -61,12 +61,12 @@ describe('next step (D-056)', () => {
 
 describe('places', () => {
   it('only places whose content exists are shown; nothing else', () => {
-    expect(visiblePlaces(ctx(READY)).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'codex', 'gallery']);
-    expect(visiblePlaces(ctx([...READY, 'tx', 'rel'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'auto', 'codex', 'gallery']);
-    expect(visiblePlaces(ctx([])).map((p) => p.id)).toEqual(['control', 'codex', 'gallery']);
+    expect(visiblePlaces(ctx(READY)).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'codex', 'gallery', 'field']);
+    expect(visiblePlaces(ctx([...READY, 'tx', 'rel'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'auto', 'codex', 'gallery', 'field']);
+    expect(visiblePlaces(ctx([])).map((p) => p.id)).toEqual(['control', 'codex', 'gallery', 'field']);
   });
   it('the design office appears with the cable lab and opens it; the lab lives there', () => {
-    expect(visiblePlaces(ctx([...READY, 'cable'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'codex', 'design', 'gallery']);
+    expect(visiblePlaces(ctx([...READY, 'cable'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'codex', 'design', 'gallery', 'field']);
     const d = PLACES.find((p) => p.id === 'design')!;
     expect(d.href(ctx(['cable']))).toBe('#/lab/cable');
     expect(placeOfLab('cable')).toBe('design');
@@ -74,7 +74,7 @@ describe('places', () => {
   });
   it('the design office also holds the PV lab: it appears with either lab, opens the first open one, lists both as chips', () => {
     const d = PLACES.find((p) => p.id === 'design')!;
-    expect(visiblePlaces(ctx([...READY, 'pv'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'codex', 'design', 'gallery']);
+    expect(visiblePlaces(ctx([...READY, 'pv'])).map((p) => p.id)).toEqual(['control', 'lab', 'yard', 'codex', 'design', 'gallery', 'field']);
     expect(d.href(ctx(['pv']))).toBe('#/lab/pv');
     expect(d.href(ctx(['cable', 'pv']))).toBe('#/lab/cable');
     expect(d.chips).toBe(true);

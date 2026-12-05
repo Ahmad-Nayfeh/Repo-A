@@ -7,7 +7,7 @@
 export const RMU_PLACES = {
   gallery: { ready: true, href: '#/gallery/rmu' },
   /** «المعرض»: the distribution-transformer cutaway (EXPANSION item 4, D-072) */
-  galleryTx: { ready: true, href: '#/gallery/tx' },
+  galleryTx: { ready: false, href: '#/gallery/tx' },
   field: { ready: true, href: '#/field/isolate' },
 } as const;
 

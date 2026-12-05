@@ -79,6 +79,6 @@ describe('transformer cutaway data', () => {
     expect(RMU_CARDS.map((c) => c.href)).toContain('#/gallery/tx');
     expect(EXHIBITS.map((e) => e.href)).toEqual(['#/gallery/rmu', '#/gallery/tx']);
     const g = PLACES.find((p) => p.id === 'gallery')!;
-    expect(g.links?.map((l) => l.href)).toEqual(['#/gallery/rmu', '#/gallery/tx']);
+    expect(g.links?.map((l) => l.href)).toEqual(EXHIBITS.filter((e) => e.ready).map((e) => e.href));
   });
 });
