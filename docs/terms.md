@@ -221,6 +221,22 @@ Proposed in docs/labs/earth.md §12 (the spec's "§B10" was taken by the RMU exp
 | T140 | **مواد خفض المقاومية** | low resistivity materials | LRM | «مواد محسّنة» (vague) | [P]; SDCS-03 Part III | owner sign-off pending |
 | T141 | **حصة التيار الداخل إلى الأرض** | earth-current share (split / reduction factor) | s | «معامل الانقسام» (accepted in «للمتقدمين») | [P] | owner sign-off pending |
 
+### B12. Distribution transformer cutaway («المعرض»، #/gallery/tx)
+
+Proposed with the 3D transformer gallery (D-072). **Pending owner sign-off**; the page uses these terms meanwhile. Owner question: «خزان التمدّد» or the spoken «الكونسرفيتر» / «المحافظ» in Saudi substations?
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T142 | **خزان التمدّد** | conservator (expansion tank) | — | «المحافظ» (calque of *conservator*); «الكونسرفيتر» (spoken loan) | [P]; IEC 60076-1 "conservator" | owner sign-off pending |
+| T143 | **المحوّل المُحكَم** (Hermetic) | hermetically sealed transformer | — | «المحوّل المغلق» (vague: every tank is closed) | [P] | owner sign-off pending |
+| T144 | **مبيّن مستوى الزيت** | oil-level gauge (indicator) | — | «مؤشّر الزيت» (could be temperature) | [P] | owner sign-off pending |
+| T145 | **المجفّف** (سيليكا جل) | dehydrating (silica-gel) breather | — | «منفّس الهواء» (loses the drying) | [P] | owner sign-off pending |
+| T146 | **القلب ذو الأعمدة الثلاثة**؛ **العمود**؛ **النير** | three-limb core; limb; yoke | — | «الساق» for limb (heard); «الرجل» | [P]; IEC 60076-1 "core, limb, yoke" | owner sign-off pending |
+| T147 | **عوازل الجهد المتوسط / المنخفض** (العازل الخارجي) | MV / LV bushings | — | «البوشنج» (spoken loan); «المخرج» (also a feeder) | [P]; as «العوازل» in §B10 | owner sign-off pending |
+| T148 | **زعانف التبريد** (الجدران المموّجة) | cooling fins (corrugated tank walls) | — | «الرادياتير» (radiators are separate panels on larger units) | [P] | owner sign-off pending |
+| T149 | **لوحة البيانات** | rating plate | — | «اللوحة الاسمية» (calque of *nameplate*) | [P]; IEC 60076-1 "rating plate" | owner sign-off pending |
+| T150 | **طرف تأريض الخزان** | tank earthing terminal | — | «مسمار الأرضي» (spoken) | [P]; T18 «التأريض» | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

@@ -54,7 +54,7 @@ export function Catalogue() {
             return (
               <li key={c.id}>
                 <a class="card lab-item" href={c.href} data-test={`place-${c.id}`}>
-                  <span class="lab-ico" aria-hidden="true"><Icon name={c.id === 'gallery' ? 'cube' : 'rmu'} size={22} /></span>
+                  <span class="lab-ico" aria-hidden="true"><Icon name={c.id.startsWith('gallery') ? 'cube' : 'rmu'} size={22} /></span>
                   <span><b>{title}</b><small>{sub}</small></span>
                   <Icon name="chev" size={18} class="flip-rtl" />
                 </a>

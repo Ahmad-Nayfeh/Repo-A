@@ -5,6 +5,7 @@
  *
  * Pure data and pure functions: the map chunk (src/map/MapPage.tsx) draws them; tests/unit/map.test.ts checks them.
  */
+import { EXHIBITS } from '../rmu/places';
 
 export type PlaceId = 'control' | 'lab' | 'yard' | 'auto' | 'codex' | 'field' | 'gallery' | 'design';
 
@@ -44,6 +45,8 @@ export interface Place {
   chips?: boolean;
   ready: (c: PlaceCtx) => boolean;
   href: (c: PlaceCtx) => string;
+  /** extra links shown as chips on the place's card (the gallery's exhibits) */
+  links?: readonly { id: string; href: string; ar: string; en: string }[];
   /** progress kind: skills (from labs), certifications (the shift), cards (the codex) */
   measure: 'skills' | 'certs' | 'cards';
 }
@@ -58,9 +61,10 @@ export const PLACES: Place[] = [
   { id: 'codex', labs: [], measure: 'cards', ready: () => true, href: () => '#/codex' },
   // «مكتب التصميم» (EXPANSION §2 items 8–9): the cable sizing lab and the rooftop PV lab.
   { id: 'design', labs: ['cable', 'pv'], chips: true, measure: 'skills', ready: (c) => !!firstOpen(c, ['cable', 'pv']), href: (c) => `#/lab/${firstOpen(c, ['cable', 'pv']) ?? 'cable'}` },
-  // Not built yet: they appear when their content ships and `ready` says so.
+  // «المعرض» (EXPANSION items 3–4): the 3D RMU and transformer exhibits, both listed as chips (D-072).
+  { id: 'gallery', labs: [], measure: 'skills', links: EXHIBITS.filter((e) => e.ready), ready: () => EXHIBITS.some((e) => e.ready), href: () => '#/gallery' },
+  // Not on the map yet: it appears when `ready` says so.
   { id: 'field', labs: [], measure: 'skills', ready: () => false, href: () => '#/field' },
-  { id: 'gallery', labs: [], measure: 'skills', ready: () => false, href: () => '#/gallery' },
 ];
 
 export const visiblePlaces = (c: PlaceCtx) => PLACES.filter((p) => p.ready(c));

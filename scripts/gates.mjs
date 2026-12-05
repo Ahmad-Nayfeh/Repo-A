@@ -25,7 +25,7 @@ if (!hotfix) run('Python cross-check vs pandapower/numpy', 'bash validation/run_
 run('build', 'node scripts/build_docs.mjs && npx vite build');
 
 // Budgets (PLAN §9): entry JS ≤ 130 KB gzip; each lab chunk ≤ 60 KB gzip; the RMU pages chunk ≤ 32 KB gzip
-// (measured 22.6 KB after RMU review round 1; its 3D scene is budgeted below).
+// (measured 22.6 KB after RMU review round 1; its 3D scene is budgeted below). The transformer gallery page likewise.
 const BUDGET = { entry: 130 * 1024, lab: 60 * 1024, rmu: 32 * 1024 };
 try {
   const dir = 'dist/assets';
@@ -41,6 +41,14 @@ try {
   const rmuPage = readdirSync(dir).filter((f) => /^RmuPage-[\w-]+\.js$/.test(f));
   if (rmuPage.length !== 1) bad.push(`RmuPage chunk: expected one, found ${rmuPage.length}`);
   for (const f of rmuPage) if (gz(f) > BUDGET.rmu) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 32 KB`);
+  // the transformer gallery page (#/gallery/tx, D-072) has its own chunk under the same 32 KB, and its 3D scene
+  // (src/three/tx/txScene.ts) must exist as its own chunk under the 3D scene budget (40 KB, below)
+  const txPage = readdirSync(dir).filter((f) => /^TxPage-[\w-]+\.js$/.test(f));
+  if (txPage.length !== 1) bad.push(`TxPage chunk: expected one, found ${txPage.length}`);
+  for (const f of txPage) if (gz(f) > BUDGET.rmu) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 32 KB`);
+  const txScene = readdirSync(dir).filter((f) => /^txScene-[\w-]+\.js$/.test(f));
+  if (txScene.length !== 1) bad.push(`txScene chunk: expected one, found ${txScene.length}`);
+  for (const f of txScene) if (gz(f) > 40 * 1024) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 40 KB`);
   results.push(['bundle budgets', bad.length === 0, bad.join('\n')]);
 } catch (e) { results.push(['bundle budgets', false, String(e)]); }
 

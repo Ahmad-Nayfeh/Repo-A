@@ -1,0 +1,155 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { lang, store } from '../i18n/i18n';
+import { bidi, SourceChip } from '../lab/kit/teach';
+import { Icon } from '../ui/icons';
+import { INSIDE_K, SHOW_K, TX_SPOTS, TX_VIEWS, type TxPartId, type TxViewId } from '../three/tx/model';
+import type { TxScene } from '../three/tx/txScene';
+import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
+import { EXHIBITS, RMU_PLACES } from './places';
+import './rmu.css';
+
+/**
+ * «المعرض: محوّل التوزيع» (#/gallery/tx): the 3D transformer cutaway (lazy chunk src/three/tx/txScene.ts) with its
+ * parts list, explanations and lab links. Everything the model shows is also in the parts list and the parts table,
+ * so the page works by keyboard, by screen reader and without WebGL. Nothing here imports three.
+ */
+const L = () => (lang.value === 'ar' ? 'ar' : 'en');
+const tx = (s: Text) => s[L()];
+const B = (s: Text) => bidi(tx(s));
+
+function glOk(): boolean {
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+}
+
+export function TxPage({ go }: { path: string; go: (h: string) => void }) {
+  void lang.value;
+  const [cut, setCut] = useState(0);
+  const [part, setPart] = useState<TxPartId | null>(null);
+  const [view, setView] = useState<TxViewId>('front');
+  const [scene, setScene] = useState<TxScene | null>(null);
+  const [state, setState] = useState<'loading' | 'ok' | 'nogl'>('loading');
+  const host = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLHeadingElement>(null);
+  const liveRef = useRef<HTMLParagraphElement>(null);
+  const cutRef = useRef(0);
+  cutRef.current = cut;
+
+  const say = (msg: string) => { if (scene) scene.announce(msg); else if (liveRef.current) liveRef.current.textContent = msg; };
+  const pick = (id: TxPartId, focusCard: boolean) => {
+    const i = TX_PARTS.findIndex((p) => p.id === id), p = TX_PARTS[i]!;
+    setPart(id);
+    if (TX_SPOTS[i]?.inside && cutRef.current < INSIDE_K) setCut(SHOW_K);
+    say(`${i + 1}. ${tx(p.title)}`);
+    if (focusCard) setTimeout(() => cardRef.current?.focus(), 0);
+  };
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+
+  useEffect(() => {
+    if (!glOk()) { setState('nogl'); return; }
+    let alive = true, s: TxScene | null = null;
+    void import('../three/tx/txScene').then((m) => {
+      if (!alive || !host.current) return;
+      try {
+        s = new m.TxScene(host.current, {
+          quality: store.get('gs.q3d'), keysLabel: tx(UI.keys), caption: tx(UI.caption),
+          spots: TX_PARTS.map((p, i) => ({ ...TX_SPOTS[i]!, label: tx(p.title), text: String(i + 1) })),
+          onSpot: (id) => pickRef.current(id, true),
+          onView: setView,
+        });
+      } catch { setState('nogl'); return; }
+      s.setCut(cutRef.current);
+      (window as unknown as { __tx?: TxScene }).__tx = s;
+      setScene(s); setState('ok');
+    });
+    return () => {
+      alive = false; s?.dispose(); setScene(null);
+      const w = window as unknown as { __tx?: TxScene };
+      if (s && w.__tx === s) delete w.__tx;
+    };
+  }, [lang.value]);
+
+  const rows = TX_PARTS.map((p, i) => [`${i + 1}. ${tx(p.title)}`, tx(p.body)]);
+  useEffect(() => { scene?.table(UI.head.map(tx), rows); }, [scene, lang.value]);
+  useEffect(() => { scene?.setCut(cut); }, [scene, cut]);
+
+  const pv = (v: TxViewId) => { setView(v); scene?.view(v); say(`${tx(UI.viewSay)}: ${tx(UI.view[v])}`); };
+  const sel = TX_PARTS.find((p) => p.id === part);
+  const selN = TX_PARTS.findIndex((p) => p.id === part) + 1;
+
+  return (
+    <section class="rmu-page" data-test="tx-gallery">
+      <header class="rmu-head">
+        <button class="ghost" onClick={() => go('#/lab')} aria-label={tx(UI.back)}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
+        <div><h1>{B(UI.title)}</h1><p class="muted">{B(UI.intro)}</p></div>
+      </header>
+      <aside class="rmu-disclaimer" data-test="tx-safety">
+        <Icon name="info" size={18} />
+        <div>
+          <p><b>{B(UI.safetyHead)}</b></p>
+          <p>{B(UI.safety)} <a href={RMU_PLACES.field.href} data-test="tx-field">{B(UI.toField)}</a></p>
+          <p class="small" data-test="tx-generic">{B(UI.generic)}</p>
+        </div>
+      </aside>
+      <nav class="rmu-procs" aria-label={tx(UI.exhibits)} data-test="exhibits">
+        {EXHIBITS.map((e) => <a href={e.href} aria-current={e.id === 'tx' ? 'page' : undefined} data-test={`exhibit-${e.id}`}>{bidi(L() === 'ar' ? e.ar : e.en)}</a>)}
+      </nav>
+      <div class="rmu-grid">
+        <div class="rmu-main">
+          <div class="rmu-stage" dir="ltr">
+            <div class="rmu-host" ref={host} aria-label={tx(UI.caption)} />
+            {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
+            {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="tx-nogl">{tx(UI.noGl)}</p>}
+          </div>
+          <div class="rmu-tools">
+            <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
+              {TX_VIEWS.map((v) => (
+                <button type="button" aria-pressed={v === view} class={v === view ? 'on' : ''} onClick={() => { pv(v); if (v === 'cut' && cut < INSIDE_K) setCut(SHOW_K); }} data-test={`view-${v}`}>{B(UI.view[v])}</button>
+              ))}
+            </div>
+            <label class="rmu-cut">
+              <span>{B(UI.cut)}</span>
+              <input type="range" min={0} max={100} step={5} value={Math.round(cut * 100)} data-test="tx-cut"
+                onInput={(e) => setCut(Number((e.target as HTMLInputElement).value) / 100)}
+                onChange={(e) => say(`${tx(UI.cutSay)}: ${(e.target as HTMLInputElement).value} %`)} />
+            </label>
+          </div>
+          <p class="rmu-live" ref={liveRef} role="status" aria-live="polite" hidden={state === 'ok'} />
+          <details class="rmu-table">
+            <summary>{tx(UI.table)}</summary>
+            <div class="rmu-table-wrap" tabIndex={0} role="region" aria-label={tx(UI.table)}>
+              <table>
+                <thead><tr>{UI.head.map((h) => <th scope="col">{B(h)}</th>)}</tr></thead>
+                <tbody>{rows.map((r) => <tr><th scope="row">{bidi(r[0]!)}</th><td>{bidi(r[1]!)}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+        <div class="rmu-side">
+          <section class="card rmu-parts" aria-labelledby="tx-parts-h">
+            <h2 id="tx-parts-h">{B(UI.parts)}</h2>
+            <p class="small muted">{B(UI.partsHint)}</p>
+            <ol class="rmu-plist">
+              {TX_PARTS.map((p, i) => (
+                <li><button class={part === p.id ? 'on' : ''} aria-pressed={part === p.id} data-test={`part-${p.id}`} onClick={() => pick(p.id, false)}>
+                  <span class="n" aria-hidden="true">{i + 1}</span> <span>{B(p.title)}</span>
+                </button></li>
+              ))}
+            </ol>
+            {sel && (
+              <div class="rmu-card" data-test="part-card">
+                <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>
+                <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
+                <p class="rmu-labs"><span class="muted">{B(UI.labs)}:</span> {sel.labs.map((l) => <a href={l.href}>{B(l.label)}</a>)}</p>
+              </div>
+            )}
+          </section>
+          <details class="rmu-src">
+            <summary>{tx(UI.sources)}</summary>
+            <ul>{TX_SOURCES.map((s) => <li>{B(s)}</li>)}</ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  );
+}

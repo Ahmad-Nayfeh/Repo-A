@@ -6,6 +6,8 @@
  */
 export const RMU_PLACES = {
   gallery: { ready: true, href: '#/gallery/rmu' },
+  /** «المعرض»: the distribution-transformer cutaway (EXPANSION item 4, D-072) */
+  galleryTx: { ready: true, href: '#/gallery/tx' },
   field: { ready: true, href: '#/field/isolate' },
 } as const;
 
@@ -18,5 +20,12 @@ export const isRmuPath = (p: string) => p === '/gallery' || p.startsWith('/galle
 /** Catalogue cards (entry chunk: two short strings each, kept here rather than in the shared dictionaries). */
 export const RMU_CARDS = [
   { id: 'gallery', href: RMU_PLACES.gallery.href, ready: RMU_PLACES.gallery.ready, ar: ['المعرض: وحدة الحلقة الرئيسية', 'مجسّم ثلاثي الأبعاد بمقطع، وأقفالها الميكانيكية'], en: ['Gallery: the ring main unit', 'A 3D model with a cutaway, and its interlocks'] },
+  { id: 'galleryTx', href: RMU_PLACES.galleryTx.href, ready: RMU_PLACES.galleryTx.ready, ar: ['المعرض: محوّل التوزيع', 'مجسّم ثلاثي الأبعاد بمقطع: القلب والملفّات والزيت'], en: ['Gallery: the distribution transformer', 'A 3D cutaway: core, windings and oil'] },
   { id: 'field', href: RMU_PLACES.field.href, ready: RMU_PLACES.field.ready, ar: ['الميدان: عزل قسم وإعادته', 'قواعد السلامة الخمس خطوةً خطوة على وحدتين'], en: ['Field: isolate and restore a section', 'The five safety rules, step by step, on two RMUs'] },
+] as const;
+
+/** The exhibits of «المعرض»: the nav on each gallery page and the chips of the map's gallery place. */
+export const EXHIBITS = [
+  { id: 'rmu', href: RMU_PLACES.gallery.href, ready: RMU_PLACES.gallery.ready, ar: 'وحدة الحلقة الرئيسية (RMU)', en: 'Ring main unit (RMU)' },
+  { id: 'tx', href: RMU_PLACES.galleryTx.href, ready: RMU_PLACES.galleryTx.ready, ar: 'محوّل التوزيع', en: 'Distribution transformer' },
 ] as const;

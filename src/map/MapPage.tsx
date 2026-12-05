@@ -156,6 +156,11 @@ export function MapPage() {
                       {chips.map((l) => <a key={l} href={`#/lab/${l}`} class="mp-chip" data-test={`place-${p.id}-${l}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="flask" size={16} /> {t(`lab_${l}`)}</a>)}
                     </div>
                   )}
+                  {p.links && p.links.length > 0 && (
+                    <div class="mp-chips" role="group" aria-label={tx(PLACE_TEXT[p.id].name)}>
+                      {p.links.map((x) => <a key={x.id} href={x.href} class="mp-chip" data-test={`place-${p.id}-${x.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="cube" size={16} /> {lang.value === 'ar' ? x.ar : x.en}</a>)}
+                    </div>
+                  )}
                   {skip && (
                     <div class="mp-chips">
                       <a href={`#/recall?skip=${p.id}`} class="mp-chip mp-skip" data-test={`skip-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="check" size={16} /> {tx(M.skip)}<span class="sr-only">: {tx(PLACE_TEXT[p.id].name)}</span></a>
@@ -171,5 +176,5 @@ export function MapPage() {
   );
 }
 
-const ICON: Partial<Record<PlaceId, string>> = { control: 'house', lab: 'flask', yard: 'bolt', auto: 'antenna', codex: 'book' };
+const ICON: Partial<Record<PlaceId, string>> = { control: 'house', lab: 'flask', yard: 'bolt', auto: 'antenna', codex: 'book', gallery: 'cube' };
 export default MapPage;
