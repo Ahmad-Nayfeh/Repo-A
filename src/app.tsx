@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { lang, applyDocLang, store, t } from './i18n/i18n';
-import { Home, ModelNotes, Glossary, About } from './ui/Pages';
+import { ControlRoom, ModelNotes, Glossary, About } from './ui/Pages';
 import { Game } from './ui/Game';
 import { Grading } from './ui/Grading';
 import { Review } from './career/Review';
@@ -13,7 +13,7 @@ import { WhyLabRoute } from './why/route';
 import { RmuRoute } from './rmu/route';
 import { isRmuPath } from './rmu/places';
 import { ReviewRoute } from './review/route';
-import { NavBar, NAV_ROUTES } from './ui/NavBar';
+import { NavBar, navTab } from './ui/NavBar';
 import { GameSession, dailySeed, dailyDifficulty, todayUTC, decodeActions, TRAINING, ENGINE_VERSION, dailyResult } from './ui/session';
 import type { Difficulty } from './engine/scenario/district';
 import { generateScenario } from './engine/scenario/district';
@@ -21,7 +21,7 @@ import { runBot } from './engine/bot';
 import { TUTORIAL } from './ui/tutorial';
 import type { Action } from './engine/sim';
 
-/** #/map loads its own chunk (D-056): the illustration and its styles stay out of the entry. */
+/** The home (#/) is the district map (redesign prototype; D-056): it loads its own chunk, so the illustration and its styles stay out of the entry. */
 function MapRoute() {
   const [C, setC] = useState<ComponentType | null>(null);
   useEffect(() => { let alive = true; void import('./map/MapPage').then((m) => { if (alive) setC(() => m.MapPage); }); return () => { alive = false; }; }, []);
@@ -30,8 +30,11 @@ function MapRoute() {
 
 function parseHash(): { path: string; q: URLSearchParams } {
   const h = location.hash.replace(/^#/, '') || '/';
-  const [path, qs] = h.split('?');
-  return { path: path || '/', q: new URLSearchParams(qs ?? '') };
+  const [p, qs] = h.split('?');
+  let path = p || '/';
+  // the map is home now: the old #/map address redirects to #/ (history entry replaced, no extra hop)
+  if (path === '/map') { path = '/'; history.replaceState(history.state, '', `#/${qs ? `?${qs}` : ''}`); }
+  return { path, q: new URLSearchParams(qs ?? '') };
 }
 
 export function App() {
@@ -84,12 +87,12 @@ export function App() {
   };
   const go = (h: string) => { location.hash = h; };
   const inGame = ['/daily', '/training', '/play', '/tutorial'].includes(route.path);
-  const nav = route.path in NAV_ROUTES;
+  const nav = navTab(route.path) !== undefined;
   return (
     <main class={`app ${nav ? 'has-nav' : ''} ${inGame ? 'in-game' : ''}`}>
       {nav && <NavBar path={route.path} />}
       {notice && <div class="toast" role="status" onClick={() => setNotice(null)}>{notice}</div>}
-      {inGame && session && <Game key={`s${session.uid}`} s={session} onExit={() => go('#/')}
+      {inGame && session && <Game key={`s${session.uid}`} s={session} onExit={() => go('#/control')}
         onNext={session.mode === 'tutorial' ? () => go('#/training?t=0') : session.mode === 'training' && session.training < 2 ? () => go(`#/training?t=${session.training + 1}`) : undefined}
         onTakeOver={(acts: Action[]) => {
           const n = new GameSession({ mode: session.mode, seed: session.scenario.seed, difficulty: session.scenario.difficulty, training: session.training >= 0 ? session.training : undefined, date: session.date ?? undefined, replay: acts });
@@ -97,9 +100,9 @@ export function App() {
           setSession(n);
         }} />}
       {inGame && !session && !notice && <p class="muted">{t('loading')}</p>}
-      {route.path === '/' && <Home go={go} />}
-      {route.path === '/map' && <MapRoute />}
-      {route.path === '/grading' && <Grading key={route.q.get('s') ?? '1'} seed={Number(route.q.get('s') ?? 1) >>> 0} initial={route.q.get('r')} onExit={() => go('#/')} />}
+      {route.path === '/' && <MapRoute />}
+      {route.path === '/control' && <ControlRoom go={go} />}
+      {route.path === '/grading' && <Grading key={route.q.get('s') ?? '1'} seed={Number(route.q.get('s') ?? 1) >>> 0} initial={route.q.get('r')} onExit={() => go('#/control')} />}
       {route.path === '/workshop' && <CodexPage go={go} />}
       {route.path === '/codex' && <CodexPage go={go} />}
       {route.path === '/review' && <Review key={route.q.get('c') ?? 'c1'} id={route.q.get('c') ?? 'c1'} go={go} />}

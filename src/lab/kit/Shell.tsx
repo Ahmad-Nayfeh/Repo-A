@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n/i18n';
 import { Icon } from '../../ui/icons';
+import { PageHead } from '../../ui/PageHead';
 
 /**
  * Lab frame (PLAN §3.3, D-037): three linear steps «جرّب» → «افهم» → «تحقّق»; «للمتقدمين» and «في الشبكة» are
@@ -10,7 +11,7 @@ import { Icon } from '../../ui/icons';
 export type StepId = 'try' | 'understand' | 'check';
 const STEPS: StepId[] = ['try', 'understand', 'check'];
 
-export function LabShell({ title, fromGame, step, onStep, go, steps, advanced, inGrid, back = '#/lab' }: {
+export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGrid, back = '#/lab' }: {
   title: string; fromGame: boolean; step: StepId; onStep: (s: StepId) => void; go: (h: string) => void;
   steps: Record<StepId, ComponentChildren>; advanced?: ComponentChildren; inGrid?: ComponentChildren; back?: string;
 }) {
@@ -18,15 +19,16 @@ export function LabShell({ title, fromGame, step, onStep, go, steps, advanced, i
   const i = STEPS.indexOf(step);
   const top = useRef<HTMLHeadingElement>(null);
   useEffect(() => { top.current?.focus(); }, [step]);
+  // redesign prototype: the shared page header; breadcrumb back to the catalogue (or to where the lab was opened from)
+  const id = /^#\/lab\/([^/?]+)/.exec(location.hash)?.[1];
+  const sub = id ? t(`lab_${id}_d`) : '';
+  const crumbs = back === '#/lab' ? [{ href: '#/lab', label: t('nav_lab') }] : back === '#/' ? [] : [{ href: back, label: t('back') }];
   return (
-    <div class="lab">
-      <header class="lab-head">
-        <button class="ghost" onClick={() => go(back)} aria-label={t('back')}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
-        <div class="lab-title">
-          <h1 tabIndex={-1} ref={top}>{title}</h1>
-          {fromGame && <span class="lab-tag"><Icon name="house" size={14} /> {t('lab_fromGame')}</span>}
-        </div>
-      </header>
+    <div class="lab ds-page">
+      <div class="lab-head">
+        <PageHead crumbs={crumbs} title={title} titleRef={top} sub={sub && sub !== `lab_${id}_d` ? sub : undefined}
+          actions={fromGame ? <span class="lab-tag"><Icon name="house" size={14} /> {t('lab_fromGame')}</span> : undefined} />
+      </div>
       <ol class="lab-steps" aria-label={t('lab_steps')}>
         {STEPS.map((s, k) => (
           <li key={s}>

@@ -37,7 +37,7 @@ test('inbox: the review card follows the spacing rule across simulated days', as
   const errs = errors(page);
   await page.clock.setFixedTime(T0 + 6 * 3600e3);
   await init(page, 'en', STARTED);
-  await page.goto('/#/');
+  await page.goto('/#/control'); // the inbox is in the control room (redesign: home is the map)
   await expect(page.locator('.inbox')).toBeVisible();
   await expect(page.locator('[data-test=recall-count]')).toHaveCount(0); // same day: nothing due, no card
   // day 1: tx.ratio (streak 1) is due; padded with the two other started skills
@@ -61,7 +61,7 @@ test('inbox: the review card follows the spacing rule across simulated days', as
   await expect(page.locator('[data-test=rv-done]')).toContainText('Next review: tomorrow');
   const streaks = await page.evaluate(() => ['tx.ratio', 'power.pfc', 'sc.ik3'].map((k) => JSON.parse(localStorage.getItem(`gs.skills.${k}`)!).streak));
   expect(streaks).toEqual([0, 0, 0]);
-  await page.goto('/#/');
+  await page.goto('/#/control'); // the inbox is in the control room (redesign: home is the map)
   await expect(page.locator('.inbox')).toBeVisible();
   await expect(page.locator('[data-test=recall-count]')).toHaveCount(0);
   await page.clock.setFixedTime(T0 + 4 * DAY);
@@ -76,7 +76,7 @@ test('inbox: the review card follows the spacing rule across simulated days', as
 
 test('no evidence: no card, and the review screen explains how it starts', async ({ page }) => {
   await init(page, 'ar');
-  await page.goto('/#/');
+  await page.goto('/#/control'); // the inbox is in the control room (redesign: home is the map)
   await expect(page.locator('.inbox')).toBeVisible();
   await expect(page.locator('[data-test=recall-count]')).toHaveCount(0);
   await page.goto('/#/recall');
@@ -203,7 +203,7 @@ test('skip test from the map: pass marks the tested skills known; fail changes n
   const st = await page.evaluate((ks) => ks.map((k) => JSON.parse(localStorage.getItem(`gs.skills.${k}`)!).streak), skills2);
   for (const s of st) expect(s).toBeGreaterThanOrEqual(3);
   await page.locator('.rv-acts a').click();
-  await expect(page).toHaveURL(/#\/map$/);
+  await expect(page).toHaveURL(/#\/$/);
   await expect(page.locator('[data-test=place-yard]')).toContainText('3');
   // every lab of the place still opens
   for (const l of ['tx', 'load', 'power']) await expect(page.locator(`[data-test=place-yard-${l}]`)).toHaveAttribute('href', `#/lab/${l}`);

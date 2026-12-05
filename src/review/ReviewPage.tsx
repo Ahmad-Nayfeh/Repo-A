@@ -107,7 +107,7 @@ export function ReviewPage({ q, go }: { q: URLSearchParams; go: (h: string) => v
   };
 
   const title = place ? fill(R.skipTitle, { p: tx(PLACE_TEXT[place.id as PlaceId].name) }) : tx(R.title);
-  const backHref = place ? '#/map' : '#/';
+  const backHref = '#/';
   const ctx = liveReviewCtx(now);
   const soon = candidates(ctx).filter((c) => c.overdue < 0).map((c) => -c.overdue);
   const nextDays = soon.length ? Math.min(...soon) : null;
@@ -127,7 +127,7 @@ export function ReviewPage({ q, go }: { q: URLSearchParams; go: (h: string) => v
           <a class="rv-go" href="#/">{tx(R.back)}</a>
         </section>
       )}
-      {place && empty && <section class="card" data-test="rv-none"><h2>{tx(R.skipNone)}</h2><a class="rv-go" href="#/map">{tx(R.toMap)}</a></section>}
+      {place && empty && <section class="card" data-test="rv-none"><h2>{tx(R.skipNone)}</h2><a class="rv-go" href="#/">{tx(R.toMap)}</a></section>}
       {plan.length > 0 && !finished && plan[idx] && (
         <Item key={`${run}-${idx}`} p={plan[idx]!} n={idx + 1} of={plan.length} mode={place ? 'skip' : 'review'} onNext={next} />
       )}

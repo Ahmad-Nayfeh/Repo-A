@@ -52,7 +52,7 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
   return (
     <div class="inspect">
       <header class="ws-head">
-        <button class="ghost icon-only" onClick={() => go('#/')} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
+        <button class="ghost icon-only" onClick={() => go('#/control')} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
         <div><span class="goal-k">{t('job_inspect')}</span><h1>{t('rmu', { id: st.id })}</h1></div>
       </header>
       <div class="ins-grid">

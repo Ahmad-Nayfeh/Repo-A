@@ -8,13 +8,15 @@ import type { Difficulty } from '../engine/scenario/district';
 import { store } from '../i18n/i18n';
 import { Icon } from './icons';
 import { Hub } from '../career/Hub';
+import { PageHead } from './PageHead';
 import { profile } from '../career/store';
 
 // HEAD = the repository's default branch (today claude/new-session-k41b2n; `main` once it exists). See docs/site-move.md.
 /** Project documents are published with the game (scripts/build_docs.mjs, D-022); the source repository is private. */
 const DOCS = './docs';
 
-export function Home({ go }: { go: (h: string) => void }) {
+/** #/control — the control room, one place on the district map (redesign prototype): lessons, work orders, modes. */
+export function ControlRoom({ go }: { go: (h: string) => void }) {
   const [diff, setDiff] = useState<Difficulty>('normal');
   const [seed, setSeed] = useState(() => String(1 + Math.floor(Math.random() * 99999)));
   const daily = dailyResult();
@@ -23,21 +25,13 @@ export function Home({ go }: { go: (h: string) => void }) {
   const nextLesson = !tutDone ? 0 : trainingStars.findIndex((x) => x === 0) + 1; // 0 = lesson 1 (tutorial); -1+1 = all done
   const lessonHref = (n: number) => (n === 0 ? '#/tutorial' : `#/training?t=${n - 1}`);
   return (
-    <div class="home screen">
-      <header class="hero2">
-        <div class="hero-text">
-          <p class="eyebrow">{t('subtitle')}</p>
-          <h1>{t('title')}</h1>
-          <p class="lead">{t('homeLead')}</p>
-          <div class="btns">
-            {nextLesson === 0 || nextLesson > 0
-              ? <button class="primary big" onClick={() => go(lessonHref(Math.max(0, nextLesson)))}><Icon name="play" size={20} /> {nextLesson <= 0 ? t('startLesson1') : `${t('continueLearning')}: ${t('lessonN', { n: nextLesson + 1 })}`}</button>
-              : <button class="primary big" onClick={() => go('#/daily')}><Icon name="play" size={20} /> {t('daily')}</button>}
-            <a class="btn-link" href={isNativeApp() ? `${SITE_PAGE}#video` : "../#video"}><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
-          </div>
-        </div>
-        <HeroArt />
-      </header>
+    <div class="home ds-page screen">
+      <PageHead title={t('nav_home')} sub={t('control_sub')} actions={<>
+        {nextLesson === 0 || nextLesson > 0
+          ? <button class="primary" onClick={() => go(lessonHref(Math.max(0, nextLesson)))}><Icon name="play" size={18} /> {nextLesson <= 0 ? t('startLesson1') : `${t('continueLearning')}: ${t('lessonN', { n: nextLesson + 1 })}`}</button>
+          : <button class="primary" onClick={() => go('#/daily')}><Icon name="play" size={18} /> {t('daily')}</button>}
+        <a class="ds-btn ghost" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'}><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
+      </>} />
       <Hub go={go} />
       <h2 class="section-h">{t('moreModes')}</h2>
       <section class="cards">
@@ -169,28 +163,3 @@ export function About({ go }: { go: (h: string) => void }) {
   );
 }
 
-/** Decorative hero illustration: a district at night, one street dark, a cable glowing to it (drawn for this project). */
-function HeroArt() {
-  const blocks: [number, number, number, number][] = [[8, 52, 14, 30], [26, 40, 12, 42], [42, 58, 16, 24], [62, 34, 12, 48], [78, 48, 14, 34], [96, 56, 12, 26], [112, 42, 14, 40]];
-  return (
-    <svg class="hero-art" viewBox="0 0 132 90" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1426" /><stop offset="1" stop-color="#1b2a48" /></linearGradient>
-        <filter id="hg"><feGaussianBlur stdDeviation="1.2" /></filter>
-      </defs>
-      <rect width="132" height="90" rx="8" fill="url(#sky)" />
-      <circle cx="112" cy="14" r="5" fill="#f3e6c4" opacity=".85" />
-      {blocks.map(([x, y, w, h], i) => {
-        const dark = i === 3 || i === 4;
-        const wins = [];
-        for (let yy = y + 4; yy < y + h - 4; yy += 6) for (let xx = x + 2.5; xx < x + w - 3; xx += 4.5) wins.push(<rect key={`${xx}-${yy}`} x={xx} y={yy} width="2" height="2.6" rx=".4" class={dark ? 'hw dark' : (Math.floor(xx * 7 + yy * 3) % 5 === 0 ? 'hw dim' : 'hw')} />);
-        return <g key={i}><rect x={x} y={y} width={w} height={h} fill={dark ? '#141c2c' : '#1f2b44'} />{wins}</g>;
-      })}
-      <rect x="0" y="80" width="132" height="10" fill="#0d1322" />
-      <path d="M4 85 H58" class="hc live" filter="url(#hg)" /><path d="M4 85 H58" class="hc live" />
-      <path d="M58 85 H92" class="hc dead" />
-      <path d="M92 85 H128" class="hc live" />
-      <g transform="translate(58 85)"><circle r="3" class="spark" /><path d="M-1 -2 1 -0.2 -0.6 0.4 1 2.2" stroke="#fff" stroke-width=".7" fill="none" /></g>
-    </svg>
-  );
-}

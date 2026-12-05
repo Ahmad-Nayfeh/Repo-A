@@ -16,8 +16,8 @@ for (const lang of ['ar', 'en'] as const) {
     await expect(page.locator('.map-svg')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     const nav = page.getByRole('navigation', { name: lang === 'ar' ? 'التنقل الرئيسي' : 'Main navigation' });
-    await expect(nav.getByRole('link', { name: lang === 'ar' ? 'الخريطة' : 'Map' })).toHaveAttribute('aria-current', 'page');
-    await expect(nav.getByRole('link')).toHaveText(lang === 'ar' ? [/تيّار/, 'المناوبة', 'الخريطة', 'الموسوعة', 'الإعدادات'] : [/Tayyar/, 'Shift', 'Map', 'Codex', 'Settings']);
+    await expect(nav.getByRole('link', { name: lang === 'ar' ? 'الرئيسية' : 'Home' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link')).toHaveText(lang === 'ar' ? [/تيّار/, 'الرئيسية', 'الموسوعة', 'الإعدادات'] : [/Tayyar/, 'Home', 'Codex', 'Settings']);
     const r = await new AxeBuilder({ page } as never).analyze();
     expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 
@@ -85,22 +85,24 @@ test('map: reduced motion stops the cable animation', async ({ browser }) => {
   }
 });
 
-test('map: places open the right routes; the lab catalogue is under the map tab', async ({ page }) => {
+test('map: places open the right routes; the lab catalogue is under the home tab', async ({ page }) => {
   await init(page, 'en');
   await page.goto('/#/map');
+  await expect(page).toHaveURL(/#\/$/); // the map is home (redesign): the old address redirects
+  await expect(page.locator('.map-svg')).toBeVisible();
   await expect(page.locator('[data-test=place-yard]')).toHaveAttribute('href', '#/lab/tx'); // tx released (D-059)
   await page.locator('[data-test=place-lab]').click();
   await expect(page).toHaveURL(/#\/lab$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lab');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   await page.goto('/#/map');
   await page.locator('[data-test=place-codex]').click();
   await expect(page).toHaveURL(/#\/codex$/);
   await page.goto('/#/map');
   await page.locator('[data-test=place-control]').click();
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/control$/);
   await expect(page.locator('.hub')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Shift' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   await page.goto('/#/map');
   await page.locator('[data-test=place-yard]').click();
   await expect(page).toHaveURL(/#\/lab\/tx$/);

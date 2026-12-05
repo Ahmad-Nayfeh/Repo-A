@@ -31,7 +31,7 @@ export function Review({ id, go }: { id: string; go: (h: string) => void }) {
   return (
     <div class="review">
       <header class="ws-head">
-        <button class="ghost icon-only" onClick={() => go('#/')} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
+        <button class="ghost icon-only" onClick={() => go('#/control')} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
         <div><span class="goal-k">{t('job_review')} · {t('lvl', { n: c.level })} · {c.owner === 'sec' ? t('owner_sec') : t('owner_cust')}</span><h1>{L(c.title)}</h1></div>
       </header>
       <p class="lead2">{L(c.brief)} {t('rv_how')}</p>
@@ -42,7 +42,7 @@ export function Review({ id, go }: { id: string; go: (h: string) => void }) {
       </div>}
       {result && <Feedback c={c} r={result} />}
       {result && <div class="btns">
-        {next ? <button class="primary" onClick={() => go(`#/review?c=${next.id}`)}>{t('rv_next')}</button> : <button class="primary" onClick={() => go('#/')}>{t('rv_done')}</button>}
+        {next ? <button class="primary" onClick={() => go(`#/review?c=${next.id}`)}>{t('rv_next')}</button> : <button class="primary" onClick={() => go('#/control')}>{t('rv_done')}</button>}
         <button onClick={() => { setResult(null); setMarked(new Set()); }}>{t('rv_retry')}</button>
         <button onClick={() => go('#/codex')}>{t('codex')}</button>
       </div>}

@@ -4,6 +4,9 @@ import { t, lang, store } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
 import { ORDER, visibleLabs, LABS, type LabId, type LabProps, type StartMode } from './registry';
 import { RMU_CARDS } from '../rmu/places';
+import { LAB_SKILLS, PROFICIENT } from '../map/places';
+import { getEvidence } from './kit/evidence';
+import { PageHead } from '../ui/PageHead';
 
 const MODES: StartMode[] = ['student', 'newDist', 'engineer'];
 
@@ -12,7 +15,14 @@ export function getMode(): StartMode | null {
   return m === 'student' || m === 'newDist' || m === 'engineer' ? m : null;
 }
 
-/** #/lab — the catalogue: the start-mode card (dismissible, never a modal) and the labs in the mode's order. */
+/** Skills of a lab at the proficient streak (src/lab/kit/evidence.ts), for the card's progress line. */
+function labProgress(id: string): { done: number; total: number; started: boolean } {
+  const sk = LAB_SKILLS[id] ?? [];
+  const ev = sk.map((k) => getEvidence(k));
+  return { done: ev.filter((e) => e.streak >= PROFICIENT).length, total: sk.length, started: ev.some((e) => e.n > 0) };
+}
+
+/** #/lab — the catalogue (redesign prototype): page header, the start point as one segmented row, the labs as a grid. */
 export function Catalogue() {
   void lang.value;
   const [mode, setMode] = useState<StartMode | null>(getMode());
@@ -21,50 +31,51 @@ export function Catalogue() {
   const labs = visibleLabs(dev);
   const order = ORDER[mode ?? 'newDist'];
   const sorted = [...labs].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const rmu = RMU_CARDS.filter((c) => c.ready || dev);
   return (
-    <section class="lab-cat">
-      <h1>{t('nav_lab')}</h1>
-      <p class="muted">{t('lab_intro')}</p>
-      {!mode && (
-        <div class="card mode-card" data-test="mode-card">
-          <h2>{t('mode_q')}</h2>
-          <div class="btns">
-            {MODES.map((m) => <button key={m} onClick={() => pick(m)} data-test={`mode-${m}`}>{t(`mode_${m}`)}</button>)}
-          </div>
-          <button class="link" onClick={() => pick('newDist')}>{t('mode_skip')}</button>
+    <div class="lab-cat ds-page screen">
+      <PageHead title={t('nav_lab')} sub={t('lab_intro')} />
+      <div class="ds-toolbar" role="group" aria-label={t('mode_q')} data-test="mode-card">
+        <span class="small muted">{t('mode_q')}</span>
+        <div class="ds-seg">
+          {MODES.map((m) => <button key={m} class={`chip-btn${mode === m ? ' on' : ''}`} aria-pressed={mode === m} onClick={() => pick(m)} data-test={`mode-${m}`}>{t(`mode_${m}`)}</button>)}
         </div>
-      )}
-      {sorted.length === 0 ? <p class="card muted" data-test="lab-empty">{t('lab_none')}</p> : (
-        <ul class="lab-list">
-          {sorted.map((l) => (
-            <li key={l.id}>
-              <a class="card lab-item" href={`#/lab/${l.id}`} data-test={`lab-${l.id}`}>
-                <span class="lab-ico" aria-hidden="true"><Icon name="flask" size={22} /></span>
-                <span><b>{t(`lab_${l.id}`)}</b><small>{t(`lab_${l.id}_d`)}</small></span>
-                <Icon name="chev" size={18} class="flip-rtl" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {RMU_CARDS.some((c) => c.ready || dev) && (
-        <ul class="lab-list" data-test="rmu-cards">
-          {RMU_CARDS.filter((c) => c.ready || dev).map((c) => {
-            const [title, sub] = lang.value === 'ar' ? c.ar : c.en;
+      </div>
+      {sorted.length === 0 ? <p class="ds-card muted" data-test="lab-empty">{t('lab_none')}</p> : (
+        <ul class="lab-list ds-grid">
+          {sorted.map((l) => {
+            const g = labProgress(l.id);
             return (
-              <li key={c.id}>
-                <a class="card lab-item" href={c.href} data-test={`place-${c.id}`}>
-                  <span class="lab-ico" aria-hidden="true"><Icon name={c.id.startsWith('gallery') ? 'cube' : 'rmu'} size={22} /></span>
-                  <span><b>{title}</b><small>{sub}</small></span>
-                  <Icon name="chev" size={18} class="flip-rtl" />
+              <li key={l.id}>
+                <a class="ds-card lab-item" href={`#/lab/${l.id}`} data-test={`lab-${l.id}`}>
+                  <span class="lab-ico" aria-hidden="true"><Icon name="flask" size={22} /></span>
+                  <span class="lab-txt"><b>{t(`lab_${l.id}`)}</b><small>{t(`lab_${l.id}_d`)}</small></span>
+                  <span class="mp-prog">
+                    <span class="mp-bar" aria-hidden="true"><i style={{ inlineSize: `${g.total ? (100 * g.done) / g.total : 0}%` }} /></span>
+                    <small>{g.started ? t('lab_prog', { d: g.done, t: g.total }) : t('lab_prog0')}</small>
+                  </span>
                 </a>
               </li>
             );
           })}
         </ul>
       )}
-      {mode && <button class="link" onClick={() => { store.set('gs.mode', ''); setMode(null); }}>{t('mode_change')}</button>}
-    </section>
+      {rmu.length > 0 && (
+        <ul class="lab-list ds-grid" data-test="rmu-cards">
+          {rmu.map((c) => {
+            const [title, sub] = lang.value === 'ar' ? c.ar : c.en;
+            return (
+              <li key={c.id}>
+                <a class="ds-card lab-item" href={c.href} data-test={`place-${c.id}`}>
+                  <span class="lab-ico" aria-hidden="true"><Icon name={c.id.startsWith('gallery') ? 'cube' : 'rmu'} size={22} /></span>
+                  <span class="lab-txt"><b>{title}</b><small>{sub}</small></span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 

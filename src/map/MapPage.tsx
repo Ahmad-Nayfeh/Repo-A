@@ -10,6 +10,7 @@ import { reviewable } from '../review/schedule';
 import { nextStep, type Mode } from './next';
 import { PLACE_TEXT, M } from './strings';
 import { Scene, pinAt, frame, type Layout } from './Art';
+import { isNativeApp, SITE_PAGE } from '../native';
 import './map.css';
 
 const MODES: StartMode[] = ['student', 'newDist', 'engineer'];
@@ -58,7 +59,8 @@ function progressText(p: Place, ctx: PlaceCtx): string {
   return g.started ? tx(M.skills, v) : tx(M.notStarted);
 }
 
-/** #/map — the district map (D-056): illustration, next-step card and the list of places (the accessible map). */
+/** #/ — home is the district map (redesign prototype; D-056): a header line, the illustration, one next-step card and
+ * the places as a grid of cards (the accessible map). */
 export function MapPage() {
   void lang.value;
   const [mode, setMode] = useState<Mode | null>(readMode());
@@ -74,107 +76,99 @@ export function MapPage() {
   const shown = (id: PlaceId) => ids.includes(id);
   const pick = (m: Mode) => { store.set('gs.mode', m); setMode(m); };
 
+  const goHref = nx.kind === 'lab' ? `#/lab/${nx.lab}` : nx.what === 'tutorial' ? '#/tutorial' : '#/daily';
+  const goTitle = nx.kind === 'lab' ? t(`lab_${nx.lab}`) : tx(nx.what === 'tutorial' ? M.tutorial : M.daily);
   const nextCard = (
-    <section class="card mp-next" aria-labelledby="mp-next-h" data-test="map-next">
-      <p class="mp-k" id="mp-next-h"><Icon name="flag" size={16} /> {tx(M.next)}</p>
-      {nx.kind === 'lab' ? (
-        <>
-          <h2>{t(`lab_${nx.lab}`)}</h2>
-          <p class="muted">{shown(nx.place) ? `${tx(M.in, { p: tx(PLACE_TEXT[nx.place].name) })} · ` : ''}{tx(M[`why_${nx.why}`], { n: fmt(nx.left) })}</p>
-          <a class="mp-go" href={`#/lab/${nx.lab}`} data-test="map-next-go">{tx(M.go)}<span class="sr-only">: {t(`lab_${nx.lab}`)}</span> <Icon name="chev" size={18} class="flip-rtl" /></a>
-        </>
-      ) : (
-        <>
-          <h2>{tx(nx.what === 'tutorial' ? M.tutorial : M.daily)}</h2>
-          <p class="muted">{tx(nx.what === 'tutorial' ? M.why_tutorial : M.why_daily)}</p>
-          <a class="mp-go" href={nx.what === 'tutorial' ? '#/tutorial' : '#/daily'} data-test="map-next-go">{tx(M.go)}<span class="sr-only">: {tx(nx.what === 'tutorial' ? M.tutorial : M.daily)}</span> <Icon name="chev" size={18} class="flip-rtl" /></a>
-        </>
-      )}
+    <section class="ds-card mp-next" aria-labelledby="mp-next-h" data-test="map-next">
+      <p class="ds-kicker" id="mp-next-h"><Icon name="flag" size={16} /> {tx(M.next)}</p>
+      <h2>{goTitle}</h2>
+      <p class="muted">{nx.kind === 'lab'
+        ? `${shown(nx.place) ? `${tx(M.in, { p: tx(PLACE_TEXT[nx.place].name) })} · ` : ''}${tx(M[`why_${nx.why}`], { n: fmt(nx.left) })}`
+        : tx(nx.what === 'tutorial' ? M.why_tutorial : M.why_daily)}</p>
+      <a class="ds-btn primary mp-go" href={goHref} data-test="map-next-go">{tx(M.go)}<span class="sr-only">: {goTitle}</span> <Icon name="chev" size={18} class="flip-rtl" /></a>
       <div class="mp-mode" role="group" aria-label={tx(mode ? M.modeNow : M.modeQ)}>
         <span class="small muted">{tx(mode ? M.modeNow : M.modeQ)}</span>
-        {MODES.map((m) => <button key={m} class={`chip-btn${mode === m ? ' on' : ''}`} aria-pressed={mode === m} onClick={() => pick(m)} data-test={`map-mode-${m}`}>{t(`mode_${m}`)}</button>)}
+        <div class="ds-seg">
+          {MODES.map((m) => <button key={m} class={`chip-btn${mode === m ? ' on' : ''}`} aria-pressed={mode === m} onClick={() => pick(m)} data-test={`map-mode-${m}`}>{t(`mode_${m}`)}</button>)}
+        </div>
       </div>
-      <p class="small muted mp-note">{tx(M.nextNote)}</p>
     </section>
   );
 
   return (
-    <div class={`map-page screen ${layout}`}>
-      <header class="mp-head">
-        <h1>{t('nav_map')}</h1>
-        <p class="muted">{tx(M.lead)}</p>
-      </header>
-      <div class="mp-grid">
-        <div class="mp-mapcol">
-        <figure class="mp-stage" style={{ aspectRatio: `${frame(layout, ids.length).w} / ${frame(layout, ids.length).h}` }}>
-          <Scene layout={layout} places={ids} hl={hl} next={nxPlace} />
-          {places.map((p, i) => {
-            const at = pinAt(layout, i, ids.length);
-            const g = progress(p, ctx);
-            const f = g.total ? g.done / g.total : 0;
-            return (
-              <a key={p.id} class={`mp-pin${hl === p.id ? ' hl' : ''}${nxPlace === p.id ? ' nx' : ''}`} href={p.href(ctx)} tabIndex={-1} aria-hidden="true"
-                style={{ left: `${at.x}%`, top: `${at.y}%` }} onMouseEnter={() => setHl(p.id)} onMouseLeave={() => setHl(null)}>
-                <svg class="mp-ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" /><circle class="fill" cx="10" cy="10" r="8" style={{ strokeDasharray: `${(f * 50.3).toFixed(1)} 60` }} /></svg>
-                <span>{tx(PLACE_TEXT[p.id].name)}</span>
-              </a>
-            );
-          })}
-          <figcaption class="sr-only">{tx(M.mapAlt)}</figcaption>
-        </figure>
-        <ul class="mp-legend" aria-label={tx(M.legend)}>
-          <li><i class="lg-cable" aria-hidden="true" />{tx(M.lgCable)}</li>
-          <li><i class="lg-ring" aria-hidden="true" />{tx(M.lgRing)}</li>
-          <li><i class="lg-next" aria-hidden="true" />{tx(M.lgNext)}</li>
-        </ul>
+    <div class={`map-page ds-page screen ${layout}`}>
+      <header class="home-head">
+        <div>
+          <h1>{t('title')}</h1>
+          <p class="ds-sub">{t('home_promise')}</p>
         </div>
-        <div class="mp-side">
-          {nextCard}
-          <h2 class="mp-list-h" id="mp-list-h">{tx(M.places)}</h2>
-          <ul class="mp-list" aria-labelledby="mp-list-h">
-            {places.map((p) => {
+        <a class="ds-btn ghost" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'} data-test="home-video"><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
+      </header>
+      <div class="home-hero">
+        <div class="mp-mapcol">
+          <figure class="mp-stage" style={{ aspectRatio: `${frame(layout, ids.length).w} / ${frame(layout, ids.length).h}` }}>
+            <Scene layout={layout} places={ids} hl={hl} next={nxPlace} />
+            {places.map((p, i) => {
+              const at = pinAt(layout, i, ids.length);
               const g = progress(p, ctx);
-              const chips = p.chips ? p.labs.filter((l) => ctx.open(l)) : [];
-              // skip test (D-067): offered while a skill with seeded items in the place's open labs is below proficient
-              const skip = p.measure === 'skills' && [...reviewable((l) => p.labs.includes(l) && ctx.open(l)).keys()].some((k) => ctx.streak(k) < PROFICIENT);
+              const f = g.total ? g.done / g.total : 0;
               return (
-                <li key={p.id} class={`mp-item${hl === p.id ? ' hl' : ''}`} onMouseEnter={() => setHl(p.id)} onMouseLeave={() => setHl(null)}>
-                  <a class="mp-link" href={p.href(ctx)} data-test={`place-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}>
-                    <span class={`mp-ico t-${p.id}`} aria-hidden="true"><Icon name={ICON[p.id] ?? 'house'} size={22} /></span>
-                    <span class="mp-txt">
-                      <b>{tx(PLACE_TEXT[p.id].name)}</b>
-                      <small>{tx(PLACE_TEXT[p.id].purpose)}</small>
-                      <span class="mp-prog">
-                        <span class="mp-bar" aria-hidden="true"><i style={{ inlineSize: `${g.total ? (100 * g.done) / g.total : 0}%` }} /></span>
-                        <small>{progressText(p, ctx)}</small>
-                      </span>
-                    </span>
-                    <Icon name="chev" size={18} class="flip-rtl" />
-                  </a>
-                  {chips.length > 1 && (
-                    <div class="mp-chips" role="group" aria-label={`${tx(M.alsoLabs)}: ${tx(PLACE_TEXT[p.id].name)}`}>
-                      {chips.map((l) => <a key={l} href={`#/lab/${l}`} class="mp-chip" data-test={`place-${p.id}-${l}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="flask" size={16} /> {t(`lab_${l}`)}</a>)}
-                    </div>
-                  )}
-                  {p.links && p.links.length > 0 && (
-                    <div class="mp-chips" role="group" aria-label={tx(PLACE_TEXT[p.id].name)}>
-                      {p.links.map((x) => <a key={x.id} href={x.href} class="mp-chip" data-test={`place-${p.id}-${x.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="cube" size={16} /> {lang.value === 'ar' ? x.ar : x.en}</a>)}
-                    </div>
-                  )}
-                  {skip && (
-                    <div class="mp-chips">
-                      <a href={`#/recall?skip=${p.id}`} class="mp-chip mp-skip" data-test={`skip-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="check" size={16} /> {tx(M.skip)}<span class="sr-only">: {tx(PLACE_TEXT[p.id].name)}</span></a>
-                    </div>
-                  )}
-                </li>
+                <a key={p.id} class={`mp-pin${hl === p.id ? ' hl' : ''}${nxPlace === p.id ? ' nx' : ''}`} href={p.href(ctx)} tabIndex={-1} aria-hidden="true"
+                  style={{ left: `${at.x}%`, top: `${at.y}%` }} onMouseEnter={() => setHl(p.id)} onMouseLeave={() => setHl(null)}>
+                  <svg class="mp-ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" /><circle class="fill" cx="10" cy="10" r="8" style={{ strokeDasharray: `${(f * 50.3).toFixed(1)} 60` }} /></svg>
+                  <span>{tx(PLACE_TEXT[p.id].name)}</span>
+                </a>
               );
             })}
+            <figcaption class="sr-only">{tx(M.mapAlt)}</figcaption>
+          </figure>
+          <ul class="mp-legend" aria-label={tx(M.legend)}>
+            <li><i class="lg-cable" aria-hidden="true" />{tx(M.lgCable)}</li>
+            <li><i class="lg-ring" aria-hidden="true" />{tx(M.lgRing)}</li>
+            <li><i class="lg-next" aria-hidden="true" />{tx(M.lgNext)}</li>
           </ul>
         </div>
+        {nextCard}
       </div>
+      <section class="ds-section" aria-labelledby="mp-list-h">
+        <h2 class="ds-section-h" id="mp-list-h">{tx(M.places)}</h2>
+        <ul class="mp-list ds-grid">
+          {places.map((p) => {
+            const g = progress(p, ctx);
+            const chips = p.chips ? p.labs.filter((l) => ctx.open(l)) : [];
+            // skip test (D-067): offered while a skill with seeded items in the place's open labs is below proficient
+            const skip = p.measure === 'skills' && [...reviewable((l) => p.labs.includes(l) && ctx.open(l)).keys()].some((k) => ctx.streak(k) < PROFICIENT);
+            const extra = [
+              ...(chips.length > 1 ? chips.map((l) => ({ key: l, href: `#/lab/${l}`, test: `place-${p.id}-${l}`, label: t(`lab_${l}`), sr: '' })) : []),
+              ...(p.links ?? []).map((x) => ({ key: x.id, href: x.href, test: `place-${p.id}-${x.id}`, label: lang.value === 'ar' ? x.ar : x.en, sr: '' })),
+              ...(skip ? [{ key: 'skip', href: `#/recall?skip=${p.id}`, test: `skip-${p.id}`, label: tx(M.skip), sr: tx(PLACE_TEXT[p.id].name) }] : []),
+            ];
+            return (
+              <li key={p.id} class={`ds-card mp-item${hl === p.id ? ' hl' : ''}`} onMouseEnter={() => setHl(p.id)} onMouseLeave={() => setHl(null)}>
+                <a class="mp-link" href={p.href(ctx)} data-test={`place-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}>
+                  <span class={`mp-ico t-${p.id}`} aria-hidden="true"><Icon name={ICON[p.id] ?? 'house'} size={22} /></span>
+                  <span class="mp-txt">
+                    <b>{tx(PLACE_TEXT[p.id].name)}</b>
+                    <small>{tx(PLACE_TEXT[p.id].purpose)}</small>
+                    <span class="mp-prog">
+                      <span class="mp-bar" aria-hidden="true"><i style={{ inlineSize: `${g.total ? (100 * g.done) / g.total : 0}%` }} /></span>
+                      <small>{progressText(p, ctx)}</small>
+                    </span>
+                  </span>
+                </a>
+                {extra.length > 0 && (
+                  <div class="mp-chips" role="group" aria-label={tx(PLACE_TEXT[p.id].name)}>
+                    {extra.map((x) => <a key={x.key} href={x.href} class={`mp-chip${x.key === 'skip' ? ' mp-skip' : ''}`} data-test={x.test} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}>{x.label}{x.sr && <span class="sr-only">: {x.sr}</span>}</a>)}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }
 
-const ICON: Partial<Record<PlaceId, string>> = { control: 'house', lab: 'flask', yard: 'bolt', auto: 'antenna', codex: 'book', gallery: 'cube' };
+const ICON: Partial<Record<PlaceId, string>> = { control: 'house', lab: 'flask', yard: 'bolt', auto: 'antenna', codex: 'book', gallery: 'cube', design: 'permit', field: 'rmu' };
 export default MapPage;
