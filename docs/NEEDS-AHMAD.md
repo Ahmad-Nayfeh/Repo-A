@@ -89,3 +89,4 @@ The app now opens the shift as before, and a new tab «الخريطة» shows th
 - Cable lab: the 278 A (game) vs 285 A (SEC DPS route) choice is still yours (PLAN §11); the 1.5 % voltage-drop guideline's current status is unknown.
 - PV lab: whether SEC's PV standard v3.2 (2020) is still current under the SERA 2026 regulation; SEC's real no-load LV busbar voltage; a sourced Saudi residential load profile.
 - Earth lab: the safe touch/step-voltage criterion (IEEE 80, IEC 60479 or EN 50522) is your decision before any numeric pass/fail is shown.
+- Earth lab spec (docs/labs/earth.md): O-1 which shock criterion, if any (default: none; the lab shows voltages only, never a "safe" verdict); O-2 keep the NER at 1000 A or show a range (SEC's public spec leaves it blank); O-3 sign off the proposed §B11 terms (T129–T141).
