@@ -72,13 +72,16 @@ describe('load lab (docs/labs/load.md)', () => {
     }
   });
   it('seeded Q1–Q4: finite answers, clean stems, never the Try item, wrong answers apart from the key', () => {
-    for (let s = 1; s < 200; s++) for (const make of [q1, q2, q3, q4]) {
+    for (let s = 1; s < 2000; s++) for (const make of [q1, q2, q3, q4]) {
       const g = splitmix32(s * 7919); const q = make(() => g() / 4294967296);
       expect(Number.isFinite(q.answer) && q.answer > 0).toBe(true);
       expect(q.prompt.ar + q.prompt.en + q.solution).not.toMatch(/NaN|undefined|\d\.\d{7,}/);
       expect(q.prompt.en).not.toMatch(/^Hot-spot 107 °C/);
       expect(q.prompt.en).not.toMatch(/110 °C for 2 hours and 92 °C/);
       expect(q.prompt.en).not.toMatch(/carries 400 kVA .* 10 cars .* 11 kW/);
+      // review LOAD m-2: every wrong model at least 4 × the tolerance from the key (at most 3 %, at least 1 %), so none is
+      // graded right, or wrong without its note
+      for (const w of q.wrong) expect(Math.abs(w.value - q.answer) / q.answer, `${q.prompt.en} ${w.value}`).toBeGreaterThanOrEqual(Math.min(0.03, Math.max(4 * q.tol, 0.01)));
     }
   });
 });

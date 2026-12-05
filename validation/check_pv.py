@@ -367,6 +367,8 @@ def space(item):
     elif item == "q2":
         for L in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
             R = RT + R_KM * L
+            if RT / (R_KM * L) < 0.03:  # cable-only answer within 3 % of the key: length left out (review PV m-8)
+                continue
             # W-08 and W-06 are the spec's wrong map; W-07 (cable only) is an extra the lab shows only where ≥ 3 % away
             out.append((20 * U / R / 1000, [40 * U / R / 1000, SQ3 * U * I_MAX / 1000], [20 * U / (R_KM * L) / 1000]))
     else:

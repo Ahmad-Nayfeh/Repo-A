@@ -97,7 +97,8 @@ describe('earth lab numbers (spec §11)', () => {
   });
   it('V-17 seeded items: every kept instance has each wrong value ≥ 3 % from the key; C2/C5/C8 instances excluded', () => {
     expect(Q1_CASES.some((c) => c.i === 557 && c.r === 5)).toBe(false);
-    for (const c of Q1_CASES) { expect(c.i * c.r).toBeLessThan(M.U_PH); expect(Math.abs(1000 * c.r - c.i * c.r)).toBeGreaterThanOrEqual(0.03 * c.i * c.r); }
+    expect(Q1_CASES).toHaveLength(35); // capped at half the phase voltage (review EARTH m-5)
+    for (const c of Q1_CASES) { expect(c.i * c.r).toBeLessThan(0.5 * M.U_PH); expect(Math.abs(1000 * c.r - c.i * c.r)).toBeGreaterThanOrEqual(0.03 * c.i * c.r); }
     expect(Q3_CASES.some((c) => c.rho === 100 && c.l === 2.4)).toBe(false);
     expect(Q2_CASES.length).toBeGreaterThan(30);
     for (const { rho, i, d } of Q2_CASES) {

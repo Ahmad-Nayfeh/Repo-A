@@ -74,7 +74,7 @@ SEC_100 = {1: 35.38, 2: 20.52, 3: 15.2, 4: 12.03, 8: 7.43, 12: 5.31}
 
 def seeded_space(item):
     if item == "q1":
-        return {(i, r): i * r for i in range(200, 901, 100) for r in (1, 2, 3, 5, 8, 10) if i * r < E_PH}
+        return {(i, r): i * r for i in range(200, 901, 100) for r in (1, 2, 3, 5, 8, 10) if i * r < 0.5 * E_PH}  # capped at E/2 (review EARTH m-5)
     if item == "q2":
         sp = {}
         for rho in (30, 50, 100, 300):

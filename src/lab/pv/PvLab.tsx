@@ -76,6 +76,9 @@ function Screen1() {
   const xs = Array.from({ length: 21 }, (_, k) => k / 20);
   const prof = xs.map((s) => [s * len, voltageAt(a.f, a.fl, s)] as [number, number]);
   const vEnd = a.fl.vEnd;
+  // y range 360–440 V, widened in 20 V steps when the profile leaves it, so no point is clipped (review PV m-4)
+  const vs = prof.map(([, v]) => v);
+  const yR: [number, number] = [Math.min(360, Math.floor((Math.min(...vs) - 2) / 20) * 20), Math.max(440, Math.ceil((Math.max(...vs) + 2) / 20) * 20)];
   return (
     <>
       <p><Rx t={S.net} /> <SourceChip c={TR.uk} /> <SourceChip c={PF.lvR} /></p>
@@ -92,7 +95,7 @@ function Screen1() {
         <Slider label={tx(S.lenL)} value={len} min={0.1} max={1} step={0.05} unit="km" frac={2} onChange={(v) => setLen(Math.round(v * 100) / 100)} test="len" />
         <Slider label={tx(S.loadL)} value={load} min={0} max={200} step={10} unit="kW" frac={0} onChange={setLoad} test="load" />
         <Slider label={tx(S.pvL)} value={pv} min={0} max={250} step={10} unit="kW" frac={0} onChange={setPv} test="pv" />
-        <LinPlot x={[0, 1]} y={[360, 440]} xStep={0.2} yStep={20} xLabel={tx(S.xKm)} yLabel={tx(S.yV)} title={tx(S.plot1)}
+        <LinPlot x={[0, 1]} y={yR} xStep={0.2} yStep={yR[1] - yR[0] > 120 ? 40 : 20} xLabel={tx(S.xKm)} yLabel={tx(S.yV)} title={tx(S.plot1)}
           desc={`${tx(S.vBusL)} ${num(a.fl.vBus, 1)} V${sep()}${tx(S.vEndL)} ${num(vEnd, 1)} V${sep()}${tx(a.net < 0 ? S.exp : S.imp)}`}
           series={[
             { id: 'v', pts: prof, cls: 'c1', label: tx(S.profL) },
@@ -258,7 +261,8 @@ function Screen4() {
           wrongMap={[{ value: C12W.w17, why: S.w17 }, { value: C12W.w18, why: S.w18 }, { value: C12W.w19, why: S.w19 }]} solution={<p><Rx t={S.c12s} /></p>} />}
         {g.done('c12') && <><p class="k-note"><SourceChip c={PV.qv} /></p><Quiz items={[C13]} onAnswer={ans('pv.q', g.mark)} /></>}
       </Predict>
-      {!g.open || !all || !r ? <Locked /> : <>
+      {/* the end voltage and the rise readouts answer C1: screen 4's controls wait for screen 1 too (review PV m-2) */}
+      {!g.open || !all || !r ? <Locked /> : !screenOpen(1) ? <p class="k-note" data-test="need-1"><Rx t={S.needS1} /></p> : <>
         <Field label={S.modeL}><Choices name="qmode" value={mode} options={MODES.map((x) => ({ id: x, label: tx(S.mode[x]) }))} onChange={(v) => setMode(v as Mode)} /></Field>
         {mode === 'qvIeee' && <p class="k-note"><Rx t={S.ieeeNote} /> <SourceChip c={PV.ieee} /></p>}
         <LinPlot x={[0.88, 1.12]} y={[-60, 60]} xStep={0.1} yStep={20} xLabel={tx(S.xPu)} yLabel={tx(S.yQ)} title={tx(S.plotQv)}
@@ -454,7 +458,8 @@ export default function PvLab({ go, screen }: LabProps) {
         <FadedSteps title={S.E3} steps={e3Steps()} blank={[0, 1]} onDone={(ok) => recordEvidence('pv.host', ok, 'pv.e3')} />
       </div> : later(2)}
       {op[2] ? <p><Rx t={S.u[3]} /></p> : later(3)}
-      {op[3] ? <div>
+      {/* u[4] and E2 state the rise (C1's key): they wait for screen 1 too (review PV m-2) */}
+      {op[3] && !op[0] ? later(1) : op[3] ? <div>
         <p><Rx t={S.u[4]} /></p>
         <Formula mathml={F.rise!} label={tx(S.fL.rise)} />
         <Formula mathml={F.i!} label={tx(S.fL.i)} />
@@ -486,8 +491,8 @@ export default function PvLab({ go, screen }: LabProps) {
       {o(1) && <p><Rx t={S.adv.spread} /> <SourceChip c={PV.lumped} /></p>}
       {o(4) && <><p><Rx t={S.adv.qv} /> <SourceChip c={PV.qv} /> <SourceChip c={PV.ieee} /> <SourceChip c={PV.modes} /></p><p><Rx t={S.adv.sign} /> <SourceChip c={PV.qCap} /></p></>}
       {o(1) && <p><Rx t={S.adv.single} /> <SourceChip c={PV.imbalance} /></p>}
-      <p><Rx t={S.adv.hist} /> <SourceChip c={PV.ecra} /> <SourceChip c={PV.sera} /> <SourceChip c={PV.categories} /></p>
-      <p><Rx t={S.adv.mitig} /> <SourceChip c={PV.curtail} /></p>
+      {o(1) && <><p><Rx t={S.adv.hist} /> <SourceChip c={PV.ecra} /> <SourceChip c={PV.sera} /> <SourceChip c={PV.categories} /></p>
+      <p><Rx t={S.adv.mitig} /> <SourceChip c={PV.curtail} /></p></>}
       {o(5) && <p><Rx t={S.adv.iface} /> <SourceChip c={PV.interface} /> <SourceChip c={PV.lom} /></p>}
       {!(o(1) && o(2) && o(4) && o(5)) && <p class="k-note" data-test="adv-later"><Rx t={S.adv.later} /></p>}
       <p class="k-note"><SourceChip c={PV.secStd} /> <SourceChip c={PV.iec61727} /> <SourceChip c={PV.ieeeIsland} /> <SourceChip c={PV.yield} /></p>

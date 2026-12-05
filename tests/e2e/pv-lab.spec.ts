@@ -206,3 +206,25 @@ for (const lng of ['ar', 'en'] as const) {
     }
   });
 }
+
+// Review PV m-2: taken out of order (screens 4 and 3 before screen 1), no readout, note or «افهم» part states C1's key.
+for (const lng of ['ar', 'en'] as const) {
+  test(`pv lab out of order (${lng}): screens 4 and 3 before screen 1 keep C1's key`, async ({ page }) => {
+    await init(page, lng);
+    await page.goto('./#/lab/pv');
+    await screen(page, 3);
+    await answerAll(page);
+    await expect(page.locator('[data-test=need-1]')).toBeVisible();
+    let t = await body(page).innerText();
+    for (const k of ['422.4', '24.3', '24.2']) expect(t, k).not.toContain(k);
+    await screen(page, 2);
+    await answerAll(page);
+    await expect(page.locator('[data-test=locked]')).toHaveCount(0);
+    t = await body(page).innerText();
+    expect(t).not.toMatch(/LV voltage rises|جهد الجهد المنخفض يرتفع/);
+    await step(page, 1);
+    await expect(body(page).locator('[data-test=later-1]').first()).toBeVisible();
+    t = await body(page).innerText();
+    expect(t).not.toMatch(/the rise becomes|فيصير الارتفاع/);
+  });
+}

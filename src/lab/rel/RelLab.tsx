@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { LabProps } from '../registry';
 import { splitmix32 } from '../../engine/rng';
 import { indices, kwOf, type Mode, type Step } from '../../engine/reliability';
@@ -33,6 +33,7 @@ function Field({ label, children }: { label: Text; children: preact.ComponentChi
  * answer (C2's stem lists the RMUs that went off, C1's answer; C8's stem names the isolated cable, C7's answer).
  * Controls, plots and readouts open once every item has had one attempt. Persisted in gs.labrel.open.N / done.N.
  */
+export const screenOpen = (n: number) => store.get(`gs.labrel.open.${n}`) === '1';
 function useGate(screen: number, ids: string[]) {
   const key = `gs.labrel.open.${screen}`;
   const [open, setOpen] = useState(() => store.get(key) === '1');
@@ -111,7 +112,7 @@ function RingDiagram({ v, desc }: { v: RingView; desc: string }) {
 const viewDesc = (v: RingView) => {
   const parts = [`${tx(S.lgOff)}: ${v.off.length ? v.off.join(sep()) : '—'}`, `${tx(S.lgOpen)}: ${v.open.map(swName).join(sep())}`];
   if (v.flags.length) parts.push(`${tx(S.lgFlag)}: ${v.flags.join(sep())}`);
-  if (v.fault !== null) parts.push(cableName(v.fault));
+  if (v.fault !== null) parts.push(`${tx(S.faultOn)} ${cableName(v.fault)}`);
   return parts.join('; ');
 };
 
@@ -124,7 +125,7 @@ function Timeline({ rows }: { rows: { id: string; t: number }[] }) {
   const ticks = Array.from({ length: 6 }, (_, i) => (xMax * i) / 5);
   return (
     <figure class="k-plot" dir="ltr">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${tx(S.tlTitle)}. ${rows.map((r) => `${r.id} ${mins(r.t)}`).join(sep())}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${tx(S.tlTitle)}. ${rows.map((r) => `${r.id} ${mins(r.t)}`).join(sep())}${xMax >= 5 ? `. ${tx(S.tl5)} (IEEE 1366)` : ''}`}>
         {ticks.map((t) => <g key={t}><line class="grid" x1={px(t)} x2={px(t)} y1={T} y2={H - 26} /><text class="tick" x={px(t)} y={H - 14} text-anchor="middle">{num(t, xMax < 2 ? 1 : 0)}</text></g>)}
         {xMax >= 5 && <g class="marker c2"><line x1={px(5)} x2={px(5)} y1={T} y2={H - 26} /></g>}
         {rows.map((r, i) => <g key={r.id}>
@@ -147,7 +148,7 @@ function YearBars({ title, yLabel, vals, sel, frac }: { title: Text; yLabel: Tex
   const gw = (W - L - R) / 3, bw = 30;
   return (
     <figure class="k-plot" dir="ltr">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${tx(title)}. ${MODES.map((m, i) => `${tx(S.modeShort[m])}: ${num(vals[i]![0]!, frac)} / ${num(vals[i]![1]!, frac)}`).join(sep())}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${tx(title)}. ${MODES.map((m, i) => `${tx(S.modeShort[m])}: ${tx(S.barNo)} ${num(vals[i]![0]!, frac)}${sep()}${tx(S.barMb)} ${num(vals[i]![1]!, frac)}`).join(lang.value === 'ar' ? '؛ ' : '; ')}`}>
         <line class="grid" x1={L} x2={W - R} y1={py(0)} y2={py(0)} />
         <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{svgText(tx(yLabel))}</text>
         {MODES.map((m, i) => {
@@ -185,7 +186,7 @@ function Screen1() {
       <p><Rx t={S.intro1} /></p>
       <Predict>
         <Quiz items={[C1]} onAnswer={(id, ok) => { recordEvidence('rel.ci', ok, `rel.${id}`); g.mark('c1'); }} />
-        {g.done('c1') && <Challenge prompt={<p><Rx t={S.c2} /></p>} enStem={S.c2.en} answer={key} tol={0.02} unit="customer·min" skill="rel.ci" item="rel.c2" test="c2" onTry={() => g.mark('c2')}
+        {g.done('c1') && <Challenge prompt={<p><Rx t={S.c2} /> <SourceChip c={RL.times} /></p>} enStem={S.c2.en} answer={key} tol={0.02} unit="customer·min" skill="rel.ci" item="rel.c2" test="c2" onTry={() => g.mark('c2')}
           wrongMap={[{ value: 320 * 77, why: S.w01 }, { value: 320 * 60, why: S.w02 }, { value: 200 * 60, why: S.w03 }, { value: 120 * 77, why: S.w03 }, { value: (320 * (60 + 77)) / 2, why: S.w04, tol: 0.01 }]}
           solution={<p><Rx t={S.c2s} /></p>} />}
         {g.done('c2') && <Quiz items={[C3]} onAnswer={(id, ok) => { recordEvidence('rel.ci', ok, `rel.${id}`); g.mark('c3'); }} />}
@@ -195,7 +196,8 @@ function Screen1() {
         <p class="k-note"><Rx t={S.modeNote[mode]} /> <SourceChip c={RL.times} /> <SourceChip c={RL.flisr} /></p>
         <Timeline rows={r.p.interrupted.map((id) => ({ id, t: r.p.off[id]! }))} />
         <h3 class="k-h"><Rx t={S.steps} /></h3>
-        <ol class="k-steps" data-test="steps">{r.p.steps.map((s, i) => <li key={i}>{bidi(stepText(s))}</li>)}</ol>
+        {/* locating by FPIs and the reclose are C7/C8's method on the neighbouring cable: they wait for screen 3 (review REL m-2) */}
+        <ol class="k-steps" data-test="steps">{r.p.steps.map((s, i) => <li key={i}>{!screenOpen(3) && (s.action === 'located' || s.action === 'reclose') ? <Rx t={S.stepLater} /> : bidi(stepText(s))}</li>)}</ol>
         <Readout rows={[[S.ciL, num(r.ix.ci, 0)], [S.cmiL, num(r.ix.cmi, 0)], [S.saidiPart, `${num(r.ix.saidi, 2)} min`], [S.mciL, num(r.ix.mci, 0)], [S.ensL, `${num(r.ix.ens, 0)} kWh`]]} />
         {mode === 'auto' && <p class="k-note"><Rx t={S.autoNote} /></p>}
         <p class="k-note"><Rx t={S.timesNote} /></p>
@@ -247,6 +249,9 @@ function Screen3() {
   const [cable, setCable] = useState(1);
   const [peak, setPeak] = useState(true);
   const [stage, setStage] = useState(0);
+  const resetRef = useRef<HTMLButtonElement>(null);
+  // the fifth «next» disables its own button: focus moves to «from the start» instead of the page (review REL m-4)
+  const advance = () => { const n = stage + 1; setStage(n); if (n >= 5) setTimeout(() => resetRef.current?.focus(), 0); };
   const g = useGate(3, ['c7', 'c8', 'c9', 'c10']);
   const p = flisr(cable, peak ? 1 : NIGHT);
   const v = ringState(RING, p, cable, stage);
@@ -255,7 +260,7 @@ function Screen3() {
   const S3 = flisr(1, 1);
   return (
     <>
-      <p><Rx t={S.intro3} /></p>
+      <p><Rx t={S.intro3} /> <SourceChip c={RL.times} /> <SourceChip c={RL.ring} /></p>
       <Predict>
         <Quiz items={[C7]} onAnswer={(id, ok) => { recordEvidence('rel.flisr', ok, `rel.${id}`); g.mark('c7'); }} />
         {g.done('c7') && <Quiz items={[C8]} onAnswer={(id, ok) => { recordEvidence('rel.flisr', ok, `rel.${id}`); g.mark('c8'); }} />}
@@ -272,8 +277,8 @@ function Screen3() {
         </p>
         <RingDiagram v={v} desc={viewDesc(v)} />
         <div class="k-num-row">
-          <button class="primary" disabled={stage >= 5} onClick={() => setStage(stage + 1)} data-test="next"><Rx t={S.next} /></button>
-          <button class="ghost" onClick={() => setStage(0)}><Rx t={S.reset} /></button>
+          <button class="primary" disabled={stage >= 5} onClick={advance} data-test="next"><Rx t={S.next} /></button>
+          <button class="ghost" ref={resetRef} onClick={() => setStage(0)} data-test="reset"><Rx t={S.reset} /></button>
         </div>
         <Readout rows={[[S.otherL, `${num(stage >= 5 ? p.otherAfter : p.otherBefore, 0)} A`], [S.ifAllL, `${num(p.otherIfAll, 0)} A`], [S.ratingL, `${RING.ratingA} A`], [S.offNowL, num(offNow, 0)]]} />
         <p class="k-note"><SourceChip c={RL.rating} /> <SourceChip c={RL.ring} /></p>
@@ -343,33 +348,50 @@ export default function RelLab({ go, screen }: LabProps) {
       <p class="k-note"><Rx t={S.ringData} /></p>
     </>
   );
+  // «افهم», «تحقّق» and «للمتقدمين» parts open with the screen whose Try items they answer (review REL m-1)
+  const op = [1, 2, 3].map((n) => step !== 'try' && screenOpen(n));
+  const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
+  const uOpen = [op[0] && op[2], op[0], op[1], op[1], true]; // u[0] states C1, C8, C10; u[1] C3; u[2] C5's method; u[3] C4, C6
+  const [q2Done, setQ2Done] = useState(() => store.get('gs.labrel.q2') === '1');
   const understand = (
     <>
       <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => <p key={i}><Rx t={p} /></p>)}
-      <p><SourceChip c={RL.ieee} /> <SourceChip c={RL.ofgem} /> <SourceChip c={RL.ens} /></p>
-      <Formula mathml={F.saidi!} label={tx(S.fL[0])} />
-      <Formula mathml={F.saifi!} label={tx(S.fL[1])} />
-      <Formula mathml={F.caidi!} label={tx(S.fL[2])} />
-      <Formula mathml={F.ens!} label={tx(S.fL[3])} />
-      <p><Rx t={S.E1d} /></p>
-      <FadedSteps title={S.E1} steps={exSteps(E1[0], E1[1])} blank={[]} />
-      <p><Rx t={S.E2d} /></p>
-      <FadedSteps title={S.E2} steps={exSteps(E2[0], E2[1])} blank={[1, 3]} tol={0.02} onDone={(ok) => recordEvidence('rel.idx', ok, 'rel.e2')} />
-      <Challenge prompt={<p><Rx t={S.c11} /></p>} enStem={S.c11.en} answer={C11.saifi} tol={0.02} unit="" skill="rel.ci" item="rel.c11" test="c11"
-        wrongMap={[{ value: 900 / 4000, why: S.w11 }, { value: 100 / 4000, why: S.w12 }, { value: 400 / 900, why: S.w13 }]} solution={<p><Rx t={S.c11s} /></p>} />
+      {S.u.map((p, i) => (uOpen[i] ? <p key={i}><Rx t={p} /></p> : null))}
+      {!op[0] ? later(1) : !op[1] ? later(2) : !op[2] ? later(3) : null}
+      {op[1] && <>
+        <p><SourceChip c={RL.ieee} /> <SourceChip c={RL.ofgem} /> <SourceChip c={RL.ens} /></p>
+        <Formula mathml={F.saidi!} label={tx(S.fL[0])} />
+        <Formula mathml={F.saifi!} label={tx(S.fL[1])} />
+        <Formula mathml={F.caidi!} label={tx(S.fL[2])} />
+        <Formula mathml={F.ens!} label={tx(S.fL[3])} />
+        <p><Rx t={S.E1d} /></p>
+        <FadedSteps title={S.E1} steps={exSteps(E1[0], E1[1])} blank={[]} />
+        <p><Rx t={S.E2d} /></p>
+        <FadedSteps title={S.E2} steps={exSteps(E2[0], E2[1])} blank={[1, 3]} tol={0.02} onDone={(ok) => recordEvidence('rel.idx', ok, 'rel.e2')} />
+      </>}
+      {op[0] && op[1] && <Challenge prompt={<p><Rx t={S.c11} /></p>} enStem={S.c11.en} answer={C11.saifi} tol={0.02} unit="" skill="rel.ci" item="rel.c11" test="c11"
+        wrongMap={[{ value: 900 / 4000, why: S.w11 }, { value: 100 / 4000, why: S.w12 }, { value: 400 / 900, why: S.w13 }]} solution={<p><Rx t={S.c11s} /></p>} />}
     </>
   );
-  const check = (<><SeededQ id="rel.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('rel.ci', ok, `rel.${id}`)} /><SeededQ id="rel.q3" make={q3} /><Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('rel.flisr', ok, `rel.${id}`)} /></>);
+  const check = (
+    <>
+      {op[0] && op[1] ? <SeededQ id="rel.q1" make={q1} /> : later(op[0] ? 2 : 1)}
+      {op[0] ? <Quiz items={[Q2]} onAnswer={(id, ok) => { recordEvidence('rel.ci', ok, `rel.${id}`); store.set('gs.labrel.q2', '1'); setQ2Done(true); }} /> : null}
+      {op[1] ? <SeededQ id="rel.q3" make={q3} /> : null}
+      {op[2] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('rel.flisr', ok, `rel.${id}`)} /> : later(3)}
+    </>
+  );
+  const o = (n: number) => screenOpen(n);
   const advanced = (
     <>
-      <p><Rx t={S.adv.med} /> <SourceChip c={RL.ieee} /></p>
-      <p><Rx t={S.adv.ofgem} /> <SourceChip c={RL.ofgem} /></p>
-      <p><Rx t={S.adv.fpi} /></p>
+      {o(1) && <p><Rx t={S.adv.med} /> <SourceChip c={RL.ieee} /></p>}
+      {q2Done ? <p><Rx t={S.adv.ofgem} /> <SourceChip c={RL.ofgem} /></p> : <p class="k-note" data-test="ofgem-later"><Rx t={S.ofgemLater} /></p>}
+      {o(3) && <p><Rx t={S.adv.fpi} /></p>}
       <p><Rx t={S.adv.comms} /></p>
-      <p><Rx t={S.adv.reenergise} /></p>
+      {o(3) && <p><Rx t={S.adv.reenergise} /></p>}
       <p><Rx t={S.adv.public} /> <SourceChip c={RL.epb} /></p>
       <p><Rx t={S.adv.sec} /> <SourceChip c={RL.secAuto} /> <SourceChip c={RL.secTrend} /> <SourceChip c={RL.restore} /></p>
+      {!(o(1) && o(3)) && <p class="k-note" data-test="adv-later"><Rx t={S.adv.later} /></p>}
     </>
   );
   const inGrid = (

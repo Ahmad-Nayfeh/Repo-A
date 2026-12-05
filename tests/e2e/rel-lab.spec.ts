@@ -175,3 +175,34 @@ test('rel lab: FLISR year table waits for screen 3 (REL-I1); table axe-clean at 
   const clipped = await page.locator('.table-wrap').evaluate((w) => w.scrollWidth - w.clientWidth);
   expect(clipped).toBeLessThanOrEqual(0);
 });
+
+// Review REL m-10: the FLISR year rows still wait after C7–C9 with C10 untried, in both languages; REL m-2: the step
+// list's locate and reclose lines wait for screen 3; REL m-1: «افهم» parts wait for their screens.
+for (const lng of ['ar', 'en'] as const) test(`rel lab (${lng}): year rows wait for C10, step list and «افهم» wait for their screens`, async ({ page }) => {
+  await init(page, lng);
+  await page.goto('./#/lab/rel');
+  await page.locator('.lab-step').nth(1).click();
+  await expect(body(page).locator('[data-test=later-1]')).toBeVisible();
+  expect(await body(page).innerText()).not.toMatch(lng === 'ar' ? /كل مشتركي المغذّي|SAIFI/ : /every customer on the feeder|SAIFI falls/);
+  await page.locator('.lab-step').nth(0).click();
+  await screen(page, 0);
+  await answerAll(page);
+  await expect(page.locator('[data-test=steps] li')).toHaveCount(10);
+  expect(await page.locator('[data-test=steps]').innerText()).not.toMatch(lng === 'ar' ? /يعيد إغلاق|: العطل في/ : /recloses|fault located/);
+  await screen(page, 1);
+  await answerAll(page);
+  await screen(page, 2);
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click(); // C7
+  await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=a]').click(); // C8
+  const c9 = page.locator('[data-test=c9]');
+  await c9.fill('135'); await c9.press('Enter');
+  await screen(page, 1);
+  await page.locator('input[name=mode2][value=auto]').check({ force: true });
+  await expect(page.locator('[data-test=year-later]')).toHaveCount(1);
+  for (const k of lng === 'ar' ? ['ووحدة A2 في الذروة', 'لا يحملها'] : ['A2 at the peak', 'feeder B cannot carry it']) await expect(body(page)).not.toContainText(k);
+  // C10 tried: the rows and note show; the fifth «next» leaves focus on «from the start» (REL m-4)
+  await screen(page, 2);
+  await body(page).locator('.k-quiz').nth(2).locator('.k-opt[data-opt=b]').click();
+  for (let s = 0; s < 5; s++) await page.locator('[data-test=next]').click();
+  await expect(page.locator('[data-test=reset]')).toBeFocused();
+});

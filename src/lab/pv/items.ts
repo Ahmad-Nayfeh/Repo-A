@@ -19,7 +19,9 @@ export function q1(r: () => number): Made {
     wrong: [{ value: (P * 1000 * R) / 230, why: S.w02 }, { value: lineCurrent(P, U_N) * R, why: S.w03 }, { value: (P * 1000 * R_KM * L) / U_N, why: S.w07q }],
     solution: `R = ${f6(RT)} + 0.130 × ${num(L, 1)} = ${f6(R)} Ω;  ΔU ≈ ${P * 1000} × ${f6(R)} / 400 = ${num(key, 2)} V` };
 }
-export const Q2_LENS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+/** Q2 lengths: 0.3…1.0 km, without those where the cable-only answer (W-07) lies within 3 % of the key (0.8–1.0 km), so W-07
+ * is always graded wrong with its explanation, as in Q1 (review PV m-8). */
+export const Q2_LENS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].filter((L) => RT / (R_KM * L) >= 0.03); // |W-07 − key| / key = R_T / (R_c·L)
 export function q2(r: () => number): Made {
   const L = pickOf(r, Q2_LENS), R = RT + R_KM * L, key = approxHost(LIMIT - U_N, U_N, R);
   return { prompt: S.q2(L), answer: key, skill: 'pv.host', unit: 'kW', tol: 0.02,

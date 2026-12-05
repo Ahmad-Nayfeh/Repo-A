@@ -16,11 +16,12 @@ const A_ROD = 0.008;
 /**
  * Q1: I_E 200…900 A × R_E {1, 2, 3, 5, 8, 10} Ω, without C2's own (557, 5) (not in the space anyway). 1000 A is left out
  * (W-03 would equal the key), and so is every pair whose EPR would reach the 7967 V phase voltage: with the electrode in
- * the fault loop the EPR stays below it (review EARTH-I1).
+ * the fault loop the EPR stays below it (review EARTH-I1). Capped at half of it (review EARTH-r2 m-5): with the NER in the
+ * loop a large current cannot flow through a large R_E, as on the lab's own screen.
  */
 export const U_PH = 13800 / Math.sqrt(3);
 export const Q1_CASES = Array.from({ length: 8 }, (_, k) => 200 + 100 * k).flatMap((i) => [1, 2, 3, 5, 8, 10].map((r) => ({ i, r })))
-  .filter((c) => !(c.i === 557 && c.r === 5) && c.i * c.r < U_PH);
+  .filter((c) => !(c.i === 557 && c.r === 5) && c.i * c.r < 0.5 * U_PH);
 export function q1(r: () => number): Made {
   const { i, r: rE } = pickOf(r, Q1_CASES), key = epr(i, rE);
   return { prompt: S.q1(i, rE), answer: key, skill: 'earth.epr', unit: 'V', tol: 0.01,

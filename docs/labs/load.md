@@ -100,12 +100,12 @@ Four short paragraphs: losses heat the oil (ONAN), the steady sum, V and loss of
 
 | Q | Kind | Objective | Content |
 |---|---|---|---|
-| Q1 | seeded numeric | `load.hs` | Air 30–48 °C, kiosk or not: θh = air + 45 (+7.5) + 18. Wrong: 98, without gradient, 98 + air |
-| Q2 | seeded numeric | `load.age` | θh 86–130 °C (107 replaced): V Kraft. Wrong: linear, upgraded, 10-degree rule |
+| Q1 | seeded numeric | `load.hs` | Air 30–48 °C, kiosk or not (without a kiosk, 34.5–35.5 °C moved 2 K up: the key would be within 1 % of 98, review m-2): θh = air + 45 (+7.5) + 18. Wrong: 98, without gradient, 98 + air |
+| Q2 | seeded numeric | `load.age` | θh 86–130 °C without 97–99 and 103–105 (linear or 10-degree model within 3 %, review m-2) and 107 (C4): V Kraft. Wrong: linear, upgraded, 10-degree rule |
 | Q3 | seeded numeric | `load.age` | h hours at 104/110/116 °C, the rest at 80/86/92 °C (C5's case replaced): L. Wrong: averaged, 24, peak only |
-| Q4 | seeded numeric | `load.ev` | 300–450 kVA at 0.85 + 5–15 chargers (C8's case replaced): |S|. Wrong: arithmetic sum |
+| Q4 | seeded numeric | `load.ev` | 300–450 kVA at 0.85 + 5–15 chargers (C8's case replaced; redrawn while the arithmetic sum is within 2 %, tolerance 0.5 %, review m-2): |S|. Wrong: arithmetic sum |
 | Q5 | MCQ | `load.day` | Load step at 18:00, one hour later: gradient nearly done, top oil keeps warming for hours (b) |
-| Q6 | MCQ | `load.ev` | Why managed charging lowers ageing: exponential V and cooler, lighter hours (b) |
+| Q6 | MCQ | `load.ev` | Why managed charging lowers ageing: charging moves to cooler, lighter hours (b; key shortened, review m-4) |
 
 ## 6. «للمتقدمين»
 

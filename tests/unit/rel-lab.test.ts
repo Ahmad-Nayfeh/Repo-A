@@ -98,6 +98,6 @@ describe('rel lab (docs/labs/rel.md)', () => {
     expect(stepText(s1('remote').p.steps.at(-1)!)).toBe('t = 13 min · Control centre: closes the open point A4 (towards B3): A3, A4 back');
     expect(RL.secTrend.status).toBe('S'); expect(RL.secAuto.status).toBe('V'); expect(RL.ring.status).toBe('A');
     // SEC: only the relative 2024 changes and the automation share; no absolute SAIDI/SAIFI number is quoted
-    expect(S.adv.sec.en.match(/\d+(\.\d+)? ?%|\d{4}/g)).toEqual(['36.4 %', '2024', '17 %', '19 %', '2024']);
+    expect(S.adv.sec.en.match(/\d+(\.\d+)? ?%|\d{4}/g)).toEqual(['36.4 %', '2024', '2024', '17 %', '19 %', '13 %', '14 %']); // review REL m-6: both SEC sources
   });
 });

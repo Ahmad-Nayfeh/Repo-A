@@ -55,6 +55,8 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(page.locator('.k-chal', { has: page.locator('[data-test=c2]') }).locator('.k-fb.ok')).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.load.hs') || '{}').n)).toBe(2);
     await axeClean(page);
+    // screens 2 and 3 before screen 4, whose plots wait for screens 1–3 (review LOAD m-12)
+    for (const scr of [1, 2]) { await screen(page, scr); await answerAll(page); await expect(body(page).locator('.k-plot').first()).toBeVisible(); await leaks(page); await axeClean(page); }
     // screen 4: C8 wrong method named (kW added to kVA); the plots open after C10, with the no-EV day for comparison
     await screen(page, 3);
     await enter(page, 'c8', '510');
@@ -68,7 +70,6 @@ for (const lng of ['ar', 'en'] as const) {
     await page.locator('input[name=mode][value=managed]').check({ force: true });
     await expect(body(page).locator('.k-readout')).toContainText('99.0 °C');
     await axeClean(page);
-    for (const scr of [1, 2]) { await screen(page, scr); await answerAll(page); await expect(body(page).locator('.k-plot').first()).toBeVisible(); await leaks(page); await axeClean(page); }
     const dup = await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
     expect(dup).toEqual([]);
     for (const s of ['understand', 'check'] as const) {
@@ -161,4 +162,26 @@ for (const lng360 of ['ar', 'en'] as const) test(`load lab at 360 px (${lng360})
     expect(await wide()).toBeLessThanOrEqual(0);
     await page.locator('dialog.sheet .sheet-head button').click();
   }
+});
+
+// Review LOAD m-12: taken out of order (screen 4, then 3, before 1 and 2), no readout, solution or wrong-answer note states
+// an earlier screen's key: C2's 106.4 °C, C6's peak time, the 6 K doubling rule (C3/C4).
+for (const lng of ['ar', 'en'] as const) test(`load lab out of order (${lng}): screens 4 and 3 first keep the keys of screens 1–3`, async ({ page }) => {
+  await init(page, lng);
+  await page.goto('./#/lab/load');
+  await screen(page, 3);
+  await enter(page, 'c8', '1');
+  await body(page).locator('.k-quiz').first().locator('.k-opt[data-opt=b]').click(); // C9 b: the wrong note that used to give the 6 K rule
+  await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=b]').click(); // C10
+  await expect(page.locator('[data-test=need-123]')).toBeVisible();
+  let t = await shown(page);
+  expect(t).not.toMatch(/106\.4|16:4\d|6 K|2\^\(17\/6\)|17\/6/);
+  await screen(page, 2);
+  await body(page).locator('.k-quiz .k-opt[data-opt=a]').click(); // C6
+  await body(page).locator('.k-quiz').nth(1).locator('.k-opt[data-opt=a]').click(); // C7 a: its note used to say "doubles every 6 K"
+  t = await shown(page);
+  expect(t).not.toMatch(/6 K|5\/6/);
+  await page.locator('.lab-step').nth(1).click();
+  await expect(body(page).locator('[data-test=later-1]').first()).toBeVisible();
+  expect(await body(page).innerText()).not.toMatch(/2\^|doubles every/);
 });

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { solveFeeder, solveExport, qAbsAt, pvOutput, transformerDay, approxRise, lineCurrent } from '../../src/engine/pv';
 import * as M from '../../src/lab/pv/model';
-import { q1, q2, q4, Q1_LENS, e1Steps, e2Steps, e3Steps } from '../../src/lab/pv/PvLab';
+import { q1, q2, q4, Q1_LENS, Q2_LENS, e1Steps, e2Steps, e3Steps } from '../../src/lab/pv/PvLab';
 import { S, C1, C3, C4, C6, C7, C9, C10, C11, C13, C15, C16, C17, Q3, Q5 } from '../../src/lab/pv/strings';
 import { splitmix32 } from '../../src/engine/rng';
 import { PV, PF } from '../../src/data/constants';
@@ -118,11 +118,14 @@ describe('pv lab items', () => {
   });
   it('V-25 seeded Q1, Q2, Q4: every wrong value kept is ≥ 3 % from the key; Q1 drops 0.8 km (W-07 within 3 %)', () => {
     expect(Q1_LENS).toEqual([0.2, 0.3, 0.4, 0.5, 0.6, 0.7]);
+    expect(Q2_LENS).toEqual([0.3, 0.4, 0.5, 0.6, 0.7]); // review PV m-8: W-07 always ≥ 3 % away, graded wrong with its note
     for (const make of [q1, q2, q4]) for (let s = 1; s <= 300; s++) {
       const g = splitmix32(s * 7919); const q = make(() => g() / 4294967296);
       expect(Number.isFinite(q.answer) && q.answer > 0).toBe(true);
       const kept = q.wrong.filter((w) => rel(w.value, q.answer) > 0.03);
       for (const w of kept) expect(rel(w.value, q.answer)).toBeGreaterThanOrEqual(0.03);
+      // every wrong model is either the key itself (Q4 at PF 1, dropped from the map) or ≥ 3 % from it, so none is graded wrong without its note
+      for (const w of q.wrong) { const d = rel(w.value, q.answer); expect(d < 1e-9 || d >= 0.03).toBe(true); }
       // the wrong models that differ are never accepted within the item's tolerance
       for (const w of q.wrong) if (rel(w.value, q.answer) > 1e-9) expect(rel(w.value, q.answer)).toBeGreaterThan(q.tol);
       expect(q.prompt.ar).not.toMatch(/NaN|undefined/); expect(q.prompt.en).not.toMatch(/NaN|undefined/);

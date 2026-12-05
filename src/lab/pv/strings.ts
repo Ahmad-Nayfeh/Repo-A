@@ -13,10 +13,11 @@ const in_ = (u: string) => `بالـ${NB}${u}`;
 export const S = {
   title: T('الألواح الشمسية على مغذّيات الجهد المنخفض', 'Rooftop PV on LV feeders'),
   scrL: T('الشاشة', 'Screen'),
-  scr: [T('الهبوط والارتفاع', 'Drop and rise'), T('السعة الاستيعابية: الجهد أم الحرارة؟', 'Hosting capacity: voltage or heat?'), T('منحنى البطة على المحوّل', 'The duck curve on the transformer'),
-    T('القدرة غير الفعّالة للعاكس وثمنها', 'Inverter reactive power and its cost'), T('الحماية والسلامة', 'Protection and safety')],
+  scr: [T('جهد آخر المغذّي', 'The feeder-end voltage'), T('السعة الاستيعابية: الجهد أم الحرارة؟', 'Hosting capacity: voltage or heat?'), T('منحنى البطة على المحوّل', 'The duck curve on the transformer'),
+    T('القدرة غير الفعّالة للعاكس', 'Inverter reactive power'), T('الحماية والسلامة', 'Protection and safety')],
   predict: T('توقّع أولًا: أجب عن الأسئلة التالية بما تعرفه، ثم تنفتح أدوات التجربة لتتحقق بنفسك.', 'Predict first: answer the questions below from what you know, then the controls open so you can check yourself.'),
   locked: T('أدوات التجربة والقراءات تظهر بعد أن تجيب عن كل سؤال أعلاه، صحيحًا كان الجواب أو خاطئًا.', 'The controls and readouts appear once you have answered every question above, right or wrong.'),
+  needS1: T('أدوات هذه الشاشة وقراءاتها تظهر بعد أن تجيب أيضًا عن أسئلة الشاشة 1، لأنها تكشف جوابها.', 'This screen\'s controls and readouts appear once you have also answered the questions of screen 1, because they give its answer away.'),
   fixed: T('مغذٍّ تعليمي ثابت؛ ليس دراسة ربط.', 'A fixed teaching feeder; not a connection study.'),
   net: T('شبكتك: محطة SEC المدمجة 500 kVA (13.8/0.4 kV، uk 5 %)، ومغذٍّ جهد منخفض واحد 4×300 Al، ومجموعة بيوت في آخره.', 'Your network: the SEC 500 kVA package substation (13.8/0.4 kV, uk 5 %), one 4×300 Al LV feeder and a cluster of houses at its end.'),
   assume: T('افتراضات النموذج:', 'Model assumptions:'),
@@ -81,7 +82,7 @@ export const S = {
   },
 
   // ── screen 2 ──────────────────────────────────────────────────────────────────────────────────────────────────
-  intro2: T('المغذّي نفسه في أسوأ حالة: لا حمل في البيوت، والألواح تزيد. حدّان يقيّدانها: جهد آخر المغذّي 420 V، وتيار الكابل 310 A.', 'The same feeder in its worst case: no house load, and the PV grows. Two limits hold it back: the end voltage of 420 V and the cable current of 310 A.'),
+  intro2: T('المغذّي نفسه في أسوأ حالة: لا حمل في البيوت، والألواح تزيد. الحدود هنا: جهد آخر المغذّي 420 V، وتيار الكابل 310 A، وقدرة المحوّل 500 kVA.', 'The same feeder in its worst case: no house load, and the PV grows. The limits here: the end voltage of 420 V, the cable current of 310 A and the transformer rating of 500 kVA.'),
   c4: T('مغذٍّ طوله 0.8 km، بلا حمل، والألواح في آخره تزيد شيئًا فشيئًا. ما الذي يُبلغ أولًا؟', 'A feeder 0.8 km long, no load, and the PV at its end grows step by step. What is reached first?'),
   c4o: [T('حدّ الجهد: 420 V في آخر المغذّي', 'the voltage limit: 420 V at the feeder end'), T('حدّ تيار الكابل: 310 A', 'the cable current limit: 310 A'), T('قدرة المحوّل: 500 kVA', 'the transformer rating: 500 kVA')],
   c4w: {
@@ -155,10 +156,10 @@ export const S = {
   c10: T('الرياض، أسطح بميل 25°: أيّ الشهرين أسوأ للسريان العكسي ظهرًا، مارس أم يونيو؟', 'Riyadh, roofs tilted 25°: which month is worse for reverse flow at noon, March or June?'),
   c10o: [T('مارس', 'March'), T('يونيو: الصيف أحرّ فالشمس أقوى', 'June: summer is hotter, so the sun is stronger'), T('كلاهما سواء', 'both the same')],
   c10w: {
-    b: T('إشعاع الظهر على سطح مائل 25° متقارب في الشهرين، لكن حمل التبريد في يونيو أكبر بكثير فيستهلك معظم الإنتاج.', 'Noon irradiance on a 25° roof is about the same in both months, but June\'s cooling load is far larger and uses most of the output.'),
-    c: T('الإشعاع متقارب، لكن الحمل لا: حمل التبريد في يونيو أكبر بكثير.', 'The irradiance is close, but the load is not: June\'s cooling load is much larger.'),
+    b: T('على سطح مائل 25° إشعاع ظهر يونيو أقل قليلًا (966 مقابل 1003 W/m²)، والمختبر يُبقي الحمل نفسه. وفي الواقع يستهلك تكييف يونيو (غير محسوب هنا) جزءًا أكبر من الإنتاج.', 'On a 25° roof June\'s noon irradiance is slightly lower (966 against 1003 W/m²), and the lab keeps the same load. In reality June\'s air conditioning (not modelled here) also uses more of the output.'),
+    c: T('بالحمل نفسه، ظهر مارس أسوأ قليلًا: 1003 مقابل 966 W/m² على هذا الميل. وحمل التكييف في يونيو (غير محسوب هنا) يوسّع الفرق في الواقع.', 'With the same load, March noon is slightly worse: 1003 against 966 W/m² at this tilt. June\'s air-conditioning load (not modelled here) widens the gap in reality.'),
   },
-  c10s: T('في مارس يجتمع إشعاع ظهر مرتفع (1003 W/m²، أعلى قليلًا من 966 W/m² في يونيو على هذا الميل) مع حمل معتدل بلا تكييف كثير. في يونيو يستهلك التكييف جزءًا كبيرًا من الإنتاج.', 'In March a high noon irradiance (1003 W/m², slightly above June\'s 966 W/m² at this tilt) meets a moderate load with little air conditioning. In June the air conditioning uses a large part of the output.'),
+  c10s: T('حتى بالحمل نفسه (المختبر يُبقي حمل مارس في كل الأشهر) ظهر مارس أسوأ قليلًا: 1003 W/m² مقابل 966 W/m² في يونيو على هذا الميل. وفي الواقع يوسّع حمل التكييف في يونيو الفرق، وهذا لا يحسبه المختبر (معرفة عامة).', 'Even with the same load (the lab keeps March\'s load in every month), March noon is slightly worse: 1003 W/m² against June\'s 966 W/m² at this tilt. In reality June\'s air-conditioning load widens the gap, which the lab does not model (general knowledge).'),
   kwpL: T('الألواح تحت المحوّل', 'PV under the transformer'),
   monthL: T('الشهر (الإشعاع)', 'Month (irradiance)'),
   month: { mar: T('مارس', 'March'), jun: T('يونيو', 'June'), dec: T('ديسمبر', 'December') },
@@ -170,7 +171,7 @@ export const S = {
   minL: T('أدنى صافي', 'Lowest net'), peakL: T('ذروة المساء', 'Evening peak'), rampL: T('الصعود من الأدنى إلى الذروة', 'Climb from lowest to peak'), revL: T('ساعات السريان العكسي', 'Reverse-flow hours'),
   atH: T('عند', 'at'),
   none: T('لا شيء', 'none'),
-  duckNote: T('المحوّل يعمل في الاتجاهين؛ السريان العكسي لا يضرّه بحدّ ذاته، لكن جهد الجهد المنخفض يرتفع، وتنظيم جهد المغذّي صُمّم لاتجاه واحد.', 'The transformer works both ways; reverse flow does not harm it as such, but the LV voltage rises, and feeder voltage regulation was designed for one direction.'),
+  duckNote: T('المحوّل يعمل في الاتجاهين؛ السريان العكسي لا يضرّه بحدّ ذاته، لكنه يغيّر جهد الجهد المنخفض، وتنظيم جهد المغذّي صُمّم لاتجاه واحد.', 'The transformer works both ways; reverse flow does not harm it as such, but it changes the LV voltage, and feeder voltage regulation was designed for one direction.'),
 
   // ── screen 4 ──────────────────────────────────────────────────────────────────────────────────────────────────
   intro4: T('المغذّي 0.6 km، والألواح 120 kW في آخره، ولا حمل. يستطيع العاكس أن يمتص قدرة غير فعّالة أو يُنتجها.', 'The feeder is 0.6 km, the PV 120 kW at its end, and there is no load. The inverter can absorb or produce reactive power.'),
@@ -197,7 +198,7 @@ export const S = {
   modeL: T('طريقة التحكم في القدرة غير الفعّالة', 'Reactive power control'),
   mode: { pf1: T('معامل قدرة 1', 'power factor 1'), pf95: T('معامل قدرة ثابت 0.95 (امتصاص)', 'fixed power factor 0.95 (absorbing)'), qvSec: T('Q(V) — قيم SEC الافتراضية (للأنظمة فوق 11 kW)', 'Q(V) — SEC defaults (systems above 11 kW)'), qvIeee: T('Q(V) — IEEE 1547 الفئة B (للمقارنة)', 'Q(V) — IEEE 1547 Category B (comparison)') },
   modeShort: { pf1: T('PF 1', 'PF 1'), pf95: T('PF 0.95', 'PF 0.95'), qvSec: T('Q(V) SEC', 'Q(V) SEC'), qvIeee: T('Q(V) IEEE', 'Q(V) IEEE') },
-  ieeeNote: T('IEEE 1547 للمقارنة فقط، بقيم من مصدر ثانوي، ومع افتراض أن قدرة العاكس الظاهرية 120 kVA.', 'IEEE 1547 is for comparison only, with values from a secondary source, assuming an inverter rating of 120 kVA.'),
+  ieeeNote: T('IEEE 1547 للمقارنة فقط، بقيم من مصدر ثانوي، ومع افتراض أن قدرة العاكس الظاهرية 120 kVA؛ عند 120 kW تتجاوزها نقطة التشغيل قليلًا (نحو 122 kVA).', 'IEEE 1547 is for comparison only, with values from a secondary source, assuming an inverter rating of 120 kVA; at 120 kW the operating point slightly exceeds it (about 122 kVA).'),
   plotQv: T('منحنى Q(V) ونقطة التشغيل', 'The Q(V) curve and the operating point'),
   xPu: T('(pu) جهد آخر المغذّي', 'End voltage (pu)'),
   yQ: T('يمتص (+) / يُنتج (−) (kvar)', 'Absorbed + / produced − (kvar)'),
@@ -235,7 +236,7 @@ export const S = {
   c16s: T('بعد العزل والقفل والتحقّق من غياب الجهد يأتي التأريض في موقع العمل، ومن جهة البيوت أيضًا: البيت الذي فيه ألواح قد يُبقي مغذّيًا «ميتًا» حيًّا. توقّف العاكس خلال 2 s مطلوب منه، لكنه لا يُعتمد عليه.',
     'After isolating, locking and verifying the absence of voltage comes earthing at the work site, at the house side too: a house with PV can keep a "dead" feeder live. The inverter is required to stop within 2 s, but that is not relied on.'),
   c17: T('عادت التغذية بعد الصيانة. متى تعود العواكس إلى الشبكة؟', 'Supply is back after the work. When do the inverters reconnect?'),
-  c17o: [T('بعد 300 s على الأقل من استقرار الجهد والتردد داخل حدودهما', 'after at least 300 s with voltage and frequency steady within their limits'), T('فور عودة الجهد إلى الشبكة', 'as soon as the voltage is back'), T('حين يعيد فنيّ تشغيل كل عاكس يدويًا', 'when a technician restarts each inverter by hand')],
+  c17o: [T('بعد 300 s على الأقل من استقرار الجهد والتردد', 'after at least 300 s of steady voltage and frequency'), T('فور عودة جهد الشبكة إلى البيت', 'as soon as the network voltage is back at the house'), T('حين يعيد فنيّ تشغيل كل عاكس يدويًا', 'when a technician restarts each inverter by hand')],
   c17w: {
     b: T('لو عادت العواكس فورًا لاتصلت بشبكة لم تستقر بعد؛ المعايير تطلب الانتظار.', 'Reconnecting at once would join a network that has not settled; the standards require a wait.'),
     c: T('العودة آلية بشروط؛ لا تحتاج فنيًّا عند كل بيت.', 'Reconnection is automatic under conditions; it needs no technician at each house.'),
@@ -312,7 +313,7 @@ export const S = {
     sign: T('الإشارات: تسمّي SEC امتصاص القدرة الحثّية «0.95 leading» (اصطلاح المولّد، الحاشية 4)، أما مختبر القدرة فيستعمل اصطلاح الحمل (Q موجبة للحمل الحثّي). لتجنّب الالتباس يقول هذا المختبر «يمتص» و«يُنتج» فقط.', 'Signs: SEC calls absorbing inductive power "0.95 leading" (generator convention, footnote 4), while the power lab uses the load convention (Q positive for an inductive load). To avoid confusion this lab says only "absorbs" and "produces".'),
     single: T('العواكس أحادية الطور (حتى 11 kW) وحدّ عدم الاتزان 16 A (3.52 kW عند 220 V): الارتفاع غير المتوازن أكبر على الطور المحمَّل ويزيح نقطة التعادل؛ يحتاج نموذجًا رباعي الأسلاك، فهو خارج هذا المختبر.', 'Single-phase inverters (up to 11 kW) and the 16 A imbalance limit (3.52 kW at 220 V): the unbalanced rise is larger on the loaded phase and shifts the neutral; it needs a 4-wire model, so it is outside this lab.'),
     hist: T('من 2017 إلى 2026: إطار ECRA للأنظمة الصغيرة (ERD-TA-012 V02/19) ومعه حدّا 15 % من قدرة المحوّل المغذّي، و 3 % من حمل الذروة للسنة السابقة لمجموع الأنظمة الصغيرة الموصولة بشبكة SEC، كما نقلتهما إرشادات SEC v3. ثم لائحة SERA للاستهلاك الذاتي (13 نوفمبر 2026): فئات 1–11 kW و 11–50 kW و 50 kW–2 MW و 2–50 MW، ولا تتجاوز القدرة الحمل المتعاقد عليه، والموزّع ينشر السعة الاستيعابية المتاحة.', 'From 2017 to 2026: the ECRA small-scale framework (ERD-TA-012 V02/19) with its limits of 15 % of the feeding transformer\'s rating and, for all small systems on SEC\'s network together, 3 % of the previous year\'s peak load, as SEC guidelines v3 relayed them. Then the SERA self-consumption regulation (13 Nov 2026): categories 1–11 kW, 11–50 kW, 50 kW–2 MW and 2–50 MW; capacity no more than the contracted load; the distributor publishes the available hosting capacity.'),
-    mitig: T('حلول أخرى تُذكر ولا تُحسب هنا: خفض القدرة الفعّالة حين يرتفع الجهد (تسمح به SEC)، ومبدّل جهد تحت الحمل، وتقوية المغذّي، والبطاريات.', 'Other remedies, named and not computed: cutting active power as the voltage rises (SEC allows it), on-load tap changers, feeder reinforcement, batteries.'),
+    mitig: T('حلول أخرى تُذكر ولا تُحسب هنا: خفض القدرة الفعّالة بحسب الجهد (تسمح به SEC)، ومبدّل جهد تحت الحمل، وتقوية المغذّي، والبطاريات.', 'Other remedies, named and not computed: active-power reduction depending on the voltage (SEC allows it), on-load tap changers, feeder reinforcement, batteries.'),
     iface: T('الحماية البينية الافتراضية في SEC (إن لم تحدّد SEC غيرها) تفصل العاكس عند انخفاض الجهد إلى 90 % (0.4 s) أو 40 % (0.3 s)، وعند ارتفاعه إلى 110 % (3 s) أو 120 % (0.2 s)، وعند ارتفاع التردد إلى 62.5 Hz (0.1 s) أو انخفاضه إلى 57.5 Hz (1800 s) أو 57 Hz (30 s). ويجب أن تُفصل الألواح كلها قبل محاولة إعادة الإغلاق في الجهد المتوسط، وإلا أُغلق القاطع على جزء معزول ما زال حيًّا وغير متزامن.', 'SEC\'s default interface protection (unless SEC sets others) trips the inverter when the voltage falls to 90 % (0.4 s) or 40 % (0.3 s), rises to 110 % (3 s) or 120 % (0.2 s), or the frequency rises to 62.5 Hz (0.1 s) or falls to 57.5 Hz (1800 s) or 57 Hz (30 s). All PV must be off before the MV reclose attempt, or the breaker closes onto an island that is still live and out of step.'),
     later: T('تظهر ملاحظات أخرى هنا بعد أن تجيب عن أسئلة الشاشات في «جرّب».', 'More notes appear here once you have answered the screens\' questions in «Try».'),
   },
@@ -346,6 +347,6 @@ export const Q3 = mcq('q3', T('حيّ فيه ألواح كثيرة: متى يك�
   { a: T('الألواح لا تنتج ليلًا؛ الحمل الصافي ليلًا هو الحمل كله.', 'The panels produce nothing at night; the net load at night is the whole load.'), c: T('المساء بلا شمس وحمله أعلى؛ هناك الذروة لا الأدنى.', 'The evening has no sun and a higher load; that is the peak, not the lowest.') },
   T('إنتاج الألواح في أعلاه قرب الظهر، فيصل الحمل الصافي إلى أدناه، وقد يصير سالبًا (سريان عكسي للقدرة).', 'PV output peaks near noon, so the net load reaches its lowest and can go negative (reverse power flow).'));
 export const Q5 = mcq('q5', T('فُصل المغذّي من المحطة لأعمال صيانة، وعليه بيوت فيها ألواح. ما الصحيح؟', 'A feeder with PV houses on it was opened at the substation for maintenance. What is right?'),
-  [T('العاكسات تتوقف تلقائيًا، فالكابل آمن', 'the inverters stop by themselves, so the cable is safe'), T('يُعزل ويُتحقّق من غياب الجهد ويؤرَّض في موقع العمل قبل لمسه', 'it is isolated, verified dead and earthed at the work site before it is touched'), T('يكفي الانتظار 300 ثانية', 'waiting 300 seconds is enough')], 1,
+  [T('العاكسات تتوقف تلقائيًا خلال ثانيتين، فالكابل آمن', 'the inverters stop by themselves within 2 s, so the cable is safe'), T('يُعزل ويُتحقّق من غياب الجهد ويؤرَّض في موقع العمل أولًا', 'isolate, verify dead and earth at the work site first'), T('يكفي الانتظار 300 ثانية بعد الفصل', 'waiting 300 seconds after opening is enough')], 1,
   { a: T('توقّف العاكس مطلوب منه لكنه لا يُعتمد عليه؛ قد يُبقي بيتٌ الكابل حيًّا.', 'The inverter is required to stop, but that is not relied on; one house can keep the cable live.'), c: T('300 s شرط لعودة العواكس بعد رجوع الشبكة، لا إجراء سلامة.', '300 s is the condition for inverters to reconnect after the grid returns, not a safety procedure.') },
   T('عزل وقفل، والتحقّق من غياب الجهد، وتأريض في موقع العمل، ومن جهة البيوت أيضًا. إجراء عام تعليمي — اتبع تعليمات جهة عملك.', 'Isolate and lock, verify the absence of voltage and earth at the work site, at the house side too. A general teaching procedure — follow your employer\'s instructions.'));

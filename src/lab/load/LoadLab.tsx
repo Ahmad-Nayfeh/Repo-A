@@ -11,7 +11,7 @@ import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
-import { LD, TR } from '../../data/constants';
+import { LD } from '../../data/constants';
 import F from './load.texmap';
 import { S, C1, C3, C6, C7, C9, C10, Q5, Q6 } from './strings';
 import { s1, s2, day, pts, DAY0, C2, C2W, C4, C4W, C5, C5W, C8, C8W, PF, KIOSK, steps as wSteps, type Mode } from './model';
@@ -36,6 +36,7 @@ function Field({ label, children }: { label: Text; children: preact.ComponentChi
  * can name an earlier answer; controls, plots and readouts open once every item has had one attempt. Opened screens and
  * attempts persist (gs.labload.open.N, gs.labload.done.N).
  */
+export const screenOpen = (n: number) => store.get(`gs.labload.open.${n}`) === '1';
 function useGate(screen: number, ids: string[]) {
   const key = `gs.labload.open.${screen}`;
   const [open, setOpen] = useState(() => store.get(key) === '1');
@@ -67,7 +68,8 @@ function Screen1() {
   const g = useGate(1, ['c1', 'c2']);
   return (
     <>
-      <p><Rx t={S.intro1} /> <SourceChip c={TR.ur} /> <SourceChip c={LD.secRise} /> <a href="#/lab/tx?s=3"><Rx t={S.toTx} /></a></p>
+      <p><Rx t={S.intro1} /> <SourceChip c={LD.secRise} /> <a href="#/lab/tx?s=3"><Rx t={S.toTx} /></a></p>
+      <p class="k-note" data-test="honest"><Rx t={S.honest} /></p>
       <Predict>
         <Quiz items={[C1]} onAnswer={mcqAns('load.hs', g.mark)} />
         {g.done('c1') && <Challenge prompt={<p><Rx t={S.c2} /></p>} enStem={S.c2.en} answer={C2} absTol={0.3} unit="°C" skill="load.hs" item="load.c2" test="c2" onTry={() => g.mark('c2')}
@@ -90,7 +92,6 @@ function Screen1() {
         <p class="k-note"><Rx t={S.kioskNote} /> <SourceChip c={LD.kiosk} /></p>
         <p class="k-note"><Rx t={S.limNote} /> <SourceChip c={LD.limits} /></p>
         <p><SourceChip c={LD.grad} /> <SourceChip c={LD.onan} /></p>
-        <p class="k-note"><Rx t={S.honest} /></p>
       </>}
     </>
   );
@@ -103,6 +104,7 @@ function Screen2() {
   return (
     <>
       <p><Rx t={S.intro2} /> <SourceChip c={LD.ageing} /></p>
+      <p class="k-note" data-test="honest"><Rx t={S.honest} /></p>
       <Predict>
         <Quiz items={[C3]} onAnswer={mcqAns('load.age', g.mark)} />
         {g.done('c3') && <Challenge prompt={<p><Rx t={S.c4} /></p>} enStem={S.c4.en} answer={C4} tol={0.02} unit="" skill="load.age" item="load.c4" test="c4" onTry={() => g.mark('c4')}
@@ -125,10 +127,12 @@ function Screen2() {
 
 function DayPlots({ r, base, title }: { r: ReturnType<typeof day>; base?: ReturnType<typeof day>; title: Text }) {
   const yMax = Math.max(120, Math.ceil((Math.max(r.maxH, base?.maxH ?? 0) + 5) / 20) * 20);
+  // the air can fall below 20 °C at the slider minimum (−10 K): the frame starts 10 K lower then, so no curve is clamped (review LOAD m-5)
+  const yMin = Math.min(...r.thetaA, ...(base?.thetaA ?? [])) < 20 ? 0 : 20;
   const kMax = Math.max(1.2, Math.ceil(Math.max(r.maxK, base?.maxK ?? 0) * 5) / 5);
   return (
     <>
-      <LinPlot x={[0, 24]} y={[20, yMax]} xStep={3} yStep={20} xLabel={tx(S.xH)} yLabel={tx(S.yTemp)} title={tx(title)}
+      <LinPlot x={[0, 24]} y={[yMin, yMax]} xStep={3} yStep={20} xLabel={tx(S.xH)} yLabel={tx(S.yTemp)} title={tx(title)}
         desc={`${tx(S.maxHL)} ${deg(r.maxH)} ${tx(S.atL)} ${hhmm(r.atMin)}${base ? `; ${tx(S.baseL)} ${deg(base.maxH)}` : ''}`}
         series={[
           { id: 'air', pts: pts(r.thetaA), cls: 'c3', label: tx(S.airL) },
@@ -154,6 +158,7 @@ function Screen3() {
   return (
     <>
       <p><Rx t={S.intro3} /> <SourceChip c={LD.riyadh} /> <SourceChip c={LD.loadShape} /> <SourceChip c={LD.dayShape} /></p>
+      <p class="k-note" data-test="honest"><Rx t={S.honest} /></p>
       <Predict>
         <Quiz items={[C6]} onAnswer={mcqAns('load.day', g.mark)} />
         {g.done('c6') && <Quiz items={[C7]} onAnswer={mcqAns('load.day', g.mark)} />}
@@ -165,7 +170,6 @@ function Screen3() {
         <DayPlots r={r} title={S.plotDay} />
         <Readout rows={[[S.maxHL, `${deg(r.maxH)} · ${hhmm(r.atMin)}`], [S.maxKL, num(r.maxK, 3)], [S.lolL, `${num(r.lolMin / 1440, 3)} ${tx(S.lolU)}`]]} />
         <p class="k-note"><Rx t={S.dayNote} /> <SourceChip c={LD.onan} /></p>
-        <p class="k-note"><Rx t={S.honest} /></p>
       </>}
     </>
   );
@@ -181,13 +185,15 @@ function Screen4() {
   return (
     <>
       <p><Rx t={S.intro4} /> <SourceChip c={LD.ev} /> <SourceChip c={LD.evDay} /></p>
+      <p class="k-note" data-test="honest"><Rx t={S.honest} /></p>
       <Predict>
         <Challenge prompt={<p><Rx t={S.c8} /></p>} enStem={S.c8.en} answer={C8} tol={0.01} unit="kVA" skill="load.ev" item="load.c8" test="c8" onTry={() => g.mark('c8')}
           wrongMap={[{ value: C8W.arith, why: S.w8arith }, { value: C8W.slow, why: S.w8slow }, { value: C8W.kvaArith74, why: S.w8slow }]} solution={<p><Rx t={S.c8s} /></p>} />
         {g.done('c8') && <Quiz items={[C9]} onAnswer={mcqAns('load.ev', g.mark)} />}
         {g.done('c9') && <Quiz items={[C10]} onAnswer={mcqAns('load.ev', g.mark)} />}
       </Predict>
-      {!g.open || !r || !base ? <Locked /> : <>
+      {/* the day plots and readouts state C2's 106.4 °C and C6's peak time: they wait for screens 1–3 (review LOAD m-12) */}
+      {!g.open || !r || !base ? <Locked /> : ![1, 2, 3].every(screenOpen) ? <p class="k-note" data-test="need-123"><Rx t={S.need123} /></p> : <>
         <Slider label={tx(S.nL)} value={n} min={0} max={60} step={1} unit="" frac={0} onChange={setN} test="n4" />
         <Field label={S.kwL}><Choices name="kw" value={String(kw)} options={[7.4, 11].map((k) => ({ id: String(k), label: `${k} kW` }))} onChange={(v) => setKw(Number(v))} /></Field>
         <Field label={S.modeL}><Choices name="mode" value={mode} options={[{ id: 'now', label: tx(S.now) }, { id: 'managed', label: tx(S.managed) }]} onChange={(v) => setMode(v as Mode)} /></Field>
@@ -197,7 +203,6 @@ function Screen4() {
           [S.diffL, `${r.maxH >= base.maxH ? '+' : '−'}${num(Math.abs(r.maxH - base.maxH), 1)} K · ×${num(r.lolMin / base.lolMin, 2)}`],
         ]} />
         <p class="k-note"><Rx t={S.evNote} /></p>
-        <p class="k-note"><Rx t={S.honest} /></p>
       </>}
     </>
   );
@@ -233,15 +238,18 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
 const pick = <T,>(r: () => number, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]!;
 
 export function q1(r: () => number): Made {
-  const a = 30 + 0.5 * Math.floor(r() * 37), kiosk = r() < 0.5; // 30…48 °C
+  let a = 30 + 0.5 * Math.floor(r() * 37); const kiosk = r() < 0.5; // 30…48 °C
+  // near the design air without a kiosk the key is within 1 % of 98 °C, W-02's value: move the air 2 K up (review LOAD m-2)
+  if (!kiosk && Math.abs(a - 35) < 1) a += 2;
   const rise = SEC_RISE.dThetaOr + (kiosk ? KIOSK : 0) + SEC_RISE.dThetaHr, ans = a + rise;
   return { prompt: S.q1(a, kiosk), answer: ans, skill: 'load.hs', unit: '°C', tol: 0.002,
     wrong: [{ value: 98, why: S.w2rated }, { value: a + SEC_RISE.dThetaOr + (kiosk ? KIOSK : 0), why: S.w2grad }, { value: 98 + a, why: S.w2add }],
     solution: `θh = ${num(a, 1)} + ${num(SEC_RISE.dThetaOr + (kiosk ? KIOSK : 0), 1)} + ${SEC_RISE.dThetaHr} = ${num(ans, 1)} °C` };
 }
 export function q2(r: () => number): Made {
-  let th = 86 + Math.floor(r() * 45); // 86…130 °C; multiples of 6 from 98 are table values, kept
-  if (th === 107) th = 113; // C4's case
+  // 86…130 °C without 97–99 and 103–105, where the linear or 10-degree model lands within 3 % of the key (review LOAD m-2)
+  const TH = Array.from({ length: 45 }, (_, k) => 86 + k).filter((t) => !(t >= 97 && t <= 99) && !(t >= 103 && t <= 105) && t !== 107); // 107: C4's case
+  const th = pick(r, TH);
   const v = ageingRate(th, 'kraft');
   return { prompt: S.q2(th), answer: v, skill: 'load.age', unit: '', tol: 0.02,
     wrong: [{ value: 1 + (th - 98) / 6, why: S.w4lin }, { value: ageingRate(th, 'upgraded'), why: S.w4up }, { value: Math.pow(2, (th - 98) / 10), why: S.w4ten }],
@@ -257,11 +265,15 @@ export function q3(r: () => number): Made {
     solution: `L = ${h} × ${num(ageingRate(t1, 'kraft'), 3)} + ${24 - h} × ${num(ageingRate(t2, 'kraft'), 3)} = ${num(ans, 2)} h` };
 }
 export function q4(r: () => number): Made {
-  let s = pick(r, [300, 350, 400, 450] as const), n = 5 + Math.floor(r() * 11);
-  const kw = pick(r, [7.4, 11] as const);
-  if (s === 400 && n === 10 && kw === 11) { s = 350; n = 12; } // C8's case
+  let s: number, n: number, kw: number;
+  // redraw while adding kW to kVA (W-08) lands within 2 % of the vector sum, four times the 0.5 % tolerance (review LOAD m-2)
+  for (let k = 0; ; k++) {
+    s = pick(r, [300, 350, 400, 450] as const); n = 5 + Math.floor(r() * 11); kw = pick(r, [7.4, 11] as const);
+    if (s === 400 && n === 10 && kw === 11) { s = 350; n = 12; } // C8's case
+    if (k > 60 || Math.abs(s + n * kw - withEvKVA(s, PF, n * kw)) >= 0.02 * withEvKVA(s, PF, n * kw)) break;
+  }
   const ans = withEvKVA(s, PF, n * kw), p = s * PF + n * kw, q = s * Math.sqrt(1 - PF * PF);
-  return { prompt: S.q4(s, n, kw), answer: ans, skill: 'load.ev', unit: 'kVA', tol: 0.01,
+  return { prompt: S.q4(s, n, kw), answer: ans, skill: 'load.ev', unit: 'kVA', tol: 0.005,
     wrong: [{ value: s + n * kw, why: S.w8arith }],
     solution: `P = ${s} × 0.85 + ${num(n * kw, 1)} = ${num(p, 1)} kW;  Q = ${num(q, 1)} kvar;  |S| = √(P² + Q²) = ${num(ans, 1)} kVA` };
 }
@@ -278,32 +290,40 @@ export default function LoadLab({ go, screen }: LabProps) {
       {scr === 3 && <Screen4 />}
     </>
   );
+  // «افهم», «تحقّق» and «للمتقدمين» parts open with the screen whose items they cue (review LOAD m-3)
+  const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
+  const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
+  const U_SCREEN = [0, 0, 1, 2, 3, -1]; // u[i] belongs to screen U_SCREEN[i] + 1; −1: always
   const understand = (
     <>
       <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => <p key={i}><Rx t={p} /></p>)}
-      {(['hs', 'v', 'l', 'o'] as const).map((key) => <Formula key={key} mathml={F[key]!} label={tx(S.fL[key])} />)}
-      <FadedSteps title={S.E1} steps={steps(0.8, 40)} blank={[]} />
-      <FadedSteps title={S.E2} steps={steps(1.2, 30)} blank={[2, 3, 4, 5]} onDone={(ok) => recordEvidence('load.hs', ok, 'load.e2')} />
+      {S.u.map((p, i) => (U_SCREEN[i]! < 0 || op[U_SCREEN[i]!] ? <p key={i}><Rx t={p} /></p> : null))}
+      {op[0] ? <Formula mathml={F.hs!} label={tx(S.fL.hs)} /> : later(1)}
+      {op[1] ? <><Formula mathml={F.v!} label={tx(S.fL.v)} /><Formula mathml={F.l!} label={tx(S.fL.l)} /></> : later(2)}
+      {op[2] ? <Formula mathml={F.o!} label={tx(S.fL.o)} /> : later(3)}
+      {op[0] && op[1] ? <>
+        <FadedSteps title={S.E1} steps={steps(0.8, 40)} blank={[]} />
+        <FadedSteps title={S.E2} steps={steps(1.2, 30)} blank={[2, 3, 4, 5]} onDone={(ok) => recordEvidence('load.hs', ok, 'load.e2')} />
+      </> : null}
     </>
   );
   const check = (
     <>
-      <SeededQ id="load.q1" make={q1} />
-      <SeededQ id="load.q2" make={q2} />
-      <SeededQ id="load.q3" make={q3} />
-      <SeededQ id="load.q4" make={q4} />
-      <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('load.day', ok, `load.${id}`)} />
-      <Quiz items={[Q6]} onAnswer={(id, ok) => recordEvidence('load.ev', ok, `load.${id}`)} />
+      {op[0] ? <SeededQ id="load.q1" make={q1} /> : later(1)}
+      {op[1] ? <><SeededQ id="load.q2" make={q2} /><SeededQ id="load.q3" make={q3} /></> : later(2)}
+      {op[2] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('load.day', ok, `load.${id}`)} /> : later(3)}
+      {op[3] ? <><SeededQ id="load.q4" make={q4} /><Quiz items={[Q6]} onAnswer={(id, ok) => recordEvidence('load.ev', ok, `load.${id}`)} /></> : later(4)}
     </>
   );
+  const o = (n: number) => screenOpen(n);
   const advanced = (
     <>
       <p><Rx t={S.adv.onan} /></p>
-      <p><Rx t={S.adv.tau} /> <SourceChip c={LD.onan} /></p>
+      {o(3) && <p><Rx t={S.adv.tau} /> <SourceChip c={LD.onan} /></p>}
       <p><Rx t={S.adv.method} /></p>
-      <p><Rx t={S.adv.paper} /> <SourceChip c={LD.ageing} /></p>
-      <p><Rx t={S.adv.sec} /> <SourceChip c={LD.secRise} /></p>
+      {o(2) && <p><Rx t={S.adv.paper} /> <SourceChip c={LD.ageing} /></p>}
+      {o(1) && <p><Rx t={S.adv.sec} /> <SourceChip c={LD.secRise} /></p>}
+      {!(o(1) && o(2) && o(3)) && <p class="k-note" data-test="adv-later"><Rx t={S.adv.later} /></p>}
     </>
   );
   const inGrid = (

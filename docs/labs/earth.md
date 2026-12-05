@@ -131,7 +131,7 @@ Worked examples (backward fading; inputs differ from every check item):
 
 ## 5. «تحقّق»
 
-- **Q1 · `earth.epr` · numeric, seeded.** I_E ∈ {200, 300, …, 900} A × R_E ∈ {1, 2, 3, 5, 8, 10} Ω with I_E·R_E < 7967 V (46 pairs) → EPR (V). 1000 A left out (W-03 would equal the key). Wrong map W-02 (÷3), W-03 (1000 A), W-04 (×13.3 for the 2 km 3PH/SLG ratio; shown only when the stem names the 3PH current).
+- **Q1 · `earth.epr` · numeric, seeded.** I_E ∈ {200, 300, …, 900} A × R_E ∈ {1, 2, 3, 5, 8, 10} Ω with I_E·R_E < 3984 V, half the phase voltage (35 pairs; capped at E/2 after review round 2 m-5) → EPR (V). 1000 A left out (W-03 would equal the key). Wrong map W-02 (÷3), W-03 (1000 A), W-04 (×13.3 for the 2 km 3PH/SLG ratio; shown only when the stem names the 3PH current).
 - **Q2 · `earth.profile` · numeric, seeded.** ρ ∈ {30, 50, 100, 300} Ω·m × I_E ∈ {200, 300, 500} A (R_E 5 Ω, so r₀ is stated) × r ∈ {5, 8, 10, 15, 20} m (r > r₀ guaranteed) → V(r). Wrong map W-07, W-08. Generator drops instances where a wrong value is within 3 % of the key.
 - **Q3 · `earth.rod` · numeric, seeded.** ρ ∈ {30, 50, 100, 300} × L ∈ {1.2, 2.4, 3.6} m, a 8 mm → Dwight R. C8's instance excluded. Wrong map W-12, W-13 (only when L ≠ 2.4).
 - **Q4 · `earth.safe` · MCQ.** «وُجد موصل تأريض المحطة مفصولًا والمعدّات في الخدمة. ما التصرّف الصحيح؟» (a) أعِد ربطه فورًا باليد (W-17); (b) **لا تلمسه وابتعد، وبلّغ واتبع إجراء جهة التشغيل**; (c) افصله تمامًا حتى انتهاء العطل.
