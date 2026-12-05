@@ -12,6 +12,7 @@ import { Catalogue } from './lab/Catalogue';
 import { WhyLabRoute } from './why/route';
 import { RmuRoute } from './rmu/route';
 import { isRmuPath } from './rmu/places';
+import { ReviewRoute } from './review/route';
 import { NavBar, NAV_ROUTES } from './ui/NavBar';
 import { GameSession, dailySeed, dailyDifficulty, todayUTC, decodeActions, TRAINING, ENGINE_VERSION, dailyResult } from './ui/session';
 import type { Difficulty } from './engine/scenario/district';
@@ -108,6 +109,7 @@ export function App() {
       {route.path === '/about' && <About go={go} />}
       {route.path === '/lab' && <Catalogue />}
       {isRmuPath(route.path) && <RmuRoute path={route.path} go={go} />}
+      {route.path === '/recall' && <ReviewRoute key={route.q.get('skip') ?? ''} q={route.q} go={go} />}
       {route.path.startsWith('/lab/') && <WhyLabRoute id={route.path.slice(5).split('/')[0]!} q={route.q} go={go} />}
       {route.path === '/settings' && <Settings theme={theme} setTheme={setThemeS} />}
     </main>

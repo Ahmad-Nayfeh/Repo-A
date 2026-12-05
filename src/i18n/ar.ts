@@ -307,6 +307,7 @@ export const ar: Record<keyof typeof en, string> = {
   hub_title: 'غرفة التحكم', hub_rank: 'مهندس توزيع · {xp} نقطة خبرة', hub_certs: 'الشهادات', hub_inbox: 'أوامر العمل',
   cert_op1: 'مشغّل 1', cert_switching: 'التحويل', cert_inspector: 'مفتّش', cert_reviewer: 'مراجع تصاميم', cert_protection: 'الحماية',
   job_incident: 'حادثة', job_lesson: 'تدريب', job_lessonD: 'يمنحك شهادات التشغيل', job_review: 'مراجعة تصميم', job_inspect: 'تفتيش', job_protection: 'إعدادات الحماية', job_protD: 'نسّق مرحّلات سلسلة مغذٍّ', job_shift: 'مناوبة', job_shiftD: 'عطل اليوم، نفسه لكل اللاعبين',
+  job_recall: 'مراجعة', recall_title: 'مراجعة مختلطة من المختبرات', recall_detail: 'عدد الأسئلة: {n} · نحو {m} دقائق',
   inc_title: 'موافقتك سبّبت مشكلة: {t}', inc_detail: 'افتح الرسم مرة أخرى واكتشف الخطأ',
   lvl: 'المستوى {n}', owner_sec: 'شبكة SEC', owner_cust: 'ملك العميل',
   rv_how: 'انقر كل جزء تراه خطأً، ثم وافق أو ارفض.', rv_reject: 'ارفض ({n} محدد)', rv_approve: 'وافق كما هو', rv_next: 'الرسم التالي', rv_done: 'عودة إلى غرفة التحكم', rv_retry: 'حاول مرة أخرى',

@@ -124,7 +124,7 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => { prompt
 
 const pick = <T,>(r: () => number, xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
 
-function q1(r: () => number) {
+export function q1(r: () => number) {
   const curve = pick(r, ['IEC_SI', 'IEC_VI', 'IEC_EI'] as const);
   const is = 100 + 50 * Math.floor(r() * 11), tms = Math.round((0.05 + 0.025 * Math.floor(r() * 19)) * 1000) / 1000;
   const M = r() < 0.33 ? 21 + r() * 9 : 2 + r() * 18, i = Math.round((M * is) / 10) * 10;
@@ -139,7 +139,7 @@ function q1(r: () => number) {
     solution: `M = ${i}/${is} = ${num(m, 2)}${m > 20 ? ' → 20' : ''};  t = ${tms} · ${c.k} / (${num(mc, 2)}^${c.alpha} − 1) = ${s3(t)} s` };
 }
 
-function q2(r: () => number) {
+export function q2(r: () => number) {
   const td = Math.round((0.1 + r() * 0.4) * 100) / 100, is = 300 + 50 * Math.floor(r() * 7), imax = 1000 * Math.round(4 + r() * 12);
   const f = (M: number) => 0.14 / (Math.pow(M, 0.02) - 1);
   const m = imax / is, ans = Math.ceil(((td + 0.3) / f(Math.min(m, 20))) / 0.025 - 1e-9) * 0.025;

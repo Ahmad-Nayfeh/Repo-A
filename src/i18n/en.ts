@@ -317,6 +317,7 @@ export const en = {
   hub_title: 'Control room', hub_rank: 'Distribution engineer · {xp} XP', hub_certs: 'Certifications', hub_inbox: 'Work orders',
   cert_op1: 'Operator I', cert_switching: 'Switching', cert_inspector: 'Inspector', cert_reviewer: 'Design reviewer', cert_protection: 'Protection',
   job_incident: 'Incident', job_lesson: 'Training', job_lessonD: 'Earns the operator certifications', job_review: 'Design review', job_inspect: 'Inspection', job_protection: 'Protection settings', job_protD: 'Grade the relays of a feeder chain', job_shift: 'Shift', job_shiftD: 'Today\'s fault, same for every player',
+  job_recall: 'Review', recall_title: 'Mixed review from the labs', recall_detail: 'Questions: {n} · about {m} min',
   inc_title: 'Your approval caused a problem: {t}', inc_detail: 'Open the drawing again and find what was wrong',
   lvl: 'level {n}', owner_sec: 'SEC network', owner_cust: 'customer-owned',
   rv_how: 'Tap every part you think is wrong, then approve or reject.', rv_reject: 'Reject ({n} marked)', rv_approve: 'Approve as drawn', rv_next: 'Next drawing', rv_done: 'Back to the control room', rv_retry: 'Try again',

@@ -28,6 +28,18 @@ export function recordEvidence(skill: string, ok: boolean, item?: string): Evide
 export const proficient = (skill: string) => getEvidence(skill).streak >= 3;
 
 /**
+ * A passed skip test (D-067): the skill counts as known, i.e. its streak is raised to proficient (3). The answers
+ * themselves were already recorded by recordEvidence; `ok` and `n` stay the real counts, and `known` keeps the time of
+ * the skip test so the record says where the streak came from. Older readers ignore the extra field (no migration).
+ */
+export function markKnown(skill: string, now = Date.now()): Evidence {
+  const e = getEvidence(skill);
+  const n: Evidence & { known: number } = { ...e, streak: Math.max(e.streak, 3), updatedAt: now, known: now };
+  store.set(`gs.skills.${skill}`, JSON.stringify(n));
+  return n;
+}
+
+/**
  * Per-learner seed for a seeded item (spec §6, review I-4): a random learner base (stored once) plus a per-item
  * attempt counter. `bump` moves to the next instance and persists it, so returning to the lab shows a new instance.
  */

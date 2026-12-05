@@ -36,6 +36,7 @@ export const M = {
   modeQ: { ar: 'من أين تبدأ؟', en: 'Where do you start?' },
   modeNow: { ar: 'نقطة البداية', en: 'Starting point' },
   alsoLabs: { ar: 'مختبرات هذا المكان', en: 'Labs in this place' },
+  skip: { ar: 'اختبار تخطٍّ قصير', en: 'Short skip test' },
   legend: { ar: 'مفتاح الخريطة', en: 'Map key' },
   lgCable: { ar: 'كابل مكهرب', en: 'Energised cable' },
   lgRing: { ar: 'تقدّمك في المكان', en: 'Your progress in the place' },

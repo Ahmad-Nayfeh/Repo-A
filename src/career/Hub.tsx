@@ -5,6 +5,8 @@ import { t, lang, fmt } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
 import { TRAINING } from '../ui/session';
 import { generateScenario } from '../engine/scenario/district';
+import { reviewCount } from '../review/live';
+import { minutesFor } from '../review/schedule';
 
 /**
  * Control room (D-027): one work-order inbox for every activity in the same city (research/16 C: PCBS/CMS inbox,
@@ -16,7 +18,7 @@ export function Hub({ go }: { go: (h: string) => void }) {
   const p = profile.value;
   const certs: string[] = certsOf(p);
   const done = (j: string) => p.done.includes(j);
-  const jobs: { key: string; icon: string; kind: string; title: string; detail: string; href: string; xp: number; urgent?: boolean }[] = [];
+  const jobs: { key: string; icon: string; kind: string; title: string; detail: string; href: string; xp: number; urgent?: boolean; count?: number }[] = [];
   for (const inc of p.incidents) {
     const c = CASES.find((x) => x.id === inc); if (!c) continue;
     jobs.push({ key: `inc-${inc}`, icon: 'bolt', kind: t('job_incident'), title: t('inc_title', { t: lang.value === 'ar' ? c.title.ar : c.title.en }), detail: t('inc_detail'), href: `#/review?c=${inc}`, xp: 0, urgent: true });
@@ -31,6 +33,9 @@ export function Hub({ go }: { go: (h: string) => void }) {
   const nextRmu = sc.sites.find((x) => x.kind === 'rmu' && !done(`inspect:${x.id}`));
   if (nextRmu) jobs.push({ key: `ins-${nextRmu.id}`, icon: 'eye', kind: t('job_inspect'), title: t('ins_job', { id: nextRmu.id }), detail: t('ins_jobD'), href: `#/inspect?s=${nextRmu.id}`, xp: 15 });
   if (certs.includes('op1') && !done('grading')) jobs.push({ key: 'prot', icon: 'bolt', kind: t('job_protection'), title: t('grading'), detail: t('job_protD'), href: '#/grading?s=1', xp: 20 });
+  // spaced, mixed review (D-067): one card, only when something is due; a count, no reminder, no XP
+  const nRecall = reviewCount();
+  if (nRecall > 0) jobs.push({ key: 'recall', icon: 'book', kind: t('job_recall'), title: t('recall_title'), detail: t('recall_detail', { n: fmt(nRecall), m: fmt(minutesFor(nRecall)) }), href: '#/recall', xp: 0, count: nRecall });
   jobs.push({ key: 'daily', icon: 'clock', kind: t('job_shift'), title: t('daily'), detail: t('job_shiftD'), href: '#/daily', xp: 10 });
   const all = ['op1', 'switching', 'inspector', 'reviewer', 'protection'];
   return (
@@ -50,6 +55,7 @@ export function Hub({ go }: { go: (h: string) => void }) {
               <span class="jb-ico"><Icon name={j.icon} size={20} /></span>
               <span class="jb-txt"><small>{j.kind}</small><b>{j.title}</b><small class="muted">{j.detail}</small></span>
               {j.xp > 0 && <span class="chip">+{fmt(j.xp)}</span>}
+              {j.count !== undefined && <span class="chip" data-test="recall-count" aria-hidden="true">{fmt(j.count)}</span>}
             </button>
           </li>
         ))}

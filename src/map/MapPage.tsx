@@ -5,7 +5,8 @@ import { LABS, ORDER, labOpen, type LabId, type StartMode } from '../lab/registr
 import { getEvidence } from '../lab/kit/evidence';
 import { profile, certsOf, CERTS } from '../career/store';
 import { CODEX } from '../career/codex';
-import { visiblePlaces, progress, type PlaceCtx, type PlaceId, type Place } from './places';
+import { visiblePlaces, progress, PROFICIENT, type PlaceCtx, type PlaceId, type Place } from './places';
+import { reviewable } from '../review/schedule';
 import { nextStep, type Mode } from './next';
 import { PLACE_TEXT, M } from './strings';
 import { Scene, pinAt, frame, type Layout } from './Art';
@@ -134,6 +135,8 @@ export function MapPage() {
             {places.map((p) => {
               const g = progress(p, ctx);
               const chips = p.chips ? p.labs.filter((l) => ctx.open(l)) : [];
+              // skip test (D-067): offered while a skill with seeded items in the place's open labs is below proficient
+              const skip = p.measure === 'skills' && [...reviewable((l) => p.labs.includes(l) && ctx.open(l)).keys()].some((k) => ctx.streak(k) < PROFICIENT);
               return (
                 <li key={p.id} class={`mp-item${hl === p.id ? ' hl' : ''}`} onMouseEnter={() => setHl(p.id)} onMouseLeave={() => setHl(null)}>
                   <a class="mp-link" href={p.href(ctx)} data-test={`place-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}>
@@ -151,6 +154,11 @@ export function MapPage() {
                   {chips.length > 1 && (
                     <div class="mp-chips" role="group" aria-label={`${tx(M.alsoLabs)}: ${tx(PLACE_TEXT[p.id].name)}`}>
                       {chips.map((l) => <a key={l} href={`#/lab/${l}`} class="mp-chip" data-test={`place-${p.id}-${l}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="flask" size={16} /> {t(`lab_${l}`)}</a>)}
+                    </div>
+                  )}
+                  {skip && (
+                    <div class="mp-chips">
+                      <a href={`#/recall?skip=${p.id}`} class="mp-chip mp-skip" data-test={`skip-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><Icon name="check" size={16} /> {tx(M.skip)}<span class="sr-only">: {tx(PLACE_TEXT[p.id].name)}</span></a>
                     </div>
                   )}
                 </li>
