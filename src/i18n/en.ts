@@ -343,7 +343,7 @@ export const en = {
   fade_revealed: 'This step was revealed; carry on.', fade_next: 'Next step', why: 'Why? Open it in the lab', why_case: 'Your case from the control room', lab_fromGame: 'From the control room', lab_steps: 'Lab steps', lab_step_try: 'Try', lab_step_understand: 'Understand', lab_step_check: 'Check', lab_adv: 'Going further', lab_inGrid: 'In the grid', lab_next: 'Next',
   nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings', nav_shift: 'Shift', nav_map: 'Map',
   st_display: 'Language & display', st_digitsNote: 'Applies to Arabic text', st_sound: 'Sound', st_soundFx: 'Sound effects', st_voice: 'Lesson 1 narration (Arabic)',
-  st_map: 'Map', st_mapDefault: 'Default map view', mapCity: '3D city', mapDiagram: 'Diagram (2D)', st_q3d: '3D quality', q_auto: 'Automatic', q_low: 'Low (lighter)', q_medium: 'Medium', q_high: 'High',
+  st_motion: 'Motion', st_motionNote: 'Cable flow, camera moves and transitions', motion_device: 'Follow device', motion_reduce: 'Reduced', motion_full: 'Full', st_map: 'Map', st_mapDefault: 'Default map view', mapCity: '3D city', mapDiagram: 'Diagram (2D)', st_q3d: '3D quality', q_auto: 'Automatic', q_low: 'Low (lighter)', q_medium: 'Medium', q_high: 'High',
   st_about: 'About', st_version: 'Engine version {v}',
   tr_title: 'Move your progress', tr_desc: 'No account needed: export a code on this device, then import it on the other one.',
   tr_export: 'Export progress', tr_codeLabel: 'Your progress code', tr_copy: 'Copy', tr_copied: 'Copied', tr_share: 'Share', tr_shareTitle: 'Tayyar progress code',

@@ -90,10 +90,6 @@
   [dir='rtl'] .mp-pin { padding: 0 6px 0 10px; }
   .mp-chips { padding-inline-start: 14px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .map-svg .flow { animation: none; stroke-dasharray: none; stroke-opacity: .55; }
-  .map-svg .beacon, .mp-pin.nx::before { animation: none; }
-}
 :root[data-motion='reduce'] .map-svg .flow { animation: none; stroke-dasharray: none; stroke-opacity: .55; }
 :root[data-motion='reduce'] .map-svg .beacon, :root[data-motion='reduce'] .mp-pin.nx::before { animation: none; }
 .map-page .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

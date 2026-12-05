@@ -13,8 +13,10 @@ import './styles.css';
 import { App } from './app';
 import { applyDocLang } from './i18n/i18n';
 import { initNative } from './native';
+import { initMotion } from './ui/motion';
 
 applyDocLang();
+initMotion();
 render(<App />, document.getElementById('app')!);
 registerSW();
 initNative();

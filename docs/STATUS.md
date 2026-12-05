@@ -1,6 +1,6 @@
 # STATUS — read this first
 
-_Last updated: 2026-12-04 (platform round, branch `claude/tayyar-platform`)_
+_Last updated: 2026-12-05 (platform round, branch `claude/tayyar-platform`)_
 
 ## Current phase — Tayyar platform (labs + game + one engine)
 - Renamed «تيّار · Tayyar» (D-031). Plan: PLAN.md; decisions D-030…D-047 in docs/DECISIONS.md; research in research/ (REPORT.md, SOURCES.md, reviews round 1–4).
@@ -10,6 +10,7 @@ _Last updated: 2026-12-04 (platform round, branch `claude/tayyar-platform`)_
 - 3D (D-051…D-054): the city runs on the 3D kit (`src/three/{stage,controls,overlay,tiers,anim}.ts`): GPU tiers with the `gs.q3d` override, on-demand loop, reduced motion, flicker ≤ 3 Hz, leak-free dispose, runtime environment (no HDR). Next 3D step: three.js r180 → r187 behind tests/e2e/three.spec.ts, then the RMU explorer.
 - Gates: `node scripts/gates.mjs` (9 gates, incl. 3D chunk budgets and the entry-free-of-three check); e2e incl. tests/e2e/three.spec.ts; Lighthouse and offline results in docs/RELEASE-CHECKLIST.md.
 - Spaced, mixed review (D-067): a work order in the control-room inbox when lab skills are due (1 → 3 → 7 → 21 → 60 days, wrong → tomorrow), answered at `#/recall` with the labs' seeded items, interleaved across labs; optional skip tests on map places mark tested skills known. No new storage.
+- Motion setting (D-074): Settings «الحركة» = حسب الجهاز / مخفَّفة / كاملة (`gs.motion`), one helper `src/ui/motion.ts` + `html[data-motion]` for CSS and the 3D stage.
 - What is simplified, unverified or left out: docs/LIMITS.md. Owner tasks: docs/NEEDS-AHMAD.md.
 
 ## Earlier phase (kept for history)

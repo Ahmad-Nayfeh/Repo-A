@@ -63,7 +63,3 @@ export function gpuFacts(gl: WebGLRenderingContext | WebGL2RenderingContext): Gp
   return { renderer, maxTexture, mobile: isMobile() };
 }
 
-/** prefers-reduced-motion, live (the app has no separate in-app motion setting yet). */
-export function reducedMotionQuery(): MediaQueryList | null {
-  try { return typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null; } catch { return null; }
-}

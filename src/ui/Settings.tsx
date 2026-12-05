@@ -5,6 +5,7 @@ import { isMuted, setMuted, isVoiceOn, setVoiceOn } from '../audio/synth';
 import { ENGINE_VERSION } from './session';
 import { webglOk } from './ThreeView';
 import { Icon } from './icons';
+import { motionPref, setMotionPref, type MotionPref } from './motion';
 import { exportCode, parseCode, applyImport, collect, summarize, type Summary } from '../career/transfer';
 
 /** One labelled segmented control (radio group). */
@@ -47,6 +48,7 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
   const [voiceOn, setV] = useState(isVoiceOn());
   const [view, setView] = useState(store.get('gs.view') === '2d' ? '2d' : '3d');
   const [q3d, setQ] = useState(store.get('gs.q3d') ?? 'auto');
+  const [motion, setMo] = useState<MotionPref>(motionPref());
   const gl = webglOk();
   return (
     <div class="settings-page screen">
@@ -59,6 +61,8 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
           options={[{ v: 'dark', label: t('themeDark') }, { v: 'light', label: t('themeLight') }]} />
         <Seg id="st-digits" label={t('digitsLabel')} note={lang.value === 'en' ? t('st_digitsNote') : undefined} value={digits.value} onChange={setDigits}
           options={[{ v: 'latn', label: t('digitsLatn') }, { v: 'arab', label: t('digitsArab') }]} />
+        <Seg id="st-motion" label={t('st_motion')} note={t('st_motionNote')} value={motion} onChange={(v) => { setMotionPref(v); setMo(v); }}
+          options={[{ v: 'device', label: t('motion_device') }, { v: 'reduce', label: t('motion_reduce') }, { v: 'full', label: t('motion_full') }]} />
       </Group>
 
       <Group title={t('st_sound')} icon="sound">

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { dprCap, gpuFacts, pickTier, probeVerdict, reducedMotionQuery, type Tier } from './tiers';
+import { dprCap, gpuFacts, pickTier, probeVerdict, type Tier } from './tiers';
+import { onMotionChange, reducedMotion } from '../ui/motion';
 
 /**
  * Scene shell of the 3D kit (D-052, research/X2 §3.3). Every 3D scene (the city now; the equipment explorers next)
@@ -44,7 +45,7 @@ export class Stage {
   readonly canvas: HTMLCanvasElement;
   readonly mobile: boolean;
   tier: Tier;
-  /** prefers-reduced-motion (live) */
+  /** reduced motion: the in-app setting resolved against prefers-reduced-motion (live, D-074) */
   reduced: boolean;
   /** frames drawn since creation (tests: the loop goes idle) */
   frames = 0;
@@ -67,7 +68,7 @@ export class Stage {
   private ambientMs: number;
   private ro: ResizeObserver;
   private io: IntersectionObserver | null = null;
-  private mq = reducedMotionQuery();
+  private offMotion: () => void = () => {};
   private owned: { dispose(): void }[] = [];
 
   constructor(readonly host: HTMLElement, private opts: StageOpts = {}) {
@@ -77,7 +78,7 @@ export class Stage {
     const facts = gpuFacts(this.renderer.getContext());
     this.mobile = facts.mobile;
     this.tier = pickTier(opts.quality, facts);
-    this.reduced = !!this.mq?.matches;
+    this.reduced = reducedMotion();
     this.ambientMs = opts.ambientMs ?? 20_000;
     this.setDpr();
     const { w, h } = this.size();
@@ -91,7 +92,7 @@ export class Stage {
     this.canvas.addEventListener('webglcontextlost', this.onLost);
     this.canvas.addEventListener('webglcontextrestored', this.wake);
     document.addEventListener('visibilitychange', this.onVisibility);
-    this.mq?.addEventListener?.('change', this.onMotionPref);
+    this.offMotion = onMotionChange(this.onMotionPref);
     this.ro = new ResizeObserver(() => { this.resize(); this.invalidate(); });
     this.ro.observe(host);
     if (typeof IntersectionObserver === 'function') {
@@ -137,7 +138,7 @@ export class Stage {
     this.visible = document.visibilityState !== 'hidden';
     if (!this.visible) { cancelAnimationFrame(this.raf); this.running = false; } else this.wake();
   };
-  private onMotionPref = () => { this.reduced = !!this.mq?.matches; this.wake(); };
+  private onMotionPref = () => { this.reduced = reducedMotion(); this.wake(); };
   private onLost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(this.raf); this.running = false; };
 
   resize() {
@@ -186,7 +187,7 @@ export class Stage {
     this.disposed = true; cancelAnimationFrame(this.raf); this.running = false;
     this.ro.disconnect(); this.io?.disconnect();
     document.removeEventListener('visibilitychange', this.onVisibility);
-    this.mq?.removeEventListener?.('change', this.onMotionPref);
+    this.offMotion();
     const cv = this.canvas;
     cv.removeEventListener('pointerdown', this.wake); cv.removeEventListener('wheel', this.wake);
     cv.removeEventListener('webglcontextlost', this.onLost); cv.removeEventListener('webglcontextrestored', this.wake);

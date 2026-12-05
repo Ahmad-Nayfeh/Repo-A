@@ -30,7 +30,7 @@
 .rmu-spot-unit .n { background: #e9eef6; color: #0d131c; font-size: 12px; }
 .rmu-spot-tag { pointer-events: none; }
 .rmu-spot-tag .n { background: rgba(13, 19, 28, .78); color: #f4b740; font-size: 15px; min-width: 32px; height: 30px; box-shadow: 0 0 0 1px #f4b740; }
-@media (prefers-reduced-motion: reduce) { .rmu-spot .n { transition: none; } }
+:root[data-motion='reduce'] .rmu-spot .n { transition: none; }
 
 .rmu-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .rmu-cut { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0; font-size: .85rem; color: var(--muted); font-weight: 600; }

@@ -756,7 +756,8 @@ table.settings tr.hi th { color: var(--warn); }
   .modal .btns button { flex: 1; }
   .review > .btns button { flex: 1 1 auto; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* reduced motion (D-074): html[data-motion] is the resolved setting (src/ui/motion.ts), not the media query */
+:root[data-motion='reduce'] * { transition: none !important; animation: none !important; }
 .mode-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 8px; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
 
 /* =====================================================================================================

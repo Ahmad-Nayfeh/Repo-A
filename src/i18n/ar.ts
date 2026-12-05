@@ -332,7 +332,7 @@ export const ar: Record<keyof typeof en, string> = {
   fade_revealed: 'هذه الخطوة كُشفت لك؛ تابع.', fade_next: 'الخطوة التالية', why: 'لماذا؟ افتحها في المختبر', why_case: 'حالتك من غرفة التحكم', lab_fromGame: 'من غرفة التحكم', lab_steps: 'خطوات التجربة', lab_step_try: 'جرّب', lab_step_understand: 'افهم', lab_step_check: 'تحقّق', lab_adv: 'للمتقدمين', lab_inGrid: 'في الشبكة', lab_next: 'التالي',
   nav_main: 'التنقل الرئيسي', nav_home: 'غرفة التحكم', nav_lab: 'المختبر', nav_codex: 'الموسوعة', nav_settings: 'الإعدادات', nav_shift: 'المناوبة', nav_map: 'الخريطة',
   st_display: 'اللغة والعرض', st_digitsNote: 'تنطبق على النص العربي', st_sound: 'الصوت', st_soundFx: 'المؤثرات الصوتية', st_voice: 'التعليق الصوتي في الدرس 1',
-  st_map: 'الخريطة', st_mapDefault: 'العرض الافتراضي للخريطة', mapCity: 'المدينة ثلاثية الأبعاد', mapDiagram: 'المخطط (ثنائي الأبعاد)', st_q3d: 'جودة العرض ثلاثي الأبعاد', q_auto: 'تلقائية', q_low: 'منخفضة (أخف)', q_medium: 'متوسطة', q_high: 'عالية',
+  st_motion: 'الحركة', st_motionNote: 'حركة الكابلات والكاميرا والانتقالات', motion_device: 'حسب الجهاز', motion_reduce: 'مخفَّفة', motion_full: 'كاملة', st_map: 'الخريطة', st_mapDefault: 'العرض الافتراضي للخريطة', mapCity: 'المدينة ثلاثية الأبعاد', mapDiagram: 'المخطط (ثنائي الأبعاد)', st_q3d: 'جودة العرض ثلاثي الأبعاد', q_auto: 'تلقائية', q_low: 'منخفضة (أخف)', q_medium: 'متوسطة', q_high: 'عالية',
   st_about: 'عن اللعبة', st_version: 'إصدار المحرك {v}',
   tr_title: 'انقل تقدّمك', tr_desc: 'بلا حساب: صدّر رمزًا من هذا الجهاز، ثم استورده في الجهاز الآخر.',
   tr_export: 'تصدير التقدّم', tr_codeLabel: 'رمز تقدّمك', tr_copy: 'نسخ', tr_copied: 'نُسخ', tr_share: 'مشاركة', tr_shareTitle: 'رمز التقدّم في تيّار',
