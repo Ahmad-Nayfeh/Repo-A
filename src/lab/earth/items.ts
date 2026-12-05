@@ -13,9 +13,14 @@ const far = (key: number, ws: number[]) => ws.every((w) => Math.abs(w - key) >= 
 const NER_A = 1000;
 const A_ROD = 0.008;
 
-/** Q1: I_E 200…1000 A × R_E {1, 2, 3, 5, 8, 10} Ω, without C2's own (855, 5) (not in the space anyway). */
-export const Q1_CASES = Array.from({ length: 9 }, (_, k) => 200 + 100 * k).flatMap((i) => [1, 2, 3, 5, 8, 10].map((r) => ({ i, r })))
-  .filter((c) => !(c.i === 855 && c.r === 5));
+/**
+ * Q1: I_E 200…900 A × R_E {1, 2, 3, 5, 8, 10} Ω, without C2's own (557, 5) (not in the space anyway). 1000 A is left out
+ * (W-03 would equal the key), and so is every pair whose EPR would reach the 7967 V phase voltage: with the electrode in
+ * the fault loop the EPR stays below it (review EARTH-I1).
+ */
+export const U_PH = 13800 / Math.sqrt(3);
+export const Q1_CASES = Array.from({ length: 8 }, (_, k) => 200 + 100 * k).flatMap((i) => [1, 2, 3, 5, 8, 10].map((r) => ({ i, r })))
+  .filter((c) => !(c.i === 557 && c.r === 5) && c.i * c.r < U_PH);
 export function q1(r: () => number): Made {
   const { i, r: rE } = pickOf(r, Q1_CASES), key = epr(i, rE);
   return { prompt: S.q1(i, rE), answer: key, skill: 'earth.epr', unit: 'V', tol: 0.01,
@@ -23,9 +28,9 @@ export function q1(r: () => number): Made {
     solution: `EPR = I_E × R_E = ${i} × ${rE} = ${num(key, 0)} V` };
 }
 
-/** Q2: ρ {30, 50, 100, 300} × I_E {300, 500, 800} × r {5, 8, 10, 15, 20} with R_E 5 Ω; r > r₀ and W-07, W-08 ≥ 3 % off. */
+/** Q2: ρ {30, 50, 100, 300} × I_E {200, 300, 500} × r {5, 8, 10, 15, 20} with R_E 5 Ω; r > r₀ and W-07, W-08 ≥ 3 % off. */
 export const Q2_RE = 5;
-export const Q2_CASES = [30, 50, 100, 300].flatMap((rho) => [300, 500, 800].flatMap((i) => [5, 8, 10, 15, 20].map((d) => ({ rho, i, d }))))
+export const Q2_CASES = [30, 50, 100, 300].flatMap((rho) => [200, 300, 500].flatMap((i) => [5, 8, 10, 15, 20].map((d) => ({ rho, i, d }))))
   .filter(({ rho, i, d }) => {
     const r0 = hemiRadius(rho, Q2_RE);
     return d > r0 + 0.5 && far(surfaceV(rho, i, d, r0), [wrong.edge(rho, i, d, r0), wrong.fullSpace(rho, i, d)]);

@@ -10,7 +10,9 @@ Engine: a new `src/engine/earthing.ts` (pure): EPR, hemisphere potential profile
 - The three published approaches (IEEE 80, IEC TS 60479-1, EN 50522) are described **side by side, as methods**, on one card that carries the banner «لم يُحدِّد مالك المشروع معيار أمان بعد؛ لذلك لا يحكم هذا المختبر على أي جهد بأنه آمن أو خطر.» (owner decision O-1, §13).
 - The plots therefore show no red "limit line" for touch or step. The only limit lines are **SEC's electrode-resistance targets** (≤ 5 Ω substation, ≤ 10 Ω LV panel), which are design values in a Saudi code, not shock criteria.
 
-«شبكتك» values (the game district, as in `sc` and `idmt`): 13.8 kV, S″k 450 MVA, NER 1000 A (Rn = 7.967 Ω) **[A]**, cable 3×300 Al (r0 1.9 Ω/km [A], screen-return model), earth element SI Is 150 A TMS 0.1, breaker 0.06 s. Engine SLG at 2 km: **3I₀ = 855 A**, earth element **0.395 s + 0.06 s = 0.455 s** (`sc` lab §4B; `idmt` W-10). Solid earthing at 2 km: **5.00 kA** (`sc` lab, daily condition G12).
+«شبكتك» values (the game district, as in `sc` and `idmt`): 13.8 kV, S″k 450 MVA, NER 1000 A (Rn = 7.967 Ω) **[A]**, cable 3×300 Al (r0 1.9 Ω/km [A], screen-return model), earth element SI Is 150 A TMS 0.1, breaker 0.06 s. Engine SLG at 2 km, bolted: **3I₀ = 855 A**, earth element **0.395 s + 0.06 s = 0.455 s** (`sc` lab §4B; `idmt` W-10). Solid earthing at 2 km, bolted: **5.00 kA** (`sc` lab, daily condition G12).
+
+**Fault-loop model (review EARTH-I1, D-070).** The substation electrode is part of the earth-fault loop. With a share s of 3I₀ entering it (the rest returns on the screens, taken as impedance-free), the earth path adds s·R_E as a fault impedance, i.e. 3·s·R_E to the zero-sequence loop: 3I₀ = 3E/|Z1 + Z2 + Z0 + 3sR_E|, I_E = s·3I₀, EPR = I_E·R_E. EPR therefore always stays below the phase voltage E = 7967 V. At 2 km with R_E 5 Ω and s = 100 %: **NER 556.9 A, EPR 2784 V (35 % of E), clearing 0.527 + 0.06 = 0.587 s; solid 1225.9 A, EPR 6129 V (77 %)**; NER with R_E 25 Ω: 232 A, 5807 V. Stems use **557 A**. (The first build multiplied the bolted 855 A / 5.00 kA by R_E, which gave EPR above E: 25 kV, 313 % for solid; corrected here.)
 
 ## 0. Evidence items and source status
 
@@ -24,7 +26,7 @@ Status codes as the other specs: **V** verified in the primary public source (re
 | EA-E04 | **Table 11** recommended earth-resistance limits: system earthing ≤ 5 Ω; all distribution substations ≤ 5 Ω; surge arresters ≤ 5 Ω; LV distribution panel ≤ 10 Ω. (SDCS-03 Part I §3: same, "LV Distribution Pillar 10 Ohms"; Part II: MV/LV poles 20 Ω.) | Distribution Code 2026 PC.5.2.1.2 Table 11; SDCS-03 Part I §3, Part II §3 | **V** | «كود التوزيع السعودي الجدول 11» |
 | EA-E05 | SEC buys neutral grounding resistors for 11–34.5 kV primary substations (57-SDMS-01, Apr 2017; 10 s rating); **the ohmic value and initial fault current are blank** in the public data schedule. A 56-SDMS-05 mobile-substation schedule is filled "Grounding: Solidly" for 13.8 kV. | research/09 §3 [K2-11], research/REVIEW-phase1 R1-08 [K2-06] | **V** (project sources) | «SEC 57-SDMS-01» |
 | EA-E06 | The game's NER limit **1000 A** is an assumption in the 100–2000 A range (`params.ts` `nerCurrentA`, label A); solid earthing is a daily condition. | `src/data/params.ts`; D-006; FIDELITY | **A** | «افتراض اللعبة: NER 1000 A» |
-| EA-E07 | SLG at 2 km with NER: 3I₀ **855 A**; earth element 0.395 s (+0.06 s breaker); solid: **5.00 kA**; SLG at the busbar 1008 A. | `sc` lab §4B, `idmt` W-10 (engine) | **D** | «ناتج النموذج (مختبر القصر)» |
+| EA-E07 | SLG at 2 km with NER, bolted: 3I₀ **855 A**; earth element 0.395 s (+0.06 s breaker); solid: **5.00 kA**; SLG at the busbar 1008 A. With the 5 Ω electrode in the loop: **556.9 A** (NER), **1225.9 A** (solid); earth element 0.527 s (+0.06). | `sc` lab §4B, `idmt` W-10 (engine) | **D** | «ناتج النموذج (مختبر القصر)» |
 | EA-E08 | SEC rod: copper-weld steel, **16 mm diameter, 1 × 2400 mm** (or 2 × 1200 mm); 70 mm² bare Cu for MV grounding; ≥ 4 rods per MV installation; adjacent rods **not closer than 4 m** (2 m for 1.2 m rods); "6 m of wire length equivalent to one rod" at ≥ 500 mm depth. | SDCS-03 Part I §1.5.1, §1.5.2, §3 | **V** | «SEC SDCS-03 §1.5» |
 | EA-E09 | Rod resistance tables, 16 mm rod: **2.4 m, 1 rod: 3.54 / 10.62 / 17.7 / 35.38 / 106.2 / 177 / 354 Ω at ρ 10 / 30 / 50 / 100 / 300 / 500 / 1000 Ω·m**; at 100 Ω·m: 2 rods 20.52, 3 rods 15.2, 4 rods 12.03, 8 rods 7.43, 12 rods 5.31 Ω. Table 2 (1.2 m) has a misprint: 100 Ω·m, 1 rod "14.16" (the row scale gives ≈ 64). | SDCS-03 **Part III** Rev.01 (14 May 2008) Tables 1–2 | **V** (the misprint noted, the 1.2 m table not used) | «SEC SDCS-03 الجزء 3 الجدول 1» |
 | EA-E10 | "Two (2) ground rods when spaced one meter apart and interconnected have combined ground resistance approximately **40 % more** than … when spaced 4 meters apart." Moisture "decrease[s] the ground resistance considerably. However beyond approximately **20 %** the moisture has less effect"; lower soil temperature raises resistance; deeper rods help because surface layers are drier. | SDCS-03 Part III §1.3.1–1.3.2 | **V** | «SEC SDCS-03 الجزء 3 §1.3» |
@@ -63,17 +65,17 @@ Evidence grade as research/18, /25. Earthing-specific learner evidence exists on
 
 | # | Wrong model | Grade | Value for the lab case |
 |---|---|---|---|
-| W-01 | "Earth is always at zero volts" (the substation earth cannot rise) | [C] (EA-E01 names the hazard) | categorical; key **4275 V** |
-| W-02 | I₀ used for I_E (one third of 3I₀) | [D] (as `sc` W-06) | **1425 V** vs 4275 V |
-| W-03 | The NER rating used as the fault current at any distance | [D] (`sc` W-06) | **5000 V** vs 4275 V |
+| W-01 | "Earth is always at zero volts" (the substation earth cannot rise) | [C] (EA-E01 names the hazard) | categorical; key **2785 V** |
+| W-02 | I₀ used for I_E (one third of 3I₀) | [D] (as `sc` W-06) | **928 V** vs 2785 V |
+| W-03 | The NER rating used as the fault current at any distance | [D] (`sc` W-06) | **5000 V** vs 2785 V |
 | W-04 | The three-phase fault current used for an earth fault | [D] | **56 850 V** (11.37 kA × 5 Ω) |
-| W-05 | "The NER makes no difference to the earth's voltage" / solid earthing lowers EPR | [D] | NER 4275 V vs solid **25 000 V** (× 5.85) at 2 km, R_E 5 Ω, all current to earth |
-| W-06 | Surface potential falls linearly with distance | [D] | at 1 m beyond the edge: linear (to 0 at 20 m) **4021 V** vs 1/r **3253 V** |
-| W-07 | Distance measured from the electrode's edge instead of its centre in V(r) | [D] | at r = 10 m: **1996 V** vs 1361 V |
-| W-08 | Full-space formula ρI/(4πr) for a surface electrode | [D] | at r = 10 m: **680 V** vs 1361 V |
-| W-09 | "Touch voltage = EPR" (the feet are at remote earth) | [C] | **4275 V** vs 1022 V (feet 1 m out, hemisphere) |
+| W-05 | "The NER makes no difference to the earth's voltage" / solid earthing lowers EPR | [D] | NER 2784 V vs solid **6129 V** (× 2.20) at 2 km, R_E 5 Ω in the loop, all current to earth |
+| W-06 | Surface potential falls linearly with distance | [D] | at 1 m beyond the edge: linear (to 0 at 20 m) **2619 V** vs 1/r **2119 V** |
+| W-07 | Distance measured from the electrode's edge instead of its centre in V(r) | [D] | at r = 10 m: **1300 V** vs 886 V |
+| W-08 | Full-space formula ρI/(4πr) for a surface electrode | [D] | at r = 10 m: **443 V** vs 886 V |
+| W-09 | "Touch voltage = EPR" (the feet are at remote earth) | [C] | **2785 V** vs 666 V (feet 1 m out, hemisphere) |
 | W-10 | The LV 50 V conventional limit (EA-E17) carried over to MV substations as "the safe value" | [D] | categorical; the lab gives no MV limit (§0 rule) |
-| W-11 | Step voltage grows with distance from the electrode | [D] | 1 m step at 5→6 m **454 V**, at 10→11 m **124 V**, at 20→21 m **32 V** |
+| W-11 | Step voltage grows with distance from the electrode | [D] | 1 m step at 5→6 m **296 V**, at 10→11 m **81 V**, at 20→21 m **21 V** |
 | W-12 | Diameter used where the radius belongs in ln(4L/a) | [D] | **35.79 Ω** vs 40.39 Ω (see note below) |
 | W-13 | "Twice the length, half the resistance" | [D] | 4.8 m: **20.19 Ω** vs 22.49 Ω (ratio 0.557) |
 | W-14 | n rods in parallel give R/n | [C] (EA-E10) | 4 rods at 100 Ω·m: **8.85 Ω** vs SEC 12.03 Ω |
@@ -88,7 +90,7 @@ Note on W-12: SEC's Table 1 value for the 2.4 m × 16 mm rod at 100 Ω·m is **3
 
 Predict first (D-050, as `power`, `tx`, `pv`): each screen's check items appear **one after another**; controls, plots and readouts open after every item of the screen has had one attempt. Opened screens stay open (`gs.labearth.open.N`, attempts `gs.labearth.done.N`). Intros never state an answer. Every screen carries the criterion banner (§0) in its footer: «المختبر يحسب الجهود فقط؛ لا يحكم على سلامة الإنسان (قرار المالك معلّق).»
 
-1. **Why earth, and EPR (opening screen).** «شبكتك»: grid station with its NER, the ring cable, a package substation 2 km out, its electrode drawn below ground, and a far "remote earth" marker. Controls: earthing NER / solid (the `sc` lab's toggle); fault distance 0–7 km; R_E 1–25 Ω (5 Ω and 10 Ω marked «حدّ SEC الموصى به: محطة توزيع ≤ 5 Ω»); share into the local electrode 10–100 % (EA-E25, opening 100 %). Animation: current path phase → fault → electrode → soil → grid-station earth → NER → star point; with the screen-return share the arrow splits (screen / soil). Readouts: 3I₀ (A, «ناتج النموذج · مختبر القصر»), I_E (A), EPR (V and as % of the phase voltage 7967 V), earth-element clearing time (s, from `idmt`). Card «ما الذي يحدّد التأريض؟» quotes EA-E02 / EA-E03 (both solid and resistance are allowed; the NER value is not public, EA-E05).
+1. **Why earth, and EPR (opening screen).** «شبكتك»: grid station with its NER, the ring cable, a package substation 2 km out, its electrode drawn below ground, and a far "remote earth" marker. Controls: earthing NER / solid (the `sc` lab's toggle); fault distance 0–7 km; R_E 1–25 Ω (5 Ω and 10 Ω marked «حدّ SEC الموصى به: محطة توزيع ≤ 5 Ω»); share into the local electrode 10–100 % (EA-E25, opening 100 %). Animation: current path phase → fault → electrode → soil → grid-station earth → NER → star point; with the screen-return share the arrow splits (screen / soil). Readouts: 3I₀ (A, one decimal, «ناتج النموذج · مختبر القصر»), I_E (A), EPR (V and as % of the phase voltage 7967 V, always < 100 % with the electrode in the loop), earth-element clearing time (s, from `idmt`). A note states the loop model. Card «ما الذي يحدّد التأريض؟» quotes EA-E02 / EA-E03 (both solid and resistance are allowed; the NER value is not public, EA-E05).
 2. **The ground around the electrode: touch and step.** Hemisphere model (labelled «نموذج تعليمي: نصف كرة؛ القطب الحقيقي قضبان وموصلات»). Controls: ρ 10–1000 Ω·m (tabulated 10, 30, 50, 100, 300, 500, 1000); R_E fixed by the slider of screen 1 (so r₀ = ρ/(2π R_E) is shown); I_E from screen 1. Plot: V(r) from r₀ to 50 m (log-free linear axis), shaded potential "funnel" in a side section; a draggable person: «يلمس الغلاف» (hand on metal at EPR, feet at r₀ + 1 m) or «يمشي» (feet 1 m apart at a chosen r). Readouts: V at the feet, touch voltage, step voltage (V). **No limit line.** Card «كيف تحكم المعايير؟» (closed by default, inside the screen): the three approaches side by side (§6.3), banner on top.
 3. **Electrodes and soil.** Controls: soil (dry sand 1000 / damp sand 100 / wet saline 10 Ω·m — chip A, EA-E13 — or the SEC table points); rod length 1.2 / 2.4 / 3.6 / 4.8 m; diameter 16 mm (SEC, EA-E08); number of rods 1, 2, 3, 4, 8, 12 at 4 m spacing. Readouts: Dwight estimate (D, one rod), SEC Table 1 value where it exists (V, 2.4 m), R/n (shown greyed with the label «لو لم تتزاحم القضبان»), the ratio SEC / (R/n). Plot: R against number of rods (SEC points and the R/n curve). Card: SEC's two thresholds (≤ 100 Ω·m more rods; > 100 Ω·m LRM) and the "40 % more at 1 m spacing" sentence (EA-E10, EA-E11). A drawing of two rods' overlapping potential funnels explains why they do not add perfectly.
 4. **Transferred potential and safety (concept, few numbers).** Picture 1: the faulted substation at EPR; the cable screen bonded there and at the next RMU / grid station carries part of the potential away (arrows), and the LV neutral, bonded to the substation earth (EA-E02 "connected with MV grounding"), carries it into the LV network to the meter-box N–E link (Distribution Code CC.6.7.2) → «جهد منقول» on a customer's appliance case. Only one number: the substation EPR from screen 1 with the label «حدّ أعلى؛ تعدّد نقاط تأريض التعادل يخفّضه، ولا يحسبه المختبر». Picture 2: a technician near a substation earth bar that is found disconnected while the equipment is live. Picture 3: applying portable earths on a dead, proved-dead cable (link «الميدان» `#/field/isolate`). Safety card always visible: «إجراء عام تعليمي — اتبع تعليمات جهة عملك وتصريح العمل. لا تفصل موصل تأريض عن جهاز حيّ أبدًا. التأريض المؤقت: تحقّق من غياب الجهد، اربط الطرف الأرضي أولًا، وفُكّه آخرًا.»
@@ -96,11 +98,11 @@ Predict first (D-050, as `power`, `tx`, `pv`): each screen's check items appear 
 | id | Screen | Type | Objective | Item | Key | Wrong map |
 |---|---|---|---|---|---|---|
 | C1 | 1 | (i) predict | `earth.why` | SLG at the package substation 2 km out. The substation's earth bar, measured against a far "remote earth": | rises by some kilovolts during the fault | stays at 0 V (W-01); rises to the full 13.8 kV |
-| C2 | 1 | (ii) numeric | `earth.epr` | 3I₀ = 855 A, all of it enters the electrode, R_E = 5 Ω: EPR? | **4275 V** (tol 1 %) | W-02 1425, W-03 5000, W-04 56 850 |
-| C3 | 1 | (i) predict | `earth.why` | Same fault, the grid station is solidly earthed instead of through the NER. EPR at this substation… | much higher (several times) | unchanged (W-05), lower |
+| C2 | 1 | (ii) numeric | `earth.epr` | 3I₀ = 557 A (2 km, electrode in the loop), all of it enters the electrode, R_E = 5 Ω: EPR? | **2785 V** (tol 1 %) | W-02 928, W-03 5000, W-04 56 850 |
+| C3 | 1 | (i) predict | `earth.why` | Same fault, the grid station is solidly earthed instead of through the NER. EPR at this substation… | higher, about twice (1226 vs 557 A; 6130 vs 2785 V, × 2.2) | unchanged (W-05), lower |
 | C4 | 2 | (i) predict | `earth.profile` | Walking away from the electrode, the ground-surface voltage… | falls fast near it, then slowly | falls evenly (W-06); stays at EPR until a "boundary" |
-| C5 | 2 | (ii) numeric | `earth.profile` | ρ 100 Ω·m, I_E 855 A, hemisphere r₀ 3.18 m: V at r = 10 m from the centre | **1361 V** (tol 1 %) | W-07 1996, W-08 680 |
-| C6 | 2 | (i) predict | `earth.profile` | Person A touches the enclosure with feet 1 m out; person B walks 10 m away (1 m step). Who has the larger voltage across the body? | A (touch ≈ 1022 V vs step ≈ 124 V) | B (W-11); equal |
+| C5 | 2 | (ii) numeric | `earth.profile` | ρ 100 Ω·m, I_E 557 A, hemisphere r₀ 3.18 m: V at r = 10 m from the centre | **886.5 V** (tol 1 %) | W-07 1300, W-08 443 |
+| C6 | 2 | (i) predict | `earth.profile` | Person A touches the enclosure with feet 1 m out; person B walks 10 m away (1 m step). Who has the larger voltage across the body? | A (touch ≈ 666 V vs step ≈ 81 V) | B (W-11); equal |
 | C7 | 3 | (i) predict | `earth.rod` | One 2.4 m rod is replaced by a 4.8 m rod, same soil: resistance… | falls, but to more than half | halves (W-13); unchanged |
 | C8 | 3 | (ii) numeric | `earth.rod` | Dwight R = ρ/(2πL)(ln(4L/a) − 1), ρ 100 Ω·m, L 2.4 m, **a = 8 mm (radius)** | **40.39 Ω** (tol 1 %) | W-12 35.79 |
 | C9 | 3 | (i) predict | `earth.rod` | Four such rods, 4 m apart, joined: total resistance compared with a quarter of one rod | more than a quarter (SEC 12.03 vs 8.85 Ω) | exactly a quarter (W-14); less |
@@ -109,7 +111,7 @@ Predict first (D-050, as `power`, `tx`, `pv`): each screen's check items appear 
 | C12 | 4 | (i) predict | `earth.safe` | A crew finds the substation's earth lead disconnected; the equipment is live. What first? | do not touch it; treat it as possibly at a dangerous voltage, keep away, report and follow the operator's procedure | refit it by hand at once (W-17); remove it completely |
 | C13 | 4 | (i) predict | `earth.safe` | Portable earths on a cable proved dead: order of connection and removal | earth end first, line end with an insulated tool; remove the line end first, the earth end last | line end first (W-18); any order once dead |
 
-Item order check: C2's stem gives I_E and R_E but not whether the earth rises (C1); C3 names solid earthing but not the current (5.00 kA appears after C3 in the readouts); C5's stem gives r₀ but not the 1/r shape (C4's key) — the formula appears only in C5's own feedback; C6's numbers appear only in its solution; C8 is independent of C7's key (the 4.8 m result is not given); C9's stem gives no SEC value; C10 follows C9; C12 and C13 are independent. Screen 4's pictures do not show the answers before C11–C13 are attempted.
+Item order check: C2's stem gives I_E and R_E but not whether the earth rises (C1); C3 names solid earthing but not the current (1226 A appears after C3 in its solution and the readouts); C5's stem gives r₀ but not the 1/r shape (C4's key) — the formula appears only in C5's own feedback; C6's numbers appear only in its solution; C8 is independent of C7's key (the 4.8 m result is not given); C9's stem gives no SEC value; C10 follows C9; C12 and C13 are independent. Screen 4's pictures do not show the answers before C11–C13 are attempted.
 
 ## 4. «افهم»
 
@@ -123,14 +125,14 @@ Item order check: C2's stem gives I_E and R_E but not whether the earth rises (C
 Formulas (texmap): `\mathrm{EPR}=I_E\,R_E`, `I_E=s\cdot 3I_0`, `R_0=\frac{\rho}{2\pi r_0}`, `V(r)=\frac{\rho\,I_E}{2\pi r}`, `U_T=\mathrm{EPR}-V(r_0+1)`, `U_S=V(r)-V(r+1)`, `R_{rod}=\frac{\rho}{2\pi L}\left(\ln\frac{4L}{a}-1\right)`.
 
 Worked examples (backward fading; inputs differ from every check item):
-- **E1 (full): EPR.** I_E 600 A, R_E 2 Ω → **1200 V**. Then: the same with R_E 5 Ω → 3000 V ("the SEC limit is a resistance target, not a voltage").
+- **E1 (full): EPR.** I_E 600 A, R_E 2 Ω → **1200 V**, then **15.1 %** of the 7967 V phase voltage ("the SEC limit is a resistance target, not a voltage"; EPR is only part of E because the electrode is in the loop). The first build's second step (same 600 A with R_E 5 Ω → 3000 V) was dropped: with the electrode in the loop the current would fall.
 - **E2 (fade: touch step blank): profile.** ρ 50 Ω·m, R_E 4 Ω → r₀ = 50/(2π·4) = **1.989 m**; I_E 500 A → EPR 2000 V; V(3 m) = 50·500/(2π·3) = **1326.3 V**; touch with feet 1 m beyond the edge = 2000·(1 − 1.989/2.989) = **669.0 V** (blank).
 - **E3 (fade: all blank): rod.** ρ 200 Ω·m, L 3.0 m, a 8 mm → 200/(2π·3)·(ln 1500 − 1) = **66.99 Ω**.
 
 ## 5. «تحقّق»
 
-- **Q1 · `earth.epr` · numeric, seeded.** I_E ∈ {200, 300, …, 1000} A × R_E ∈ {1, 2, 3, 5, 8, 10} Ω → EPR (V). Instance (855, 5) excluded. Wrong map W-02 (÷3), W-03 (1000 A), W-04 (×13.3 for the 2 km 3PH/SLG ratio; shown only when the stem names the 3PH current).
-- **Q2 · `earth.profile` · numeric, seeded.** ρ ∈ {30, 50, 100, 300} Ω·m × I_E ∈ {300, 500, 800} A × r ∈ {5, 8, 10, 15, 20} m (r > r₀ guaranteed) → V(r). Wrong map W-07, W-08. Generator drops instances where a wrong value is within 3 % of the key.
+- **Q1 · `earth.epr` · numeric, seeded.** I_E ∈ {200, 300, …, 900} A × R_E ∈ {1, 2, 3, 5, 8, 10} Ω with I_E·R_E < 7967 V (46 pairs) → EPR (V). 1000 A left out (W-03 would equal the key). Wrong map W-02 (÷3), W-03 (1000 A), W-04 (×13.3 for the 2 km 3PH/SLG ratio; shown only when the stem names the 3PH current).
+- **Q2 · `earth.profile` · numeric, seeded.** ρ ∈ {30, 50, 100, 300} Ω·m × I_E ∈ {200, 300, 500} A (R_E 5 Ω, so r₀ is stated) × r ∈ {5, 8, 10, 15, 20} m (r > r₀ guaranteed) → V(r). Wrong map W-07, W-08. Generator drops instances where a wrong value is within 3 % of the key.
 - **Q3 · `earth.rod` · numeric, seeded.** ρ ∈ {30, 50, 100, 300} × L ∈ {1.2, 2.4, 3.6} m, a 8 mm → Dwight R. C8's instance excluded. Wrong map W-12, W-13 (only when L ≠ 2.4).
 - **Q4 · `earth.safe` · MCQ.** «وُجد موصل تأريض المحطة مفصولًا والمعدّات في الخدمة. ما التصرّف الصحيح؟» (a) أعِد ربطه فورًا باليد (W-17); (b) **لا تلمسه وابتعد، وبلّغ واتبع إجراء جهة التشغيل**; (c) افصله تمامًا حتى انتهاء العطل.
 - **Q5 · `earth.why` · MCQ.** «لماذا تُؤرَّض نقطة تعادل محوّل محطة التحويل 13.8 kV؟» (a) لتصبح الأرض بجهد صفر دائمًا (W-01); (b) **ليعود تيار العطل الأرضي إلى المصدر فتعمل الحماية، ولتحديد ارتفاع الجهد**; (c) لأن التعادل والأرض موصل واحد (W-16).
@@ -138,7 +140,7 @@ Worked examples (backward fading; inputs differ from every check item):
 ## 6. «للمتقدمين»
 
 Gated per screen (1: 1–2; 2: 3–5; 3: 6–7; 4: 8–9):
-1. **NER vs solid in numbers** (link `#/lab/sc?screen=2&earthing=solid`): at 2 km, 855 A vs 5.00 kA; EPR scales the same way. The NER rating is not the fault current away from the busbar (`sc` W-06). SEC's public NER spec leaves the ohms blank (EA-E05): the game's 1000 A is an assumption, and the counter-evidence ("Solidly" in a filled schedule) is named.
+1. **NER vs solid in numbers** (link `#/lab/sc?screen=2&earthing=solid`): with the 5 Ω electrode in the loop at 2 km, 557 A vs 1226 A and EPR 2784 V vs 6129 V (× 2.2); bolted, 855 A vs 5.00 kA. The electrode in the loop limits solid earthing far more than the NER. The NER rating is not the fault current away from the busbar (`sc` W-06). SEC's public NER spec leaves the ohms blank (EA-E05): the game's 1000 A is an assumption, and the counter-evidence ("Solidly" in a filled schedule) is named.
 2. **Current split.** Part of 3I₀ returns through the cable screens (bonded at both ends, EA-E02) and never enters the substation electrode; the share depends on screen and soil impedances. The game's r0 model assumes screen return; a published study (snippet) found most current in the earth. The lab keeps a slider and opens at 100 % as an upper bound (EA-E25).
 3. **How the standards judge these voltages (side by side, no verdict).** Banner: «لم يُحدِّد مالك المشروع معيار أمان بعد؛ لذلك لا يحكم هذا المختبر على أي جهد بأنه آمن أو خطر.»
 
@@ -150,8 +152,8 @@ Gated per screen (1: 1–2; 2: 3–5; 3: 6–7; 4: 8–9):
    | Time | the shock duration t_s (fault clearing) | the current duration | the fault duration (protection clearing time) |
    | Source status | Vs (IEEE committee tutorial, 2000 ed.) | Vs (thesis, ABB) | Vs (method only; values not read) |
 
-   Each column is text; **no number is computed** for the lab's case (O-1). The card says which inputs each method would need from the lab (clearing time 0.455 s from `idmt`, surface resistivity, contact case) so the learner sees why the choice matters.
-4. **Touch depends on soil, not only on R_E.** Same R_E 5 Ω and 855 A: at ρ 30 Ω·m (r₀ 0.95 m) the touch voltage with feet 1 m out is **51 %** of EPR (2187 V); at 300 Ω·m (r₀ 9.5 m) **9.5 %**. A small electrode in good soil gives a steep funnel. Real substations use a mesh and a perimeter conductor to flatten it; SEC puts a ground mat under operating handles "to establish an equipotential zone" (EA-E21).
+   Each column is text; **no number is computed** for the lab's case (O-1). The card says which inputs each method would need from the lab (clearing time 0.587 s in the lab's case: the earth element at 557 A + 0.06 s, surface resistivity, contact case) so the learner sees why the choice matters.
+4. **Touch depends on soil, not only on R_E.** Same R_E 5 Ω and 557 A: at ρ 30 Ω·m (r₀ 0.95 m) the touch voltage with feet 1 m out is **51 %** of EPR (1425 V); at 300 Ω·m (r₀ 9.5 m) **9.5 %**. A small electrode in good soil gives a steep funnel. Real substations use a mesh and a perimeter conductor to flatten it; SEC puts a ground mat under operating handles "to establish an equipotential zone" (EA-E21).
 5. The LV 50 V limit (EA-E17) belongs to LV installations with their disconnection times; it is not an MV substation criterion (W-10).
 6. **SEC's table vs Dwight.** SEC Table 1 (35.38 Ω at 100 Ω·m) is 12 % below Dwight with the radius (40.39 Ω); the method behind the SEC table is not stated. The 1.2 m table carries a misprint (14.16 for ≈ 64). Both are labelled.
 7. **High-resistivity ground in KSA.** SEC: above 100 Ω·m use LRM; in "rocky and arid sandy terrains" longer rods in LRM-filled augered holes; rods alone rarely reach 25 Ω in medium-to-high resistivity; horizontal wire at 0.5 m "found to be adequate for applications in the Kingdom"; large substations need about 1 Ω and a grid (EA-E11). Moisture matters up to about 20 % (EA-E10). No Saudi sand resistivity is quoted as fact (EA-E12 is a snippet; the slider values are A).
@@ -163,7 +165,7 @@ Gated per screen (1: 1–2; 2: 3–5; 3: 6–7; 4: 8–9):
 - The game's grid station is earthed through an NER of 1000 A [A]; the daily condition «تأريض مباشر» makes it solid. Link `#/play?v=1&s=28&d=normal` (SLG, 3I₀ 843 A, `sc` G5) and the `sc` lab screen 2.
 - The game models no substation electrode, no EPR and no touch/step: **honest note** «اللعبة لا تحسب جهد الأرض؛ هذا المختبر يشرحه بقيم من مختبر القصر».
 - The game's crews earth cables before work (G-14, D-060); link `#/field/isolate` for the order (prove dead → earth → permit).
-- Link `cable` screen 3 (earth-fault current in the screens) and `idmt` (earth-element clearing time 0.455 s, used only as a readout).
+- Link `cable` screen 3 (earth-fault current in the screens) and `idmt` (earth-element clearing time: 0.455 s for the bolted fault there; 0.587 s here with the electrode in the loop, used only as a readout).
 
 ## 8. Lab-specific musts
 
@@ -177,7 +179,7 @@ Gated per screen (1: 1–2; 2: 3–5; 3: 6–7; 4: 8–9):
 
 ## 9. Limits
 
-Uniform soil; hemisphere electrode for the potential profile (a rod/mesh is shown only through its resistance); one electrode in isolation (no grid-station electrode resistance, no mutual coupling with other substations); steady 60 Hz values (no transients, no DC offset); fault current from the `sc` engine at the chosen distance with no fault resistance; share into earth is a free parameter, not computed from screen and earth-return impedances; Dwight's formula for one rod; multiple rods only from SEC's table; no surface layer, no body, no shoes; transferred potential qualitative; no LV earthing systems (TN/TT/IT) and no broken PEN; no numeric shock criterion (O-1). Recorded in docs/LIMITS.md by the build round.
+Uniform soil; hemisphere electrode for the potential profile (a rod/mesh is shown only through its resistance); one electrode in isolation (no grid-station electrode resistance, no mutual coupling with other substations); steady 60 Hz values (no transients, no DC offset); fault current from the `sc` engine at the chosen distance with the electrode in the loop as fault impedance s·R_E (no other fault resistance, the screen return impedance-free, the grid-station electrode not modelled); share into earth is a free parameter, not computed from screen and earth-return impedances; Dwight's formula for one rod; multiple rods only from SEC's table; no surface layer, no body, no shoes; transferred potential qualitative; no LV earthing systems (TN/TT/IT) and no broken PEN; no numeric shock criterion (O-1). Recorded in docs/LIMITS.md by the build round.
 
 ## 10. Trace table (trace gate)
 
@@ -191,28 +193,29 @@ Uniform soil; hemisphere electrode for the potential profile (a rod/mesh is show
 
 ## 11. Validation cases for `validation/check_earth.py`
 
-Model: EPR = s·3I₀·R_E; hemisphere r₀ = ρ/(2πR_E), V(r) = ρI_E/(2πr); touch U_T = EPR − V(r₀ + 1); step U_S(r) = V(r) − V(r + 1); Dwight R = ρ/(2πL)(ln(4L/a) − 1). References: (py) numpy restatement; (sc) the `sc` engine values via `validation/dump_*` as the `sc` checks do; (sec) SDCS-03 Part III Table 1 typed again from the PDF. Tolerance 1e-6 relative for formulas; SEC table values exact.
+Model: 3I₀ = 3E/|Z1 + Z2 + Z0 + 3sR_E| (the electrode in the loop), EPR = s·3I₀·R_E; hemisphere r₀ = ρ/(2πR_E), V(r) = ρI_E/(2πr); touch U_T = EPR − V(r₀ + 1); step U_S(r) = V(r) − V(r + 1); Dwight R = ρ/(2πL)(ln(4L/a) − 1). References: (py) numpy restatement; (sc) the `sc` engine values via `validation/dump_*` as the `sc` checks do; (sec) SDCS-03 Part III Table 1 typed again from the PDF. Tolerance 1e-6 relative for formulas; SEC table values exact.
 
 | id | Case | Expected |
 |---|---|---|
-| V-01 | Fault currents from the engine (NER 1000 A; solid), 2 km | 3I₀ 855 A; solid 5.00 kA; busbar NER 1008 A; earth element 0.395 s (+0.06) |
-| V-02 | C2 EPR, s = 1, R_E 5 Ω | 4275 V; W-02 1425, W-03 5000, W-04 56 850 V |
-| V-03 | C3 solid | 25 000 V; ratio 5.848 |
+| V-01 | Fault currents from the engine (NER 1000 A; solid), 2 km, bolted | 3I₀ 855 A; solid 5.00 kA; busbar NER 1008 A; earth element 0.395 s (+0.06) |
+| V-01b | The electrode in the loop (zf = s·R_E), 0/2/5 km × NER/solid × R_E 1/5/25 Ω × s 1/0.5, against check_sc.py's numpy harness | 2 km, 5 Ω, s 1: NER 556.9 A, 2784 V (35 %), 0.587 s; solid 1225.9 A, 6129 V (77 %); NER 25 Ω: 232 A, 5807 V; every EPR < 7967 V |
+| V-02 | C2 EPR, 557 A, R_E 5 Ω | 2785 V; W-02 928.33, W-03 5000, W-04 56 850 V |
+| V-03 | C3 solid | 1226 × 5 = 6130 V; ratio 2.201 (engine currents) |
 | V-04 | r₀ for ρ 100, R_E 5 | 3.18310 m |
-| V-05 | V(r), I_E 855 A, ρ 100: r = r₀, r₀+1, 5, 6, 10, 20, 50, 100 m | 4275.0, 3253.03, 2721.55, 2267.96, 1360.77, 680.39, 272.15, 136.08 V |
-| V-06 | C5 wrong models at 10 m | W-07 1996.18 V; W-08 680.39 V |
-| V-07 | C6 touch (feet 1 m beyond edge) and step | touch 1021.97 V (0.23906·EPR); step 5→6 m 453.59, 10→11 m 123.71, 20→21 m 32.40 V |
-| V-08 | W-06 linear profile to 0 at 20 m, at r₀+1 | 4020.79 V |
-| V-09 | §6.4 touch fraction, R_E 5, ρ 30 / 300 | 0.51153 (2186.78 V) / 0.094793 |
+| V-05 | V(r), I_E 557 A, ρ 100: r = r₀, r₀+1, 5, 6, 10, 20, 50, 100 m | 2785.0, 2119.23, 1772.99, 1477.49, 886.49, 443.25, 177.30, 88.65 V |
+| V-06 | C5 wrong models at 10 m | W-07 1300.43 V; W-08 443.25 V |
+| V-07 | C6 touch (feet 1 m beyond edge) and step, 557 A | touch 665.77 V (0.23906·EPR); step 5→6 m 295.50, 10→11 m 80.59, 20→21 m 21.11 V |
+| V-08 | W-06 linear profile to 0 at 20 m, at r₀+1 | 2619.39 V |
+| V-09 | §6.4 touch fraction, R_E 5, ρ 30 / 300 | 0.51153 (1424.60 V) / 0.094793 |
 | V-10 | Dwight, a = 8 mm: ρ 100, L 2.4 / 4.8 m | 40.3861 / 22.4913 Ω; ratio 0.55691; W-12 (a = 16 mm) 35.7895 Ω; W-13 20.1930 Ω |
 | V-11 | Dwight, L 2.4, a 8 mm, ρ 30 / 300 / 1000 | 12.1158 / 121.158 / 403.861 Ω |
 | V-12 | SEC Table 1 (2.4 m, 16 mm) | 1 rod: 3.54, 10.62, 17.7, 35.38, 106.2, 177, 354 Ω at 10…1000 Ω·m; 100 Ω·m: 2 → 20.52, 3 → 15.2, 4 → 12.03, 8 → 7.43, 12 → 5.31 Ω |
 | V-13 | Crowding ratio SEC / (R₁/n) at 100 Ω·m | 2: 1.160; 3: 1.289; 4: 1.360; 8: 1.680; 12: 1.801 |
-| V-14 | E1 | 1200 V; 3000 V |
+| V-14 | E1 | 1200 V; 15.06 % of 7967 V |
 | V-15 | E2 | r₀ 1.98944 m; V(3) 1326.29 V; touch 669.02 V |
 | V-16 | E3 | 66.9853 Ω |
 | V-17 | Seeded Q1–Q3 | every kept instance: each wrong-model value ≥ 3 % from the key |
-| V-18 | **Reserved, not shown (O-1):** IEEE 80 tolerable values for t_s 0.455 s, C_s 1, ρ_s 100 Ω·m | 50 kg: touch 197.77 V, step 275.15 V; 70 kg: 267.67 V, 372.40 V — kept only so a later owner decision can be checked; the UI must not print them |
+| V-18 | **Reserved, not shown (O-1):** IEEE 80 tolerable values for t_s 0.587 s (the lab case's clearing time), C_s 1, ρ_s 100 Ω·m | 50 kg: touch 174.16 V, step 242.31 V; 70 kg: 235.72 V, 327.95 V — kept only so a later owner decision can be checked; the UI must not print them |
 
 ## 12. Sources
 

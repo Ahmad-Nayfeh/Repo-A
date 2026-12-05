@@ -129,8 +129,9 @@ function Screen1({ net, setNet }: { net: Net; setNet: (n: Net) => void }) {
         <p class="k-note"><Rx t={S.reNote} /> <SourceChip c={EA.limits} /></p>
         <Slider label={tx(S.shareL)} value={net.share * 100} min={10} max={100} step={10} unit="%" frac={0} onChange={(v) => setNet({ ...net, share: v / 100 })} test="share" />
         <p class="k-note"><Rx t={S.shareNote} /> <SourceChip c={EA.share} /></p>
+        <p class="k-note" data-test="loop"><Rx t={S.loopNote} /></p>
         <Path share={net.share} />
-        <Readout rows={[[S.i3L, `${num(a.i3, 0)} A`], [S.ieL, `${num(a.iE, 0)} A`]]} />
+        <Readout rows={[[S.i3L, `${num(a.i3, 1)} A`], [S.ieL, `${num(a.iE, 1)} A`]]} />
         <dl class="k-readout"><div><dt><Rx t={S.eprL} /> <span class="k-note">{bidi(tx(S.eprShare).replace('{s}', pc))}</span></dt><dd dir="ltr" data-test="epr">{num(a.epr, 0)} V</dd></div></dl>
         <Readout rows={[[S.pctL, `${num(a.pct, 1)} %`], [S.tL, `${num(a.tRelay, 3)} s + ${num(a.tClear - a.tRelay, 2)} s = ${num(a.tClear, 3)} s`]]} />
         <p class="k-note"><SourceChip c={EA.sc} /> <SourceChip c={EA.model} /> <SourceChip c={EA.share} /></p>
@@ -377,7 +378,7 @@ function Screen4({ net }: { net: Net }) {
 export function e1Steps(): NStep[] {
   return [
     { label: S.st.epr, formula: 'EPR = 600 × 2', value: E1.a, unit: 'V', frac: 0 },
-    { label: S.st.epr5, formula: 'EPR = 600 × 5', value: E1.b, unit: 'V', frac: 0, note: S.noteE1 },
+    { label: S.st.pct, formula: '1200 / 7967 × 100', value: E1.pct, unit: '%', frac: 1, note: S.noteE1 },
   ];
 }
 export function e2Steps(): NStep[] {

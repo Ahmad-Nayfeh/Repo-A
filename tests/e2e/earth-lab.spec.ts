@@ -26,8 +26,8 @@ const step = (page: Page, n: number) => page.locator('.lab-step').nth(n).click()
 const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const VERDICT = /\bsafe\b|unsafe|danger|tolerable|limit|permissible|آمن|خطر|مسموح|حدّ/i;
 
-const NUM_KEYS = ['4275', '25000', '1361', '1022', '124 V', '40.39', '22.49', '12.03', '8.85'];
-const WORD_KEYS = { en: ['much higher', 'rises about ten times'], ar: ['أعلى بكثير', 'ترتفع نحو عشرة أضعاف'] };
+const NUM_KEYS = ['2785', '6130', '886.5', '666 V', '81 V', '40.39', '22.49', '12.03', '8.85'];
+const WORD_KEYS = { en: ['higher, about twice', 'rises about ten times'], ar: ['أعلى، نحو الضعف', 'ترتفع نحو عشرة أضعاف'] };
 
 for (const lng of ['ar', 'en'] as const) {
   test(`earth lab (${lng})`, async ({ page }) => {
@@ -50,15 +50,16 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(page.locator('[data-test=c2]')).toHaveCount(0);
     await body(page).locator('.k-quiz .k-opt[data-opt=a]').click();
     const c2 = page.locator('[data-test=c2]');
-    await c2.fill('1425'); await c2.press('Enter');
+    await c2.fill('928.3'); await c2.press('Enter');
     await expect(fb(page, 'c2')).toContainText('I₀');
     await expect(page.locator('[data-test=locked]')).toBeVisible();
     await answerAll(page);
     await expect(page.locator('[data-test=locked]')).toHaveCount(0);
-    await expect(page.locator('[data-test=epr]')).toContainText('4277');
+    await expect(page.locator('[data-test=epr]')).toContainText('2784');
+    await expect(page.locator('[data-test=loop]')).toBeVisible();
     await expect(page.locator('[data-test=path]')).toBeVisible();
     await page.locator('input[name=earthing][value=solid]').check({ force: true });
-    await expect(page.locator('[data-test=epr]')).toContainText('24977');
+    await expect(page.locator('[data-test=epr]')).toContainText('6129');
     await page.locator('input[name=earthing][value=ner]').check({ force: true });
     await leaks(page);
     await axeClean(page);
@@ -105,7 +106,7 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(safe.locator('a[href="#/field/isolate"]')).toBeVisible();
     await expect(page.locator('[data-test=p1]')).toHaveCount(0);
     await answerAll(page);
-    await expect(page.locator('[data-test=p1]')).toContainText('4277');
+    await expect(page.locator('[data-test=p1]')).toContainText('2784');
     await axeClean(page);
     for (const s of [1, 2] as const) {
       await step(page, s);
@@ -148,7 +149,7 @@ for (const lng of ['ar', 'en'] as const) {
     const c2 = page.locator('[data-test=c2]');
     await c2.fill('1'); await c2.press('Enter');
     await expect(fb(page, 'c2')).toBeVisible();
-    const seen = ['4275', WORD_KEYS[lng][0]!];
+    const seen = ['2785', WORD_KEYS[lng][0]!];
     await none(seen);
     // screen 2: C5's key hidden after C4; screen 3: C8's key hidden after C7; screen 4 after C11
     for (const scr of [1, 2, 3]) {

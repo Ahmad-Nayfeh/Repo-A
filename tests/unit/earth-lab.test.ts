@@ -38,25 +38,42 @@ describe('earth lab numbers (spec §11)', () => {
     expect(M.I_NER).toBeCloseTo(855, -0.5); expect(rel(M.I_NER, 855)).toBeLessThan(0.001);
     expect(rel(M.I_SOLID, 5000)).toBeLessThan(0.002); expect(rel(M.I_BUS, 1008)).toBeLessThan(0.001);
     expect(M.relayT(M.I_NER)).toBeCloseTo(0.395, 3); expect(M.T_CB).toBe(0.06);
-    expect(M.s1(2, 'ner', 5, 1).tClear).toBeCloseTo(0.455, 3);
+    expect(M.relayT(M.I_NER) + M.T_CB).toBeCloseTo(0.455, 3); // bolted (the sc and idmt labs' case)
     expect(rel(M.I_3PH, 11370)).toBeLessThan(0.001);
   });
-  it('V-02/V-03 C2 4275 V; W-02 1425, W-03 5000, W-04 56 850; solid 25 000 V, ratio 5.848', () => {
-    expect(M.C2).toEqual({ key: 4275, w02: 1425, w03: 5000, w04: 56850 });
-    expect(M.C3.solid).toBe(25000); expect(M.C3.ratio).toBeCloseTo(5.848, 3);
+  it('V-01b the electrode in the loop (EARTH-I1): 3I₀ = 3E/|Z1 + Z2 + Z0 + 3sR_E|', () => {
+    expect(M.I_LOOP).toBeCloseTo(556.86, 2); expect(M.I_LOOP_SOLID).toBeCloseTo(1225.88, 2);
+    expect(M.s1(2, 'ner', 5, 1).epr).toBeCloseTo(2784.28, 2); expect(M.s1(2, 'ner', 5, 1).pct).toBeCloseTo(34.95, 2);
+    expect(M.s1(2, 'solid', 5, 1).epr).toBeCloseTo(6129.42, 2); expect(M.s1(2, 'solid', 5, 1).pct).toBeCloseTo(76.93, 2);
+    expect(M.s1(2, 'ner', 25, 1).i3).toBeCloseTo(232.28, 2); expect(M.s1(2, 'ner', 25, 1).epr).toBeCloseTo(5807.0, 1);
+    expect(M.relayT(M.I_LOOP) + M.T_CB).toBeCloseTo(0.587, 3);
+    expect(M.slg(2, 'ner', 0)).toBe(M.I_NER);
   });
-  it('V-04..V-08 profile, wrong models, touch and step', () => {
+  it('EPR stays below the phase voltage over the whole slider range (0–7 km, 1–25 Ω, 10–100 %, NER and solid)', () => {
+    let max = 0;
+    for (const e of ['ner', 'solid'] as const) for (let k = 0; k <= 14; k++) for (let r = 1; r <= 25; r++) for (let s = 1; s <= 10; s++) {
+      const a = M.s1(k / 2, e, r, s / 10);
+      expect(a.epr).toBeLessThan(M.U_PH);
+      max = Math.max(max, a.pct);
+    }
+    expect(max).toBeLessThan(100);
+  });
+  it('V-02/V-03 C2 2785 V; W-02 928.33, W-03 5000, W-04 56 850; solid 6130 V, ratio 2.201', () => {
+    expect(M.C2.key).toBe(2785); expect(M.C2.w02).toBeCloseTo(928.333, 3); expect(M.C2.w03).toBe(5000); expect(M.C2.w04).toBe(56850);
+    expect(M.C3.solid).toBe(6130); expect(M.C3.ratio).toBeCloseTo(2.2014, 4);
+  });
+  it('V-04..V-08 profile, wrong models, touch and step (I_E 557 A)', () => {
     const r0 = hemiRadius(100, 5);
     expect(r0).toBeCloseTo(3.18310, 5);
-    const want = [4275.0, 3253.03, 2721.55, 2267.96, 1360.77, 680.39, 272.15, 136.08];
-    [r0, r0 + 1, 5, 6, 10, 20, 50, 100].forEach((r, k) => expect(surfaceV(100, 855, r, r0)).toBeCloseTo(want[k]!, 2));
-    expect(M.C5.key).toBeCloseTo(1360.77, 2); expect(M.C5.w07).toBeCloseTo(1996.18, 2); expect(M.C5.w08).toBeCloseTo(680.39, 2);
-    expect(M.C6.touch).toBeCloseTo(1021.97, 2); expect(M.C6.touch / 4275).toBeCloseTo(0.23906, 5);
-    expect(M.C6.s5).toBeCloseTo(453.59, 2); expect(M.C6.s10).toBeCloseTo(123.71, 2); expect(M.C6.s20).toBeCloseTo(32.40, 2);
-    expect(M.W06).toBeCloseTo(4020.79, 2);
+    const want = [2785.0, 2119.23, 1772.99, 1477.49, 886.49, 443.25, 177.30, 88.65];
+    [r0, r0 + 1, 5, 6, 10, 20, 50, 100].forEach((r, k) => expect(surfaceV(100, 557, r, r0)).toBeCloseTo(want[k]!, 2));
+    expect(M.C5.key).toBeCloseTo(886.49, 2); expect(M.C5.w07).toBeCloseTo(1300.43, 2); expect(M.C5.w08).toBeCloseTo(443.25, 2);
+    expect(M.C6.touch).toBeCloseTo(665.77, 2); expect(M.C6.touch / 2785).toBeCloseTo(0.23906, 5);
+    expect(M.C6.s5).toBeCloseTo(295.50, 2); expect(M.C6.s10).toBeCloseTo(80.59, 2); expect(M.C6.s20).toBeCloseTo(21.11, 2);
+    expect(M.W06).toBeCloseTo(2619.39, 2);
   });
   it('V-09 touch fraction at ρ 30 / 300', () => {
-    expect(M.touchShare(30)).toBeCloseTo(0.51153, 5); expect(M.touchShare(30) * 4275).toBeCloseTo(2186.78, 2);
+    expect(M.touchShare(30)).toBeCloseTo(0.51153, 5); expect(M.touchShare(30) * 2785).toBeCloseTo(1424.60, 2);
     expect(M.touchShare(300)).toBeCloseTo(0.094793, 6);
   });
   it('V-10/V-11 Dwight with the radius; W-12, W-13', () => {
@@ -72,14 +89,15 @@ describe('earth lab numbers (spec §11)', () => {
     expect(EA.limits.value).toEqual({ substation: 5, lvPanel: 10 });
   });
   it('V-14..V-16 worked examples', () => {
-    expect(M.E1).toEqual({ a: 1200, b: 3000 });
+    expect(M.E1.a).toBe(1200); expect(M.E1.pct).toBeCloseTo(15.061, 3);
     expect(M.E2.r0).toBeCloseTo(1.98944, 5); expect(M.E2.v3).toBeCloseTo(1326.29, 2); expect(M.E2.touch).toBeCloseTo(669.02, 2);
     expect(M.E3.r).toBeCloseTo(66.9853, 4);
     for (const st of [...e1Steps(), ...e2Steps(), ...e3Steps()]) expect(Number.isFinite(st.value)).toBe(true);
     expect(e3Steps().at(-1)!.value).toBeCloseTo(66.9853, 4);
   });
   it('V-17 seeded items: every kept instance has each wrong value ≥ 3 % from the key; C2/C5/C8 instances excluded', () => {
-    expect(Q1_CASES.some((c) => c.i === 855 && c.r === 5)).toBe(false);
+    expect(Q1_CASES.some((c) => c.i === 557 && c.r === 5)).toBe(false);
+    for (const c of Q1_CASES) { expect(c.i * c.r).toBeLessThan(M.U_PH); expect(Math.abs(1000 * c.r - c.i * c.r)).toBeGreaterThanOrEqual(0.03 * c.i * c.r); }
     expect(Q3_CASES.some((c) => c.rho === 100 && c.l === 2.4)).toBe(false);
     expect(Q2_CASES.length).toBeGreaterThan(30);
     for (const { rho, i, d } of Q2_CASES) {
@@ -100,7 +118,7 @@ describe('earth lab numbers (spec §11)', () => {
 describe('earth lab content rules', () => {
   const allText = JSON.stringify(S);
   it('no tolerable-voltage number, body current or probability is printed (O-1; V-18 values stay reserved)', () => {
-    for (const v of ['197.77', '197.8', '275.15', '267.67', '372.40', '372.4', '419 V']) expect(allText).not.toContain(v);
+    for (const v of ['174.16', '174.2', '242.31', '235.72', '327.95', '419 V']) expect(allText).not.toContain(v);
     expect(allText).not.toMatch(/\bmA\b|fibrillation|probability|احتمال/);
   });
   it('the owner banner and the safety card are there in both languages', () => {
