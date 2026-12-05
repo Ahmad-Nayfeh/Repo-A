@@ -81,8 +81,8 @@ Everything is on branch `claude/tayyar-platform` (gates pass, 26 e2e, labs revie
 
 The app now opens the shift as before, and a new tab «الخريطة» shows the whole district as an illustrated map (control room, lab, transformer yard, codex; the automation centre appears when its lab is released). The tabs are now «المناوبة · الخريطة · الموسوعة · الإعدادات» (before: غرفة التحكم · المختبر · الموسوعة · الإعدادات); the lab catalogue is reached from the map. This renames D-032's tabs, so it needs your yes or no. Research/X3 also suggests moving settings into a «ملفي» (profile) tab later; not done.
 
-## 12. Release 1.3.0 (2026-12-05) — what is waiting for you
-- Nothing is deployed. Branch `claude/tayyar-platform`. Signed APK `release-out/tayyar-1.3.0.apk` (versionCode 10300, same signing key as 1.1.0, certificate SHA-256 fe6d1cd0…3f2f; file SHA-256 944abbc4…3f20), outside the repository.
+## 12. Release 1.4.0 (2026-12-05) — what is waiting for you
+- Nothing is deployed. Branch `claude/tayyar-platform`. Signed APK `release-out/tayyar-1.4.0.apk` (versionCode 10400, same signing key as 1.1.0, certificate SHA-256 fe6d1cd0…3f2f; file SHA-256 002384b2…c6d7), outside the repository.
 - To publish: say «انشر»; publishing is `scripts/deploy-site.sh` (CLAUDE.md). Install the APK on your phone over 1.1.0 first to check it updates without losing progress.
 - Terms to sign off before any deploy: docs/terms.md §B7 (load), §B8 (cable), §B9 (PV), §B10 (RMU/field safety terms T117–T128). Two open choices: T122 «برنامج التبديل» or «برنامج المناورة»; T88 «التغذية العكسية» vs «السريان العكسي للقدرة».
 - Field procedures follow published UK distribution practice (research/07) and the EN 50110-1 five rules as publicly summarised; Saudi practice may split who switches and who issues the permit. The text defers to the employer's rules; please confirm it is acceptable.
@@ -90,3 +90,6 @@ The app now opens the shift as before, and a new tab «الخريطة» shows th
 - PV lab: whether SEC's PV standard v3.2 (2020) is still current under the SERA 2026 regulation; SEC's real no-load LV busbar voltage; a sourced Saudi residential load profile.
 - Earth lab: the safe touch/step-voltage criterion (IEEE 80, IEC 60479 or EN 50522) is your decision before any numeric pass/fail is shown.
 - Earth lab spec (docs/labs/earth.md): O-1 which shock criterion, if any (default: none; the lab shows voltages only, never a "safe" verdict); O-2 keep the NER at 1000 A or show a range (SEC's public spec leaves it blank); O-3 sign off the proposed §B11 terms (T129–T141).
+- Load lab Q4: the answer tolerance is now 0.5 % (was 1 %) so the wrong arithmetic-sum method is never accepted (D-077); confirm or ask to revert.
+- Earth lab C12: keep «جهد خطِر» as a hazard warning, or reword (D-077).
+- Redesign (D-078): the map is home, three tabs, one design system; the light theme was kept and updated. Look at it on your phone before «انشر».

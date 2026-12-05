@@ -1121,3 +1121,9 @@ input[type=radio], input[type=checkbox] { min-height: 0; padding: 0; box-shadow:
   .grading .hud-actions { width: 100%; }
   .grading .hud-actions button { flex: 1; min-height: var(--tap); font-size: var(--fs-1); }
 }
+
+/* Lab screen picker on phones: one clean column instead of a ragged 3 + 2 grid (owner: alignment, D-078) */
+@media (max-width: 600px) {
+  .k-choices:has(input[name="screen"]) { grid-template-columns: 1fr; }
+  .k-choices:has(input[name="screen"]) .k-choice { min-height: 44px; justify-content: flex-start; text-align: start; }
+}
