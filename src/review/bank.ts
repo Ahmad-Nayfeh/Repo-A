@@ -30,4 +30,7 @@ export const GENS: readonly Gen[] = [
   { id: 'pv.q1', lab: 'pv', skill: 'pv.rise' },
   { id: 'pv.q2', lab: 'pv', skill: 'pv.host' },
   { id: 'pv.q4', lab: 'pv', skill: 'pv.q' },
+  { id: 'earth.q1', lab: 'earth', skill: 'earth.epr' },
+  { id: 'earth.q2', lab: 'earth', skill: 'earth.profile' },
+  { id: 'earth.q3', lab: 'earth', skill: 'earth.rod' },
 ];

@@ -1,0 +1,9 @@
+{
+  "epr": "\\mathrm{EPR}=I_E\\,R_E",
+  "ie": "I_E=s\\cdot 3I_0",
+  "r0": "R_0=\\frac{\\rho}{2\\pi r_0}",
+  "v": "V(r)=\\frac{\\rho\\,I_E}{2\\pi r}",
+  "ut": "U_T=\\mathrm{EPR}-V(r_0+1)",
+  "us": "U_S=V(r)-V(r+1)",
+  "rod": "R_{rod}=\\frac{\\rho}{2\\pi L}\\left(\\ln\\frac{4L}{a}-1\\right)"
+}

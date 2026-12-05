@@ -201,6 +201,26 @@ Safety vocabulary: every row needs the owner's sign-off before the two pages are
 | T127 | **لافتة «خطر – حيّ»**؛ **بطاقة «لا تشغّل»** | "Danger – live" notice; "Do not operate" tag | — | «يافطة» (spoken) | [P]; research/07 §3.1 | owner sign-off pending |
 | T128 | **فحص تطابق الأطوار** | phasing (phase comparison) | — | «مطابقة الفاز» (spoken loan) | [P]; research/07 §3.7; T01 | owner sign-off pending |
 
+### B11. Earthing and earth potential rise (`earth` lab)
+
+Proposed in docs/labs/earth.md §12 (the spec's "§B10" was taken by the RMU explorer). **Pending owner sign-off (O-3)**; the lab uses these terms meanwhile. Owner questions: (a) «جهد اللمس / جهد الخطوة» natural in Saudi practice, or «فرق جهد اللمس»? (b) «الأرض» vs «الأرضي» as the noun in speech.
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T129 | **ارتفاع جهد الأرض** | earth potential rise (GPR in IEEE 80) | EPR | «ارتفاع الجهد الأرضي» (accepted in text); «جهد الأرضي» | [P]; EA-E14 | owner sign-off pending |
+| T130 | **الأرض البعيدة** | remote earth | — | «الأرض الصفرية» (implies W-01) | [P]; EA-E14 | owner sign-off pending |
+| T131 | **جهد اللمس** | touch voltage | U_T | «فولتية اللمس» | [P] | owner sign-off pending |
+| T132 | **جهد الخطوة** | step voltage | U_S | «جهد الخطو» | [P] | owner sign-off pending |
+| T133 | **الجهد المنقول** | transferred potential | — | «الجهد المحوَّل» (clashes with transformer) | [P]; SDCS-03 §1.2 "transferred potentials" | owner sign-off pending |
+| T134 | **قطب التأريض**؛ **قضيب التأريض** | earth electrode; earth rod | — | «الوتد الأرضي» (spoken); «جراوند رود» | [P]; SDCS-03 "ground rod" | owner sign-off pending |
+| T135 | **مقاومة التأريض** (مقاومة القطب إلى الأرض) | earthing (electrode) resistance | R_E | «مقاومة الأرضي» | [P]; T18 «التأريض» | owner sign-off pending |
+| T136 | **مقاومية التربة** | soil resistivity | ρ (Ω·m) | «المقاومة النوعية» (accepted synonym); «مقاومة التربة» (that is a resistance, Ω) | [P] | owner sign-off pending |
+| T137 | **شبكة التأريض** | earthing grid / mesh | — | «حصيرة التأريض» (used only for SEC's "ground mat", T138) | [P] | owner sign-off pending |
+| T138 | **منطقة تساوي الجهد**؛ «حصيرة تأريض» | equipotential zone; ground mat | — | «منطقة متعادلة» (clashes with neutral) | [P]; SDCS-03 Part II §4.4 | owner sign-off pending |
+| T139 | **التأريض المؤقت** (وصلات التأريض المؤقتة) | temporary (portable) protective earths | — | «الأرضي المتنقل» | [P]; EA-E18 | owner sign-off pending |
+| T140 | **مواد خفض المقاومية** | low resistivity materials | LRM | «مواد محسّنة» (vague) | [P]; SDCS-03 Part III | owner sign-off pending |
+| T141 | **حصة التيار الداخل إلى الأرض** | earth-current share (split / reduction factor) | s | «معامل الانقسام» (accepted in «للمتقدمين») | [P] | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

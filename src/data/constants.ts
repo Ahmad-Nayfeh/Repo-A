@@ -188,3 +188,61 @@ export const PV = {
     'افتراض: 410 V (الوضع 4)', 'assumption: 410 V (tap 4)'),
   model: k('PV.model', 'computed', '', 'derived: src/engine/pv.ts, cross-checked in validation/check_pv.py (PV-E28)', 'D', 'ناتج النموذج', 'model result'),
 } as const;
+
+/**
+ * Earthing lab (docs/labs/earth.md §0, EA-E01…EA-E26). SEC and Distribution Code texts read with pdftotext on
+ * 2026-12-04, OSHA on 2026-12-05. No tolerable voltage, body current or probability is stored here (spec §0, O-1);
+ * the only limits are SEC's earth-resistance design targets (EA-E04).
+ */
+const SDCS1 = 'SEC SDCS-03 Part I Rev.01 (12 Sep 2007), read 2026-12-04';
+const SDCS2 = 'SEC SDCS-03 Part II Rev.03 (Oct 2023), read 2026-12-04';
+const SDCS3 = 'SEC SDCS-03 Part III Rev.01 (14 May 2008), read 2026-12-04';
+const DCODE = 'The Saudi Arabian Distribution Code, June 2026 (SERA-approved), read 2026-12-04';
+export const EA = {
+  objectives: k('EA.objectives', 'safe return of fault current; limit touch, step and transferred potentials', '', `${SDCS1} §1.2–1.3; ${SDCS2} §1.2–1.3 (EA-E01)`, 'V',
+    'SEC SDCS-03 §1.2 (2007، 2023)', 'SEC SDCS-03 §1.2 (2007, 2023)'),
+  neutral: k('EA.mv_neutral', 'solidly or thru low resistance; DYn11 LV neutral connected with MV grounding', '', `${SDCS1} §1.4.1; ${SDCS2} §1.4.1 (EA-E02)`, 'V',
+    'SEC SDCS-03 §1.4.1 (2007)', 'SEC SDCS-03 §1.4.1 (2007)'),
+  code: k('EA.dcode_earthing', 'directly earthed or earthed through an impedance', '', `${DCODE}, PC.5.2.1.2, PC.6.3.7.3 (EA-E03)`, 'V',
+    'كود التوزيع السعودي PC.5.2.1 (2026)', 'Saudi Distribution Code PC.5.2.1 (2026)'),
+  limits: k('EA.r_limits', { substation: 5, lvPanel: 10 }, 'Ω recommended earth-resistance limits (design targets, not shock criteria)', `${DCODE}, PC.5.2.1.2 Table 11; ${SDCS1} §3 (EA-E04)`, 'V',
+    'كود التوزيع السعودي الجدول 11 (2026)', 'Saudi Distribution Code Table 11 (2026)'),
+  ner: k('EA.ner_spec', 'ohmic value and initial fault current blank in the public schedule', '', 'SEC 57-SDMS-01 Rev.00 (Apr 2017), re-downloaded 2026-12-04 (EA-E05)', 'V',
+    'SEC 57-SDMS-01 (2017)', 'SEC 57-SDMS-01 (2017)'),
+  nerGame: k('EA.ner_game', 1000, 'A NER limit of the game (assumption in 100–2000 A)', 'src/data/params.ts nerCurrentA; D-006 (EA-E06)', 'A',
+    'افتراض اللعبة: NER 1000 A', 'game assumption: NER 1000 A'),
+  sc: k('EA.sc_model', 'engine', 'SLG currents from src/engine/shortcircuit.ts, earth element from src/engine/protection.ts', 'sc lab §4B, idmt W-10 (EA-E07)', 'D',
+    'ناتج النموذج (مختبر القصر)', 'model result (short-circuit lab)'),
+  rod: k('EA.sec_rod', { dMm: 16, lM: 2.4, minSpacingM: 4, minRods: 4 }, 'copper-weld rod; ≥ 4 rods per MV installation; spacing ≥ 4 m', `${SDCS1} §1.5.1, §1.5.2, §3 (EA-E08)`, 'V',
+    'SEC SDCS-03 §1.5 (2007)', 'SEC SDCS-03 §1.5 (2007)'),
+  table1: k('EA.sec_table1', {
+    one: [[10, 3.54], [30, 10.62], [50, 17.7], [100, 35.38], [300, 106.2], [500, 177], [1000, 354]] as const,
+    at100: [[1, 35.38], [2, 20.52], [3, 15.2], [4, 12.03], [8, 7.43], [12, 5.31]] as const,
+  }, 'Ω, 2.4 m × 16 mm rods at 4 m spacing; the 1.2 m table (misprint) is not used', `${SDCS3} Tables 1–2 (EA-E09)`, 'V',
+    'SEC SDCS-03 الجزء 3 الجدول 1 (2008)', 'SEC SDCS-03 Part III Table 1 (2008)'),
+  spacing: k('EA.spacing', 40, '% more resistance for two rods 1 m apart than 4 m apart; moisture matters up to about 20 %', `${SDCS3} §1.3.1–1.3.2 (EA-E10)`, 'V',
+    'SEC SDCS-03 الجزء 3 §1.3 (2008)', 'SEC SDCS-03 Part III §1.3 (2008)'),
+  lrm: k('EA.lrm', 100, 'Ω·m: up to it add rods, above it use low resistivity materials (LRM)', `${SDCS3} §3, §4.1 (EA-E11)`, 'V',
+    'SEC SDCS-03 الجزء 3 §3 (2008)', 'SEC SDCS-03 Part III §3 (2008)'),
+  soil: k('EA.soil', { drySand: 1000, dampSand: 100, wetSaline: 10 }, 'Ω·m exercise values inside SEC\'s tabulated 10–1000 Ω·m; no Saudi measurement read', 'lab assumption (EA-E13, open question Q-4)', 'A',
+    'قيمة افتراضية للتمرين', 'exercise value'),
+  ieee80: k('EA.ieee80', 'method', 'IEEE Std 80-2000 as presented by an IEEE committee tutorial (2011); the standard itself not read', 'D. L. Garrett, IEEE Standard 80-2000, IEEE Substations Committee tutorial, 19 May 2011, read 2026-12-04 (EA-E14)', 'Vs',
+    'IEEE 80 (عرض لجنة IEEE، 2011)', 'IEEE 80 (IEEE committee tutorial, 2011)'),
+  iec60479: k('EA.iec60479', 'method', 'zones AC-1…AC-4, curves c1/c2/c3, heart-current factor', 'TU Graz thesis (Weingartsberger, June 2021) ch. 3; ABB QT3 [FP-03], read 2026-12-04 (EA-E15)', 'Vs',
+    'IEC 60479-1 (ملخص منشور، 2021)', 'IEC 60479-1 (published summary, 2021)'),
+  en50522: k('EA.en50522', 'method', 'U_Tp from curve c2 and 50 % body impedance, iterative; table values not read', 'TU Graz thesis (2021) ch. 4; ELEK article, read 2026-12-04 (EA-E16)', 'Vs',
+    'EN 50522 (ملخص منشور، 2021)', 'EN 50522 (published summary, 2021)'),
+  osha: k('EA.osha', 'test for absence of voltage; ground end first; ground end removed last', '', 'US OSHA 29 CFR 1910.269(n)(3), (n)(5), (n)(6), read 2026-12-05 (EA-E18), a US rule quoted as one public example', 'V',
+    'OSHA 1910.269(n) (مثال منشور، 2026)', 'OSHA 1910.269(n) (published example, 2026)'),
+  codeSafety: k('EA.dcode_safety', 'earthing points agreed and identified; isolation kept until all earthing removed', '', `${DCODE}, OC.10.4 item 7, OC Appendix E (EA-E19)`, 'V',
+    'كود التوزيع السعودي OC.10 (2026)', 'Saudi Distribution Code OC.10 (2026)'),
+  mat: k('EA.ground_mat', 'ground mat under the switch operating handle to establish an equipotential zone', '', `${SDCS2} §4.4 (EA-E21)`, 'V',
+    'SEC SDCS-03 الجزء 2 §4.4 (2023)', 'SEC SDCS-03 Part II §4.4 (2023)'),
+  dwight: k('EA.dwight', 'R = ρ/(2πL)·(ln(4L/a) − 1), a = radius', 'Ω', 'Dwight (1936), IEEE Std 142 textbook form; not re-read this session (EA-E23, open question Q-3)', 'S',
+    'صيغة Dwight (مرجع منشور؛ تُراجع)', 'Dwight formula (published; to be re-read)'),
+  hemi: k('EA.hemisphere', 'R = ρ/(2πr₀); V(r) = ρI/(2πr)', '', 'textbook field theory, current spreading in a uniform half-space (EA-E24)', 'D',
+    'نموذج تعليمي: نصف كرة', 'teaching model: hemisphere'),
+  share: k('EA.share', 1, 'share of 3I₀ entering the local electrode; opening value 100 % is an upper bound', 'lab assumption (EA-E25, open question Q-5)', 'A',
+    'قيمة افتراضية للتمرين (حصة الأرض)', 'exercise value (earth share)'),
+  model: k('EA.model', 'computed', '', 'derived: src/engine/earth.ts, cross-checked in validation/check_earth.py (EA-E26)', 'D', 'ناتج النموذج', 'model result'),
+} as const;

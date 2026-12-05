@@ -59,4 +59,7 @@ export const SKILL: Record<string, L> = {
   'pv.rise': { ar: 'ارتفاع الجهد مع الطاقة الشمسية', en: 'voltage rise with rooftop PV' },
   'pv.host': { ar: 'السعة الاستيعابية للمغذّي', en: 'feeder hosting capacity' },
   'pv.q': { ar: 'تيار العاكس مع القدرة غير الفعالة', en: 'inverter current with reactive power' },
+  'earth.epr': { ar: 'ارتفاع جهد الأرض عند المحطة', en: 'earth potential rise at a substation' },
+  'earth.profile': { ar: 'جهد سطح الأرض حول القطب', en: 'ground-surface voltage around the electrode' },
+  'earth.rod': { ar: 'مقاومة قضيب التأريض', en: 'earth rod resistance' },
 };

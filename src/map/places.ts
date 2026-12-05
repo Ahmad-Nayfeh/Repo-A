@@ -31,8 +31,9 @@ export const LAB_SKILLS: Record<string, string[]> = {
   load: ['load.hs', 'load.age', 'load.day', 'load.ev'],
   cable: ['cable.amp', 'cable.vd', 'cable.sc', 'cable.size'],
   pv: ['pv.rise', 'pv.host', 'pv.duck', 'pv.q', 'pv.prot'],
+  earth: ['earth.why', 'earth.epr', 'earth.profile', 'earth.rod', 'earth.safe'],
 };
-export const ALL_LABS = ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv'];
+export const ALL_LABS = ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv', 'earth'];
 export const PROFICIENT = 3;
 
 export interface Place {
@@ -51,7 +52,7 @@ const firstOpen = (c: PlaceCtx, labs: string[]) => labs.find((l) => c.open(l));
 
 export const PLACES: Place[] = [
   { id: 'control', labs: [], measure: 'certs', ready: () => true, href: () => '#/' },
-  { id: 'lab', labs: ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv'], measure: 'skills', ready: (c) => ALL_LABS.some((l) => c.open(l)), href: () => '#/lab' },
+  { id: 'lab', labs: ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv', 'earth'], measure: 'skills', ready: (c) => ALL_LABS.some((l) => c.open(l)), href: () => '#/lab' },
   { id: 'yard', labs: ['tx', 'load', 'power'], chips: true, measure: 'skills', ready: (c) => !!firstOpen(c, ['tx', 'load', 'power']), href: (c) => `#/lab/${firstOpen(c, ['tx', 'load', 'power']) ?? 'tx'}` },
   { id: 'auto', labs: ['rel'], measure: 'skills', ready: (c) => c.open('rel'), href: () => '#/lab/rel' },
   { id: 'codex', labs: [], measure: 'cards', ready: () => true, href: () => '#/codex' },

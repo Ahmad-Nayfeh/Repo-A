@@ -61,5 +61,12 @@ node "$tmp/dump_pv.mjs" validation/out
 python3 validation/check_pv.py validation/out/pv.json || fail=1
 
 echo
+echo "== earthing and earth potential rise (validation/dump_earth.ts, validation/check_earth.py)"
+npx --no-install esbuild validation/dump_earth.ts --bundle --platform=node --format=esm --log-level=warning \
+  --outfile="$tmp/dump_earth.mjs"
+node "$tmp/dump_earth.mjs" validation/out
+python3 validation/check_earth.py validation/out/earth.json || fail=1
+
+echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi
 echo "CROSS-CHECK PASSED"
