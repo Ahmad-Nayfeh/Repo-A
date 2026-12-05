@@ -28,7 +28,7 @@ export const LABS: LabMeta[] = [
   { id: 'rel', type: 'procedure', ready: true, load: () => import('./rel/RelLab') },
   { id: 'load', type: 'concept', ready: true, load: () => import('./load/LoadLab') },
   { id: 'cable', type: 'procedure', ready: true, load: () => import('./cable/CableLab') },
-  { id: 'pv', type: 'concept', ready: false, load: () => import('./pv/PvLab') },
+  { id: 'pv', type: 'concept', ready: true, load: () => import('./pv/PvLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */

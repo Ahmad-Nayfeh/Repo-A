@@ -510,3 +510,9 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - Review round 2 (research/REVIEW-rmu-r2.md) converged: no Critical or Important finding; safety wording re-checked against research/07 and the EN 50110-1 five rules as publicly summarised; 0 interlock violations in state searches and random walks; rmu e2e 3/3 runs.
 - Round-2 minors fixed here: m-A role sentence now says "a senior authorised person" issues the permit (research/07 §3.2 does not say it is the person who switched); m-D «مصاهر» per T07; m-E the reclose warning no longer repeats «خطر:» under the danger heading. Deferred: m-B (engine `apply()` accepts out-of-set values through the API only; the UI cannot send them), m-C (reminder line after a gallery earth), m-12 (hotspot discs at 360 px).
 - `RMU_PLACES.gallery.ready` and `.field.ready` set to `true`. The §B10 safety terms (T117–T128) remain pending owner sign-off before any deploy (NEEDS-AHMAD).
+
+## D-069 — Rooftop PV lab (`pv`) released
+
+- Review round 1 (research/REVIEW-pv-r1.md): PV-I1 (Arabic plot labels and legends laid out LTR; the Q(V) axis paired signs with the wrong words) fixed in the shared kit with `svgText()`; PV-I2 (0.86 output factor mislabelled) replaced by 0.7353 derived from the cited PVGIS yield; m-3 safety card shown from the start with C16 reworked as an applied question (see D-064 "Review round 1").
+- Review round 2 (research/REVIEW-pv-r2.md) converged: 96 Arabic SVG labels across all nine labs in order at 360 px; numbers re-derived; no key before its attempt in screen order; axe clean at 360 px in both languages.
+- `ready: true`. Deferred minors: round 1 m-1, m-2, m-4, m-6, m-8, m-12, m-15; round 2 m-16 (chip title wording), m-17 (yearly factor at noon), m-18. The §B9 terms remain pending owner sign-off before any deploy.
