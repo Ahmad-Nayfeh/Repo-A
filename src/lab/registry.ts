@@ -29,7 +29,7 @@ export const LABS: LabMeta[] = [
   { id: 'load', type: 'concept', ready: true, load: () => import('./load/LoadLab') },
   { id: 'cable', type: 'procedure', ready: true, load: () => import('./cable/CableLab') },
   { id: 'pv', type: 'concept', ready: true, load: () => import('./pv/PvLab') },
-  { id: 'earth', type: 'concept', ready: false, load: () => import('./earth/EarthLab') },
+  { id: 'earth', type: 'concept', ready: true, load: () => import('./earth/EarthLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */
