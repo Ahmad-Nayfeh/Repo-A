@@ -547,3 +547,9 @@ Deferred, with reason (Minor or larger than this round): complex R/X entry field
 - Budgets: `scripts/gates.mjs` checks one `TxPage-*` chunk ≤ 32 KB gzip and one `txScene-*` chunk ≤ 40 KB gzip (measured 8.3 KB and 5.5 KB; the shared kit chunk 3.9 KB, the RMU scene 11.0 KB, entry 128.2 KB of 130 KB). The kit (stage, controls, overlay) is now a shared chunk between the two scenes; the entry chunk stays free of three.
 - Tests: `tests/unit/tx3d.test.ts` (parts and anchors, lab links exist, safety wording, values vs the game unit, cut geometry, routes and map links); `tests/e2e/tx3d.spec.ts` (low tier under SwiftShader, keyboard to all 11 hotspots, reduced motion, axe and no sideways scroll at 1280 and 360 px in both languages, dispose → 0, WebGL off). Terms §B12 (T142–T150) pending owner sign-off; LIMITS row added.
 - `ready: true` so the links show; like the RMU pages it should get an independent review round (safety wording, technical text) before any deploy.
+
+## D-073 — Transformer exhibit (#/gallery/tx) released
+
+- Review round 1 (research/REVIEW-tx3d-r1.md): technical text and safety wording correct; three Important items fixed here: TX3D-I1 the oil surface sat below the cover (a gas space in a conservator unit) → `OIL_Y` 1.135, just under the cover; TX3D-I2 «المحايد» → «التعادل» (T16); TX3D-I3 values split from units at 360 px in Arabic → `.rmu-page bdi` (not `.k-long`) kept on one line, checked in the browser: no split run left on the page with every card open.
+- Verification: tx3d and rmu e2e 12/12, bidi unit tests, gates. Round 2 was not run separately: the three fixes are small and each was checked directly (owner asked to save usage).
+- `RMU_PLACES.galleryTx.ready = true` (D-072 said ready: true at build; it was held at false until this review). Deferred minors M1–M5, M7 (wording nuances: name "de-energised" once in the tap card, hermetic variants, "largely sets" uk, "near earth potential", P0 wording, summary helper).

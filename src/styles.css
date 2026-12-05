@@ -1088,5 +1088,5 @@ button.wide { width: 100%; }
 .k-phasor .ah path { stroke: none; }
 .k-greyed { opacity: .72; text-decoration: line-through; }
 .lab-body[hidden] { display: none !important; }
-.lab-body p bdi, .lab-body h3 bdi, .k-opt bdi, dialog.sheet p bdi { white-space: nowrap; }
+.lab-body p bdi, .lab-body h3 bdi, .k-opt bdi, dialog.sheet p bdi, .rmu-page bdi:not(.k-long) { white-space: nowrap; }
 .lab-body bdi.k-long { white-space: normal; } /* long equations wrap at spaces (review N-I1) */

@@ -12,7 +12,7 @@ export const CORE = { limbs: [-0.33, 0, 0.33], r: 0.072, y0: 0.24, y1: 1.02, yok
 /** Windings on each limb: LV inside (next to the core), HV outside; radii and height. */
 export const WIND = { lv: [0.084, 0.108], hv: [0.12, 0.155], y0: 0.38, y1: 0.88 } as const;
 /** Oil surface inside the tank (the tank is full to just under the cover; the conservator takes the expansion). */
-export const OIL_Y = 1.1;
+export const OIL_Y = 1.135; // just under the cover (TANK.y1 − wall): a conservator unit keeps the main tank full (review TX3D-I1)
 /** Conservator: horizontal drum above the cover at the back. */
 export const CONS = { x0: -0.42, x1: 0.42, y: 1.5, z: -0.24, r: 0.11 } as const;
 /** Bushing rows on the cover: three HV at the front, four LV (a, b, c, n) behind them. */
