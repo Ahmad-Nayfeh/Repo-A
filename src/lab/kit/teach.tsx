@@ -38,10 +38,13 @@ export function Rx({ t: s }: { t: Text }) { return <>{bidi(tx(s))}</>; }
 
 /** Source chip next to a value; status S/A values are always marked as unconfirmed or assumed. */
 export function SourceChip({ c }: { c: Canon<unknown> }) {
-  const flag = c.status === 'S' ? t('src_unverified') : c.status === 'A' ? t('src_assumed') : '';
+  const text = lang.value === 'ar' ? c.chip.ar : c.chip.en;
+  // an A chip whose own text already says "assumed" does not repeat it (reviews CABLE m-6, LOAD m-6)
+  const says = /افتراض|assum/i.test(text);
+  const flag = c.status === 'S' ? t('src_unverified') : c.status === 'A' && !says ? t('src_assumed') : '';
   return (
     <span class={`k-chip st-${c.status}`} title={c.src}>
-      {bidi(lang.value === 'ar' ? c.chip.ar : c.chip.en)}{flag && <b> · {flag}</b>}
+      {bidi(text)}{flag && <b> · {flag}</b>}
     </span>
   );
 }
@@ -84,7 +87,8 @@ export function Quiz({ items, onDone, onAnswer }: { items: QuizItem[]; onDone?: 
   return (
     <section class="k-quiz" aria-labelledby={`q-${q.id}`}>
       <p class="k-prog">{t('quiz_n', { n: i + 1, of: items.length })}</p>
-      <h3 id={`q-${q.id}`}><Rx t={q.stem} /></h3>
+      {/* the stem labels the section; a paragraph, not an h3, so the Try step (no h2) keeps its heading order (review LOAD m-11) */}
+      <p class="k-qstem" id={`q-${q.id}`}><Rx t={q.stem} /></p>
       {q.enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en">{q.enStem}</p>}
       <div class="k-opts" role="group">
         {optionOrder(q).map((o) => (

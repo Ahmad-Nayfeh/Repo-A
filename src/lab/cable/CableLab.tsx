@@ -117,7 +117,7 @@ function Screen1() {
         <Slider label={tx(S.nL)} value={n} min={1} max={6} step={1} unit="" frac={0} onChange={setN} test="n1" />
         {n > 1 && <Field label={S.spL}><Choices name="sp" value={String(sp)} options={SCC.spacings.map((x) => ({ id: String(x), label: x === 0 ? tx(S.touch) : `${num(x, 2)} m` }))} onChange={(v) => setSp(Number(v))} /></Field>}
         <LinPlot x={[20, 50]} y={[0, 450]} xStep={5} yStep={50} xLabel={tx(S.x1)} yLabel={tx(S.y1)} title={tx(S.plot1)}
-          desc={`${s} mm²: Iz ${num(a.a.iz, 1)} A at ${g0} °C`}
+          desc={`${s} mm²: Iz ${num(a.a.iz, 1)} A; ${tx(S.gL)} ${g0} °C`}
           series={[{ id: 'iz', pts: a.curve, cls: 'c1', label: tx(S.izCurve) }]} dots={[{ x: g0, y: a.a.iz, cls: 'c2' }]} />
         <Readout rows={[[S.baseL, `${num(a.a.base, 0)} A`], [S.fgL, num(a.a.ground, 2, 2)], [S.fsL, num(a.a.soil, 2, 2)], [S.fdL, num(a.a.depth, 2, 2)], [S.fnL, num(a.a.group, 2, 2)], [S.fpL, num(a.a.product, 3)], [S.izL, `${num(a.a.iz, 1)} A`]]} />
         <p><SourceChip c={CB.scc} /> <SourceChip c={CB.sccF} /></p>
@@ -154,7 +154,7 @@ function Screen2() {
         <Slider label={tx(S.lenL)} value={len} min={0.5} max={8} step={0.5} unit="km" frac={1} onChange={setLen} test="len2" />
         <Slider label={tx(S.pfL)} value={pf} min={0.7} max={1} step={0.05} unit="" frac={2} onChange={(v) => setPf(Math.round(v * 100) / 100)} test="pf2" />
         <LinPlot x={[0, 8]} y={[0, 6]} xStep={1} yStep={1} xLabel={tx(S.x2)} yLabel={tx(S.y2)} title={tx(S.plot2)}
-          desc={`${cab === 'game' ? '3×300 Al' : `${cab} mm²`}, ${i} A: Δu ${num(a.d.approxPct, 3)} % at ${num(len, 1)} km`}
+          desc={`${cab === 'game' ? '3×300 Al' : `${cab} mm²`}, ${i} A: Δu ${num(a.d.approxPct, 3)} %; ${tx(S.lenL)} ${num(len, 1)} km`}
           series={[{ id: 'vd', pts: a.curve, cls: 'c1', label: tx(S.vdCurve) }, { id: 'lim', pts: [[0, 1.5], [8, 1.5]], cls: 'c3', label: tx(S.limL), dash: true }]}
           dots={[{ x: len, y: a.d.approxPct, cls: 'c2' }]} />
         <p class="k-note"><Rx t={S.ref2} /> <SourceChip c={CB.vd} /> <SourceChip c={CB.band} /></p>
@@ -193,11 +193,11 @@ function Screen3() {
         {/* the phase-fault dot is read against the conductor curve only; the screen curve comes with its own dot, the
             earth-fault current at the earth element's time (sim.ts doTrip; review CABLE-I3) */}
         <LogLog x={[0.05, 5]} y={[0.5, 200]} xLabel={tx(S.x3)} yLabel={tx(S.y3)} title={tx(S.plot3)}
-          desc={`${s} mm²: ${num(a.withstand, 2)} kA for ${num(t, 2)} s; phase fault ${num(ik, 2)} kA${s === 300 ? `; earth fault ${num(ie, 1)} kA for ${num(a.screenT, 3)} s, screen ${num(a.screenAt, 2)} kA` : ''}`}
+          desc={`${s} mm²: ${tx(S.wL)} ${num(a.withstand, 2)} kA, ${tx(S.tL)} ${num(t, 2)} s; ${tx(S.dotPh)} ${num(ik, 2)} kA${s === 300 ? `; ${tx(S.dotE)} ${num(ie, 1)} kA, ${num(a.screenT, 3)} s; ${tx(S.scrAtL)} ${num(a.screenAt, 2)} kA` : ''}`}
           series={[{ id: 'cond', pts: a.curve, cls: 'c1', label: tx(S.condCurve) }, ...(s === 300 ? [{ id: 'scr', pts: a.screenCurve, cls: 'c3', label: tx(S.scrCurve), dash: true }] : [])]}
           dots={[{ x: t, y: ik, cls: 'c2' }, ...(s === 300 ? [{ x: a.screenT, y: ie, cls: 'c3' }] : [])]}>
-          <span class="lg c2" data-test="dot-ph"><i aria-hidden="true" />{tx(S.dotPh)}</span>
-          {s === 300 && <span class="lg c3" data-test="dot-e"><i aria-hidden="true" />{tx(S.dotE)}</span>}
+          <span class="lg c2 dot" data-test="dot-ph"><i aria-hidden="true" />{tx(S.dotPh)}</span>
+          {s === 300 && <span class="lg c3 dot" data-test="dot-e"><i aria-hidden="true" />{tx(S.dotE)}</span>}
         </LogLog>
         <Readout rows={[[S.kL, `${num(K_AL, 2)} A·√s/mm²`], [S.wL, `${num(a.withstand, 2)} kA`], [S.msL, `${num(a.minS, 1)} mm²`], [S.rtL, `${num(a.relayT, 3)} s`]]} />
         <p role="status" data-test="sc"><Rx t={ok ? S.scOk : S.scBad} /></p>
@@ -233,7 +233,7 @@ function Screen4() {
       {!ready ? <p class="k-note k-locked" data-test="locked4"><Rx t={S.locked4} /></p> : <>
       <Predict>
         <Challenge prompt={<p><Rx t={S.c10} /> <SourceChip c={CB.design} /> <SourceChip c={CB.vd} /></p>} enStem={S.c10.en} answer={C10.pick ?? 0} absTol={0.5} unit="mm²" skill="cable.size" item="cable.c10" test="c10" onTry={() => g.mark('c10')}
-          wrongMap={[{ value: 185, why: S.w12, absTol: 0.5 }, { value: 150, why: S.w13, absTol: 0.5 }, { value: 120, why: S.w14, absTol: 0.5 }, { value: C10.rows[0]!.minS, why: S.w14, absTol: 1 }, { value: 300, why: S.w15, absTol: 0.5 }]}
+          wrongMap={[{ value: 185, why: S.w12, absTol: 0.5 }, { value: 150, why: S.w13, absTol: 0.5 }, { value: 120, why: S.w14, absTol: 0.5 }, { value: 95, why: S.w16, absTol: 0.5 }, { value: C10.rows[0]!.minS, why: S.w14, absTol: 1 }, { value: 300, why: S.w15, absTol: 0.5 }]}
           solution={<p><Rx t={S.c10s} /></p>} />
       </Predict>
       {!g.open ? <Locked /> : <>
@@ -307,7 +307,18 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
 }
 const pick = <T,>(r: () => number, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]!;
 
-export function q1(r: () => number): Made {
+/** Every wrong model at least 3 % from the key, or a wrong method would be graded right (review CABLE m-2). */
+export const distinct = (m: Made) => m.wrong.every((w) => Math.abs(w.value - m.answer) >= 0.03 * Math.abs(m.answer));
+/** Redraw until `distinct` holds (a handful of tries at most; tests/unit/cable-lab.test.ts checks every seed). */
+const redraw = (make: (r: () => number) => Made) => (r: () => number): Made => {
+  let m = make(r);
+  for (let k = 0; k < 40 && !distinct(m); k++) m = make(r);
+  return m;
+};
+export const q1 = redraw(q1Draw);
+export const q2 = redraw(q2Draw);
+export const q3 = redraw(q3Draw);
+function q1Draw(r: () => number): Made {
   let s = pick(r, SECTIONS), gr = pick(r, [25, 35, 40, 45, 50] as const);
   const soil = pick(r, [1.0, 1.5, 2.0, 2.5] as const), d = pick(r, [0.8, 1.0, 1.5, 2.0] as const);
   if (s === 300 && gr === 35 && soil === 2.0 && d === 1.0) gr = 40; // C2
@@ -318,17 +329,17 @@ export function q1(r: () => number): Made {
     wrong: [{ value: a.base, why: S.w01 }, { value: a.base * red, why: S.w02, tol: 0.003 }, { value: a.base * a.ground, why: S.w03 }, { value: a.base * a.soil, why: S.w03 }],
     solution: `Iz = ${a.base} × ${num(a.ground, 2)} × ${num(a.soil, 2)} × ${num(a.depth, 2)} = ${num(a.iz, 1)} A` };
 }
-export function q2(r: () => number): Made {
+function q2Draw(r: () => number): Made {
   let s = pick(r, SECTIONS);
   const i = 100 + 20 * Math.floor(r() * 11), l = 1 + 0.5 * Math.floor(r() * 11), pf = pick(r, [0.8, 0.85, 0.9, 0.95] as const);
-  if (s === 185 && i === 200 && l === 2 && pf === 0.9) s = 150; // E2
+  if (s === 185 && i * l === 400 && pf === 0.9) s = 150; // E2 (any I·L of 400 A·km gives E2's answer)
   const z = rx(String(s) as CableId), d = voltageDrop(i, l, z.r, z.x, pf, U_KV), sn = Math.sqrt(1 - pf * pf);
   return { prompt: S.q2(s, i, l, pf), answer: d.approxPct, skill: 'cable.vd', unit: '%', tol: 0.01, hint: [S.q2Hint],
     wrong: [{ value: d.approxPct / Math.sqrt(3), why: S.w05 }, { value: (Math.sqrt(3) * i * l * z.r * pf) / (U_KV * 10), why: S.w06 }, { value: d.approxPct * Math.sqrt(3), why: S.w07 }],
     solution: `ΔU = √3 × ${i} × ${num(l, 1)} × (${z.r} × ${num(pf, 2, 2)} + ${z.x} × ${num(sn, 4)}) = ${num(d.approxV, 1)} V;  Δu = ${num(d.approxPct, 3)} %` };
 }
-export function q3(r: () => number): Made {
-  const i = 8 + 2 * Math.floor(r() * 7), t = pick(r, [0.2, 0.3, 0.4, 0.6, 0.8, 1.0] as const);
+function q3Draw(r: () => number): Made {
+  const i = 8 + 2 * Math.floor(r() * 7), t = pick(r, [0.2, 0.3, 0.4, 0.6, 0.8] as const);
   const s = minSection(i, t, K_AL);
   return { prompt: S.q3(i, t), answer: s, skill: 'cable.sc', unit: 'mm²', tol: 0.01,
     wrong: [{ value: (i * 1000 * t) / K_AL, why: S.w09 }, { value: minSection(i, 1, K_AL), why: S.w10 }, { value: minSection(i, t, K_CU), why: S.w11 }],

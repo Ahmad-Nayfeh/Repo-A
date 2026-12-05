@@ -24,7 +24,7 @@ export function LinPlot({ x, y, series, markers = [], dots = [], xLabel, yLabel,
         {series.map((s) => <path key={s.id} class={`trace ${s.cls}`} d={d(s.pts)} stroke-dasharray={s.dash ? '5 4' : undefined} />)}
         {dots.map((p, i) => Number.isFinite(p.y) && <circle key={`d${i}`} class={`dot ${p.cls}`} cx={px(p.x)} cy={py(p.y)} r={4} />)}
       </svg>
-      <figcaption class="k-legend">{series.map((s) => <span key={s.id} class={`lg ${s.cls}`}><i aria-hidden="true" />{bidi(s.label)}</span>)}{children}</figcaption>
+      <figcaption class="k-legend">{series.map((s) => <span key={s.id} class={`lg ${s.cls}${s.dash ? ' dash' : ''}`}><i aria-hidden="true" />{bidi(s.label)}</span>)}{children}</figcaption>
     </figure>
   );
 }

@@ -62,7 +62,7 @@ export function LogLog({ x, y, series, bands = [], markers = [], boxes = [], dot
         {dots.map((d, i) => inY(d.y) && <circle key={`d${i}`} class={`dot ${d.cls}`} cx={px(d.x)} cy={py(Math.min(Math.max(d.y, y[0]), y[1]))} r={4} />)}
       </svg>
       <figcaption class="k-legend">
-        {series.map((s) => <span key={s.id} class={`lg ${s.cls}`}><i aria-hidden="true" />{bidi(s.label)}</span>)}
+        {series.map((s) => <span key={s.id} class={`lg ${s.cls}${s.dash ? ' dash' : ''}`}><i aria-hidden="true" />{bidi(s.label)}</span>)}
         {children}
       </figcaption>
     </figure>

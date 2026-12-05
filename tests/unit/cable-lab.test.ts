@@ -1,7 +1,7 @@
 /** Cable lab numbers equal docs/labs/cable.md (engine-computed); the tables equal the re-read sources. */
 import { describe, it, expect } from 'vitest';
 import { K_AL, K_CU, GAME, GAME40, C2, C2W, C3X, C5, C5W, C5_EXACT, C6L, SC_2KM, T_2KM, C8, C8W, DESIGN, C10, s1, s3, screen, size, lay, tClear } from '../../src/lab/cable/model';
-import { q1, q2, q3 } from '../../src/lab/cable/CableLab';
+import { q1, q2, q3, distinct } from '../../src/lab/cable/CableLab';
 import { C1, C3, C4, C6, C7, C9, Q4, Q5, S } from '../../src/lab/cable/strings';
 import { ampacity, voltageDrop, minSection, factorAt, withstandKA, ratingAt } from '../../src/engine/cable';
 import { SCC, DPS, CB, SECTIONS } from '../../src/data/cables';
@@ -67,9 +67,10 @@ describe('cable lab (docs/labs/cable.md)', () => {
     }
   });
   it('seeded Q1–Q3: finite answers, clean stems, never a Try item or a worked example', () => {
-    for (let s = 1; s < 200; s++) for (const make of [q1, q2, q3]) {
+    for (let s = 1; s < 2000; s++) for (const make of [q1, q2, q3]) {
       const g = splitmix32(s * 7919); const q = make(() => g() / 4294967296);
       expect(Number.isFinite(q.answer) && q.answer > 0).toBe(true);
+      expect(distinct(q)).toBe(true); // every wrong model ≥ 3 % from the key (review CABLE m-2)
       expect(q.prompt.ar + q.prompt.en + q.solution).not.toMatch(/NaN|undefined|\d\.\d{7,}/);
       if (make === q1) { expect(Math.abs(q.answer - C2)).toBeGreaterThan(0.01); expect(Math.abs(q.answer - GAME40.scc)).toBeGreaterThan(0.01); }
       if (make === q2) expect(Math.abs(q.answer - 1.18509)).toBeGreaterThan(1e-4);

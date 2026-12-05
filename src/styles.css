@@ -1013,6 +1013,9 @@ button.wide { width: 100%; }
 .k-legend .lg i { display: inline-block; width: 16px; height: 3px; margin-inline-end: 6px; vertical-align: middle; border-radius: 2px; }
 .k-legend .c1 i { background: var(--live); } .k-legend .c2 i { background: var(--accent); }
 .k-legend .c3 i { background: var(--off); } .k-legend .c4 i { background: var(--ok); }
+/* a dot entry gets a round swatch and a dashed series a dashed one (review CABLE m-13) */
+.k-legend .lg.dot i { width: 9px; height: 9px; border-radius: 50%; margin-inline: 3px 9px; }
+.k-legend .lg.dash i { -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px); }
 .formula { direction: ltr; unicode-bidi: isolate; overflow-x: auto; padding: 8px 10px; background: var(--panel2); border-radius: var(--r-sm); border: 1px solid var(--line); }
 .formula math { font-size: 1.1em; }
 .sheet { border: 1px solid var(--line2); border-radius: var(--r-lg); background: var(--panel); color: var(--text); padding: 0; width: min(640px, calc(100vw - 32px)); max-height: 85vh; box-shadow: var(--shadow-lg); }
@@ -1024,7 +1027,8 @@ button.wide { width: 100%; }
 .k-chip.st-S b, .k-chip.st-A b { color: var(--warn); font-weight: 600; }
 .k-en { color: var(--muted); font-size: .9em; }
 .k-quiz, .k-chal, .k-worked { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
-.k-quiz h3, .k-worked h3 { margin: 0; font-size: 1rem; }
+.k-quiz h3, .k-worked h3, .k-quiz .k-qstem { margin: 0; font-size: 1rem; }
+.k-quiz .k-qstem { font-weight: 700; }
 .k-prog { margin: 0; color: var(--muted); font-size: .82rem; }
 .k-en-stem { margin: 0; color: var(--muted); font-size: .88rem; text-align: left; }
 .k-opts { display: grid; gap: 8px; }
@@ -1089,5 +1093,5 @@ button.wide { width: 100%; }
 .k-phasor .ah path { stroke: none; }
 .k-greyed { opacity: .72; text-decoration: line-through; }
 .lab-body[hidden] { display: none !important; }
-.lab-body p bdi, .lab-body h3 bdi, .k-opt bdi, dialog.sheet p bdi, .rmu-page bdi:not(.k-long) { white-space: nowrap; }
+.lab-body p bdi, .lab-body h3 bdi, .k-opt bdi, dialog.sheet p bdi, .k-readout dt bdi:not(.k-long), .rmu-page bdi:not(.k-long) { white-space: nowrap; }
 .lab-body bdi.k-long { white-space: normal; } /* long equations wrap at spaces (review N-I1) */
