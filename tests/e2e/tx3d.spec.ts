@@ -56,7 +56,7 @@ test.describe('transformer gallery', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-test=part-card]')).toBeVisible();
     await expect(page.locator('[data-test=part-card] a[href="#/lab/sc"]')).toBeAttached();
-    expect(await page.evaluate(() => (window as W).__tx!.cut)).toBe(0.75);
+    await expect.poll(() => page.evaluate(() => (window as W).__tx!.cut)).toBe(0.75); // set by a React effect after the pick
     await expect(live(page)).toContainText('ملفّ الجهد المتوسط');
     await page.locator('[data-test=part-tap]').click();
     await expect(page.locator('[data-test=part-card] a[href="#/field/isolate"]')).toBeAttached();
