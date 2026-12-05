@@ -25,10 +25,11 @@ const step = (page: Page, n: number) => page.locator('.lab-step').nth(n).click()
 const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 /** Keys of the Try items (numbers in both languages; words per language), none visible before its item's attempt. */
-const NUM_KEYS = ['15.6', '19.5', '98.7', '98.8', '51.0', '51.1', '98.9', '175.7', '1.30', '145.4', '156.8', '−98'];
+const NUM_KEYS = ['15.6', '19.5', '98.7', '98.8', '51.0', '51.1', '61.3', '175.7', '1.30', '145.4', '156.8', '−61'];
 const WORD_KEYS = {
-  en: ['proved dead', 'prove dead', 'falls to about half', '300 s'],
-  ar: ['إثبات خلوّ', 'إثبات الخلوّ', 'يُثبت خلوّه', 'تنخفض إلى النصف', '300 s'],
+  // the safety procedure is not a key: the safety card shows it from the start (D-064, review round 1 m-3)
+  en: ['falls to about half', '300 s'],
+  ar: ['تنخفض إلى النصف', '300 s'],
 };
 
 for (const lng of ['ar', 'en'] as const) {
@@ -66,7 +67,7 @@ for (const lng of ['ar', 'en'] as const) {
     const c8 = page.locator('[data-test=c8]');
     await c8.fill('-140'); await c8.press('Enter');
     await expect(fb(page, 'c8')).toContainText('kWp');
-    await c8.fill('98.88'); await c8.press('Enter');
+    await c8.fill('61.34'); await c8.press('Enter');
     await expect(fb(page, 'c8')).toContainText(lng === 'ar' ? 'الإشارة' : 'sign');
     await answerAll(page);
     await expect(page.locator('[data-test=rev]')).toContainText('10:00');
@@ -87,10 +88,11 @@ for (const lng of ['ar', 'en'] as const) {
     // screen 2 now offers PF 0.95
     await screen(page, 1);
     await expect(page.locator('[data-test=pf-later]')).toHaveCount(0);
-    // screen 5: the safety card is there from the start, neutral before C16
+    // screen 5: the full safety card is there from the start (safety first, D-064 review round 1 m-3)
     await screen(page, 4);
     await expect(page.locator('[data-test=safety]')).toBeVisible();
-    await expect(page.locator('[data-test=safety]')).not.toContainText(lng === 'ar' ? 'إثبات خلوّ' : 'prove dead');
+    await expect(page.locator('[data-test=safety]')).toContainText(lng === 'ar' ? 'التحقّق من غياب الجهد' : 'verify the absence of voltage');
+    await expect(page.locator('[data-test=safety]')).toContainText(lng === 'ar' ? 'من جهة البيوت' : 'house side');
     await answerAll(page);
     await expect(page.locator('[data-test=safety]')).toContainText(lng === 'ar' ? 'من جهة البيوت' : 'house side');
     for (const c of ['b', 'c', 'a']) {
@@ -159,20 +161,18 @@ for (const lng of ['ar', 'en'] as const) {
     await screen(page, 3);
     await body(page).locator('.k-quiz .k-opt[data-opt=b]').click();
     await none(['15.6']);
-    // screen 5: after C15, C16 shows (its own options name the procedure) but the safety card stays neutral and C17's
-    // 300 s is still hidden
+    // screen 5: after C15, C16 shows; C17's 300 s is still hidden
     await screen(page, 4);
     await body(page).locator('.k-quiz .k-opt[data-opt=b]').click();
-    const c16opt = lng === 'en' ? 'proved dead' : 'إثبات الخلوّ';
-    await expect(body(page)).toContainText(c16opt);
-    await none(['15.6', c16opt]);
+    await expect(body(page).locator('.k-quiz')).toHaveCount(2);
+    await none(['15.6']);
     // «افهم»: screens 1–5 not open yet, so every part still waits
     await step(page, 1);
     await expect(body(page).locator('[data-test^=later-]').first()).toBeVisible();
-    await none(['15.6', c16opt]);
+    await none(['15.6']);
     await step(page, 2);
     await expect(body(page).locator('.k-chal')).toHaveCount(0);
-    await none(['15.6', c16opt]);
+    await none(['15.6']);
   });
 
   test(`pv lab at 360 px (${lng}): axe clean, no sideways scroll after answering`, async ({ page }) => {

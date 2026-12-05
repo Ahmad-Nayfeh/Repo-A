@@ -5,7 +5,7 @@ import { indices, kwOf, type Mode, type Step } from '../../engine/reliability';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Choices } from '../kit/controls';
 import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi, svgText } from '../kit/teach';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { lang, store } from '../../i18n/i18n';
@@ -132,9 +132,9 @@ function Timeline({ rows }: { rows: { id: string; t: number }[] }) {
           <rect x={L} y={T + i * rowH + 5} width={Math.max(1, px(r.t) - L)} height={14} rx={2} style={{ fill: 'var(--off)' }} />
           <text class="tick" x={px(r.t) + 4} y={T + i * rowH + 15}>{mins(r.t)}</text>
         </g>)}
-        <text class="axis" x={(L + W - R) / 2} y={H - 2} text-anchor="middle">{tx(S.tlX)}</text>
+        <text class="axis" x={(L + W - R) / 2} y={H - 2} text-anchor="middle">{svgText(tx(S.tlX))}</text>
       </svg>
-      {xMax >= 5 && <figcaption class="k-legend"><span class="lg c2"><i aria-hidden="true" />{tx(S.tl5)} (IEEE 1366)</span></figcaption>}
+      {xMax >= 5 && <figcaption class="k-legend"><span class="lg c2"><i aria-hidden="true" />{bidi(`${tx(S.tl5)} (IEEE 1366)`)}</span></figcaption>}
     </figure>
   );
 }
@@ -149,7 +149,7 @@ function YearBars({ title, yLabel, vals, sel, frac }: { title: Text; yLabel: Tex
     <figure class="k-plot" dir="ltr">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${tx(title)}. ${MODES.map((m, i) => `${tx(S.modeShort[m])}: ${num(vals[i]![0]!, frac)} / ${num(vals[i]![1]!, frac)}`).join(sep())}`}>
         <line class="grid" x1={L} x2={W - R} y1={py(0)} y2={py(0)} />
-        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{tx(yLabel)}</text>
+        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{svgText(tx(yLabel))}</text>
         {MODES.map((m, i) => {
           const cx = L + gw * i + gw / 2;
           return <g key={m}>

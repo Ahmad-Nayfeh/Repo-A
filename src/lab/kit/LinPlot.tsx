@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { num } from './format';
+import { svgText, bidi } from './teach';
 import type { Series, Marker, Dot } from './LogLog';
 
 /** Linear-axis plot in SVG (e.g. fault current vs distance). Same conventions as LogLog: LTR, never mirrored. */
@@ -17,13 +18,13 @@ export function LinPlot({ x, y, series, markers = [], dots = [], xLabel, yLabel,
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${desc}`}>
         {ticks(x[0], x[1], xStep).map((v) => <g key={`x${v}`}><line class="grid" x1={px(v)} x2={px(v)} y1={T} y2={H - B} /><text class="tick" x={px(v)} y={H - B + 13} text-anchor="middle">{num(v, 1)}</text></g>)}
         {ticks(y[0], y[1], yStep).map((v) => <g key={`y${v}`}><line class="grid" x1={L} x2={W - R} y1={py(v)} y2={py(v)} /><text class="tick" x={L - 4} y={py(v) + 3} text-anchor="end">{num(v, 1)}</text></g>)}
-        <text class="axis" x={(L + W - R) / 2} y={H - 4} text-anchor="middle">{xLabel}</text>
-        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{yLabel}</text>
-        {markers.map((m, i) => <g key={`m${i}`} class={`marker ${m.cls}`}><line x1={px(m.x)} x2={px(m.x)} y1={T} y2={H - B} /><text x={px(m.x) > W - 90 ? px(m.x) - 3 : px(m.x) + 3} text-anchor={px(m.x) > W - 90 ? 'end' : 'start'} y={T + 10 + 11 * i}>{m.label}</text></g>)}
+        <text class="axis" x={(L + W - R) / 2} y={H - 4} text-anchor="middle">{svgText(xLabel)}</text>
+        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{svgText(yLabel)}</text>
+        {markers.map((m, i) => <g key={`m${i}`} class={`marker ${m.cls}`}><line x1={px(m.x)} x2={px(m.x)} y1={T} y2={H - B} /><text x={px(m.x) > W - 90 ? px(m.x) - 3 : px(m.x) + 3} text-anchor={px(m.x) > W - 90 ? 'end' : 'start'} y={T + 10 + 11 * i}>{svgText(m.label)}</text></g>)}
         {series.map((s) => <path key={s.id} class={`trace ${s.cls}`} d={d(s.pts)} stroke-dasharray={s.dash ? '5 4' : undefined} />)}
         {dots.map((p, i) => Number.isFinite(p.y) && <circle key={`d${i}`} class={`dot ${p.cls}`} cx={px(p.x)} cy={py(p.y)} r={4} />)}
       </svg>
-      <figcaption class="k-legend">{series.map((s) => <span key={s.id} class={`lg ${s.cls}`}><i aria-hidden="true" />{s.label}</span>)}{children}</figcaption>
+      <figcaption class="k-legend">{series.map((s) => <span key={s.id} class={`lg ${s.cls}`}><i aria-hidden="true" />{bidi(s.label)}</span>)}{children}</figcaption>
     </figure>
   );
 }

@@ -30,9 +30,9 @@ describe('pv engine', () => {
     expect(qAbsAt(cv, 1.04)).toBe(0); expect(qAbsAt(cv, 1.06)).toBeCloseTo(0.066, 12); expect(qAbsAt(cv, 1.075)).toBeCloseTo(0.165, 12);
     expect(qAbsAt(cv, 1.1)).toBeCloseTo(0.33, 12); expect(qAbsAt(cv, 1.2)).toBeCloseTo(0.33, 12); expect(qAbsAt(cv, 0.9)).toBeCloseTo(-0.33, 12); expect(qAbsAt(cv, 0.925)).toBeCloseTo(-0.165, 12);
   });
-  it('PV output and the day: kWp × G/1000 × 0.86', () => {
-    expect(pvOutput(300, 1003.42)).toBeCloseTo(258.88236, 9);
-    const d = transformerDay([10, 10], [0, 1000], 10);
+  it('PV output and the day: kWp × G/1000 × (1 − loss)', () => {
+    expect(pvOutput(300, 1003.42, 1 - 0.7353)).toBeCloseTo(221.3444178, 9); expect(pvOutput(300, 1003.42, 0.14)).toBeCloseTo(258.88236, 9);
+    const d = transformerDay([10, 10], [0, 1000], 10, 0.14);
     expect(d.net).toEqual([10, 10 - 8.6]); expect(d.reverseHours).toEqual([]);
   });
 });
@@ -70,12 +70,22 @@ describe('pv lab numbers (spec §11)', () => {
     for (const st of [e1Steps(), e2Steps(), e3Steps()]) for (const s of st) expect(Number.isFinite(s.value)).toBe(true);
     expect(e2Steps()[5]!.value).toBeCloseTo(11.60, 2); expect(e3Steps()[1]!.value).toBeCloseTo(145.4, 1);
   });
-  it('V-15/V-16/V-17 duck: −98.88 kW at 12:00 (min), 330 kW at 20:00 (max), ramp 428.88, reverse 10–14; W-12 −141.03, W-13 −140, W-14 +418.88', () => {
+  it('PV factor (review PV-I2): PVGIS yield ÷ in-plane irradiation = 1777.24 / 2416.93 = 0.73533 → 0.7353; the chip does not claim 14 %', () => {
+    const [, gi, yld] = PV.yield.value;
+    expect(PV.derate.value).toBe(Math.round((yld / gi) * 1e4) / 1e4); expect(PV.derate.value).toBe(0.7353);
+    expect(M.LOSS).toBeCloseTo(0.2647, 12); expect(PV.derate.chip.ar).not.toContain('14'); expect(PV.derate.chip.en).toContain('0.735');
+    // the keys of C7 and C10 hold with the new factor: March noon is the minimum and negative, and lower than June's
+    expect(M.day(300, 'jun').net[12]!).toBeCloseTo(-53.07, 2); expect(M.day(300, 'mar').net[12]!).toBeLessThan(M.day(300, 'jun').net[12]!);
+    expect(M.day(300, 'jun').minHour).toBe(12); expect(M.day(300, 'dec').min).toBeLessThan(0);
+  });
+  it('V-15/V-16/V-17 duck: −61.34 kW at 12:00 (min), 330 kW at 20:00 (max), ramp 391.34, reverse 10–14; W-12 −141.03, W-13 −140, W-14 +381.34, W-15 (14 % only) −98.88', () => {
     expect(PV.pvgis.value.mar).toEqual([0, 0, 0, 0, 0, 0, 0.88, 100.48, 329.57, 593.23, 796.85, 950.08, 1003.42, 959.71, 853.75, 635.19, 398.63, 146.34, 0, 0, 0, 0, 0, 0]);
     const d = M.day(300);
-    expect(d.min).toBeCloseTo(-98.88, 2); expect(d.minHour).toBe(12); expect(d.peak).toBe(330); expect(d.peakHour).toBe(20); expect(d.ramp).toBeCloseTo(428.88, 2);
-    expect(d.reverseHours).toEqual([10, 11, 12, 13, 14]); expect(M.C8).toBeCloseTo(-98.88, 2);
-    expect(M.C8W.w12).toBeCloseTo(-141.03, 2); expect(M.C8W.w13).toBe(-140); expect(M.C8W.w14).toBeCloseTo(418.88, 2);
+    expect(d.min).toBeCloseTo(-61.34, 2); expect(d.minHour).toBe(12); expect(d.peak).toBe(330); expect(d.peakHour).toBe(20); expect(d.ramp).toBeCloseTo(391.34, 2);
+    expect(d.reverseHours).toEqual([10, 11, 12, 13, 14]); expect(M.C8).toBeCloseTo(-61.34, 2); expect(M.C8W.sign).toBeCloseTo(61.34, 2);
+    expect(M.C8W.w12).toBeCloseTo(-141.03, 2); expect(M.C8W.w13).toBe(-140); expect(M.C8W.w14).toBeCloseTo(381.34, 2); expect(M.C8W.w15).toBeCloseTo(-98.88, 2);
+    // every wrong model lies outside C8's 2 % tolerance
+    for (const w of [M.C8W.w12, M.C8W.w13, M.C8W.w14, M.C8W.w15, M.C8W.sign]) expect(rel(w, M.C8)).toBeGreaterThan(0.05);
     expect(PV.pvgis.value.jun[12]).toBe(965.92); expect(PV.pvgis.value.dec[12]).toBe(895.04);
   });
   it('V-18 C12 175.731 A (W-17 166.945, W-18 158.597, W-19 304.375); V-20 ratios', () => {
@@ -138,5 +148,26 @@ describe('pv lab items', () => {
     const was = lang.value; lang.value = 'en';
     expect(S.q4(100, '0.95', 410).en).toContain('absorbing'); expect(S.q4(100, '1.00', 410).en).not.toContain('absorbing');
     lang.value = was;
+  });
+});
+
+describe('plot labels in Arabic (review PV-I1)', () => {
+  it('svgText: RTL isolate, Latin runs in LTR isolates, a leading «(unit)» moves to the end; English unchanged', async () => {
+    const { svgText } = await import('../../src/lab/kit/teach');
+    const was = lang.value;
+    lang.value = 'en';
+    expect(svgText(S.yQ.en)).toBe(S.yQ.en); expect(svgText('(V) جهد الخط')).toBe('(V) جهد الخط');
+    lang.value = 'ar';
+    const q = svgText(S.yQ.ar);
+    expect(q.startsWith('⁧') && q.endsWith('⁩')).toBe(true);
+    expect(q).toContain('يمتص (+)'); expect(q).toContain('يُنتج (−)'); expect(q).toContain('(⁦kvar⁩)');
+    expect(svgText('(V) جهد الخط')).toBe('⁧جهد الخط (⁦V⁩)⁩');
+    expect(svgText('500 kVA')).toBe('500 kVA');
+    lang.value = was;
+  });
+  it('no Arabic plot label or legend of this lab ends with a bare sign or slash, and each sign sits beside its word', () => {
+    const labels = [S.xKm, S.yV, S.profL, S.limL, S.yKw, S.curV, S.curI, S.curMin, S.crossL, S.xH, S.yKw3, S.sLoad, S.sPv, S.sNet, S.sRated, S.xPu, S.yQ, S.sSec, S.sIeee, S.sOp, S.yBarV, S.yBarI];
+    for (const l of labels) expect(l.ar, l.ar).not.toMatch(/[+−\-/]\s*$/);
+    expect(S.yQ.ar).toMatch(/^يمتص \(\+\) \/ يُنتج \(−\)/);
   });
 });

@@ -56,8 +56,8 @@ export const LOAD = PV.load.value;
 export const G = PV.pvgis.value;
 export const LOSS = 1 - PV.derate.value;
 export const day = (kWp: number, m: Month = 'mar') => transformerDay(LOAD, G[m], kWp, LOSS);
-export const C8 = day(300).net[12]!; // −98.88 kW
-export const C8W = { w12: 160 - (300 * 1003.42) / 1000, w13: 160 - 300, w14: 160 + (300 * 1003.42 * 0.86) / 1000, sign: -C8 };
+export const C8 = day(300).net[12]!; // −61.34 kW (factor 0.7353, review PV-I2)
+export const C8W = { w12: 160 - (300 * 1003.42) / 1000, w13: 160 - 300, w14: 160 + (300 * 1003.42 * PV.derate.value) / 1000, w15: 160 - (300 * 1003.42 * 0.86) / 1000, sign: -C8 };
 
 // ── screen 4: inverter reactive power ──────────────────────────────────────────────────────────────────────────
 export const S4 = { lenKm: 0.6, pvKW: 120 };

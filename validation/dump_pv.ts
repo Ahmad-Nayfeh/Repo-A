@@ -7,7 +7,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { solveFeeder, solveExport, hostByVoltage, hostByCurrent, qAbsAt, qvOperatingPoint, transformerDay, approxRise, approxDrop, approxHost, lineCurrent, tanOf } from '../src/engine/pv';
+import { solveFeeder, solveExport, hostByVoltage, hostByCurrent, qAbsAt, qvOperatingPoint, approxRise, approxDrop, approxHost, lineCurrent, tanOf } from '../src/engine/pv';
 import * as M from '../src/lab/pv/model';
 import { q1, q2, q4 } from '../src/lab/pv/items';
 import { splitmix32 } from '../src/engine/rng';
@@ -62,7 +62,7 @@ rec('V-15 March profile G(i) 25°/7°', 'profile', { month: 'mar' }, PV.pvgis.va
 rec('V-15b June, December profiles', 'profiles', {}, { jun: PV.pvgis.value.jun, dec: PV.pvgis.value.dec });
 rec('V-16 load profile', 'load', {}, PV.load.value);
 for (const kwp of [300, 0, 150, 400]) for (const m of ['mar', 'jun', 'dec'] as const) {
-  rec(`V-17 duck ${kwp} kWp ${m}`, 'duck', { kwp, month: m, loss: 0.14 }, transformerDay(PV.load.value, PV.pvgis.value[m], kwp, 0.14));
+  rec(`V-17 duck ${kwp} kWp ${m}`, 'duck', { kwp, month: m, loss: M.LOSS }, M.day(kwp, m)); // the lab's own factor (review PV-I2)
 }
 rec('V-17 wrong models', 'duckW', { load: 160, g: 1003.42, kwp: 300 }, M.C8W);
 
@@ -75,7 +75,7 @@ rec('V-22 SEC Q(V) points (per unit of Pn)', 'qv', { cv: cvSec, v: [0.85, 0.9, 0
 rec('V-22 SEC Q(V) equilibrium 0.6 km 120 kW', 'qvEq', { ...net, len: 0.6, p: 120, cv: M.SEC_QV }, qvOperatingPoint(M.feeder(0.6), 120, M.SEC_QV));
 rec('V-23 IEEE 1547 Cat B equilibrium (S 120 kVA)', 'qvEq', { ...net, len: 0.6, p: 120, cv: M.IEEE_QV }, qvOperatingPoint(M.feeder(0.6), 120, M.IEEE_QV));
 rec('Q(V) SEC equilibrium 1.0 km 100 kW', 'qvEq', { ...net, len: 1.0, p: 100, cv: { ...M.SEC_QV, qMax: 33 } }, qvOperatingPoint(M.feeder(1.0), 100, { ...M.SEC_QV, qMax: 33 }));
-rec('V-24 PVGIS totals (frozen)', 'pvgis', {}, { yield: PV.yield.value, noon: [PV.pvgis.value.mar[12], PV.pvgis.value.jun[12], PV.pvgis.value.dec[12]] });
+rec('V-24 PVGIS totals (frozen)', 'pvgis', {}, { yield: PV.yield.value, derate: PV.derate.value, noon: [PV.pvgis.value.mar[12], PV.pvgis.value.jun[12], PV.pvgis.value.dec[12]] });
 
 // V-25: seeded items over 400 seeds each
 const seeded = (make: typeof q1, n = 400) => Array.from({ length: n }, (_, s) => { const g = splitmix32(s * 7919 + 1); const q = make(() => g() / 4294967296); return { answer: q.answer, tol: q.tol, wrong: q.wrong.map((w) => w.value), prompt: q.prompt.en }; });

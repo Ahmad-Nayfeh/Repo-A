@@ -6,7 +6,8 @@ Run:  python3 validation/check_pv.py [validation/out/pv.json]      (validation/r
 References (written from the spec, not from the TypeScript):
   py     numpy/cmath restatement: one equivalent phase, E = U/√3 behind Z_T (from uk 5 %, Pk 4.7 kW, 500 kVA, 400 V)
          then (0.130 + j0.100)·L Ω, constant-power end bus, fixed-point sweep to |ΔV| < 1e-12 V; hosting by an upward
-         1 kW scan and bisection; Q(V) equilibrium by bisection; the duck curve net = load − kWp·G/1000·0.86.
+         1 kW scan and bisection; Q(V) equilibrium by bisection; the duck curve net = load − kWp·G/1000·0.7353
+         (0.7353 = PVGIS 1777.24 kWh/kWp ÷ 2416.93 kWh/m², review PV-I2).
   pp     pandapower: ext_grid on a 13.8 kV bus, `trafo` (sn 0.5 MVA, vk 5 %, vkr 0.94 %, pfe 0, i0 0), `line` from
          parameters, `load` at the end bus (negative P for export); ext_grid on the LV bus for the cable-only cases.
   ap     the approximate formulas ΔU ≈ (P·R − Q·X)/U, P ≈ ΔU·U/R, I = P/(√3·U·PF).
@@ -34,6 +35,8 @@ ZB = U ** 2 / S_T
 ZT = complex(UR * ZB, UX * ZB)
 R_KM, X_KM, I_MAX, LIMIT = 0.130, 0.100, 310.0, 420.0
 TAN95 = math.sqrt(1 - 0.95 ** 2) / 0.95
+# PV output factor (review PV-I2): PVGIS 5.3 yield ÷ in-plane irradiation at 25°/7° (PV-E19), rounded to 4 digits
+DERATE = round(1777.24 / 2416.93, 4)  # 0.7353
 LOAD = [180, 160, 150, 145, 145, 150, 170, 180, 170, 160, 155, 155, 160, 165, 170, 180, 200, 240, 290, 320, 330, 320, 290, 230]
 G = {
     "mar": [0] * 6 + [0.88, 100.48, 329.57, 593.23, 796.85, 950.08, 1003.42, 959.71, 853.75, 635.19, 398.63, 146.34] + [0] * 6,
@@ -253,7 +256,8 @@ def main(path):
         elif k == "load":
             row(n, "24 values", "print", 0, float(np.max(np.abs(np.array(LOAD) - np.array(o)))), 0, True)
         elif k == "duck":
-            pv = np.array(G[d["month"]]) * d["kwp"] / 1000 * (1 - d["loss"])
+            row(n, "lab loss = 1 − PVGIS factor", "py", 1 - DERATE, d["loss"], T_PY)
+            pv = np.array(G[d["month"]]) * d["kwp"] / 1000 * DERATE
             net = np.array(LOAD) - pv
             row(n, "PV max |Δ| kW", "py", 0, float(np.max(np.abs(pv - np.array(o["pv"])))), 1e-9, True)
             row(n, "net max |Δ| kW", "py", 0, float(np.max(np.abs(net - np.array(o["net"])))), 1e-9, True)
@@ -265,12 +269,13 @@ def main(path):
             rev = [h for h in range(24) if net[h] < 0]
             row(n, "reverse hours", "py", 0, 0 if rev == o["reverseHours"] else 1, 0, True)
             if d["kwp"] == 300 and d["month"] == "mar":
-                row(n, "net 12:00 printed", "print", -98.88, round(o["net"][12], 2), 0)
-                row(n, "ramp printed", "print", 428.88, round(o["ramp"], 2), 0)
+                row(n, "net 12:00 printed", "print", -61.34, round(o["net"][12], 2), 0)
+                row(n, "ramp printed", "print", 391.34, round(o["ramp"], 2), 0)
                 row(n, "reverse hours printed 10–14", "print", 0, 0 if o["reverseHours"] == [10, 11, 12, 13, 14] else 1, 0, True)
         elif k == "duckW":
             for q, v, pr in (("w12", d["load"] - d["kwp"] * d["g"] / 1000, -141.03), ("w13", d["load"] - d["kwp"], -140.0),
-                             ("w14", d["load"] + d["kwp"] * d["g"] / 1000 * 0.86, 418.88)):
+                             ("w14", d["load"] + d["kwp"] * d["g"] / 1000 * DERATE, 381.34),
+                             ("w15", d["load"] - d["kwp"] * d["g"] / 1000 * 0.86, -98.88)):
                 row(n, q, "ap", v, o[q], T_PY)
                 row(n, q + " printed", "print", pr, round(o[q], 2), 0)
         elif k == "c12":
@@ -322,6 +327,7 @@ def main(path):
         elif k == "pvgis":
             for j, v in enumerate([2248.2, 2416.93, 1777.24, 1646.14]):
                 row(n, f"yield {j}", "print", v, o["yield"][j], 0)
+            row(n, "PV factor = yield ÷ in-plane irradiation (4 digits)", "py", DERATE, o["derate"], T_PY)
             row(n, "horizontal per day printed", "print", 6.16, round(o["yield"][0] / 365, 2), 0)
             for j, v in enumerate([1003.42, 965.92, 895.04]):
                 row(n, f"noon {('Mar', 'Jun', 'Dec')[j]}", "print", v, o["noon"][j], 0)

@@ -177,7 +177,7 @@ export const PV = {
   // Assumptions (spec §9), each labelled in the app.
   load: k('PV.load_profile', [180, 160, 150, 145, 145, 150, 170, 180, 170, 160, 155, 155, 160, 165, 170, 180, 200, 240, 290, 320, 330, 320, 290, 230], 'kW, hours 0–23 (a March day under the 500 kVA unit)',
     'lab assumption (PV-E26; research/X1 X-U7: no sourced Saudi residential profile)', 'A', 'ملف حمل افتراضي للتمرين', 'assumed load profile for the exercise'),
-  derate: k('PV.derate', 0.86, 'AC output per kWp per kW/m² (PVGIS default 14 % system loss as one factor)', 'lab assumption (PV-E27)', 'A', 'تقريب: فاقد 14 %', 'approximation: 14 % loss'),
+  derate: k('PV.derate', 0.7353, 'AC output per kWp per kW/m²: PVGIS yield ÷ in-plane irradiation at 25°/7° = 1777.24 / 2416.93 = 0.73533, rounded to 4 digits (PVGIS total loss −26.47 %: temperature and low irradiance −11.49 %, angle −2.43 %, spectrum −0.99 %, then the 14 % system loss); one yearly factor, used at every hour', 'lab assumption (PV-E27) derived from PV-E19 (review PV-I2: 0.86 was only the 14 % system loss)', 'A', 'تقريب: عامل سنوي 0.735 من PVGIS', 'approximation: yearly factor 0.735 from PVGIS'),
   stiff: k('PV.stiff_mv', 13.8, 'kV held at the transformer (no MV impedance), tap 3 → 400 V at no load', 'lab assumption (spec §9; the sc lab covers source impedance)', 'A',
     'افتراض: جهد متوسط ثابت 13.8 kV', 'assumption: MV held at 13.8 kV'),
   r90: k('PV.r_90', 90, '°C conductor temperature of the cable R (a cooler midday conductor gives a slightly smaller rise)', 'lab assumption (spec §9; DPS R is the 90 °C AC value)', 'A',

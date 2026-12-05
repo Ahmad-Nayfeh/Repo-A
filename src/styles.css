@@ -1007,6 +1007,8 @@ button.wide { width: 100%; }
 .k-plot .c4 { stroke: var(--ok); fill: var(--ok); } .k-plot .trace.c4 { fill: none; }
 .k-plot .box.c1, .k-plot .box.c2, .k-plot .box.c3, .k-plot .box.c4 { fill: none; }
 .k-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: .82rem; color: var(--muted); }
+/* Arabic legend items lay out RTL on their own (review PV-I1): «حدّا 380 و 420 V» keeps its unit by its number inside an LTR figure */
+[dir=rtl] .k-legend .lg { direction: rtl; unicode-bidi: isolate; }
 .k-legend .lg i { display: inline-block; width: 16px; height: 3px; margin-inline-end: 6px; vertical-align: middle; border-radius: 2px; }
 .k-legend .c1 i { background: var(--live); } .k-legend .c2 i { background: var(--accent); }
 .k-legend .c3 i { background: var(--off); } .k-legend .c4 i { background: var(--ok); }

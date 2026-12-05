@@ -21,6 +21,18 @@ export function bidi(text: string) {
   // short runs never break ("400 V"); a long equation may wrap at its spaces so a 360 px screen does not scroll (review N-I1)
   return parts.map((x, i) => (i % 2 ? <bdi key={i} dir="ltr" class={x.length > 22 ? 'k-long' : undefined}>{x}</bdi> : x));
 }
+/**
+ * Arabic text for an SVG <text> inside an LTR figure (axis titles, marker labels; review PV-I1). An SVG text has no
+ * `dir`, so the label is wrapped in an RTL isolate (RLI … PDI) and every Latin/number run in an LTR isolate (LRI … PDI),
+ * the same runs bidi() isolates in prose. A leading unit group written for the old LTR layout, «(V) جهد الخط», moves to
+ * the end, «جهد الخط (V)», so every Arabic axis reads title first, unit last. English and Latin-only labels are unchanged.
+ */
+export function svgText(text: string): string {
+  if (lang.value !== 'ar' || !/[\u0600-\u06FF]/.test(text)) return text;
+  const m = /^\(([^()\u0600-\u06FF]*)\)\s+(.+)$/.exec(text);
+  const s = m ? `${m[2]} (${m[1]})` : text;
+  return `\u2067${s.replace(RUN, (r) => `\u2066${r}\u2069`)}\u2069`;
+}
 /** Render a bilingual text with bidi isolation of Latin runs. */
 export function Rx({ t: s }: { t: Text }) { return <>{bidi(tx(s))}</>; }
 

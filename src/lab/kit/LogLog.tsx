@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { sig } from './format';
+import { svgText, bidi } from './teach';
 
 /**
  * Log-log time–current plot (TCC) in SVG (research/26 §B2: SVG holds 60 fps at 4× throttle). Never mirrored in RTL.
@@ -48,20 +49,20 @@ export function LogLog({ x, y, series, bands = [], markers = [], boxes = [], dot
         {yt.map((k) => <line key={`gy${k.v}`} class={k.major ? 'grid major' : 'grid'} x1={L} x2={W - R} y1={py(k.v)} y2={py(k.v)} />)}
         {xt.filter((k) => k.major || xt.length < 8).map((k) => <text key={`tx${k.v}`} class="tick" x={px(k.v)} y={H - B + 13} text-anchor="middle">{sig(k.v, 2)}</text>)}
         {yt.filter((k) => k.major || yt.length < 8).map((k) => <text key={`ty${k.v}`} class="tick" x={L - 4} y={py(k.v) + 3} text-anchor="end">{sig(k.v, 2)}</text>)}
-        <text class="axis" x={(L + W - R) / 2} y={H - 4} text-anchor="middle">{xLabel}</text>
-        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{yLabel}</text>
+        <text class="axis" x={(L + W - R) / 2} y={H - 4} text-anchor="middle">{svgText(xLabel)}</text>
+        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{svgText(yLabel)}</text>
         {boxes.map((b, i) => <rect key={`x${i}`} class={`box ${b.cls}`} x={px(b.x0)} y={py(b.y1)} width={px(b.x1) - px(b.x0)} height={py(b.y0) - py(b.y1)} />)}
         {markers.map((m, i) => (
           <g key={`m${i}`} class={`marker ${m.cls}`}>
             <line x1={px(m.x)} x2={px(m.x)} y1={T} y2={H - B} />
-            <text x={px(m.x) > W - 90 ? px(m.x) - 3 : px(m.x) + 3} text-anchor={px(m.x) > W - 90 ? 'end' : 'start'} y={T + 10 + 11 * i}>{m.label}</text>
+            <text x={px(m.x) > W - 90 ? px(m.x) - 3 : px(m.x) + 3} text-anchor={px(m.x) > W - 90 ? 'end' : 'start'} y={T + 10 + 11 * i}>{svgText(m.label)}</text>
           </g>
         ))}
         {series.map((s) => <path key={s.id} class={`trace ${s.cls}`} d={path(s.pts)} stroke-dasharray={s.dash ? '5 4' : undefined} />)}
         {dots.map((d, i) => inY(d.y) && <circle key={`d${i}`} class={`dot ${d.cls}`} cx={px(d.x)} cy={py(Math.min(Math.max(d.y, y[0]), y[1]))} r={4} />)}
       </svg>
       <figcaption class="k-legend">
-        {series.map((s) => <span key={s.id} class={`lg ${s.cls}`}><i aria-hidden="true" />{s.label}</span>)}
+        {series.map((s) => <span key={s.id} class={`lg ${s.cls}`}><i aria-hidden="true" />{bidi(s.label)}</span>)}
         {children}
       </figcaption>
     </figure>

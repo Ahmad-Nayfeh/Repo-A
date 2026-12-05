@@ -6,7 +6,7 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, Rx, bidi, svgText } from '../kit/teach';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { lang, store } from '../../i18n/i18n';
@@ -188,7 +188,7 @@ function Screen3() {
       <Predict>
         <Quiz items={[C7]} onAnswer={ans('pv.duck', g.mark)} />
         {g.done('c7') && <Challenge prompt={<p><Rx t={S.c8} /></p>} enStem={S.c8.en} answer={C8} tol={0.02} unit="kW" skill="pv.duck" item="pv.c8" test="c8" onTry={() => g.mark('c8')}
-          wrongMap={[{ value: C8W.w13, why: S.w13, tol: 0.004 }, { value: C8W.w12, why: S.w12, tol: 0.004 }, { value: C8W.w14, why: S.w14 }, { value: C8W.sign, why: S.wSign }]} solution={<p><Rx t={S.c8s} /></p>} />}
+          wrongMap={[{ value: C8W.w13, why: S.w13, tol: 0.004 }, { value: C8W.w12, why: S.w12, tol: 0.004 }, { value: C8W.w14, why: S.w14 }, { value: C8W.w15, why: S.w15 }, { value: C8W.sign, why: S.wSign }]} solution={<p><Rx t={S.c8s} /></p>} />}
         {g.done('c8') && <Quiz items={[C9]} onAnswer={ans('pv.duck', g.mark)} />}
         {g.done('c9') && <Quiz items={[C10]} onAnswer={ans('pv.duck', g.mark)} />}
       </Predict>
@@ -227,7 +227,7 @@ function Bars({ title, yLabel, vals, lo, hi, sel, frac, unit, line }: { title: T
         <text class="tick" x={L - 4} y={py(lo) + 3} text-anchor="end">{num(lo, 0)}</text>
         <text class="tick" x={L - 4} y={py(hi) + 3} text-anchor="end">{num(hi, 0)}</text>
         {line !== undefined && <g class="marker c3"><line x1={L} x2={W - R} y1={py(line)} y2={py(line)} /></g>}
-        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{tx(yLabel)}</text>
+        <text class="axis" x={10} y={(T + H - B) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(T + H - B) / 2})`}>{svgText(tx(yLabel))}</text>
         {vals.map((v, i) => {
           const x = L + gw * i + (gw - bw) / 2;
           return <g key={i}>
@@ -269,7 +269,7 @@ function Screen4() {
           ]}
           markers={[{ x: LIMIT / U_N, cls: 'c3', label: '420 V' }]}
           dots={[{ x: r.vEnd / U_N, y: r.qAbs, cls: 'c4' }]}>
-          <span class="lg c4"><i aria-hidden="true" />{tx(S.sOp)}</span>
+          <span class="lg c4"><i aria-hidden="true" /><Rx t={S.sOp} /></span>
         </LinPlot>
         <Bars title={S.barsV} yLabel={S.yBarV} vals={all.map((x) => x.vEnd)} lo={400} hi={425} sel={k} frac={1} unit="V" line={LIMIT} />
         <Bars title={S.barsI} yLabel={S.yBarI} vals={all.map((x) => x.i)} lo={150} hi={180} sel={k} frac={1} unit="A" />
@@ -351,6 +351,12 @@ function Screen5() {
     <>
       <p><Rx t={S.intro5} /> <SourceChip c={PV.lit} /></p>
       <Board c={null} desc={tx(S.boardDesc)} />
+      {/* Safety first (D-064, review round 1 m-3): the full card is on this screen from the start, never withheld; C16 applies it to a scene. */}
+      <aside class="k-worked" data-test="safety">
+        <h3><Rx t={S.safeT} /></h3>
+        <p><Rx t={S.safe} /> <SourceChip c={PV.lom} /></p>
+        <p class="k-note"><Rx t={S.safeRule} /></p>
+      </aside>
       <Predict>
         <Quiz items={[C15]} onAnswer={ans('pv.prot', g.mark)} />
         {g.done('c15') && <Quiz items={[C16]} onAnswer={ans('pv.prot', g.mark)} />}
@@ -368,12 +374,6 @@ function Screen5() {
         </aside>
         <p class="k-note"><SourceChip c={PV.reconnect} /> <SourceChip c={PV.lom} /></p>
       </>}
-      {/* The safety card is always on this screen (spec §8); its procedure would answer C16, so it shows in full after C16's attempt (as tx review TX-I3). */}
-      <aside class="k-worked" data-test="safety">
-        <h3><Rx t={S.safeT} /></h3>
-        {g.done('c16') ? <p><Rx t={S.safe} /> <SourceChip c={PV.lom} /></p> : <p><Rx t={S.safeLater} /></p>}
-        <p class="k-note"><Rx t={S.safeRule} /></p>
-      </aside>
     </>
   );
 }

@@ -127,11 +127,11 @@ export function qvOperatingPoint(f: Feeder, pvKW: number, cv: QvCurve, uN = 400)
 }
 
 // ── the transformer's day (spec §3 screen 3, V-15…V-17) ────────────────────────────────────────────────────────────
-/** PV AC output (kW) = kWp × G/1000 × (1 − loss) (spec PV-E27: losses lumped). */
-export const pvOutput = (kWp: number, gWm2: number, loss = 0.14) => (kWp * gWm2 * (1 - loss)) / 1000;
+/** PV AC output (kW) = kWp × G/1000 × (1 − loss) (spec PV-E27: losses lumped; the lab passes 1 − 0.7353 from PVGIS). */
+export const pvOutput = (kWp: number, gWm2: number, loss: number) => (kWp * gWm2 * (1 - loss)) / 1000;
 export interface Day { pv: number[]; net: number[]; min: number; minHour: number; peak: number; peakHour: number; ramp: number; reverseHours: number[] }
 /** Hourly net transformer power (kW) = load − PV; minimum, maximum, the ramp between them and the reverse-flow hours. */
-export function transformerDay(loadKW: readonly number[], g: readonly number[], kWp: number, loss = 0.14): Day {
+export function transformerDay(loadKW: readonly number[], g: readonly number[], kWp: number, loss: number): Day {
   const pv = g.map((x) => pvOutput(kWp, x, loss));
   const net = loadKW.map((l, h) => l - (pv[h] ?? 0));
   let minHour = 0, peakHour = 0;
