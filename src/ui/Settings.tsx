@@ -5,6 +5,7 @@ import { isMuted, setMuted, isVoiceOn, setVoiceOn } from '../audio/synth';
 import { ENGINE_VERSION } from './session';
 import { webglOk } from './ThreeView';
 import { Icon } from './icons';
+import { PageHead } from './PageHead';
 import { motionPref, setMotionPref, type MotionPref } from './motion';
 import { exportCode, parseCode, applyImport, collect, summarize, type Summary } from '../career/transfer';
 
@@ -51,8 +52,8 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
   const [motion, setMo] = useState<MotionPref>(motionPref());
   const gl = webglOk();
   return (
-    <div class="settings-page screen">
-      <header class="pg-head"><h1>{t('settings')}</h1></header>
+    <div class="settings-page ds-page ds-narrow screen">
+      <PageHead crumbs={null} title={t('settings')} sub={t('st_sub')} />
 
       <Group title={t('st_display')} icon="globe">
         <Seg id="st-lang" label={t('language')} value={lang.value} onChange={setLang}
@@ -120,7 +121,7 @@ function Transfer() {
   const confirm = () => {
     if (!s || !pending) return;
     applyImport(s, pending.keys);
-    history.replaceState(null, '', '#/');
+    history.replaceState(null, '', '#/control'); // the rank and certifications show what was imported
     location.reload();
   };
 

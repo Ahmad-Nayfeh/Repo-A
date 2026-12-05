@@ -3,6 +3,7 @@ import { lang, store } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { recordEvidence } from '../lab/kit/evidence';
 import { Icon } from '../ui/icons';
+import { PageHead } from '../ui/PageHead';
 import {
   apply, getFn, shaftFor, singleNet, FN_IDS, REFUSAL_KIND,
   type FnId, type Net, type Op, type Refusal,
@@ -172,7 +173,7 @@ const GALLERY_SPOTS: Record<string, readonly [number, number, number]> = {
   padlock: [-0.255, 0.85, 0.42], cable: [-0.4, 0.33, 0.43], bushing: [0.4, 0.4, 0.2], fuse: [0, 0.6, 0.27], earthBar: [-0.5, 0.11, 0.36], test: [-0.33, 0.6, 0.43],
 };
 
-function Gallery({ go }: { go: (h: string) => void }) {
+function Gallery(_p: { go: (h: string) => void }) {
   const [tee, setTee] = useState<'fuse' | 'cb'>('fuse');
   const [net, setNet] = useState<Net>(() => singleNet('fuse'));
   const [fn, setFn] = useState<FnId>('r2');
@@ -226,11 +227,8 @@ function Gallery({ go }: { go: (h: string) => void }) {
   const two = false;
 
   return (
-    <section class="rmu-page" data-test="rmu-gallery">
-      <header class="rmu-head">
-        <button class="ghost" onClick={() => go('#/lab')} aria-label={lang.value === 'ar' ? 'رجوع' : 'Back'}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
-        <div><h1>{B(UI.galleryTitle)}</h1><p class="muted">{B(UI.galleryIntro)}</p></div>
-      </header>
+    <section class="rmu-page ds-page screen" data-test="rmu-gallery">
+      <PageHead title={B(UI.galleryTitle)} sub={B(UI.galleryIntro)} />
       <Disclaimer />
       <nav class="rmu-procs" aria-label={lang.value === 'ar' ? 'المعروضات' : 'Exhibits'} data-test="exhibits">
         {EXHIBITS.map((e) => <a href={e.href} aria-current={e.id === 'rmu' ? 'page' : undefined} data-test={`exhibit-${e.id}`}>{bidi(lang.value === 'ar' ? e.ar : e.en)}</a>)}
@@ -312,7 +310,7 @@ const FIELD_SPOTS = (): SpotDef[] => {
   return out;
 };
 
-function Field({ proc, go }: { proc: ProcId; go: (h: string) => void }) {
+function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
   const P = PROCS[proc];
   const [fs, setFs] = useState<FieldState>(() => P.start());
   const [rmuSel, setRmuSel] = useState<'A' | 'B'>('A');
@@ -377,11 +375,8 @@ function Field({ proc, go }: { proc: ProcId; go: (h: string) => void }) {
   const okCount = Object.values(judged).filter(Boolean).length;
 
   return (
-    <section class="rmu-page" data-test="rmu-field">
-      <header class="rmu-head">
-        <button class="ghost" onClick={() => go('#/lab')} aria-label={lang.value === 'ar' ? 'رجوع' : 'Back'}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
-        <div><h1>{B(UI.fieldTitle)}</h1><p class="muted">{B(UI.fieldIntro)}</p><p data-test="rmu-role">{B(UI.role)}</p></div>
-      </header>
+    <section class="rmu-page ds-page screen" data-test="rmu-field">
+      <PageHead title={B(UI.fieldTitle)} sub={B(UI.fieldIntro)}><p class="ds-sub rmu-role" data-test="rmu-role">{B(UI.role)}</p></PageHead>
       <Disclaimer />
       <nav class="rmu-procs" aria-label={tx(UI.fieldTitle)}>
         <a href="#/field/isolate" aria-current={proc === 'isolate' ? 'page' : undefined} data-test="proc-isolate">{B(UI.procIsolate)}</a>

@@ -7,6 +7,8 @@ const forbiddenMath = ['exp', 'log', 'log10', 'log2', 'log1p', 'expm1', 'pow', '
 export default tseslint.config(
   { ignores: ['dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**'] },
   ...tseslint.configs.recommended,
+  // a page keeps the shared route props (go) even when its header links replaced the back button (D-078)
+  { rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] } },
   {
     files: ['src/engine/**/*.ts', 'src/data/**/*.ts'],
     rules: {

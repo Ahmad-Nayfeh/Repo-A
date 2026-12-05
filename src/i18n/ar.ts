@@ -330,6 +330,11 @@ export const ar: Record<keyof typeof en, string> = {
   mode_skip: 'تخطَّ الآن', mode_change: 'غيّر نقطة البداية',
   src_unverified: 'غير مؤكَّد', src_assumed: 'افتراض', quiz_n: 'سؤال {n} من {of}', quiz_score: 'النتيجة: {n} من {of}', quiz_right: 'صحيح.', quiz_wrong: 'ليس تمامًا.', chal_answer: 'إجابتك', chal_check: 'تحقّق', chal_bad: 'اكتب رقمًا، مثل 12.5', chal_no: 'ليست قريبة بما يكفي.', chal_solution: 'الحل خطوة بخطوة', worked_try: 'حاول هذه الخطوة ثم اكشفها',
   fade_revealed: 'هذه الخطوة كُشفت لك؛ تابع.', fade_next: 'الخطوة التالية', why: 'لماذا؟ افتحها في المختبر', why_case: 'حالتك من غرفة التحكم', lab_fromGame: 'من غرفة التحكم', lab_steps: 'خطوات التجربة', lab_step_try: 'جرّب', lab_step_understand: 'افهم', lab_step_check: 'تحقّق', lab_adv: 'للمتقدمين', lab_inGrid: 'في الشبكة', lab_next: 'التالي',
+  cx_count: 'جمعت {n} من {m} بطاقة. تُفتح البطاقات بالمهمات.', st_sub: 'اللغة والمظهر والصوت، ونقل تقدّمك إلى جهاز آخر.',
+ 
+ 
+ 
+  lab_gallery_h: 'المعرض والميدان',
   nav_start: 'الرئيسية', nav_crumbs: 'مسار الصفحة', home_promise: 'حيّ كامل على شبكة 13.8 kV: شغّله، وافهمه، وأصلح أعطاله.', control_sub: 'المناوبة: الدروس، وأوامر العمل، ومناوبة اليوم.', lab_prog: '{d} من {t} مهارات', lab_prog0: 'لم تبدأ بعد',
   nav_main: 'التنقل الرئيسي', nav_home: 'غرفة التحكم', nav_lab: 'المختبر', nav_codex: 'الموسوعة', nav_settings: 'الإعدادات', nav_shift: 'المناوبة', nav_map: 'الخريطة',
   st_display: 'اللغة والعرض', st_digitsNote: 'تنطبق على النص العربي', st_sound: 'الصوت', st_soundFx: 'المؤثرات الصوتية', st_voice: 'التعليق الصوتي في الدرس 1',

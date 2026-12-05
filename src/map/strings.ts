@@ -37,6 +37,8 @@ export const M = {
   modeNow: { ar: 'نقطة البداية', en: 'Starting point' },
   alsoLabs: { ar: 'مختبرات هذا المكان', en: 'Labs in this place' },
   skip: { ar: 'اختبار تخطٍّ قصير', en: 'Short skip test' },
+  skipH: { ar: 'تعرف المادة؟', en: 'Know it already?' },
+  skipLead: { ar: 'اختبار تخطٍّ قصير لكل مكان: إن نجحت فيه سُجّلت مهاراته متمكَّنًا منها.', en: 'A short skip test for each place: pass it and its skills count as proficient.' },
   legend: { ar: 'مفتاح الخريطة', en: 'Map key' },
   lgCable: { ar: 'كابل مكهرب', en: 'Energised cable' },
   lgRing: { ar: 'تقدّمك في المكان', en: 'Your progress in the place' },

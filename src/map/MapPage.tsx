@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t, lang, fmt, store } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
+import { bidi } from '../lab/kit/bidi';
 import { LABS, ORDER, labOpen, type LabId, type StartMode } from '../lab/registry';
 import { getEvidence } from '../lab/kit/evidence';
 import { profile, certsOf, CERTS } from '../career/store';
@@ -76,6 +77,8 @@ export function MapPage() {
   const shown = (id: PlaceId) => ids.includes(id);
   const pick = (m: Mode) => { store.set('gs.mode', m); setMode(m); };
 
+  // skip test (D-067): offered while a skill with seeded items in the place's open labs is below proficient
+  const skips = places.filter((p) => p.measure === 'skills' && [...reviewable((l) => p.labs.includes(l) && ctx.open(l)).keys()].some((k) => ctx.streak(k) < PROFICIENT));
   const goHref = nx.kind === 'lab' ? `#/lab/${nx.lab}` : nx.what === 'tutorial' ? '#/tutorial' : '#/daily';
   const goTitle = nx.kind === 'lab' ? t(`lab_${nx.lab}`) : tx(nx.what === 'tutorial' ? M.tutorial : M.daily);
   const nextCard = (
@@ -97,12 +100,16 @@ export function MapPage() {
 
   return (
     <div class={`map-page ds-page screen ${layout}`}>
-      <header class="home-head">
-        <div>
-          <h1>{t('title')}</h1>
-          <p class="ds-sub">{t('home_promise')}</p>
+      <header class="ds-head home-head">
+        <div class="ds-head-row">
+          <div class="ds-head-txt">
+            <h1>{t('title')}</h1>
+            <p class="ds-sub">{bidi(t('home_promise'))}</p>
+          </div>
+          <div class="ds-head-act">
+            <a class="ds-btn" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'} data-test="home-video"><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
+          </div>
         </div>
-        <a class="ds-btn ghost" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'} data-test="home-video"><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
       </header>
       <div class="home-hero">
         <div class="mp-mapcol">
@@ -132,40 +139,35 @@ export function MapPage() {
       </div>
       <section class="ds-section" aria-labelledby="mp-list-h">
         <h2 class="ds-section-h" id="mp-list-h">{tx(M.places)}</h2>
-        <ul class="mp-list ds-grid">
+        <ul class="mp-list ds-grid ds-grid-4">
           {places.map((p) => {
             const g = progress(p, ctx);
-            const chips = p.chips ? p.labs.filter((l) => ctx.open(l)) : [];
-            // skip test (D-067): offered while a skill with seeded items in the place's open labs is below proficient
-            const skip = p.measure === 'skills' && [...reviewable((l) => p.labs.includes(l) && ctx.open(l)).keys()].some((k) => ctx.streak(k) < PROFICIENT);
-            const extra = [
-              ...(chips.length > 1 ? chips.map((l) => ({ key: l, href: `#/lab/${l}`, test: `place-${p.id}-${l}`, label: t(`lab_${l}`), sr: '' })) : []),
-              ...(p.links ?? []).map((x) => ({ key: x.id, href: x.href, test: `place-${p.id}-${x.id}`, label: lang.value === 'ar' ? x.ar : x.en, sr: '' })),
-              ...(skip ? [{ key: 'skip', href: `#/recall?skip=${p.id}`, test: `skip-${p.id}`, label: tx(M.skip), sr: tx(PLACE_TEXT[p.id].name) }] : []),
-            ];
             return (
               <li key={p.id} class={`ds-card mp-item${hl === p.id ? ' hl' : ''}`} onMouseEnter={() => setHl(p.id)} onMouseLeave={() => setHl(null)}>
                 <a class="mp-link" href={p.href(ctx)} data-test={`place-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}>
-                  <span class={`mp-ico t-${p.id}`} aria-hidden="true"><Icon name={ICON[p.id] ?? 'house'} size={22} /></span>
-                  <span class="mp-txt">
-                    <b>{tx(PLACE_TEXT[p.id].name)}</b>
-                    <small>{tx(PLACE_TEXT[p.id].purpose)}</small>
-                    <span class="mp-prog">
-                      <span class="mp-bar" aria-hidden="true"><i style={{ inlineSize: `${g.total ? (100 * g.done) / g.total : 0}%` }} /></span>
-                      <small>{progressText(p, ctx)}</small>
-                    </span>
+                  <span class="ds-card-title"><span class={`mp-ico t-${p.id}`} aria-hidden="true"><Icon name={ICON[p.id] ?? 'house'} size={20} /></span><b>{tx(PLACE_TEXT[p.id].name)}</b></span>
+                  <span class="ds-card-text">{bidi(tx(PLACE_TEXT[p.id].purpose))}</span>
+                  <span class="mp-prog">
+                    <span class="mp-bar" aria-hidden="true"><i style={{ inlineSize: `${g.total ? (100 * g.done) / g.total : 0}%` }} /></span>
+                    <small>{progressText(p, ctx)}</small>
                   </span>
                 </a>
-                {extra.length > 0 && (
-                  <div class="mp-chips" role="group" aria-label={tx(PLACE_TEXT[p.id].name)}>
-                    {extra.map((x) => <a key={x.key} href={x.href} class={`mp-chip${x.key === 'skip' ? ' mp-skip' : ''}`} data-test={x.test} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}>{x.label}{x.sr && <span class="sr-only">: {x.sr}</span>}</a>)}
-                  </div>
-                )}
               </li>
             );
           })}
         </ul>
       </section>
+      {skips.length > 0 && (
+        <section class="ds-section mp-skips" aria-labelledby="mp-skip-h">
+          <div>
+            <h2 class="ds-section-h" id="mp-skip-h">{tx(M.skipH)}</h2>
+            <p class="ds-sub">{tx(M.skipLead)}</p>
+          </div>
+          <div class="mp-chips">
+            {skips.map((p) => <a key={p.id} href={`#/recall?skip=${p.id}`} class="mp-chip" data-test={`skip-${p.id}`} onFocus={() => setHl(p.id)} onBlur={() => setHl(null)}><span class="sr-only">{tx(M.skip)}: </span>{tx(PLACE_TEXT[p.id].name)}</a>)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

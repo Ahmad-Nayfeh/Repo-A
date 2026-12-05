@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lang, t, digits, store } from '../i18n/i18n';
-import { Icon } from '../ui/icons';
+import { PageHead } from '../ui/PageHead';
 import { Challenge, bidi, tx, type Text } from '../lab/kit/teach';
 import { getEvidence, itemSeed, markKnown } from '../lab/kit/evidence';
 import { PLACES, type PlaceId } from '../map/places';
@@ -72,7 +72,7 @@ function Item({ p, n, of, mode, onNext }: { p: Pick; n: number; of: number; mode
   );
 }
 
-export function ReviewPage({ q, go }: { q: URLSearchParams; go: (h: string) => void }) {
+export function ReviewPage({ q, go: _go }: { q: URLSearchParams; go: (h: string) => void }) {
   void lang.value;
   const skipId = q.get('skip');
   const place = PLACES.find((x) => x.id === skipId && x.measure === 'skills');
@@ -107,27 +107,25 @@ export function ReviewPage({ q, go }: { q: URLSearchParams; go: (h: string) => v
   };
 
   const title = place ? fill(R.skipTitle, { p: tx(PLACE_TEXT[place.id as PlaceId].name) }) : tx(R.title);
-  const backHref = '#/';
+  const backHref = place ? '#/' : '#/control';
   const ctx = liveReviewCtx(now);
   const soon = candidates(ctx).filter((c) => c.overdue < 0).map((c) => -c.overdue);
   const nextDays = soon.length ? Math.min(...soon) : null;
 
   return (
-    <div class="lab rv screen">
-      <header class="lab-head">
-        <button class="ghost" onClick={() => go(backHref)} aria-label={t('back')}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
-        <h1 class="lab-title" tabIndex={-1} ref={top}>{bidi(title)}</h1>
-      </header>
-      <p class="rv-lead">{bidi(tx(place ? R.skipLead : R.lead))}</p>
+    <div class="lab rv ds-page screen">
+      <div class="lab-head">
+        <PageHead crumbs={place ? [] : [{ href: '#/control', label: t('nav_home') }]} title={bidi(title)} titleRef={top} sub={bidi(tx(place ? R.skipLead : R.lead))} />
+      </div>
       {plan.length > 0 && !finished && <p class="muted small" data-test="rv-meta">{bidi(fill(R.meta, { n: plan.length, m: minutesFor(plan.length) }))}</p>}
       {!place && empty && (
         <section class="card" data-test="rv-none">
           <h2>{tx(R.none)}</h2>
           <p>{bidi(nextDays !== null ? fill(R.nextOn, { d: dateIn(nextDays, now) }) : tx(R.noneStart))}</p>
-          <a class="rv-go" href="#/">{tx(R.back)}</a>
+          <a class="ds-btn rv-go" href={backHref}>{tx(R.back)}</a>
         </section>
       )}
-      {place && empty && <section class="card" data-test="rv-none"><h2>{tx(R.skipNone)}</h2><a class="rv-go" href="#/">{tx(R.toMap)}</a></section>}
+      {place && empty && <section class="card" data-test="rv-none"><h2>{tx(R.skipNone)}</h2><a class="ds-btn rv-go" href="#/">{tx(R.toMap)}</a></section>}
       {plan.length > 0 && !finished && plan[idx] && (
         <Item key={`${run}-${idx}`} p={plan[idx]!} n={idx + 1} of={plan.length} mode={place ? 'skip' : 'review'} onNext={next} />
       )}
@@ -156,7 +154,7 @@ export function ReviewPage({ q, go }: { q: URLSearchParams; go: (h: string) => v
           )}
           <div class="rv-acts">
             {place && !known && <button class="ghost" data-test="skip-again" onClick={() => setRun(run + 1)}>{tx(R.skipAgain)}</button>}
-            <a class="rv-go" href={backHref}>{tx(place ? R.toMap : R.back)}</a>
+            <a class="ds-btn rv-go" href={backHref}>{tx(place ? R.toMap : R.back)}</a>
           </div>
         </section>
       )}

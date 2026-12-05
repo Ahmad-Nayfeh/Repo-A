@@ -1,9 +1,8 @@
 /* District map (D-056). Loaded with the map's own chunk. The illustration stays a night scene in both themes. */
-/* home (redesign prototype): header line, then the map with the next-step card beside it (wide) or under it */
-.home-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3) var(--sp-5); }
-.home-head > div { flex: 1 1 320px; min-width: 0; }
-.home-hero { display: grid; gap: var(--sp-4); }
-.map-page.wide .home-hero { grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr); align-items: start; }
+/* home (D-078): header, then the map with the next-step card beside it (wide) or above it (phones) */
+.home-hero { display: grid; gap: var(--sp-5); }
+.map-page.wide .home-hero { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); align-items: start; }
+.map-page.tall .mp-next { order: -1; }
 
 /* stage: the SVG fills its width; pins are HTML over it */
 .mp-stage {
@@ -44,21 +43,19 @@
 .mp-ring .fill { stroke: #f4b740; stroke-linecap: round; }
 
 /* next-step card: the only accented card on the page */
-.mp-next { display: grid; gap: var(--sp-2); padding: var(--sp-5); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.mp-next h2 { margin: 0; font-size: var(--fs-4); line-height: var(--lh-tight); }
-.mp-next p { margin: 0; }
-.mp-next .mp-go { justify-self: start; margin-block: var(--sp-2); }
-.mp-mode { display: grid; gap: var(--sp-2); margin-block-start: var(--sp-2); padding-block-start: var(--sp-3); border-block-start: 1px solid var(--line); }
+.mp-next { display: grid; gap: var(--sp-2); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.mp-next h2 { margin: 0; font-size: var(--fs-4); line-height: var(--lh-tight); text-wrap: balance; }
+.mp-next p { margin: 0; line-height: var(--lh-text); }
+.mp-next .mp-go { justify-self: start; margin-block: var(--sp-2) 0; min-inline-size: 140px; }
+.mp-mode { display: grid; gap: var(--sp-2); margin-block-start: var(--sp-3); padding-block-start: var(--sp-4); border-block-start: 1px solid var(--line); }
 
-/* places: one card each — icon, name, one line, progress; the card's own links (labs, exhibits, skip test) under it */
-.mp-item { display: grid; align-content: start; gap: var(--sp-3); transition: border-color .2s var(--ease); }
+/* places: one card each. Anatomy: title row (icon + name), one or two lines, progress; the card's own links under a rule */
+.mp-item { display: flex; flex-direction: column; gap: var(--sp-4); transition: border-color .2s var(--ease); }
 .mp-item.hl { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
-.mp-link { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-3); min-block-size: var(--tap); color: var(--text); text-decoration: none; border-radius: 10px; }
-.mp-link:hover b { color: var(--accent); }
-.mp-txt { display: grid; gap: var(--sp-1); min-inline-size: 0; }
-.mp-txt b { font-size: var(--fs-3); line-height: var(--lh-tight); }
-.mp-txt small { color: var(--muted); font-size: var(--fs-2); line-height: 1.55; }
-.mp-ico { inline-size: 40px; block-size: 40px; border-radius: 10px; display: grid; place-items: center; color: #e9eef6; }
+.mp-link { display: flex; flex-direction: column; gap: var(--sp-3); flex: 1 1 auto; min-block-size: var(--tap); border-radius: 10px; }
+.mp-link:hover .ds-card-title b { color: var(--accent); }
+.mp-link .mp-prog { margin-block-start: auto; }
+.mp-ico { inline-size: 40px; block-size: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #e9eef6; }
 .mp-ico.t-control { background: linear-gradient(160deg, #4b5a92, #2f3963); }
 .mp-ico.t-lab { background: linear-gradient(160deg, #367180, #214750); }
 .mp-ico.t-yard { background: linear-gradient(160deg, #7d705a, #51473a); }
@@ -67,8 +64,8 @@
 .mp-ico.t-gallery { background: linear-gradient(160deg, #8a5a3c, #5a3a26); }
 .mp-ico.t-design { background: linear-gradient(160deg, #3f7a5e, #27503d); }
 .mp-ico.t-field { background: linear-gradient(160deg, #7a4f5e, #4f3340); }
-.mp-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-block-start: var(--sp-3); border-block-start: 1px solid var(--line); }
-.mp-chip { display: inline-flex; align-items: center; min-block-size: var(--tap); padding: 0 var(--sp-3); border-radius: 10px; font-size: var(--fs-1); font-weight: 600; color: var(--text); text-decoration: none; background: var(--raise); border: 1px solid var(--line); }
+.mp-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-block-start: var(--sp-4); border-block-start: 1px solid var(--line); }
+.mp-chip { display: inline-flex; align-items: center; min-block-size: var(--tap); padding: 0 var(--sp-3); border-radius: var(--btn-r); font-size: var(--fs-1); font-weight: 600; color: var(--text); text-decoration: none; background: var(--raise); border: 1px solid var(--line); }
 .mp-chip:hover { border-color: var(--accent); }
 .mp-skip { color: var(--accent); background: transparent; border-style: dashed; }
 
@@ -79,15 +76,15 @@
 :root[data-motion='reduce'] .map-svg .flow { animation: none; stroke-dasharray: none; stroke-opacity: .55; }
 :root[data-motion='reduce'] .map-svg .beacon, :root[data-motion='reduce'] .mp-pin.nx::before { animation: none; }
 .map-page .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.mp-legend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: var(--fs-1); }
+.mp-legend { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); color: var(--muted); font-size: var(--fs-1); }
 .mp-legend li { display: inline-flex; align-items: center; gap: 8px; }
 .mp-legend i { display: inline-block; flex: none; }
 .lg-cable { inline-size: 26px; block-size: 3px; border-radius: 2px; background: #3cc0ff; box-shadow: 0 0 6px #3cc0ff; }
 .lg-ring { inline-size: 14px; block-size: 14px; border-radius: 50%; border: 3px solid var(--line2); border-block-start-color: var(--accent); border-inline-end-color: var(--accent); }
 .lg-next { inline-size: 22px; block-size: 14px; border-radius: 999px; border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
-/* phones: the next step comes before the tall map, so lesson 1 is on the first screen */
-.map-page.tall .mp-next { order: -1; }
-.mp-item { display: flex; flex-direction: column; }
-.mp-item .mp-chips { margin-block-start: auto; }
-.mp-txt .mp-prog { margin-block-start: var(--sp-2); }
-.mp-txt .mp-prog small { font-size: var(--fs-1); }
+.mp-skips .mp-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); padding: 0; border: 0; }
+.mp-skips .mp-chip { justify-content: center; text-align: center; }
+/* tablets and phones (tall layout): the map keeps a readable size instead of filling a long column */
+.map-page.tall .mp-mapcol { max-inline-size: 520px; inline-size: 100%; margin-inline: auto; }
+.mp-skips .mp-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .mp-skips .mp-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

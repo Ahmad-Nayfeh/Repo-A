@@ -188,7 +188,7 @@ test.describe('RMU gallery and field', () => {
           const boxes = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.rmu-spot-unit')].filter((e) => e.style.visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
           const st = await page.locator('.rmu-stage').boundingBox();
           expect(boxes.length, at).toBeGreaterThan(0);
-          for (const b of boxes) { expect(b.w, at).toBeGreaterThanOrEqual(44); expect(b.x, at).toBeGreaterThanOrEqual(st!.x - 0.5); expect(b.x + b.w, at).toBeLessThanOrEqual(st!.x + st!.width + 0.5); }
+          for (const b of boxes) { expect(b.w, at).toBeGreaterThanOrEqual(43.9); /* sub-pixel rounding of a 44 px pin */ expect(b.x, at).toBeGreaterThanOrEqual(st!.x - 0.5); expect(b.x + b.w, at).toBeLessThanOrEqual(st!.x + st!.width + 0.5); }
           for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
             const a = boxes[i]!, c = boxes[j]!;
             expect(a.x + a.w <= c.x + 0.5 || c.x + c.w <= a.x + 0.5 || a.y + a.h <= c.y + 0.5 || c.y + c.h <= a.y + 0.5, `${at} pins ${i} ${j} overlap`).toBe(true);

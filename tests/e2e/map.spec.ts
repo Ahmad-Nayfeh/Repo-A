@@ -117,8 +117,9 @@ test('map: developer flag opens labs not yet released, as the catalogue does', a
   await init(page, 'en', { 'gs.dev.labs': '1' });
   await page.goto('/#/map');
   await expect(page.locator('[data-test=place-yard]')).toHaveAttribute('href', '#/lab/tx');
-  await expect(page.locator('[data-test=place-yard-tx]')).toHaveAttribute('href', '#/lab/tx');
-  await expect(page.locator('[data-test=place-yard-power]')).toHaveAttribute('href', '#/lab/power');
+  // the place cards carry one link each (D-078); every lab of a place is in the catalogue
+  await page.goto('/#/lab');
+  for (const l of ['tx', 'load', 'power']) await expect(page.locator(`[data-test=lab-${l}]`)).toHaveAttribute('href', `#/lab/${l}`);
 });
 
 test('map: next-step card follows the start mode and the evidence, never locks', async ({ page }) => {

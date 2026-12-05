@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { lang, store } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { Icon } from '../ui/icons';
+import { PageHead } from '../ui/PageHead';
 import { INSIDE_K, SHOW_K, TX_SPOTS, TX_VIEWS, type TxPartId, type TxViewId } from '../three/tx/model';
 import type { TxScene } from '../three/tx/txScene';
 import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
@@ -21,7 +22,7 @@ function glOk(): boolean {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
-export function TxPage({ go }: { path: string; go: (h: string) => void }) {
+export function TxPage(_p: { path: string; go: (h: string) => void }) {
   void lang.value;
   const [cut, setCut] = useState(0);
   const [part, setPart] = useState<TxPartId | null>(null);
@@ -78,11 +79,8 @@ export function TxPage({ go }: { path: string; go: (h: string) => void }) {
   const selN = TX_PARTS.findIndex((p) => p.id === part) + 1;
 
   return (
-    <section class="rmu-page" data-test="tx-gallery">
-      <header class="rmu-head">
-        <button class="ghost" onClick={() => go('#/lab')} aria-label={tx(UI.back)}><Icon name="chev" size={18} class="flip-rtl back-chev" /></button>
-        <div><h1>{B(UI.title)}</h1><p class="muted">{B(UI.intro)}</p></div>
-      </header>
+    <section class="rmu-page ds-page screen" data-test="tx-gallery">
+      <PageHead title={B(UI.title)} sub={B(UI.intro)} />
       <aside class="rmu-disclaimer" data-test="tx-safety">
         <Icon name="info" size={18} />
         <div>

@@ -5,7 +5,7 @@ import { NetworkView } from '../ui/NetworkView';
 import { ScadaPanel } from '../ui/Scada';
 import { Sld } from './Sld';
 import { lang, t } from '../i18n/i18n';
-import { Icon } from '../ui/icons';
+import { PageHead } from '../ui/PageHead';
 import { complete, unlock } from './store';
 import { codexById } from './codex';
 import { TRAINING } from '../ui/session';
@@ -50,11 +50,8 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
   };
   const others = s.scenario.sites.filter((x) => x.kind === 'rmu' && x.id !== st.id && x.remote);
   return (
-    <div class="inspect">
-      <header class="ws-head">
-        <button class="ghost icon-only" onClick={() => go('#/control')} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
-        <div><span class="goal-k">{t('job_inspect')}</span><h1>{t('rmu', { id: st.id })}</h1></div>
-      </header>
+    <div class="inspect ds-page screen">
+      <PageHead crumbs={[{ href: '#/control', label: t('nav_home') }]} kicker={t('job_inspect')} title={t('rmu', { id: st.id })} />
       <div class="ins-grid">
         <section class="map2">{three ? <ThreeView close s={s} selection={{ kind: 'site', id: st.id }} onSelect={(x) => x?.kind === 'site' && x.id.startsWith('R') && go(`#/inspect?s=${x.id}`)} /> : <NetworkView s={s} selection={{ kind: 'site', id: st.id }} onSelect={() => {}} ringFilter={null} />}</section>
         <aside class="ins-side">

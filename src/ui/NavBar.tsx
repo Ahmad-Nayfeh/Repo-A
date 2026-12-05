@@ -3,14 +3,15 @@ import { Icon } from './icons';
 
 type Tab = 'home' | 'codex' | 'settings';
 /**
- * Routes that show the app navigation (a compact top bar on every width). Never the game screens.
- * Redesign prototype ("the map is home"): three tabs. الرئيسية (the district map, `/`; the places under it: the
- * control room `/control`, the lab catalogue `/lab` and the labs `/lab/<id>`), الموسوعة, الإعدادات.
+ * Routes that show the app navigation (one top bar; compact on phones). Never the game screens or grading.
+ * D-078 ("the map is home"): three tabs. الرئيسية (the district map, `/`, and the places under it: the control room
+ * `/control` with its review, inspection and recall pages, the lab catalogue `/lab`, the labs `/lab/<id>`, the gallery
+ * and the field), الموسوعة, الإعدادات (with notes, glossary, about).
  */
 export const NAV_ROUTES: Record<string, Tab> = {
-  '/': 'home', '/map': 'home', '/control': 'home', '/lab': 'home', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
+  '/': 'home', '/map': 'home', '/control': 'home', '/lab': 'home', '/review': 'home', '/inspect': 'home', '/recall': 'home', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
 };
-export const navTab = (path: string): Tab | undefined => NAV_ROUTES[path] ?? (path.startsWith('/lab/') ? 'home' : undefined);
+export const navTab = (path: string): Tab | undefined => NAV_ROUTES[path] ?? (/^\/(lab|gallery|field)(\/|$)/.test(path) ? 'home' : undefined);
 
 export function NavBar({ path }: { path: string }) {
   void lang.value;
@@ -22,7 +23,7 @@ export function NavBar({ path }: { path: string }) {
   ];
   return (
     <nav class="tabbar ds-nav" aria-label={t('nav_main')}>
-      <a class="tb-brand" href="#/"><span class="tb-mark" aria-hidden="true"><Icon name="bolt" size={18} /></span><b>{t('title')}</b></a>
+      <a class="tb-brand" href="#/" aria-label={t('title')}><span class="tb-mark" aria-hidden="true"><Icon name="bolt" size={18} /></span><b>{t('title')}</b></a>
       <div class="tb-items">
         {items.map((it) => (
           <a key={it.id} href={it.href} class={`tb-item ${cur === it.id ? 'on' : ''}`} aria-current={cur === it.id ? 'page' : undefined}>

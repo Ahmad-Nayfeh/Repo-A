@@ -116,7 +116,7 @@ test('lesson 1: following the highlighted step restores every home (AR), no cons
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('gs.lang', 'ar'));
   await page.goto('/#/');
-  await page.locator('button.big').click();
+  await page.locator('[data-test=map-next-go]').click(); // home's next step is lesson 1 for a new player (D-078)
   await expect(page.locator('.guide')).toBeVisible();
   for (let i = 0; i < 10 && !(await page.locator('.guide.win').count()); i++) {
     const spot = page.locator('button.spot').first();
@@ -200,7 +200,7 @@ test('3D city: loads lazily, labels every RMU, a label tap opens its device card
 
 test('career: control room inbox, a design review with feedback, an inspection, the codex fills in', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('gs.lang', 'en'));
-  await page.goto('/#/');
+  await page.goto('/#/control');
   await expect(page.locator('.hub .inbox li')).not.toHaveCount(0);
   await page.goto('/#/review?c=c2');
   await page.locator('.sld .unit[data-id="U1"]').click();
@@ -209,7 +209,7 @@ test('career: control room inbox, a design review with feedback, an inspection, 
   await page.goto('/#/review?c=c3');
   await page.getByRole('button', { name: /Approve as drawn/ }).click();
   await expect(page.getByText(/incident will come back/)).toBeVisible();
-  await page.goto('/#/');
+  await page.goto('/#/control');
   await expect(page.locator('.inbox li.urgent')).toHaveCount(1);
   await page.goto('/#/inspect?s=R1-2');
   await page.getByRole('button', { name: /Circuit 2 \(transformer CB\)/ }).click();

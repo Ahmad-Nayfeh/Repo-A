@@ -3,6 +3,7 @@ import { CASES, DEFECTS, type SldCase } from './sldCases';
 import { Sld } from './Sld';
 import { lang, t } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
+import { PageHead } from '../ui/PageHead';
 import { complete, unlock, addIncident, closeIncident } from './store';
 import { codexById } from './codex';
 
@@ -29,12 +30,9 @@ export function Review({ id, go }: { id: string; go: (h: string) => void }) {
   };
   const idx = CASES.indexOf(c), next = CASES[idx + 1];
   return (
-    <div class="review">
-      <header class="ws-head">
-        <button class="ghost icon-only" onClick={() => go('#/control')} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
-        <div><span class="goal-k">{t('job_review')} · {t('lvl', { n: c.level })} · {c.owner === 'sec' ? t('owner_sec') : t('owner_cust')}</span><h1>{L(c.title)}</h1></div>
-      </header>
-      <p class="lead2">{L(c.brief)} {t('rv_how')}</p>
+    <div class="review ds-page screen">
+      <PageHead crumbs={[{ href: '#/control', label: t('nav_home') }]} kicker={<>{t('job_review')} · {t('lvl', { n: c.level })} · {c.owner === 'sec' ? t('owner_sec') : t('owner_cust')}</>}
+        title={L(c.title)} sub={`${L(c.brief)} ${t('rv_how')}`} />
       <Sld units={c.units} txKVA={c.txKVA} marked={marked} onToggle={toggle} settings={c.settings} readOnly={!!result} highlight={result ? targets : undefined} />
       {!result && <div class="btns">
         <button class="primary" onClick={() => submit('reject')}><Icon name="x" size={18} /> {t('rv_reject', { n: marked.size })}</button>

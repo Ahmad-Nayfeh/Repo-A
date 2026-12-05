@@ -89,6 +89,7 @@ export function Grading({ seed, initial, onExit }: { seed: number; initial: stri
       </div>
       <section class="card">
         <h3 id="grading-checks">{t('grChecks')}</h3>
+        <div class="table-wrap" tabIndex={0} role="region" aria-labelledby="grading-checks">
         <table class="metrics">
           <thead><tr><th>{t('grCase')}</th><th>{t('gr_T')}</th><th>{t('gr_F')}</th><th>{t('gr_I')}</th></tr></thead>
           <tbody>{g.cases.map((c) => (
@@ -96,6 +97,7 @@ export function Grading({ seed, initial, onExit }: { seed: number; initial: stri
               {RELAYS.map((k) => { const tm = ev.times[c.id]![k]; return <td key={k} dir="ltr">{tm === undefined ? '' : Number.isFinite(tm) ? `${fmt(tm, 3)} s` : '—'}</td>; })}</tr>
           ))}</tbody>
         </table>
+        </div>
         <ul class="checks">{ev.checks.filter((c) => !c.ok).filter((c, i, arr) => arr.findIndex((x) => x.id === c.id && x.relay === c.relay && x.caseId === c.caseId) === i).map((c, i) => <li key={i} class="warn-text">✗ {t(`grChk_${c.id}`, { relay: t(`gr_${c.relay}`), case: c.caseId ? t(`grCase_${c.caseId.split('-')[0]}`) : '', value: c.value === undefined || !Number.isFinite(c.value) ? '∞' : fmt(c.value, 3), limit: c.limit === undefined ? '' : fmt(c.limit, 3) })}</li>)}
           {ev.ok && <li>✅ {t('grAllOk', { cti: fmt(CTI_S, 2), max: fmt(MAX_CLEAR_S) })}</li>}</ul>
         {showPar && par && <div class="muted"><p>{t('grPar', { s: fmt(parScore, 3) })}</p><ul>{RELAYS.map((k) => <li key={k}>{t(`gr_${k}`)}: {t(`curve_${par.settings[k].curve}`)}, <bdi>{fmt(par.settings[k].pickupA)} {t('ampUnit')}</bdi>, TMS <bdi>{fmt(par.settings[k].tms, 3)}</bdi>{par.settings[k].hsA ? <>, {t('grHighSet')} <bdi>{fmt(par.settings[k].hsA!)} {t('ampUnit')}</bdi></> : ''}</li>)}</ul></div>}

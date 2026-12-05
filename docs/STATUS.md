@@ -10,6 +10,7 @@ _Last updated: 2026-12-05 (platform round, branch `claude/tayyar-platform`)_
 - 3D (D-051…D-054): the city runs on the 3D kit (`src/three/{stage,controls,overlay,tiers,anim}.ts`): GPU tiers with the `gs.q3d` override, on-demand loop, reduced motion, flicker ≤ 3 Hz, leak-free dispose, runtime environment (no HDR). three.js 0.187.0, pinned (D-076).
 - Gates: `node scripts/gates.mjs` (9 gates, incl. 3D chunk budgets and the entry-free-of-three check); e2e incl. tests/e2e/three.spec.ts; Lighthouse and offline results in docs/RELEASE-CHECKLIST.md.
 - Spaced, mixed review (D-067): a work order in the control-room inbox when lab skills are due (1 → 3 → 7 → 21 → 60 days, wrong → tomorrow), answered at `#/recall` with the labs' seeded items, interleaved across labs; optional skip tests on map places mark tested skills known. No new storage.
+- Redesign (D-078): the map is home (`#/`); control room at `#/control`; three tabs «الرئيسية · الموسوعة · الإعدادات»; one design system (tokens, card, buttons, page header) on every page, light theme kept; layout guard `tests/e2e/layout.spec.ts`.
 - Motion setting (D-074): Settings «الحركة» = حسب الجهاز / مخفَّفة / كاملة (`gs.motion`), one helper `src/ui/motion.ts` + `html[data-motion]` for CSS and the 3D stage.
 - What is simplified, unverified or left out: docs/LIMITS.md. Owner tasks: docs/NEEDS-AHMAD.md.
 

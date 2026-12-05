@@ -8,7 +8,6 @@ import { Review } from './career/Review';
 import { Inspect } from './career/Inspect';
 import { CodexPage } from './career/Codex';
 import { Settings } from './ui/Settings';
-import { Catalogue } from './lab/Catalogue';
 import { WhyLabRoute } from './why/route';
 import { RmuRoute } from './rmu/route';
 import { isRmuPath } from './rmu/places';
@@ -25,6 +24,13 @@ import type { Action } from './engine/sim';
 function MapRoute() {
   const [C, setC] = useState<ComponentType | null>(null);
   useEffect(() => { let alive = true; void import('./map/MapPage').then((m) => { if (alive) setC(() => m.MapPage); }); return () => { alive = false; }; }, []);
+  return C ? <C /> : <p class="muted">{t('loading')}</p>;
+}
+
+/** #/lab, the catalogue, loads its own chunk too (D-078: keeps the entry inside its budget). */
+function CatalogueRoute() {
+  const [C, setC] = useState<ComponentType | null>(null);
+  useEffect(() => { let alive = true; void import('./lab/CataloguePage').then((m) => { if (alive) setC(() => m.Catalogue); }); return () => { alive = false; }; }, []);
   return C ? <C /> : <p class="muted">{t('loading')}</p>;
 }
 
@@ -110,7 +116,7 @@ export function App() {
       {route.path === '/notes' && <ModelNotes go={go} />}
       {route.path === '/glossary' && <Glossary go={go} />}
       {route.path === '/about' && <About go={go} />}
-      {route.path === '/lab' && <Catalogue />}
+      {route.path === '/lab' && <CatalogueRoute />}
       {isRmuPath(route.path) && <RmuRoute path={route.path} go={go} />}
       {route.path === '/recall' && <ReviewRoute key={route.q.get('skip') ?? ''} q={route.q} go={go} />}
       {route.path.startsWith('/lab/') && <WhyLabRoute id={route.path.slice(5).split('/')[0]!} q={route.q} go={go} />}

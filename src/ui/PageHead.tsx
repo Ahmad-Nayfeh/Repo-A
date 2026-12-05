@@ -1,32 +1,42 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { t } from '../i18n/i18n';
 import { Icon } from './icons';
+import { bidi } from '../lab/kit/bidi';
+
+/** Strings get the kit's bidi: Latin and number runs («13.8 kV», «R1-1 RMU») sit in LTR isolates inside Arabic. */
+const B = (x: ComponentChildren) => (typeof x === 'string' ? bidi(x) : x);
 
 /**
- * One page header for every inner page (redesign prototype): a breadcrumb back to the place, the title, one line
- * under it, optional actions. The first crumb is always «الرئيسية» (the district map).
+ * One page header for every page (D-078): an optional breadcrumb back to the place (a back arrow, then the path),
+ * an optional kicker, the title, one line under it, then optional actions under the text, start-aligned.
+ * Pages that are tabs (الموسوعة, الإعدادات) pass `crumbs={null}`: no breadcrumb.
+ * The block has one fixed rhythm (styles.css «page header»), whatever it contains.
  */
-export function PageHead({ crumbs = [], title, sub, actions, titleRef }: {
-  crumbs?: { href: string; label: string }[]; title: ComponentChildren; sub?: ComponentChildren; actions?: ComponentChildren;
-  titleRef?: Ref<HTMLHeadingElement>;
+export function PageHead({ crumbs = [], kicker, title, sub, actions, children, titleRef }: {
+  crumbs?: { href: string; label: string }[] | null; kicker?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren;
+  actions?: ComponentChildren; children?: ComponentChildren; titleRef?: Ref<HTMLHeadingElement>;
 }) {
-  const all = [{ href: '#/', label: t('nav_start') }, ...crumbs];
+  const all = crumbs ? [{ href: '#/', label: t('nav_start') }, ...crumbs] : [];
   return (
     <header class="ds-head">
-      <nav class="ds-crumbs" aria-label={t('nav_crumbs')}>
-        <ol>
-          {all.map((c, i) => (
-            <li key={c.href}>
-              {i > 0 && <Icon name="chev" size={14} class="flip-rtl ds-sep" />}
-              <a href={c.href}>{c.label}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {all.length > 0 && (
+        <nav class="ds-crumbs" aria-label={t('nav_crumbs')}>
+          <ol>
+            {all.map((c, i) => (
+              <li key={c.href}>
+                {i > 0 && <Icon name="chev" size={14} class="flip-rtl ds-sep" />}
+                <a href={c.href}>{i === 0 && <Icon name="chev" size={16} class="flip-rtl back-chev" />}{c.label}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       <div class="ds-head-row">
         <div class="ds-head-txt">
-          <h1 tabIndex={-1} ref={titleRef}>{title}</h1>
-          {sub && <p class="ds-sub">{sub}</p>}
+          {kicker && <p class="ds-kicker">{B(kicker)}</p>}
+          <h1 tabIndex={-1} ref={titleRef}>{B(title)}</h1>
+          {sub && <p class="ds-sub">{B(sub)}</p>}
+          {children}
         </div>
         {actions && <div class="ds-head-act">{actions}</div>}
       </div>

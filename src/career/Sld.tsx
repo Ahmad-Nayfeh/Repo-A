@@ -12,7 +12,7 @@ export function Sld({ units, txKVA, marked, onToggle, settings, readOnly = false
   const W = 150, x0 = 70, top = 40, w = x0 * 2 + W * (units.length - 1);
   const ar = lang.value === 'ar';
   return (
-    <div class="sld-wrap">
+    <div class="sld-wrap" dir="ltr" tabIndex={0} role="region" aria-label={ar ? "مخطط أحادي الخط" : "Single-line diagram"}>
       <svg class="sld" viewBox={`0 0 ${w} 430`} dir="ltr" role="group" aria-label="SLD">
         <text x={w / 2} y={18} class="sld-cap" text-anchor="middle">RMU 13.8 kV · 17.5 kV · 21 kA 1 s</text>
         <line x1={x0 - 40} y1={top} x2={x0 + W * (units.length - 1) + 40} y2={top} class="bus" />

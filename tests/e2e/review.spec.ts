@@ -205,8 +205,8 @@ test('skip test from the map: pass marks the tested skills known; fail changes n
   await page.locator('.rv-acts a').click();
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.locator('[data-test=place-yard]')).toContainText('3');
-  // every lab of the place still opens
-  for (const l of ['tx', 'load', 'power']) await expect(page.locator(`[data-test=place-yard-${l}]`)).toHaveAttribute('href', `#/lab/${l}`);
+  // the place still opens
+  await expect(page.locator('[data-test=place-yard]')).toHaveAttribute('href', '#/lab/tx');
   expect(errs).toEqual([]);
 });
 

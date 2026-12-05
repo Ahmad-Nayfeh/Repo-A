@@ -341,6 +341,11 @@ export const en = {
   mode_skip: 'Skip for now', mode_change: 'Change starting point',
   src_unverified: 'unconfirmed', src_assumed: 'assumption', quiz_n: 'Question {n} of {of}', quiz_score: 'Score: {n} of {of}', quiz_right: 'Correct.', quiz_wrong: 'Not quite.', chal_answer: 'Your answer', chal_check: 'Check', chal_bad: 'Type a number, such as 12.5', chal_no: 'Not close enough.', chal_solution: 'Step-by-step solution', worked_try: 'Try this step, then reveal it',
   fade_revealed: 'This step was revealed; carry on.', fade_next: 'Next step', why: 'Why? Open it in the lab', why_case: 'Your case from the control room', lab_fromGame: 'From the control room', lab_steps: 'Lab steps', lab_step_try: 'Try', lab_step_understand: 'Understand', lab_step_check: 'Check', lab_adv: 'Going further', lab_inGrid: 'In the grid', lab_next: 'Next',
+  cx_count: 'You have {n} of {m} cards. Jobs unlock them.', st_sub: 'Language, look and sound, and moving your progress to another device.',
+ 
+ 
+ 
+  lab_gallery_h: 'Gallery and field',
   nav_start: 'Home', nav_crumbs: 'Breadcrumb', home_promise: 'A whole district on a 13.8 kV grid: run it, understand it, fix its faults.', control_sub: 'The shift: lessons, work orders and today’s shift.', lab_prog: '{d} of {t} skills', lab_prog0: 'Not started',
   nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings', nav_shift: 'Shift', nav_map: 'Map',
   st_display: 'Language & display', st_digitsNote: 'Applies to Arabic text', st_sound: 'Sound', st_soundFx: 'Sound effects', st_voice: 'Lesson 1 narration (Arabic)',

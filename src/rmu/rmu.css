@@ -1,8 +1,6 @@
 /* «المعرض» and «الميدان» (lazy chunk). Tokens from styles.css; RTL by logical properties; the 3D stage is LTR inside. */
-.rmu-page { max-width: 1240px; margin: 0 auto; padding: 8px 16px 48px; }
-.rmu-head { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; }
-.rmu-head h1 { font-size: clamp(1.3rem, 3.4vw, 1.9rem); margin-bottom: .25em; }
-.rmu-head p { margin-bottom: .3em; max-width: 72ch; }
+.rmu-page { max-width: var(--content); margin: 0 auto; gap: var(--sp-5); }
+.rmu-role { color: var(--text); }
 .rmu-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 960px) { .rmu-grid { grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr); align-items: start; } .rmu-side { position: sticky; top: 12px; } }
 .rmu-main, .rmu-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -104,3 +102,14 @@
 @media (max-width: 520px) {
   .rmu-spot .n { min-width: 22px; height: 22px; border-radius: 11px; font-size: 11px; padding: 0 4px; }
 }
+
+/* D-078: control groups are equal-width grids (no ragged wraps); headings and spacing on the design-system tokens */
+.rmu-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.rmu-seg button { min-height: var(--tap); font-size: var(--fs-2); }
+.rmu-tools .rmu-seg { flex: 1 1 320px; }
+.rmu-btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: var(--sp-2); }
+.rmu-btns button { font-size: var(--fs-2); justify-content: flex-start; }
+.rmu-ops h2, .rmu-parts h2, .rmu-rules h2, .rmu-log h2, .rmu-step h2 { font-size: var(--fs-3); }
+.rmu-ops h3 { font-size: var(--fs-2); }
+.rmu-plist { gap: var(--sp-2); }
+.rmu-disclaimer { margin-bottom: 0; padding: var(--sp-3) var(--sp-4); }
