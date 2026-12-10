@@ -62,7 +62,7 @@ The rule behind this file: a learner or an engineer must be able to see where th
 
 - Lab `power` (AC power and power factor): built (docs/labs/power.md, D-050) but `ready: false` until its independent review rounds converge; it opens only with the developer flag. Lab `tx` (distribution transformer): built (docs/labs/tx.md, D-055) but `ready: false` until its independent review rounds converge; it opens only with the developer flag. Lab `rel` (reliability indices and FLISR): built (docs/labs/rel.md, D-057), `ready: false` on the same terms. Lab `load` (transformer loading in summer heat and EV charging): built (docs/labs/load.md, D-061), `ready: false` on the same terms. Lab `pv` (rooftop PV on LV feeders): built (docs/labs/pv.md, D-064), `ready: false` on the same terms.
 - Teacher presets (`?preset=`), the exam badge slot in the lab frame, accessible data tables for plots, digit grouping rule (review Minor items).
-- «لماذا؟» links from the game into the sc and 3ph labs (only trips → IDMT exist).
+- «لماذا؟» links that the game cannot feed yet (D-081): transformer overload → load lab (no transformer loading in the game), earth potential rise → earth lab (no electrode resistance in the game), low voltage at the end of a feeder → cable ΔU or pv lab (counted, but never reached in the pinned runs and not on the results screen), and the 3ph lab. Wired: trips → IDMT; from the results screen, overload → cable, earth fault → sc, restoration → rel.
 - The planned ENGINE_VERSION bump (rating check at the maximum case, grading via the transformer SC, ampacity pick, mid-current grading case).
 - "Mastered" skill level and transfer flag (progress v2).
 - LV cable zero-sequence impedance (connection-point faults).
@@ -82,5 +82,5 @@ The rule behind this file: a learner or an engineer must be able to see where th
 
 - **ما بُسّط:** اللعبة تحسب الشبكة متوازنة لكل طور إلا في الأعطال غير المتوازنة (طور–أرض، طوران–أرض، طور–طور)؛ حساب اللعبة للقصر بـ c = 1.0 دون KT، والمختبر يعرض بجانبه «الحالة القصوى IEC 60909» المبسّطة؛ منحنيات المرحّلات قياسية مع سقف 20·Is؛ مرحّل التفرّع في مختبر IDMT افتراضي؛ منحنى مصهر الجهد المتوسط توضيحي؛ مختبر المحوّل يأخذ مفاقيد SEC القصوى قيمًا للمفاقيد، ويهمل فرع المغنطة في هبوط الجهد والتيار الدائر، ولا يحسب الشيخوخة الحرارية.
 - **ما لم يُتحقق منه بعد:** مستوى القصر 450 MVA، ومقاومة التأريض 1000 A، وعتبة مؤشرات العطل الأرضي، ونافذة 0.4 s، والاختيار بين 278 و 285 A، وجدول المصطلحات العربية — كلها معلّمة في التطبيق ومذكورة في NEEDS-AHMAD.
-- **ما تُرك لهذه النسخة:** مختبرا القدرة والمحوّل إلى أن تكتمل مراجعتهما المستقلة، وروابط «لماذا؟» إلى مختبري القصر والأطوار الثلاثة، وتحديث نسخة المحرك، ومستوى «متقن»، واختبار المختبرات مع متعلّمين حقيقيين.
+- **ما تُرك لهذه النسخة:** مختبرا القدرة والمحوّل إلى أن تكتمل مراجعتهما المستقلة، وروابط «لماذا؟» التي لا تحسب اللعبة حدثها بعد (حمل المحوّل، وارتفاع جهد الأرض، والجهد المنخفض، ومختبر الأطوار الثلاثة)، وتحديث نسخة المحرك، ومستوى «متقن»، واختبار المختبرات مع متعلّمين حقيقيين.
 - **ما لا ندّعيه أبدًا:** أنه إعداد رسمي لاختبار، أو صلة بأي جهة رسمية، أو مطابقة أي منشأة لأي كود.

@@ -20,7 +20,7 @@ import { complete, unlock } from '../career/store';
 import { ScadaPanel } from './Scada';
 import { labOpen } from '../lab/registry';
 import { encodeWhy } from '../why/payload';
-import { ENGINE_VERSION } from '../engine/version';
+import { park, whyReplay } from '../why/park';
 
 type Tab = 'scada' | 'crews' | 'evidence' | 'log';
 
@@ -468,10 +468,10 @@ function EvidencePanel({ s, engineer }: { s: GameSession; engineer: boolean }) {
   const items = [];
   const why = !s.ghost && labOpen('idmt', store.get('gs.dev.labs') === '1');
   sim.relayRecords.forEach((r, i) => {
-    const href = why ? `#/lab/idmt?p=${encodeWhy({ v: ENGINE_VERSION, kind: i === 0 ? 'trip' : 'tripAgain', mode: s.mode, seed: s.scenario.seed, difficulty: s.scenario.difficulty, training: s.mode === 'training' ? s.training : undefined, date: s.date ?? undefined, actions: s.actions.slice(), trip: i })}` : '';
+    const p = why ? encodeWhy({ ...whyReplay(s), kind: i === 0 ? 'trip' : 'tripAgain', trip: i }) : '';
     items.push(<li key={`r${r.t}${r.cb}`}><b>{t('relayRecord', { cb: r.cb, time: clock(sim.hourOfDay(r.t)) })}</b><br />
       {t('relayDetail', { element: r.element === 'phase' ? t('elementPhase') : t('elementEarth'), ia: Math.round(r.iMaxA), i0: Math.round(r.i3i0A), ph: r.phases.toUpperCase() })}
-      {why && <><br /><a class="why-link" href={href} data-test={`why-${i}`}>{t('why')}</a></>}</li>);
+      {why && <><br /><a class="why-link" href={`#/lab/idmt?p=${p}`} data-test={`why-${i}`} onClick={() => park(p, s)}>{t('why')}</a></>}</li>);
   });
   const dmg = sim.log.find((l) => l.kind === 'damageReport');
   if (dmg) {

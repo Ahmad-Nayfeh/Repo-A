@@ -9,7 +9,7 @@ export function getMode(): StartMode | null {
 }
 
 /** #/lab/<id> — loads the lab's own chunk. Unknown ids go back to the catalogue. */
-export function LabRoute({ id, go, q, whyCase }: { id: string; go: (h: string) => void; q: URLSearchParams; whyCase?: LabProps['whyCase'] }) {
+export function LabRoute({ id, go, q, whyCase, shiftCase, back }: { id: string; go: (h: string) => void; q: URLSearchParams; whyCase?: LabProps['whyCase']; shiftCase?: LabProps['shiftCase']; back?: string }) {
   const meta = LABS.find((l) => l.id === (id as LabId));
   const [C, setC] = useState<ComponentType<LabProps> | null>(null);
   useEffect(() => {
@@ -20,5 +20,5 @@ export function LabRoute({ id, go, q, whyCase }: { id: string; go: (h: string) =
   }, [id]);
   if (!meta) return <section class="card pad"><p>{t('lab_unknown')}</p><button onClick={() => go('#/lab')}>{t('back')}</button></section>;
   if (!C) return <p class="muted">{t('loading')}</p>;
-  return <C go={go} screen={q.get('s') ?? undefined} payload={q.get('p') ?? undefined} ret={q.get('ret') ?? undefined} whyCase={whyCase} />;
+  return <C go={go} screen={q.get('s') ?? undefined} payload={q.get('p') ?? undefined} ret={q.get('ret') ?? undefined} whyCase={whyCase} shiftCase={shiftCase} back={back} />;
 }

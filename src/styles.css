@@ -913,6 +913,15 @@ button.wide { width: 100%; }
 .lab, .lab-body, .lab-body > * { min-width: 0; }
 .k-readout dd { overflow-wrap: anywhere; }
 .why-link { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); font-weight: 600; }
+/* «لماذا؟» on the results screen and the «من مناوبتك» card in a lab (D-081) */
+.why-shift { display: grid; gap: var(--sp-2); margin-top: var(--sp-5); }
+.why-shift h3 { margin: 0; font-size: var(--fs-3); }
+.why-shift ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.why-shift li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); }
+.why-shift .why-link { min-height: var(--tap); }
+.k-from { display: grid; gap: var(--sp-3); }
+.k-from .k-h { margin: 0; }
+.k-from .k-en { margin: 0; color: var(--muted); font-size: var(--fs-1); }
 /* sc lab one-line */
 .k-oneline { width: 100%; max-width: 420px; height: auto; display: block; margin: 4px auto; }
 .k-oneline .ol-src, .k-oneline .ol-tx { fill: none; stroke: var(--accent); stroke-width: 2; }
@@ -1114,6 +1123,8 @@ input[type=radio], input[type=checkbox] { min-height: 0; padding: 0; box-shadow:
 /* grading on the tokens: the times table keeps «0.715 s» on one line and scrolls inside its box; on phones the HUD wraps */
 .metrics { min-width: 520px; }
 .metrics td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* the results screen's table is not the grading times table: it fits the phone width (found by the D-081 layout test) */
+.results .metrics { min-width: 0; }
 :root[dir='rtl'] .metrics td { text-align: right; }
 @media (max-width: 600px) {
   .grading .hud { flex-wrap: wrap; overflow: visible; }

@@ -10,6 +10,7 @@ import { LinPlot } from '../kit/LinPlot';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, Rx, bidi } from '../kit/teach';
 import { recordEvidence, itemSeed } from '../kit/evidence';
+import { FromShift, FromShiftNone, itemTried } from '../kit/FromShift';
 import { num } from '../kit/format';
 import F from './sc.texmap';
 import { S, S2, C5, C6, C9, C10, Q2 } from './strings';
@@ -280,11 +281,16 @@ export function q3(r: () => number) {
     solution: `|z_RMU| = 4183.7/${num(p.iRmu, 0)} = ${num(abs(p.zRmu), 4)} pu;  z_T = ${p.uk}% · 100/${kva / 1000} → ${num(abs(p.zT), 3)} pu;  |z| = ${num(abs(p.zLv), 4)};  I″k3 = 144337.6/${num(abs(p.zLv), 4)} = ${num(p.iLv / 1000, 2)} kA` };
 }
 
-export default function ScLab({ go, screen }: LabProps) {
+export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
   const [scr, setScr] = useState(() => (screen === '2' ? 1 : screen === '3' ? 2 : 0));
+  // «لماذا؟» from an earth fault (D-081): with a NER the shift's earth-fault current is nearly C5's answer at any
+  // distance, so the current waits for C5's first attempt
+  const from = shiftCase?.kind === 'earth-fault' ? shiftCase : null;
   const tryStep = (
     <>
+      {from && <FromShift c={from} reveal={() => itemTried('sc.c5')} />}
+      {payload && !shiftCase && <FromShiftNone />}
       <div class="k-field"><span class="k-lbl"><Rx t={S.scrL} /></span>
         <Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></div>
       {scr === 0 && <Screen1 />}
@@ -320,6 +326,6 @@ export default function ScLab({ go, screen }: LabProps) {
       <p><Rx t={S.grid.g4} /></p>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }
 

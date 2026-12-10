@@ -164,7 +164,7 @@ function WhyCard({ c }: { c: NonNullable<LabProps['whyCase']> }) {
   );
 }
 
-export default function IdmtLab({ go, payload, whyCase }: LabProps) {
+export default function IdmtLab({ go, payload, whyCase, back }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
   const [iF, setIF] = useState(() => Math.round(whyCase && whyCase.element === 'phase' ? whyCase.iPhaseA : gameFault(4)));
   const [ieee, setIeee] = useState(false);
@@ -266,5 +266,5 @@ export default function IdmtLab({ go, payload, whyCase }: LabProps) {
     </>
   );
 
-  return <LabShell title={tx(S.title)} fromGame={!!whyCase} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} fromGame={!!whyCase} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

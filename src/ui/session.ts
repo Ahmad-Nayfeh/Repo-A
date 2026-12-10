@@ -56,8 +56,13 @@ export class GameSession {
   /** unique per session: the game screen remounts when the session changes */
   readonly uid = ++uidCounter;
 
-  constructor(opts: { mode: PlayMode; seed: number; difficulty: Difficulty; training?: number; date?: string; replay?: Action[]; ghost?: boolean; calm?: boolean }) {
+  /**
+   * resumed: a finished or running shift rebuilt from its «لماذا؟» payload (D-081) after the page lost it: the same
+   * actions replayed, but its completion was already recorded when it was first played, so nothing is written again.
+   */
+  constructor(opts: { mode: PlayMode; seed: number; difficulty: Difficulty; training?: number; date?: string; replay?: Action[]; ghost?: boolean; calm?: boolean; resumed?: boolean }) {
     this.ghost = opts.ghost ?? false;
+    if (opts.resumed) this.done = true;
     this.mode = opts.mode;
     this.training = opts.training ?? -1;
     this.date = opts.date ?? null;

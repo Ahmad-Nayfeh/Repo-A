@@ -77,3 +77,47 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
     expect(errs).toEqual([]);
   });
 }
+
+// «لماذا؟» from a finished shift (D-081): the results screen with its links, then each lab it opens with the
+// «من مناوبتك» card and the header's way back, at 360 px in both languages.
+for (const lang of ['ar', 'en'] as const) {
+  test(`layout (${lang}, 360 px): «لماذا؟» from a shift — results, cable, sc and rel labs with the shift card`, async ({ browser }) => {
+    test.setTimeout(200_000);
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } });
+    await ctx.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.mode', 'newDist'); localStorage.setItem('gs.view', '2d'); localStorage.setItem('gs.viewV3', '1'); localStorage.setItem('gs.tutorial', '1'); }, lang);
+    const page = await ctx.newPage();
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    const found: string[] = [];
+    const check = async (r: string) => {
+      await page.waitForTimeout(400);
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (sw > 360) found.push(`${r}: page scrolls sideways (${sw} px)`);
+      for (const c of await clipped(page)) found.push(`${r}: clipped ${c}`);
+      for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
+      const axe = await new AxeBuilder({ page } as never).analyze();
+      for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
+    };
+    await page.goto('/#/control');
+    /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- window.__gs test seam */
+    await page.waitForFunction(() => !!(window as any).__gs);
+    const a = await page.evaluate(() => {
+      /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- window.__gs test seam */
+      const acts = (window as any).__gs.botActions(40, 'normal');
+      return btoa(unescape(encodeURIComponent(JSON.stringify(acts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    });
+    await page.goto(`/#/play?v=1&s=40&d=normal&a=${a}`);
+    await expect(page.locator('.why-shift')).toBeVisible({ timeout: 20_000 });
+    await check('results');
+    for (const k of ['overload', 'earth-fault', 'restoration']) {
+      await page.locator(`[data-test=why-${k}]`).click();
+      await expect(page.locator(`[data-test=from-shift][data-kind=${k}]`)).toBeVisible({ timeout: 20_000 });
+      await check(`lab from ${k}`);
+      await page.locator('[data-test=back-to-shift]').click();
+      await expect(page.locator('.why-shift')).toBeVisible();
+    }
+    await ctx.close();
+    expect(found).toEqual([]);
+    expect(errs).toEqual([]);
+  });
+}

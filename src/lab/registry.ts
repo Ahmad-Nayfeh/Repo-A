@@ -7,10 +7,14 @@ import type { ComponentType } from 'preact';
 export type LabId = 'idmt' | 'sc' | '3ph' | 'power' | 'tx' | 'rel' | 'load' | 'cable' | 'pv' | 'earth';
 export type StartMode = 'student' | 'newDist' | 'engineer';
 
-import type { WhyTripCase } from '../why/payload';
+import type { WhyTripCase, WhyShiftCase } from '../why/payload';
 
-/** whyCase: the player's own trip, rebuilt outside src/lab by src/why/replay.ts (PLAN §6, D-035). */
-export interface LabProps { go: (hash: string) => void; screen?: string; payload?: string; ret?: string; whyCase?: WhyTripCase | null }
+/**
+ * whyCase: the player's own trip, rebuilt outside src/lab by src/why/replay.ts (PLAN §6, D-035). shiftCase: a finished
+ * shift's event (overload, earth fault, restoration; D-081), rebuilt the same way. back: the address that returns to
+ * that shift (`#/shift?p=…`), set only by a «لماذا؟» link.
+ */
+export interface LabProps { go: (hash: string) => void; screen?: string; payload?: string; ret?: string; whyCase?: WhyTripCase | null; shiftCase?: WhyShiftCase | null; back?: string }
 
 export interface LabMeta {
   id: LabId;

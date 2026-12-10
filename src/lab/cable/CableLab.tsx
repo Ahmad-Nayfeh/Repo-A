@@ -9,6 +9,7 @@ import { LogLog } from '../kit/LogLog';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi } from '../kit/teach';
 import { recordEvidence, itemSeed } from '../kit/evidence';
+import { FromShift, FromShiftNone } from '../kit/FromShift';
 import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
 import { CB } from '../../data/cables';
@@ -346,15 +347,20 @@ function q3Draw(r: () => number): Made {
     solution: `S = ${i * 1000} × √${num(t, 1)} / ${num(K_AL, 1)} = ${num(s, 1)} mm²` };
 }
 
-export default function CableLab({ go, screen }: LabProps) {
+export default function CableLab({ go, screen, payload, shiftCase, back }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
   const [scr, setScr] = useState(() => (screen && /^[1-4]$/.test(screen) ? Number(screen) - 1 : 0));
   // «افهم» and «للمتقدمين» parts open with their screen, so no idea or note there names a key before its attempt
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
   const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
   const FORM: (keyof typeof S.fL)[][] = [['iz'], ['du', 'dup'], ['i2t', 'k'], []];
+  // «لماذا؟» from a shift with cables above rating (D-081): the game's rating is screen 1's «في الشبكة» value, so it
+  // waits for screen 1 as that card does
+  const from = shiftCase?.kind === 'overload' ? shiftCase : null;
   const tryStep = (
     <>
+      {from && <FromShift c={from} reveal={() => screenOpen(1)} />}
+      {payload && !shiftCase && <FromShiftNone />}
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
@@ -402,5 +408,5 @@ export default function CableLab({ go, screen }: LabProps) {
       <a class="btn ghost" href="#/play?v=1&s=6&d=normal"><Rx t={S.grid.open} /></a>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

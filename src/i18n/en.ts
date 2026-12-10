@@ -340,7 +340,7 @@ export const en = {
   mode_q: 'Where do you start?', mode_student: 'Electrical engineering student', mode_newDist: 'New to distribution', mode_engineer: 'Engineer',
   mode_skip: 'Skip for now', mode_change: 'Change starting point',
   src_unverified: 'unconfirmed', src_assumed: 'assumption', quiz_n: 'Question {n} of {of}', quiz_score: 'Score: {n} of {of}', quiz_right: 'Correct.', quiz_wrong: 'Not quite.', chal_answer: 'Your answer', chal_check: 'Check', chal_bad: 'Type a number, such as 12.5', chal_no: 'Not close enough.', chal_solution: 'Step-by-step solution', worked_try: 'Try this step, then reveal it',
-  fade_revealed: 'This step was revealed; carry on.', fade_next: 'Next step', why: 'Why? Open it in the lab', why_case: 'Your case from the control room', lab_fromGame: 'From the control room', lab_steps: 'Lab steps', lab_step_try: 'Try', lab_step_understand: 'Understand', lab_step_check: 'Check', lab_adv: 'Going further', lab_inGrid: 'In the grid', lab_next: 'Next',
+  fade_revealed: 'This step was revealed; carry on.', fade_next: 'Next step', why_lost: 'This shift can no longer be restored.', why: 'Why? Open it in the lab', why_case: 'Your case from the control room', lab_fromGame: 'From the control room', lab_steps: 'Lab steps', lab_step_try: 'Try', lab_step_understand: 'Understand', lab_step_check: 'Check', lab_adv: 'Going further', lab_inGrid: 'In the grid', lab_next: 'Next',
   cx_count: 'You have {n} of {m} cards. Jobs unlock them.', st_sub: 'Language, look and sound, and moving your progress to another device.',
  
  

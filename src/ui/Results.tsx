@@ -1,6 +1,14 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
 import type { GameSession } from './session';
 import { t, fmt } from '../i18n/i18n';
+
+/** «لماذا؟» links of a finished shift (D-081), a lazy chunk: the entry stays inside its budget. */
+function ShiftWhyLazy({ s }: { s: GameSession }) {
+  const [C, setC] = useState<ComponentType<{ s: GameSession }> | null>(null);
+  useEffect(() => { let alive = true; void import('./whyLinks').then((m) => { if (alive) setC(() => m.ShiftWhy); }); return () => { alive = false; }; }, []);
+  return C ? <C s={s} /> : null;
+}
 
 export function Results({ s, onExit, onBack, onNext, onWatch }: { s: GameSession; onExit: () => void; onBack: () => void; onNext?: () => void; onWatch?: () => void }) {
   const sim = s.sim;
@@ -44,7 +52,8 @@ export function Results({ s, onExit, onBack, onNext, onWatch }: { s: GameSession
       <h3>{t('whatHappened')}</h3>
       <p>{t('faultWas', { type: t(`type_${f.type}`), cause: t(`cause_${f.cause}`), cable: f.cable, pct: Math.round(f.frac * 100), from: cab.from.replace(/[LRB]$/, ''), ik: eng.ik, i0: eng.i0 })}</p>
       {rec && <p>{t(sim.net.fpis.some((x) => x.type === 'earth-only') && rec.i3i0A < 0.05 * rec.iMaxA ? 'measuredVsActual' : 'measuredVsActualShort', { element: rec.element === 'phase' ? t('elementPhase') : t('elementEarth'), ia: Math.round(rec.iMaxA), i0: Math.round(rec.i3i0A) })}</p>}
-      <pre class="share" dir="auto">{share}</pre>
+      <ShiftWhyLazy s={s} />
+      <pre class="share" dir="auto" tabIndex={0}>{share}</pre>
       <div class="btns">
         <button class="primary" onClick={copy}>{copied ? t('copied') : t('share')}</button>
         {onNext && <button onClick={onNext}>{t('nextTraining')}</button>}

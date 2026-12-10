@@ -9,6 +9,7 @@ import { Inspect } from './career/Inspect';
 import { CodexPage } from './career/Codex';
 import { Settings } from './ui/Settings';
 import { WhyLabRoute } from './why/route';
+import { parkedFor } from './why/park';
 import { RmuRoute } from './rmu/route';
 import { isRmuPath } from './rmu/places';
 import { ReviewRoute } from './review/route';
@@ -48,6 +49,7 @@ export function App() {
   const [theme, setThemeS] = useState(store.get('gs.theme') ?? 'dark');
   const [session, setSession] = useState<GameSession | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [lost, setLost] = useState(false);
   void lang.value;
 
   useEffect(() => {
@@ -63,6 +65,7 @@ export function App() {
   useEffect(() => {
     const { path, q } = route;
     setNotice(null);
+    setLost(false);
     if (path === '/tutorial') {
       setSession(new GameSession({ mode: 'tutorial', seed: TUTORIAL.seed, difficulty: TUTORIAL.difficulty }));
     } else if (path === '/daily') {
@@ -82,6 +85,15 @@ export function App() {
       let replay;
       try { replay = q.get('a') ? decodeActions(q.get('a')!) : undefined; } catch { replay = undefined; }
       setSession(new GameSession({ mode: tr !== null ? 'training' : 'free', seed, difficulty: d, training: tr !== null ? Number(tr) : undefined, replay }));
+    } else if (path === '/shift') {
+      // back from a «لماذا؟» lab (D-081): the same session if the page still holds it, else rebuilt by replay (lazy)
+      const p = q.get('p') ?? '';
+      const live = parkedFor(p);
+      if (live) setSession(live);
+      else {
+        setSession(null);
+        void import('./why/resume').then((m) => { if (parseHash().q.get('p') !== p) return; const n = m.resumeShift(p); setSession(n); setLost(!n); });
+      }
     } else setSession(null);
   }, [route]);
 
@@ -92,7 +104,7 @@ export function App() {
     botActions: (seed: number, d: Difficulty) => runBot(generateScenario(seed, d)).actions,
   };
   const go = (h: string) => { location.hash = h; };
-  const inGame = ['/daily', '/training', '/play', '/tutorial'].includes(route.path);
+  const inGame = ['/daily', '/training', '/play', '/tutorial', '/shift'].includes(route.path);
   const nav = navTab(route.path) !== undefined;
   return (
     <main class={`app ${nav ? 'has-nav' : ''} ${inGame ? 'in-game' : ''}`}>
@@ -105,7 +117,8 @@ export function App() {
           n.help.demo = true; n.help.tier = 3;
           setSession(n);
         }} />}
-      {inGame && !session && !notice && <p class="muted">{t('loading')}</p>}
+      {inGame && !session && !notice && !lost && <p class="muted">{t('loading')}</p>}
+      {route.path === '/shift' && lost && <section class="ds-card ds-page ds-narrow" data-test="shift-lost"><p>{t('why_lost')}</p><a class="ds-btn primary" href="#/control">{t('menu')}</a></section>}
       {route.path === '/' && <MapRoute />}
       {route.path === '/control' && <ControlRoom go={go} />}
       {route.path === '/grading' && <Grading key={route.q.get('s') ?? '1'} seed={Number(route.q.get('s') ?? 1) >>> 0} initial={route.q.get('r')} onExit={() => go('#/control')} />}

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n/i18n';
 import { Icon } from '../../ui/icons';
 import { PageHead } from '../../ui/PageHead';
+import { tx } from './teach';
+import { FS } from './FromShift';
 
 /**
  * Lab frame (PLAN §3.3, D-037): three linear steps «جرّب» → «افهم» → «تحقّق»; «للمتقدمين» and «في الشبكة» are
@@ -11,9 +13,11 @@ import { PageHead } from '../../ui/PageHead';
 export type StepId = 'try' | 'understand' | 'check';
 const STEPS: StepId[] = ['try', 'understand', 'check'];
 
-export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGrid, back = '#/lab' }: {
+export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGrid, back = '#/lab', ret }: {
   title: string; fromGame: boolean; step: StepId; onStep: (s: StepId) => void; go: (h: string) => void;
   steps: Record<StepId, ComponentChildren>; advanced?: ComponentChildren; inGrid?: ComponentChildren; back?: string;
+  /** opened by a «لماذا؟» link (D-081): the way back to the same shift, on every step */
+  ret?: string;
 }) {
   const [sheet, setSheet] = useState<'adv' | 'grid' | null>(null);
   const i = STEPS.indexOf(step);
@@ -27,7 +31,10 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
     <div class="lab ds-page">
       <div class="lab-head">
         <PageHead crumbs={crumbs} title={title} titleRef={top} sub={sub && sub !== `lab_${id}_d` ? sub : undefined}
-          actions={fromGame ? <span class="lab-tag"><Icon name="house" size={14} /> {t('lab_fromGame')}</span> : undefined} />
+          actions={fromGame || ret ? <>
+            {ret && <a class="ds-btn primary" href={ret} data-test="back-to-shift"><Icon name="chev" size={16} class="flip-rtl back-chev" /> {tx(FS.ret)}</a>}
+            {fromGame && <span class="lab-tag"><Icon name="house" size={14} /> {t('lab_fromGame')}</span>}
+          </> : undefined} />
       </div>
       <ol class="lab-steps" aria-label={t('lab_steps')}>
         {STEPS.map((s, k) => (

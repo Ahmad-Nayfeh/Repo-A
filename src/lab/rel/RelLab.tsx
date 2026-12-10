@@ -7,6 +7,7 @@ import { Choices } from '../kit/controls';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi, svgText } from '../kit/teach';
 import { recordEvidence, itemSeed } from '../kit/evidence';
+import { FromShift, FromShiftNone } from '../kit/FromShift';
 import { num } from '../kit/format';
 import { lang, store } from '../../i18n/i18n';
 import { RL } from '../../data/constants';
@@ -336,11 +337,15 @@ export function q3(r: () => number): Made {
 /** C11: SAIFI for one fault, 4000 customers served, one group restored by FLISR in 1 min. */
 export const C11 = indices([{ customers: 500, minutes: 1 }, { customers: 300, minutes: 12 }, { customers: 100, minutes: 200 }], 4000);
 
-export default function RelLab({ go, screen }: LabProps) {
+export default function RelLab({ go, screen, payload, shiftCase, back }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
   const [scr, setScr] = useState(() => (screen && /^[1-3]$/.test(screen) ? Number(screen) - 1 : 0));
+  // «لماذا؟» from a finished shift (D-081): its own totals, which name no key of this lab (C2's numbers are given)
+  const from = shiftCase?.kind === 'restoration' ? shiftCase : null;
   const tryStep = (
     <>
+      {from && <FromShift c={from} reveal={() => true} />}
+      {payload && !shiftCase && <FromShiftNone />}
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
@@ -403,5 +408,5 @@ export default function RelLab({ go, screen }: LabProps) {
       <p class="k-note"><Rx t={S.grid.note} /></p>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

@@ -118,7 +118,7 @@ Gated per screen (1: hot, two, cyc; 2: vd; 3: sc):
 - All game cables are 3×300 Al with DPS R/X (always shown). After screen 1: 300 A at 35 °C and **278 A at 40 °C (the game's current value, marked; 285 A is the alternative)**.
 - «دقائق فوق سعة الكابل» in the shift results counts minutes above that rating (backfeed through the open point).
 - The game checks the conductor and the screen during faults (screen 3). Link `#/play?v=1&s=6&d=normal`.
-- The overload «لماذا؟» link from the results screen is **not wired** (see DECISIONS): the results screen has no return path from a lab, so a plain link would drop the finished shift; it needs a `why` payload kind `overload` (PLAN future why-kind).
+- The overload «لماذا؟» link from the results screen opens screen 1 with a «من مناوبتك» card (cable, highest current above rating, minutes, ground temperature; the game's rating once screen 1 is open) and a way back to the same result (D-081).
 
 ## 8. Lab-specific musts
 
