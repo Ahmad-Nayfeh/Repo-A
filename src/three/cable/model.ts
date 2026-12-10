@@ -2,7 +2,7 @@
  * Geometry facts of the MV cable in «المعرض» (#/gallery/cable, D-079). Pure data, no three.js: the page (parts list,
  * hotspot anchors) and the scene (src/three/cable/cableScene.ts) both read it, and tests/unit/cable3d.test.ts checks
  * it against src/data/cables.ts. The cable is the game's 13.8 kV feeder cable: three-core 300 mm² aluminium, XLPE,
- * copper wire screen 25 mm², unarmoured, PVC sheath (Saudi Cable MV catalogue pp. 117–118, `SCC_300`).
+ * copper wire screen 25 mm² per core, unarmoured, PVC sheath (Saudi Cable MV catalogue pp. 118–119, `SCC_300`).
  *
  * Millimetres here; the scene draws 1 unit = 100 mm (`MM`). The cable axis runs along x, y up, the front toward +z.
  * A stepped cut-back: every layer starts at the flat cut face on the left (x = X0, the full cross-section) and ends at

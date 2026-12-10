@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * «المعرض: كابل الجهد المتوسط» (#/gallery/cable, D-079), under the developer flag while `ready: false`: the cable
+ * «المعرض: كابل الجهد المتوسط» (#/gallery/cable, D-079; released after review round 1; the specs keep the developer flag): the cable
  * renders at the low tier under SwiftShader; the keyboard reaches every hotspot; the in-app motion setting and the OS
  * request make view changes cuts; axe clean and no sideways scroll at 1280 and 360 px in both languages; dispose
  * returns renderer.info.memory to zero; without WebGL the page says so and keeps the layer list. SwiftShader draws
@@ -49,7 +49,7 @@ test.describe('MV cable gallery', () => {
     expect(shot.length, 'a drawn cable compresses far worse than a blank canvas').toBeGreaterThan(15_000);
     await expect(page.locator('.rmu-stage canvas')).toHaveAttribute('tabindex', '0');
     await expect(page.locator('[data-test=cable-generic]')).toHaveText('نموذج عام، لا يمثّل تصميم أي مصنّع.');
-    await expect(page.locator('[data-test=cable-safety]')).toContainText('يُؤرَّض عند الطرفين');
+    await expect(page.locator('[data-test=cable-safety]')).toContainText('يُؤرَّض عند كل أطرافه');
     await expect(page.locator('[data-test=cable-field]')).toHaveAttribute('href', '#/field/isolate');
     await expect(page.locator('[data-test=cable-dims] .k-chip')).toHaveCount(2);
     // text alternative: the visible layers table and the scene's copy (hidden from screen readers), 10 rows each

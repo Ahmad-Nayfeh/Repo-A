@@ -9,7 +9,7 @@ import { SCC_300 } from '../../data/cables';
 
 /**
  * 3D MV cable for «المعرض» (#/gallery/cable, D-079). Procedural geometry only: the game's three-core 300 mm² Al XLPE
- * cable (Saudi Cable MV catalogue pp. 117–118) as a stepped cut-back. Left end cut flat (the whole section shows),
+ * cable (Saudi Cable MV catalogue pp. 118–119) as a stepped cut-back. Left end cut flat (the whole section shows),
  * right end stripped layer by layer: PVC sheath, separation tape, polypropylene fillers, and on each core the copper
  * wire screen over red / yellow / blue identification tapes, the semiconductive insulation screen, the XLPE, the
  * semiconductive conductor screen and the compacted aluminium conductor. Built on the 3D kit like the RMU and the

@@ -93,8 +93,8 @@ export const CB = {
 
 /**
  * Construction of the game's cable as the 3D gallery draws it (#/gallery/cable, D-079): Saudi Cable MV catalogue
- * [AS2-13], 8.7/15 kV three-core aluminium cable with copper wire screen, unarmoured, PVC sheath, printed p. 118 (the
- * 300/25 row; construction text p. 117), re-read 2026-12-10. `approx` values are not printed and are derived (the
+ * [AS2-13], 8.7/15 kV three-core aluminium cable with copper wire screen, unarmoured, PVC sheath, printed p. 119 (the
+ * 300/25 row; construction text p. 118), re-read 2026-12-10. `approx` values are not printed and are derived (the
  * conductor screen fills the gap between the printed conductor and over-insulation diameters) or drawn plausibly.
  */
 export const SCC_300 = {
@@ -104,7 +104,7 @@ export const SCC_300 = {
   xlpe: 4.5, overInsD: 31.4,
   /** printed: semiconductive insulation screen ("SC layer"), approx, mm */
   insScreen: 0.6,
-  /** printed: copper wire screen cross-section, mm² (p. 155 lists the cable as 300/25) */
+  /** printed: copper wire screen cross-section per core, mm² (p. 155 lists the cable as 300/25; p. 154 lists the single-core cable as 300/25 too) */
   screenMm2: 25,
   /** printed: PVC (ST2, red) outer sheath, nominal, mm; overall diameter, approx, mm */
   sheath: 3.6, overallD: 80,
@@ -116,9 +116,9 @@ export const SCC_300 = {
 
 /** Source chips of the 3D cable gallery. */
 export const CB3D = {
-  dims: k('CAB.SCC_dims', SCC_300, 'mm (8.7/15 kV 3C Al, Cu wire screen, unarmoured, PVC)', 'AS2-13 pp. 117–118 (SCC MV catalogue; re-read 2026-12-10)', 'V',
-    'كتالوج الكابلات السعودية ص 117–118', 'Saudi Cable MV catalogue pp. 117–118'),
-  approx: k('CAB.dims_approx', 'conductor screen, wire count, binder', 'mm', 'derived from AS2-13 p. 118 or drawn (D-079)', 'D',
+  dims: k('CAB.SCC_dims', SCC_300, 'mm (8.7/15 kV 3C Al, Cu wire screen, unarmoured, PVC)', 'AS2-13 pp. 118–119 (SCC MV catalogue; re-read 2026-12-10; review CABLE3D-I1)', 'V',
+    'كتالوج الكابلات السعودية ص 118–119', 'Saudi Cable MV catalogue pp. 118–119'),
+  approx: k('CAB.dims_approx', 'conductor screen, wire count, binder thickness and position', 'mm', 'derived from AS2-13 p. 119 or drawn (D-079)', 'D',
     'تقريبي: مشتق أو مرسوم', 'approximate: derived or drawn'),
   screenEarth: k('CAB.screen_earthed', 'cable screen/armour grounded at all terminations', '', 'SEC SDCS-03 Part I §1.4.1 (2007), read 2026-12-04 (EA-E02)', 'V',
     'SEC SDCS-03 §1.4.1 (2007)', 'SEC SDCS-03 §1.4.1 (2007)'),
