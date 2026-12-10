@@ -797,6 +797,7 @@ No alfanar documents were used. Research date: 2026-11-13. Draft, updated as res
   - p. 80: soil resistivity factors (0.8–2.5 K·m/W)
   - p. 81: grouping factors
   - p. 82: IEC 60949 short-circuit formulas
+  - p. 117: 8.7/15 kV three-core Al construction (compacted class 2 conductor, semiconductive conductor and insulation screens, XLPE 90 °C, copper tape or wire screen, red/yellow/blue identification tapes, polypropylene fillers, separation tape, PVC bedding and steel armour for armoured cables only, PVC ST2 red sheath); p. 118: the copper-wire-screen unarmoured table, 300 mm² row (conductor 20.5 mm, XLPE 4.5 mm, 31.4 mm over insulation, SC layer 0.6 mm, screen 25 mm², PVC 3.6 mm, overall ≈ 80 mm). Re-read 2026-12-10 for the cable gallery (D-079).
 
   The older 2015 edition URL returned 404.
 - **[S-25]** X-VOLT® AL RHZ1 datasheet, version 20 — Top Cable, 24.08.2026 — https://www.topcable.com/downloads/pdf/en/topcable-datasheet-x-volt-rhz1-al-ol-2ol-en.pdf — **verified** — Supports: IEC 60502-2 basis of 20 °C ground, 1.5 K·m/W, 0.8 m (single-core only); 90 °C / 250 °C (5 s).

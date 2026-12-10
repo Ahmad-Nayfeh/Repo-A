@@ -49,6 +49,14 @@ try {
   const txScene = readdirSync(dir).filter((f) => /^txScene-[\w-]+\.js$/.test(f));
   if (txScene.length !== 1) bad.push(`txScene chunk: expected one, found ${txScene.length}`);
   for (const f of txScene) if (gz(f) > 40 * 1024) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 40 KB`);
+  // the MV cable gallery page (#/gallery/cable, D-079) likewise: its page chunk ≤ 32 KB, its scene chunk
+  // (src/three/cable/cableScene.ts) ≤ 40 KB
+  const cablePage = readdirSync(dir).filter((f) => /^CablePage-[\w-]+\.js$/.test(f));
+  if (cablePage.length !== 1) bad.push(`CablePage chunk: expected one, found ${cablePage.length}`);
+  for (const f of cablePage) if (gz(f) > BUDGET.rmu) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 32 KB`);
+  const cableScene = readdirSync(dir).filter((f) => /^cableScene-[\w-]+\.js$/.test(f));
+  if (cableScene.length !== 1) bad.push(`cableScene chunk: expected one, found ${cableScene.length}`);
+  for (const f of cableScene) if (gz(f) > 40 * 1024) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 40 KB`);
   results.push(['bundle budgets', bad.length === 0, bad.join('\n')]);
 } catch (e) { results.push(['bundle budgets', false, String(e)]); }
 

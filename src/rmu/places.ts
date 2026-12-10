@@ -8,6 +8,8 @@ export const RMU_PLACES = {
   gallery: { ready: true, href: '#/gallery/rmu' },
   /** «المعرض»: the distribution-transformer cutaway (EXPANSION item 4, D-072) */
   galleryTx: { ready: true, href: '#/gallery/tx' },
+  /** «المعرض»: the MV cable cut-back (EXPANSION §1, D-079); held at false until an independent review */
+  galleryCable: { ready: false, href: '#/gallery/cable' },
   field: { ready: true, href: '#/field/isolate' },
 } as const;
 
@@ -21,11 +23,16 @@ export const isRmuPath = (p: string) => p === '/gallery' || p.startsWith('/galle
 export const RMU_CARDS = [
   { id: 'gallery', href: RMU_PLACES.gallery.href, ready: RMU_PLACES.gallery.ready, ar: ['المعرض: وحدة الحلقة الرئيسية', 'مجسّم ثلاثي الأبعاد بمقطع، وأقفالها الميكانيكية'], en: ['Gallery: the ring main unit', 'A 3D model with a cutaway, and its interlocks'] },
   { id: 'galleryTx', href: RMU_PLACES.galleryTx.href, ready: RMU_PLACES.galleryTx.ready, ar: ['المعرض: محوّل التوزيع', 'مجسّم ثلاثي الأبعاد بمقطع: القلب والملفّات والزيت'], en: ['Gallery: the distribution transformer', 'A 3D cutaway: core, windings and oil'] },
+  { id: 'galleryCable', href: RMU_PLACES.galleryCable.href, ready: RMU_PLACES.galleryCable.ready, ar: ['المعرض: كابل الجهد المتوسط', 'مجسّم ثلاثي الأبعاد مقشور طبقةً بعد طبقة'], en: ['Gallery: the medium-voltage cable', 'A 3D cut-back, stripped layer by layer'] },
   { id: 'field', href: RMU_PLACES.field.href, ready: RMU_PLACES.field.ready, ar: ['الميدان: عزل قسم وإعادته', 'قواعد السلامة الخمس خطوةً خطوة على وحدتين'], en: ['Field: isolate and restore a section', 'The five safety rules, step by step, on two RMUs'] },
 ] as const;
 
 /** The exhibits of «المعرض»: the nav on each gallery page and the chips of the map's gallery place. */
 export const EXHIBITS = [
-  { id: 'rmu', href: RMU_PLACES.gallery.href, ready: RMU_PLACES.gallery.ready, ar: 'وحدة الحلقة الرئيسية (RMU)', en: 'Ring main unit (RMU)' },
+  { id: 'rmu', href: RMU_PLACES.gallery.href, ready: RMU_PLACES.gallery.ready, ar: 'وحدة الحلقة الرئيسية\u00a0(RMU)', en: 'Ring main unit (RMU)' },
   { id: 'tx', href: RMU_PLACES.galleryTx.href, ready: RMU_PLACES.galleryTx.ready, ar: 'محوّل التوزيع', en: 'Distribution transformer' },
+  { id: 'cable', href: RMU_PLACES.galleryCable.href, ready: RMU_PLACES.galleryCable.ready, ar: 'كابل الجهد المتوسط', en: 'Medium-voltage cable' },
 ] as const;
+
+/** The exhibits a gallery page's tabs show: the ready ones, plus all with the developer flag `gs.dev.labs`. */
+export const exhibitsShown = (dev: boolean) => EXHIBITS.filter((e) => e.ready || dev);

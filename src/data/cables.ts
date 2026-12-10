@@ -90,3 +90,36 @@ export const CB = {
     'إعداد مرحّل اللعبة', 'the game relay setting'),
   design: k('SC.design_13k8', 20, 'kA', 'STD-17 Table 12', 'V', 'كود التوزيع السعودي 2026', 'SEC Distribution Code 2026'),
 } as const;
+
+/**
+ * Construction of the game's cable as the 3D gallery draws it (#/gallery/cable, D-079): Saudi Cable MV catalogue
+ * [AS2-13], 8.7/15 kV three-core aluminium cable with copper wire screen, unarmoured, PVC sheath, printed p. 118 (the
+ * 300/25 row; construction text p. 117), re-read 2026-12-10. `approx` values are not printed and are derived (the
+ * conductor screen fills the gap between the printed conductor and over-insulation diameters) or drawn plausibly.
+ */
+export const SCC_300 = {
+  /** printed: nominal conductor diameter, compacted circular Al, IEC 60228 class 2, mm */
+  conductorD: 20.5,
+  /** printed: nominal XLPE thickness and diameter over insulation, mm */
+  xlpe: 4.5, overInsD: 31.4,
+  /** printed: semiconductive insulation screen ("SC layer"), approx, mm */
+  insScreen: 0.6,
+  /** printed: copper wire screen cross-section, mm² (p. 155 lists the cable as 300/25) */
+  screenMm2: 25,
+  /** printed: PVC (ST2, red) outer sheath, nominal, mm; overall diameter, approx, mm */
+  sheath: 3.6, overallD: 80,
+  /** not printed (derived): conductor screen = (31.4 − 20.5 − 2 × 4.5) / 2 */
+  condScreenApprox: (31.4 - 20.5 - 2 * 4.5) / 2,
+  /** not printed (drawn): screen wire diameter (50 wires × 0.8 mm ≈ 25 mm²) and binder tape thickness, mm */
+  wireDApprox: 0.8, wiresApprox: 50, binderApprox: 0.3,
+} as const;
+
+/** Source chips of the 3D cable gallery. */
+export const CB3D = {
+  dims: k('CAB.SCC_dims', SCC_300, 'mm (8.7/15 kV 3C Al, Cu wire screen, unarmoured, PVC)', 'AS2-13 pp. 117–118 (SCC MV catalogue; re-read 2026-12-10)', 'V',
+    'كتالوج الكابلات السعودية ص 117–118', 'Saudi Cable MV catalogue pp. 117–118'),
+  approx: k('CAB.dims_approx', 'conductor screen, wire count, binder', 'mm', 'derived from AS2-13 p. 118 or drawn (D-079)', 'D',
+    'تقريبي: مشتق أو مرسوم', 'approximate: derived or drawn'),
+  screenEarth: k('CAB.screen_earthed', 'cable screen/armour grounded at all terminations', '', 'SEC SDCS-03 Part I §1.4.1 (2007), read 2026-12-04 (EA-E02)', 'V',
+    'SEC SDCS-03 §1.4.1 (2007)', 'SEC SDCS-03 §1.4.1 (2007)'),
+} as const;

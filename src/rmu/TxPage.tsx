@@ -6,7 +6,7 @@ import { PageHead } from '../ui/PageHead';
 import { INSIDE_K, SHOW_K, TX_SPOTS, TX_VIEWS, type TxPartId, type TxViewId } from '../three/tx/model';
 import type { TxScene } from '../three/tx/txScene';
 import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
-import { EXHIBITS, RMU_PLACES } from './places';
+import { exhibitsShown, RMU_PLACES } from './places';
 import './rmu.css';
 
 /**
@@ -90,7 +90,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
         </div>
       </aside>
       <nav class="rmu-procs" aria-label={tx(UI.exhibits)} data-test="exhibits">
-        {EXHIBITS.map((e) => <a href={e.href} aria-current={e.id === 'tx' ? 'page' : undefined} data-test={`exhibit-${e.id}`}>{bidi(L() === 'ar' ? e.ar : e.en)}</a>)}
+        {exhibitsShown(store.get('gs.dev.labs') === '1').map((e) => <a href={e.href} aria-current={e.id === 'tx' ? 'page' : undefined} data-test={`exhibit-${e.id}`}>{L() === 'ar' ? e.ar : e.en}</a>)}
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">

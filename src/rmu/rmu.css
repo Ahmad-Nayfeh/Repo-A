@@ -113,3 +113,20 @@
 .rmu-ops h3 { font-size: var(--fs-2); }
 .rmu-plist { gap: var(--sp-2); }
 .rmu-disclaimer { margin-bottom: 0; padding: var(--sp-3) var(--sp-4); }
+
+/* «المعرض: كابل الجهد المتوسط» (D-079): the layer card's size line, source chips and lab links as one column of buttons */
+.cab-page .rmu-card > p { margin: 0 0 var(--sp-2); }
+.cab-page .rmu-card .cab-size { color: var(--text); font-weight: 600; }
+.cab-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); }
+.cab-labs-h { margin-top: var(--sp-3) !important; }
+.cab-labs { display: grid; gap: var(--sp-2); }
+.cab-labs .ds-btn { justify-content: flex-start; text-align: start; padding-block: var(--sp-2); }
+.cab-dims { margin: 0; line-height: 1.7; }
+.cab-page .rmu-disclaimer .ds-btn { margin-block: var(--sp-1); }
+.cab-page .rmu-table td.cab-size { white-space: normal; min-width: 9em; }
+.cab-plist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+/* the exhibit and procedure tabs: equal widths on one row, never a ragged wrap (D-078); labels are plain text (one Latin
+   word, "(RMU)", resolves natively; a nowrap bdi split it from its brackets when a narrow tab wrapped) */
+.rmu-procs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.rmu-procs a { justify-content: center; text-align: center; padding: var(--sp-1) var(--sp-3); border-radius: var(--btn-r); font-size: var(--fs-2); line-height: 1.3; }
+@media (max-width: 560px) { .rmu-procs:has(> :nth-child(3)) { grid-auto-flow: row; } } /* three or more: one per row */

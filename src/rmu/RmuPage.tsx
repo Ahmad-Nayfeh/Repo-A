@@ -12,7 +12,7 @@ import { act, fieldKey, pending, rulesDone, PROCS, type FieldOp, type FieldState
 import { viewOf, type SceneView } from '../three/rmu/pose';
 import type { RmuScene, SpotDef, ViewId } from '../three/rmu/scene';
 import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
-import { EXHIBITS, RMU_PLACES } from './places';
+import { exhibitsShown, RMU_PLACES } from './places';
 import './rmu.css';
 
 /**
@@ -231,7 +231,7 @@ function Gallery(_p: { go: (h: string) => void }) {
       <PageHead title={B(UI.galleryTitle)} sub={B(UI.galleryIntro)} />
       <Disclaimer />
       <nav class="rmu-procs" aria-label={lang.value === 'ar' ? 'المعروضات' : 'Exhibits'} data-test="exhibits">
-        {EXHIBITS.map((e) => <a href={e.href} aria-current={e.id === 'rmu' ? 'page' : undefined} data-test={`exhibit-${e.id}`}>{bidi(lang.value === 'ar' ? e.ar : e.en)}</a>)}
+        {exhibitsShown(store.get('gs.dev.labs') === '1').map((e) => <a href={e.href} aria-current={e.id === 'rmu' ? 'page' : undefined} data-test={`exhibit-${e.id}`}>{lang.value === 'ar' ? e.ar : e.en}</a>)}
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">

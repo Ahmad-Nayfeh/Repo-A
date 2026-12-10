@@ -237,6 +237,25 @@ Proposed with the 3D transformer gallery (D-072). **Pending owner sign-off**; th
 | T149 | **لوحة البيانات** | rating plate | — | «اللوحة الاسمية» (calque of *nameplate*) | [P]; IEC 60076-1 "rating plate" | owner sign-off pending |
 | T150 | **طرف تأريض الخزان** | tank earthing terminal | — | «مسمار الأرضي» (spoken) | [P]; T18 «التأريض» | owner sign-off pending |
 
+### B13. MV cable cut-back («المعرض»، #/gallery/cable)
+
+Proposed with the 3D cable gallery (D-079). **Pending owner sign-off**; the page uses these terms meanwhile. Owner question: do Saudi jointers say «الشاشة شبه الموصلة» or the spoken «طبقة الكربون» / «السيمي كوندكتر»?
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T151 | **شبه موصل** (مركّب شبه موصل) | semiconductive (compound) | — | «نصف ناقل» (the semiconductor-device sense); «طبقة الكربون» (spoken; names the filler, not the function) | [P]; IEC 60502-2 "semi-conducting" | owner sign-off pending |
+| T152 | **الشاشة شبه الموصلة للموصل** | conductor screen | — | «حجاب الموصل» (vague) | [P]; SCC catalogue p. 117 "conductor screen" | owner sign-off pending |
+| T153 | **الشاشة شبه الموصلة للعازل** | insulation screen (non-metallic part) | — | «الشاشة الخارجية» (could be the metallic screen) | [P]; SCC p. 117 | owner sign-off pending |
+| T154 | **شريط الفصل** | separation tape (binder) | — | «شريط الربط» (also a cable tie) | [P]; SCC p. 117 "non-hygroscopic separation tape" | owner sign-off pending |
+| T155 | **الحشو** | fillers | — | «الحشوة» (singular object) | [P]; as in the cable lab drawing | owner sign-off pending |
+| T156 | **التسليح**؛ **الفرشة** | armour; bedding | — | «الدرع» for armour (also heard for the metallic screen, T106) | [P]; SCC p. 117 | owner sign-off pending |
+| T157 | **الغلاف الخارجي** | outer sheath | — | «الجاكيت» (spoken loan); «العازل الخارجي» (it is not the insulation) | [P]; as in the cable lab | owner sign-off pending |
+| T158 | **التحكّم في الإجهاد**؛ **مخروط الإجهاد** | stress control; stress cone | — | «توزيع الجهد» (vague) | [P]; IEC 60502-4 terminations (not read; general knowledge) | owner sign-off pending |
+| T159 | **أشرطة التعريف** | (core) identification tapes | — | «أشرطة الألوان» (vague) | [P]; SCC p. 117 | owner sign-off pending |
+| T160 | **مضغوط** (موصل مجدول مضغوط) | compacted (stranded conductor) | — | «مكبوس» (spoken) | [P]; IEC 60228 class 2 | owner sign-off pending |
+| T161 | **التفريغ الجزئي** | partial discharge | PD | «التفريغ الجزئي الكهربائي» (redundant) | [P]; IEC 60270 | owner sign-off pending |
+| T162 | **مقشور طبقةً بعد طبقة** (القطع المتدرّج) | stepped cut-back | — | «معرّى» (sounds careless) | [P] | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

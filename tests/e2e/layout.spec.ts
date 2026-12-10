@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 // clean. The owner's main concern with the redesign was text placement; this keeps it from regressing.
 const ROUTES = [
   '/', '/control', '/lab', '/lab/pv', '/lab/idmt', '/codex', '/settings', '/notes', '/glossary', '/about',
-  '/review?c=c1', '/inspect?s=R1-1', '/recall', '/gallery/rmu', '/gallery/tx', '/field/isolate',
+  '/review?c=c1', '/inspect?s=R1-1', '/recall', '/gallery/rmu', '/gallery/tx', '/gallery/cable', '/field/isolate',
 ];
 const WIDTHS = [360, 390, 1280] as const;
 
