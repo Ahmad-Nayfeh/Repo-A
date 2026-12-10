@@ -116,7 +116,7 @@ describe('MV cable gallery data', () => {
     expect(isRmuPath('/gallery/cable')).toBe(true);
     expect(RMU_PLACES.galleryCable).toEqual({ ready: true, href: '#/gallery/cable' });
     expect(RMU_CARDS.map((c) => c.href)).toContain('#/gallery/cable');
-    expect(EXHIBITS.map((e) => e.href)).toEqual(['#/gallery/rmu', '#/gallery/tx', '#/gallery/cable']);
+    expect(EXHIBITS.map((e) => e.href).slice(0, 3)).toEqual(['#/gallery/rmu', '#/gallery/tx', '#/gallery/cable']);
     expect(exhibitsShown(false).map((e) => e.id)).toEqual(EXHIBITS.filter((e) => e.ready).map((e) => e.id));
     expect(exhibitsShown(true).map((e) => e.id)).toContain('cable');
     const g = PLACES.find((p) => p.id === 'gallery')!;

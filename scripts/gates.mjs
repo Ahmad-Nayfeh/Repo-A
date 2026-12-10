@@ -57,6 +57,14 @@ try {
   const cableScene = readdirSync(dir).filter((f) => /^cableScene-[\w-]+\.js$/.test(f));
   if (cableScene.length !== 1) bad.push(`cableScene chunk: expected one, found ${cableScene.length}`);
   for (const f of cableScene) if (gz(f) > 40 * 1024) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 40 KB`);
+  // the package substation gallery page (#/gallery/substation, D-080) likewise: its page chunk ≤ 32 KB, its scene chunk
+  // (src/three/sub/subScene.ts) ≤ 40 KB; it shares the RMU exhibit's model (src/three/rmu/parts.ts, a 3D chunk of its own)
+  const subPage = readdirSync(dir).filter((f) => /^SubPage-[\w-]+\.js$/.test(f));
+  if (subPage.length !== 1) bad.push(`SubPage chunk: expected one, found ${subPage.length}`);
+  for (const f of subPage) if (gz(f) > BUDGET.rmu) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 32 KB`);
+  const subScene = readdirSync(dir).filter((f) => /^subScene-[\w-]+\.js$/.test(f));
+  if (subScene.length !== 1) bad.push(`subScene chunk: expected one, found ${subScene.length}`);
+  for (const f of subScene) if (gz(f) > 40 * 1024) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 40 KB`);
   results.push(['bundle budgets', bad.length === 0, bad.join('\n')]);
 } catch (e) { results.push(['bundle budgets', false, String(e)]); }
 

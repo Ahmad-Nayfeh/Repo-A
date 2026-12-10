@@ -10,6 +10,8 @@ import * as RE from '../../src/lab/rel/strings';
 import * as CA from '../../src/lab/cable/strings';
 import { CB, CB3D } from '../../src/data/cables';
 import * as CAB3D from '../../src/rmu/cableStrings';
+import * as SUB3D from '../../src/rmu/subStrings';
+import { SUB } from '../../src/data/substation';
 import * as PVS from '../../src/lab/pv/strings';
 import { PV, EA } from '../../src/data/constants';
 import * as EAS from '../../src/lab/earth/strings';
@@ -44,7 +46,7 @@ describe('bidi runs cover every Arabic lab string', () => {
     ...arabic(TX), ...arabic(TX.S.q1(1500, 4.5)), ...arabic(TX.S.q2(1000, 0.8, 0.85)), ...arabic(TX.S.q3(500, 0.35)),
     ...arabic(RE), ...relRuntime().map((x) => x.ar),
     ...arabic(LO), ...arabic(LO.S.q1(43.5, true)), ...arabic(LO.S.q1(30, false)), ...arabic(LO.S.q2(113)), ...arabic(LO.S.q3(3, 116, 86)), ...arabic(LO.S.q4(350, 12, 7.4)),
-    ...arabic(CA), ...arabic(CB), ...arabic(CAB3D), ...arabic(CB3D), ...arabic(CA.S.q1(240, 45, 1.5, 1.25)), ...arabic(CA.S.q2(185, 200, 2.5, 0.85)), ...arabic(CA.S.q3(12, 0.4)), CA.S.later.ar.replace('{n}', '3'),
+    ...arabic(CA), ...arabic(CB), ...arabic(CAB3D), ...arabic(CB3D), ...arabic(SUB3D), ...arabic(SUB), ...arabic(CA.S.q1(240, 45, 1.5, 1.25)), ...arabic(CA.S.q2(185, 200, 2.5, 0.85)), ...arabic(CA.S.q3(12, 0.4)), CA.S.later.ar.replace('{n}', '3'),
     ...arabic(PVS), ...arabic(PV), ...arabic(PVS.S.q1(0.5, 120)), ...arabic(PVS.S.q2(0.7)), ...arabic(PVS.S.q4(100, '0.95', 410)), ...arabic(PVS.S.q4(60, '1.00', 405)), PVS.S.later.ar.replace('{n}', '4'),
     ...arabic(EAS), ...arabic(EA), ...arabic(EAS.S.q1(500, 3)), ...arabic(EAS.S.q2(100, 800, '3.18', 10)), ...arabic(EAS.S.q3(300, '3.6')), EAS.S.later.ar.replace('{n}', '2'), EAS.S.eprShare.ar.replace('{s}', '100'),
     ...arabic(RV), RV.R.meta.ar.replace('{n}', '4').replace('{m}', '8'), RV.R.prog.ar.replace('{n}', '2').replace('{of}', '5')];

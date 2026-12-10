@@ -256,6 +256,24 @@ Proposed with the 3D cable gallery (D-079). **Pending owner sign-off**; the page
 | T161 | **التفريغ الجزئي** | partial discharge | PD | «التفريغ الجزئي الكهربائي» (redundant) | [P]; IEC 60270 | owner sign-off pending |
 | T162 | **مقشور طبقةً بعد طبقة** (القطع المتدرّج) | stepped cut-back | — | «معرّى» (sounds careless) | [P] | owner sign-off pending |
 
+### B14. Package substation («المعرض»، #/gallery/substation)
+
+Proposed with the 3D package-substation gallery (D-080). **Pending owner sign-off**; the page uses these terms meanwhile. Owner questions: is «محطة توزيع مدمجة» what Saudi engineers say for SEC's "package unit" (or «كشك» / «الوحدة المدمجة»)? Is there a field word for the main earth bar?
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T163 | **محطة توزيع مدمجة** («المحطة المدمجة» بعد أول ذكر) | package (pad-mounted, compact) substation | — | «محطة فرعية» (ambiguous, T12); «كشك» (spoken) | [game] `packageSub` «محطة توزيع مدمجة»; the earth lab's «المحطة المدمجة» | owner sign-off pending |
+| T164 | **المحطة الموحّدة** | unit substation (SEC 56-SDMS-07C: transformer + LV panel on one skid, without the RMU) | — | «محطة الوحدة» (calque) | [P] | owner sign-off pending |
+| T165 | **حجرة** (حجرة الجهد المتوسط، حجرة المحوّل، حجرة الجهد المنخفض) | compartment | — | «قسم» (also a network section); «غرفة» (a room substation) | [P]; IEC 62271-202 "compartment" | owner sign-off pending |
+| T166 | **القاعدة الخرسانية** | (concrete) plinth / foundation | — | «البلنث» (spoken loan) | [P] | owner sign-off pending |
+| T167 | **خندق الكابلات** | cable trench | — | «مجرى الكابلات» (also a cable tray) | [P] | owner sign-off pending |
+| T168 | **فتحات التهوية** | ventilation louvres | — | «الشفاطات» (fans) | [P] | owner sign-off pending |
+| T169 | **مجمّع التأريض الرئيسي** | main earth bar (main earthing terminal) | MET | «قضيب التأريض» (that is the earth rod, T134); «بار الأرضي» (spoken) | [P] | owner sign-off pending |
+| T170 | **القاطع الرئيسي** (الوارد) | main (incoming) circuit breaker, incomer | — | «المدخل» (vague) | [P]; T05 «قاطع» | owner sign-off pending |
+| T171 | **قاطع علبي** | moulded-case circuit breaker | MCCB | «قاطع مقولب» (heard); «إم سي سي بي» | [P]; SEC 56-SDMS-07C "MCCB" | owner sign-off pending |
+| T172 | **خزانة التوزيع** (ج. خزائن التوزيع) | LV distribution cabinet (feeder pillar) | D/C | «البلر» (spoken loan of *pillar*) | [game] workshop «خزائن التوزيع»; SEC DPS "Distribution Cabinet" | owner sign-off pending |
+| T173 | **القفل الميكانيكي** (ج. الأقفال الميكانيكية) | (mechanical) interlock | — | «الإنترلوك» (spoken loan); «القفل» alone (a padlock) | [P]; used on the RMU pages | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.
