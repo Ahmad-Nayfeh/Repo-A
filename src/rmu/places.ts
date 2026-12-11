@@ -10,8 +10,8 @@ export const RMU_PLACES = {
   galleryTx: { ready: true, href: '#/gallery/tx' },
   /** «المعرض»: the MV cable cut-back (EXPANSION §1, D-079; released after review round 1) */
   galleryCable: { ready: true, href: '#/gallery/cable' },
-  /** «المعرض»: the package substation with opening doors (EXPANSION §1, D-080); held at false until an independent review */
-  gallerySub: { ready: false, href: '#/gallery/substation' },
+  /** «المعرض»: the package substation with opening doors (EXPANSION §1, D-080; released after review round 1) */
+  gallerySub: { ready: true, href: '#/gallery/substation' },
   field: { ready: true, href: '#/field/isolate' },
 } as const;
 

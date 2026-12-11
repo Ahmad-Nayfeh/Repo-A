@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * «المعرض: محطة التوزيع المدمجة» (#/gallery/substation, D-080), under the developer flag while `ready: false`: the
+ * «المعرض: محطة التوزيع المدمجة» (#/gallery/substation, D-080; released after review round 1), run with the developer flag set: the
  * package substation renders at the low tier under SwiftShader; doors open and the power-flow highlight shows; the
  * keyboard reaches every hotspot; the in-app motion setting and the OS request make doors and view changes cuts; axe
  * clean and no sideways scroll at 1280 and 360 px in both languages, with the four exhibit tabs in one row on desktop
@@ -75,7 +75,7 @@ test.describe('package substation gallery', () => {
     await expect(live(page)).toContainText('التأريض');
     await page.locator('[data-test=part-rmu]').click();
     for (const h of ['#/gallery/rmu', '#/field/isolate', '#/lab/rel']) await expect(page.locator(`[data-test=part-card] a[href="${h}"]`)).toBeAttached();
-    // the cable exhibit's tabs list the substation (developer flag) and link here
+    // the cable exhibit's tabs list the substation and link here
     await page.goto('/#/gallery/cable');
     await page.waitForFunction(() => !!(window as W).__cable, null, { timeout: 60_000 });
     await expect(page.locator('[data-test=exhibit-substation]')).toHaveAttribute('href', '#/gallery/substation');

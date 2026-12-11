@@ -41,7 +41,8 @@ describe('package substation gallery data', () => {
   });
 
   it('safety: never open a live MV compartment; switching schedule, isolation, proving dead, earthing; field link; generic model', () => {
-    for (const w of ['authorised person', 'switching schedule', 'isolated, proved dead and earthed', 'never opened', 'back-fed']) expect(SUB_UI.safety.en).toContain(w);
+    for (const w of ['authorised person', 'switching schedule', 'isolated, proved dead and earthed', 'never opened', 'mobile generator connected to its busbars']) expect(SUB_UI.safety.en).toContain(w);
+    expect(SUB_UI.safety.ar).not.toContain('عكسي'); // T88's root is kept for backfeed through the NOP
     for (const w of ['شخص مخوَّل', 'برنامج التبديل', 'تُعزل', 'غياب الجهد', 'تُؤرَّض', 'لا تُفتح حجرة جهد متوسط حيّة']) expect(SUB_UI.safety.ar).toContain(w);
     expect(SUB_UI.generic.ar).toBe('نموذج عام، لا يمثّل تصميم أي مصنّع.');
     expect(hrefs('interlock')).toContain(RMU_PLACES.field.href);
@@ -54,6 +55,14 @@ describe('package substation gallery data', () => {
     expect(part('interlock').chips).toEqual([SUB.boxInterlock, SUB.doorInterlock]);
     expect(part('interlock').body.en).toMatch(/common practice, not a rule/);
     expect(part('interlock').body.en).toMatch(/not a permission to work/);
+    expect(part('interlock').body.en).toContain('between ON and Earth, either way'); // §5.5 a, both directions
+    expect(part('interlock').body.ar).toContain('في الاتجاهين');
+    // review SUB3D-R1: off-load tap changer only de-energised; pairings by the data schedule's order; «6/8» as printed
+    expect(part('transformer').body.en).toContain('turned only with the transformer de-energised, under the switching schedule');
+    for (const id of ['lvIncomer', 'lvFeeders']) { expect(part(id).size.en, id).toContain("in the order of SEC's"); expect(part(id).size.ar, id).toContain('بترتيب جدول بيانات SEC'); }
+    expect(part('lvFeeders').size.en).toContain('§3.7.1(c): 8 feeders');
+    expect(part('lvFeeders').body.ar).toContain('6 أو 8 مخارج (كما طُبع: 6/8)');
+    for (const p of SUB_PARTS) expect(p.body.ar + p.title.ar, p.id).not.toMatch(/الوحدات? المدمجة/); // T163: «المحطة المدمجة»
   });
 
   it('quoted values match the canonical data', () => {
@@ -135,14 +144,14 @@ describe('package substation gallery data', () => {
     expect(FLOW_PATHS.feeders.paths.length).toBe(SUB.unit.value.outlets[0]);
   });
 
-  it('routes, tabs and catalogue: #/gallery/substation is an RMU-chunk route, the fourth exhibit, held back until a review', () => {
+  it('routes, tabs and catalogue: #/gallery/substation is an RMU-chunk route, the fourth exhibit, released after review round 1', () => {
     expect(isRmuPath('/gallery/substation')).toBe(true);
-    expect(RMU_PLACES.gallerySub).toEqual({ ready: false, href: '#/gallery/substation' });
+    expect(RMU_PLACES.gallerySub).toEqual({ ready: true, href: '#/gallery/substation' });
     expect(RMU_CARDS.map((c) => c.href)).toContain('#/gallery/substation');
     expect(EXHIBITS.map((e) => e.id)).toEqual(['rmu', 'tx', 'cable', 'substation']);
-    expect(exhibitsShown(false).map((e) => e.id)).not.toContain('substation');
+    expect(exhibitsShown(false).map((e) => e.id)).toEqual(['rmu', 'tx', 'cable', 'substation']);
     expect(exhibitsShown(true).map((e) => e.id)).toEqual(['rmu', 'tx', 'cable', 'substation']);
-    expect(PLACES.find((p) => p.id === 'gallery')!.links?.map((l) => l.href)).not.toContain('#/gallery/substation');
+    expect(PLACES.find((p) => p.id === 'gallery')!.links?.map((l) => l.href)).toContain('#/gallery/substation');
     const route = readFileSync('src/rmu/route.tsx', 'utf8');
     expect(route).toContain("'/gallery/substation'");
     expect(route).toContain("import('./SubPage')");
