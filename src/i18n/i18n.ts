@@ -40,6 +40,19 @@ export function t(key: keyof Dict | string, params: Record<string, string | numb
   return s;
 }
 
+const NOUN = {
+  skill: ['مهارة', 'مهارات', 'skill', 'skills'], card: ['بطاقة', 'بطاقات', 'card', 'cards'], cert: ['شهادة', 'شهادات', 'certification', 'certifications'], question: ['سؤال', 'أسئلة', 'question', 'questions'],
+} as const;
+let arRule: Intl.PluralRules | null = null;
+/** The noun after a count (review design-r1 M11): in Arabic 3–10 take the plural and every other count the singular
+ *  («43 مهارة», «5 مهارات»); in English one/other. */
+export function noun(n: number, k: keyof typeof NOUN): string {
+  const f = NOUN[k];
+  if (lang.value !== 'ar') return n === 1 ? f[2] : f[3];
+  try { arRule ??= new Intl.PluralRules('ar'); } catch { /* old engine: singular */ }
+  return arRule?.select(n) === 'few' ? f[1] : f[0];
+}
+
 export function fmt(n: number, maxFrac = 0): string {
   const loc = lang.value === 'ar' ? `ar-SA-u-nu-${digits.value}` : 'en-US';
   return new Intl.NumberFormat(loc, { maximumFractionDigits: maxFrac }).format(n);

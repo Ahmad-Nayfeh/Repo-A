@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import type { GameSession } from './session';
 import { t, fmt } from '../i18n/i18n';
+import { Stars } from './icons';
 
 /** «لماذا؟» links of a finished shift (D-081), a lazy chunk: the entry stays inside its budget. */
 function ShiftWhyLazy({ s }: { s: GameSession }) {
@@ -32,7 +33,7 @@ export function Results({ s, onExit, onBack, onNext, onWatch }: { s: GameSession
   return (
     <div class="results">
       <h2>{t('results')}</h2>
-      <p class="stars" aria-label={`${t('stars')}: ${stars}/3`}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</p>
+      <p class="stars" aria-label={`${t('stars')}: ${stars}/3`}><Stars n={stars} size={40} /></p>
       <p class="muted">{t('starsRule')}</p>
       {(s.help.demo || s.help.tier >= 3) && <p class="warn-text">{t('completedWithGuide')}</p>}
       <table class="metrics">

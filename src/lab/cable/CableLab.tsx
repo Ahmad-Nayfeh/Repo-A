@@ -8,6 +8,8 @@ import { LinPlot } from '../kit/LinPlot';
 import { LogLog } from '../kit/LogLog';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi } from '../kit/teach';
+import { Icon } from '../../ui/icons';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { FromShift, FromShiftNone } from '../kit/FromShift';
 import { num } from '../kit/format';
@@ -251,7 +253,7 @@ function Screen4() {
             <caption><Rx t={S.tabCap} /></caption>
             <thead><tr><th><Rx t={S.thS} /></th><th dir="ltr">Iz (A)</th><th dir="ltr">Δu (%)</th><th><Rx t={S.thC} /></th><th><Rx t={S.thOk} /></th></tr></thead>
             <tbody>{r.rows.map((q) => (
-              <tr key={q.s}><th dir="ltr">{q.s} mm²</th><td dir="ltr">{num(q.iz, 1)} {q.amp ? '✓' : '✗'}</td><td dir="ltr">{num(q.vdPct, 2)} {q.vd ? '✓' : '✗'}</td><td>{yes(q.sc)}</td><td>{yes(q.ok)}</td></tr>
+              <tr key={q.s}><th dir="ltr">{q.s} mm²</th><td dir="ltr">{num(q.iz, 1)} <Icon name={q.amp ? 'check' : 'x'} size={14} title={q.amp ? '✓' : '✗'} /></td><td dir="ltr">{num(q.vdPct, 2)} <Icon name={q.vd ? 'check' : 'x'} size={14} title={q.vd ? '✓' : '✗'} /></td><td>{yes(q.sc)}</td><td>{yes(q.ok)}</td></tr>
             ))}</tbody>
           </table>
         </div>
@@ -352,7 +354,8 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
   const [scr, setScr] = useState(() => (screen && /^[1-4]$/.test(screen) ? Number(screen) - 1 : 0));
   // «افهم» and «للمتقدمين» parts open with their screen, so no idea or note there names a key before its attempt
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
-  const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
+  const lu = mkLater(), lc = mkLater();
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const FORM: (keyof typeof S.fL)[][] = [['iz'], ['du', 'dup'], ['i2t', 'k'], []];
   // «لماذا؟» from a shift with cables above rating (D-081): the game's rating is screen 1's «في الشبكة» value, so it
   // waits for screen 1 as that card does
@@ -377,17 +380,19 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
         {i === 0 && <FadedSteps title={S.E1} steps={e1()} blank={[]} />}
         {i === 1 && <FadedSteps title={S.E2} steps={e2()} blank={[1, 2, 3]} onDone={(ok) => recordEvidence('cable.vd', ok, 'cable.e2')} />}
         {i === 2 && <FadedSteps title={S.E3} steps={e3()} blank={[2]} onDone={(ok) => recordEvidence('cable.sc', ok, 'cable.e3')} />}
-      </div> : <div key={i}>{later(i + 1)}</div>))}
+      </div> : <div key={i}>{lu(i + 1)}</div>))}
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const check = (
     <>
       {/* each item waits for its screen: a hint, option or solution here may name a «جرّب» key */}
-      {op[0] ? <SeededQ id="cable.q1" make={q1} /> : later(1)}
-      {op[1] ? <SeededQ id="cable.q2" make={q2} /> : later(2)}
-      {op[2] ? <SeededQ id="cable.q3" make={q3} /> : later(3)}
-      {op[0] && op[1] && op[2] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('cable.size', ok, `cable.${id}`)} /> : later(op.findIndex((x) => !x) + 1)}
-      {op[2] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('cable.sc', ok, `cable.${id}`)} /> : later(3)}
+      {op[0] ? <SeededQ id="cable.q1" make={q1} /> : lc(1)}
+      {op[1] ? <SeededQ id="cable.q2" make={q2} /> : lc(2)}
+      {op[2] ? <SeededQ id="cable.q3" make={q3} /> : lc(3)}
+      {op[0] && op[1] && op[2] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('cable.size', ok, `cable.${id}`)} /> : lc(op.findIndex((x) => !x) + 1)}
+      {op[2] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('cable.sc', ok, `cable.${id}`)} /> : lc(3)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const o = (n: number) => screenOpen(n);

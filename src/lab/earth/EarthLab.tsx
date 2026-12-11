@@ -6,6 +6,7 @@ import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, Rx, bidi, svgText } from '../kit/teach';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { lang, store } from '../../i18n/i18n';
@@ -419,7 +420,8 @@ export default function EarthLab({ go, screen }: LabProps) {
   const [net, setNet] = useState<Net>(DEFAULT_NET);
   // «افهم», «تحقّق» and «للمتقدمين» parts open with their screen, so no idea, example or note names a key before its attempt
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
-  const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
+  const lu = mkLater(), lc = mkLater();
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const tryStep = (
     <>
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
@@ -439,7 +441,7 @@ export default function EarthLab({ go, screen }: LabProps) {
         <Formula mathml={F.ie!} label={tx(S.fL.ie)} />
         <p><Rx t={S.E1d} /></p>
         <FadedSteps title={S.E1} steps={e1Steps()} blank={[]} />
-      </div> : later(1)}
+      </div> : lu(1)}
       {op[1] ? <div>
         <p><Rx t={S.u[2]} /> <SourceChip c={EA.hemi} /></p>
         <Formula mathml={F.r0!} label={tx(S.fL.r0)} />
@@ -448,25 +450,27 @@ export default function EarthLab({ go, screen }: LabProps) {
         <Formula mathml={F.us!} label={tx(S.fL.us)} />
         <p><Rx t={S.E2d} /></p>
         <FadedSteps title={S.E2} steps={e2Steps()} blank={[3]} onDone={(ok) => recordEvidence('earth.profile', ok, 'earth.e2')} />
-      </div> : later(2)}
+      </div> : lu(2)}
       {op[2] ? <div>
         <p><Rx t={S.u[3]} /> <SourceChip c={EA.rod} /></p>
         <Formula mathml={F.rod!} label={tx(S.fL.rod)} />
         <p><Rx t={S.E3d} /></p>
         <FadedSteps title={S.E3} steps={e3Steps()} blank={[0, 1, 2]} onDone={(ok) => recordEvidence('earth.rod', ok, 'earth.e3')} />
-      </div> : later(3)}
-      {op[3] ? <p><Rx t={S.u[4]} /> <SourceChip c={EA.osha} /></p> : later(4)}
+      </div> : lu(3)}
+      {op[3] ? <p><Rx t={S.u[4]} /> <SourceChip c={EA.osha} /></p> : lu(4)}
       <Banner />
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const check = (
     <>
       {/* each item waits for its screen: a hint, option or solution here may name a «جرّب» key */}
-      {op[0] ? <><SeededQ id="earth.q1" make={q1} /><Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('earth.why', ok, `earth.${id}`)} /></> : later(1)}
-      {op[1] ? <SeededQ id="earth.q2" make={q2} /> : later(2)}
-      {op[2] ? <SeededQ id="earth.q3" make={q3} /> : later(3)}
-      {op[3] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('earth.safe', ok, `earth.${id}`)} /> : later(4)}
+      {op[0] ? <><SeededQ id="earth.q1" make={q1} /><Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('earth.why', ok, `earth.${id}`)} /></> : lc(1)}
+      {op[1] ? <SeededQ id="earth.q2" make={q2} /> : lc(2)}
+      {op[2] ? <SeededQ id="earth.q3" make={q3} /> : lc(3)}
+      {op[3] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('earth.safe', ok, `earth.${id}`)} /> : lc(4)}
       <Banner />
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const o = (n: number) => screenOpen(n);

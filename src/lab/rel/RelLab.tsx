@@ -6,6 +6,7 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Choices } from '../kit/controls';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi, svgText } from '../kit/teach';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { FromShift, FromShiftNone } from '../kit/FromShift';
 import { num } from '../kit/format';
@@ -355,14 +356,15 @@ export default function RelLab({ go, screen, payload, shiftCase, back }: LabProp
   );
   // «افهم», «تحقّق» and «للمتقدمين» parts open with the screen whose Try items they answer (review REL m-1)
   const op = [1, 2, 3].map((n) => step !== 'try' && screenOpen(n));
-  const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
+  const lu = mkLater(), lc = mkLater();
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const uOpen = [op[0] && op[2], op[0], op[1], op[1], true]; // u[0] states C1, C8, C10; u[1] C3; u[2] C5's method; u[3] C4, C6
   const [q2Done, setQ2Done] = useState(() => store.get('gs.labrel.q2') === '1');
   const understand = (
     <>
       <h2 class="k-h"><Rx t={S.idea} /></h2>
       {S.u.map((p, i) => (uOpen[i] ? <p key={i}><Rx t={p} /></p> : null))}
-      {!op[0] ? later(1) : !op[1] ? later(2) : !op[2] ? later(3) : null}
+      {!op[0] ? lu(1) : !op[1] ? lu(2) : !op[2] ? lu(3) : null}
       {op[1] && <>
         <p><SourceChip c={RL.ieee} /> <SourceChip c={RL.ofgem} /> <SourceChip c={RL.ens} /></p>
         <Formula mathml={F.saidi!} label={tx(S.fL[0])} />
@@ -376,14 +378,16 @@ export default function RelLab({ go, screen, payload, shiftCase, back }: LabProp
       </>}
       {op[0] && op[1] && <Challenge prompt={<p><Rx t={S.c11} /></p>} enStem={S.c11.en} answer={C11.saifi} tol={0.02} unit="" skill="rel.ci" item="rel.c11" test="c11"
         wrongMap={[{ value: 900 / 4000, why: S.w11 }, { value: 100 / 4000, why: S.w12 }, { value: 400 / 900, why: S.w13 }]} solution={<p><Rx t={S.c11s} /></p>} />}
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const check = (
     <>
-      {op[0] && op[1] ? <SeededQ id="rel.q1" make={q1} /> : later(op[0] ? 2 : 1)}
+      {op[0] && op[1] ? <SeededQ id="rel.q1" make={q1} /> : lc(op[0] ? 2 : 1)}
       {op[0] ? <Quiz items={[Q2]} onAnswer={(id, ok) => { recordEvidence('rel.ci', ok, `rel.${id}`); store.set('gs.labrel.q2', '1'); setQ2Done(true); }} /> : null}
       {op[1] ? <SeededQ id="rel.q3" make={q3} /> : null}
-      {op[2] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('rel.flisr', ok, `rel.${id}`)} /> : later(3)}
+      {op[2] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('rel.flisr', ok, `rel.${id}`)} /> : lc(3)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const o = (n: number) => screenOpen(n);

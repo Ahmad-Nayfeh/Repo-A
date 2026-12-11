@@ -49,7 +49,8 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
       <footer class="lab-foot">
         {advanced && <button class="ghost" onClick={() => setSheet('adv')}><Icon name="book" size={16} /> {t('lab_adv')}</button>}
         {inGrid && <button class="ghost" onClick={() => setSheet('grid')}><Icon name="house" size={16} /> {t('lab_inGrid')}</button>}
-        {i < 2 && <button class="primary" onClick={() => onStep(STEPS[i + 1]!)}>{t('lab_next')}</button>}
+        {i < 2 ? <button class="primary lab-next" onClick={() => onStep(STEPS[i + 1]!)}>{t('lab_next')} <Icon name="chev" size={16} class="flip-rtl" /></button>
+          : <a class="ds-btn lab-next" href={back === '#/' ? '#/lab' : back}>{t('lab_all')}</a>}
       </footer>
       {sheet && <Sheet title={sheet === 'adv' ? t('lab_adv') : t('lab_inGrid')} onClose={() => setSheet(null)}>{sheet === 'adv' ? advanced : inGrid}</Sheet>}
     </div>
@@ -62,6 +63,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal?.(); }, []);
   return (
     <dialog ref={ref} class="sheet" onClose={onClose} onCancel={onClose} aria-label={title}>
+      <span class="sheet-grab" aria-hidden="true" />
       <div class="sheet-head"><h2>{title}</h2><button class="ghost" onClick={onClose} aria-label={t('close')}><Icon name="x" size={18} /></button></div>
       <div class="sheet-body">{children}</div>
     </dialog>

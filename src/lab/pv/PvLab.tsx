@@ -7,6 +7,7 @@ import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, Rx, bidi, svgText } from '../kit/teach';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { lang, store } from '../../i18n/i18n';
@@ -429,7 +430,8 @@ export default function PvLab({ go, screen }: LabProps) {
   const [c14, setC14] = useState(() => store.get('gs.labpv.c14') === '1');
   // «افهم», «تحقّق» and «للمتقدمين» parts open with their screen, so no idea, example or note names a key before its attempt
   const op = [1, 2, 3, 4, 5].map((n) => step !== 'try' && screenOpen(n));
-  const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
+  const lu = mkLater(), lc = mkLater();
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const tryStep = (
     <>
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
@@ -450,16 +452,16 @@ export default function PvLab({ go, screen }: LabProps) {
         <Formula mathml={F.rise0!} label={tx(S.fL.rise0)} />
         <p><Rx t={S.E1d} /></p>
         <FadedSteps title={S.E1} steps={e1Steps()} blank={[]} />
-      </div> : later(1)}
+      </div> : lu(1)}
       {op[1] ? <div>
         <p><Rx t={S.u[2]} /> <SourceChip c={PV.sera} /></p>
         <Formula mathml={F.host!} label={tx(S.fL.host)} />
         <p><Rx t={S.E3d} /></p>
         <FadedSteps title={S.E3} steps={e3Steps()} blank={[0, 1]} onDone={(ok) => recordEvidence('pv.host', ok, 'pv.e3')} />
-      </div> : later(2)}
-      {op[2] ? <p><Rx t={S.u[3]} /></p> : later(3)}
+      </div> : lu(2)}
+      {op[2] ? <p><Rx t={S.u[3]} /></p> : lu(3)}
       {/* u[4] and E2 state the rise (C1's key): they wait for screen 1 too (review PV m-2) */}
-      {op[3] && !op[0] ? later(1) : op[3] ? <div>
+      {op[3] && !op[0] ? lu(1) : op[3] ? <div>
         <p><Rx t={S.u[4]} /></p>
         <Formula mathml={F.rise!} label={tx(S.fL.rise)} />
         <Formula mathml={F.i!} label={tx(S.fL.i)} />
@@ -470,18 +472,20 @@ export default function PvLab({ go, screen }: LabProps) {
           wrongMap={[{ value: C14.w21, why: S.w21 }, { value: C14.w22, why: S.w22 }]} solution={<p><Rx t={S.c14s} /></p>} />
         {/* R > X and Q/P = R/X answer C14: shown after its attempt */}
         {c14 && <><p><Rx t={S.u5b} /></p><Formula mathml={F.qp!} label={tx(S.fL.qp)} /></>}
-      </div> : later(4)}
-      {op[4] ? <p><Rx t={S.u[5]} /> <SourceChip c={PV.lom} /> <SourceChip c={PV.reconnect} /></p> : later(5)}
+      </div> : lu(4)}
+      {op[4] ? <p><Rx t={S.u[5]} /> <SourceChip c={PV.lom} /> <SourceChip c={PV.reconnect} /></p> : lu(5)}
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const check = (
     <>
       {/* each item waits for its screen: a hint, option or solution here may name a «جرّب» key */}
-      {op[0] ? <SeededQ id="pv.q1" make={q1} /> : later(1)}
-      {op[1] ? <SeededQ id="pv.q2" make={q2} /> : later(2)}
-      {op[2] ? <Quiz items={[Q3]} onAnswer={(id, ok) => recordEvidence('pv.duck', ok, `pv.${id}`)} /> : later(3)}
-      {op[3] ? <SeededQ id="pv.q4" make={q4} /> : later(4)}
-      {op[4] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('pv.prot', ok, `pv.${id}`)} /> : later(5)}
+      {op[0] ? <SeededQ id="pv.q1" make={q1} /> : lc(1)}
+      {op[1] ? <SeededQ id="pv.q2" make={q2} /> : lc(2)}
+      {op[2] ? <Quiz items={[Q3]} onAnswer={(id, ok) => recordEvidence('pv.duck', ok, `pv.${id}`)} /> : lc(3)}
+      {op[3] ? <SeededQ id="pv.q4" make={q4} /> : lc(4)}
+      {op[4] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('pv.prot', ok, `pv.${id}`)} /> : lc(5)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const o = (n: number) => screenOpen(n);

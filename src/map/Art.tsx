@@ -14,36 +14,53 @@ type V = [number, number];
 
 interface Frame { w: number; h: number; u: number; ox: number; oy: number }
 
-/** Slot of the i-th visible place (of n), in [across, down]. Tall: a zig-zag down the street; wide: across it. */
-export function slot(layout: Layout, i: number, n: number): V {
-  if (layout === 'tall') return [i % 2 ? -2.7 : 2.7, 5.2 + i * 8.3];
-  void n;
-  const gx = i * 5.4, gy = (i % 2) * 5.4; // an avenue: each place one block on, alternating sides
-  return [gx - gy, gx + gy];
-}
-const SRC: Record<Layout, V> = { tall: [-2.9, -1.2], wide: [-7.4, -0.6] };
+/**
+ * Composition (review design-r1 C4/C5): the places sit on a block grid that snakes row by row, so the art keeps one
+ * proportion whatever the screen: landscape (about 3:2) from 600 px up — three blocks a row — and portrait (about 4:5)
+ * on phones — two blocks a row, the rows offset so a pin never stands in front of the building behind it.
+ */
+const GEO: Record<Layout, { cols: (n: number) => number; A: number; B: number; jog: number }> = {
+  wide: { cols: (n) => (n <= 4 ? n : 3), A: 10.4, B: 10.4, jog: 1.2 },
+  tall: { cols: (n) => (n <= 1 ? 1 : 2), A: 8.6, B: 6.6, jog: 1.5 },
+};
 
-/** The frame fits the grid station and the places, with room for the tallest building and its pin. */
+/** Slot of the i-th visible place (of n), in [across, down]. */
+export function slot(layout: Layout, i: number, n: number): V {
+  const g = GEO[layout], cols = g.cols(n), r = Math.floor(i / cols), k = i % cols;
+  const c = r % 2 ? cols - 1 - k : k; // the street snakes: left to right, then back
+  return [(c - (cols - 1) / 2) * g.A + (r % 2 ? g.jog : -g.jog), r * g.B + (layout === 'wide' ? (c % 2) * 1.6 : 0)];
+}
+/** The grid station: up and to the start of the first row. */
+function src(layout: Layout, n: number): V {
+  const [a, b] = slot(layout, 0, n);
+  return layout === 'tall' ? [a + 4.8, b - 4.8] : [a - 5.2, b - 5.2];
+}
+/** Pin anchor above a place, in u (the tallest building plus a gap). */
+const PIN_UP: Record<Layout, number> = { wide: 2.5, tall: 2.25 };
+/** Margins in u around the places: building half-width and pin, roof and pin, front of the plot. */
+const PAD: Record<Layout, { x: number; top: number; bot: number }> = { wide: { x: 4.6, top: 5.4, bot: 3.2 }, tall: { x: 3.3, top: 4.4, bot: 2.4 } };
+/** Plot half-size in grid units. */
+export const PLOT: Record<Layout, number> = { wide: 2.2, tall: 1.75 };
+
+/** The frame fits the grid station and the places with a safe area for pins, centred on the art (C5). */
 export function frame(layout: Layout, n: number): Frame {
   const u = layout === 'tall' ? 27 : 34;
-  const ab = [SRC[layout], ...Array.from({ length: n }, (_, i) => slot(layout, i, n))];
+  const ab = [src(layout, n), ...Array.from({ length: n }, (_, i) => slot(layout, i, n))];
   const xs = ab.map(([a]) => a * 0.866 * u), ys = ab.map(([, b]) => b * 0.5 * u);
-  const top = Math.min(...ys) - (layout === 'tall' ? 3.9 : 4.8) * u, bot = Math.max(...ys) + 2.7 * u;
-  if (layout === 'tall') return { w: 360, h: Math.round(bot - top), u, ox: 180, oy: -top };
-  const l = Math.min(...xs) - 3.4 * u, r = Math.max(...xs) + 4 * u;
-  return { w: Math.round(r - l), h: Math.round(bot - top), u, ox: -l, oy: -top };
+  const pad = PAD[layout];
+  const half = Math.max(-Math.min(...xs), Math.max(...xs)) + pad.x * u; // symmetric: the art is centred in its frame
+  const top = Math.min(...ys) - pad.top * u, bot = Math.max(...ys) + pad.bot * u;
+  return { w: Math.round(2 * half), h: Math.round(bot - top), u, ox: half, oy: -top };
 }
 
-/** Background houses in [across, down]: outside the places' plots and the streets. */
+/** Background houses in [across, down]: beside the places' plots, inside the frame. */
 function houses(layout: Layout, n: number): V[] {
   const out: V[] = [];
+  const g = GEO[layout];
   for (let i = 0; i < n; i++) {
     const [a, b] = slot(layout, i, n);
-    if (layout === 'tall') out.push([a > 0 ? 7.1 : -7.1, b + 1.4], [a > 0 ? -7.2 : 7.2, b - 2.6]);
-    else {
-      const [gx, gy] = toGrid([a, b]), side = i % 2 ? 1 : -1;
-      for (const [x, y] of [[gx + 0.6, gy + side * 4.4], [gx - 2.6, gy + side * 4.2], [gx + 2.6, gy + side * 4]] as V[]) out.push([x - y, x + y]);
-    }
+    if (layout === 'tall') out.push([a + (a > 0 ? 4.2 : -4.2), b + 2.2], [a + (a > 0 ? -1.2 : 1.2), b - 3.6]);
+    else out.push([a + g.A / 2, b + 3.4], [a - g.A / 2 + 0.6, b - 3.2], [a + 3.8, b - 3.8]);
   }
   return out;
 }
@@ -256,8 +273,8 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
 
   // positions
   const G = places.map((_, i) => toGrid(slot(layout, i, n)));
-  const src: V = toGrid(SRC[layout]);
-  const chain = [src, ...G];
+  const st: V = toGrid(src(layout, n));
+  const chain = [st, ...G];
   // streets: L-shaped along the grid axes, from the grid station through every place in order
   const legs: V[][] = [];
   for (let i = 1; i < chain.length; i++) { const a = chain[i - 1]!, b = chain[i]!; legs.push([a, [b[0], a[1]], b]); }
@@ -282,10 +299,12 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
     add(gx + gy + 4, <g key={`pa${i}`}>{palm(gx + 2.3, gy + 1.9, 0.9)}</g>);
     add(gx + gy - 3, <g key={`pb${i}`}>{palm(gx - 1.9, gy - 2.4, 0.75)}</g>);
   });
-  add(src[0] + src[1], <g key="st">{station(src[0], src[1])}</g>);
+  add(st[0] + st[1], <g key="st">{station(st[0], st[1])}</g>);
   // the rest of the district: low houses with a few lit windows, so the places sit in a living neighbourhood
   houses(layout, n).forEach(([a, b], k) => {
     const [gx, gy] = toGrid([a, b]);
+    const [hx, hy] = P(gx, gy);
+    if (hx < F.u || hx > F.w - F.u || hy < 2 * F.u || hy > F.h) return; // only houses that sit inside the frame
     add(gx + gy, <g key={`h${k}`} class="house">{box(gx, gy, 1.5, 1.3, 0.75 + (k % 3) * 0.25, k % 2 ? '#2a3344' : '#30394b')}{windows(gx, gy, 1.5, 1.3, 0, 1, 2, 2, '#e9b45a', k + 2, '#161d29')}</g>);
   });
   places.forEach((id, i) => {
@@ -319,7 +338,7 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
       <g mask="url(#mp-vig)">
         <g class="grid-lines" stroke="#1b2738" stroke-width="1" opacity=".7">{gl}</g>
         {legs.map(road)}
-        {G.map(([gx, gy], i) => <g key={`pl${i}`}>{plot(gx, gy, 2.2, places[i] === hl)}</g>)}
+        {G.map(([gx, gy], i) => <g key={`pl${i}`}>{plot(gx, gy, PLOT[layout], places[i] === hl)}</g>)}
         <g class="cables" filter="url(#mp-glow)">
           {legs.map((l, k) => <path key={`cb${k}`} class="cable" d={cablePath(l, 0)} />)}
         </g>
@@ -336,6 +355,6 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
 export function pinAt(layout: Layout, i: number, n: number): { x: number; y: number } {
   const F = frame(layout, n);
   const [gx, gy] = toGrid(slot(layout, i, n));
-  const x = F.ox + (gx - gy) * 0.866 * F.u, y = F.oy + (gx + gy) * 0.5 * F.u - 2.6 * F.u;
+  const x = F.ox + (gx - gy) * 0.866 * F.u, y = F.oy + (gx + gy) * 0.5 * F.u - PIN_UP[layout] * F.u;
   return { x: (x / F.w) * 100, y: (y / F.h) * 100 };
 }

@@ -28,7 +28,7 @@ export const STAGES: Stage[] = [
     voltage: { ar: '380 · 230 · 132 · 115 · 110 kV', en: '380 · 230 · 132 · 115 · 110 kV' },
     title: { ar: 'شبكة النقل', en: 'Transmission grid' },
     what: { ar: 'خطوط وكابلات الجهد العالي التي تربط محطات التوليد بالمدن. كود الشبكة السعودي يسرد هذه الجهود القياسية.', en: 'High-voltage lines and cables linking power stations to cities. The Saudi Grid Code lists these standard voltages.' },
-    why: { ar: 'تحمل كميات ضخمة من الطاقة لمسافات طويلة، وتُحمى بقواطع ومرحّلات سريعة جدًا (80–120 مللي ثانية).', en: 'It carries bulk power over long distances and is protected by very fast relays and breakers (80–120 ms).' },
+    why: { ar: 'تحمل كميات ضخمة من الطاقة لمسافات طويلة، وتُحمى بقواطع ومرحّلات سريعة جدًا (80–120 ms).', en: 'It carries bulk power over long distances and is protected by very fast relays and breakers (80–120 ms).' },
     game: null,
   },
   {
@@ -68,12 +68,12 @@ export const STAGES: Stage[] = [
     voltage: { ar: '13.8/0.4 kV · 500 أو 1000 أو 1500 kVA', en: '13.8/0.4 kV · 500, 1000 or 1500 kVA' },
     title: { ar: 'محوّل التوزيع (محطة التوزيع المدمجة)', en: 'Distribution transformer (package unit substation)' },
     what: { ar: 'في SEC الشكل المفضّل هو «محطة التوزيع المدمجة»: RMU + محوّل + لوحة جهد منخفض في وحدة واحدة على الرصيف.', en: 'SEC\'s preferred substation is the package unit: RMU + transformer + LV board in one unit on the pavement.' },
-    why: { ar: 'المحوّل يخفض 13.8 kV إلى 400 فولت. ومخرج المحوّل في الـRMU هو الذي يغذيه ويحميه.', en: 'The transformer steps 13.8 kV down to 400 V; the RMU\'s transformer tee-off feeds and protects it.' },
+    why: { ar: 'المحوّل يخفض 13.8 kV إلى 400 V. ومخرج المحوّل في الـRMU هو الذي يغذيه ويحميه.', en: 'The transformer steps 13.8 kV down to 400 V; the RMU\'s transformer tee-off feeds and protects it.' },
     game: { ar: 'في اللعبة: الكشك بجانب كل RMU في المدينة ثلاثية الأبعاد.', en: 'In the game: the kiosk beside every RMU in the 3D city.' },
   },
   {
     id: 'lv', icon: 'lv', label: 'V', src: 'KSA-01',
-    voltage: { ar: '400/230 فولت', en: '400/230 V' },
+    voltage: { ar: '400/230 V', en: '400/230 V' },
     title: { ar: 'شبكة الجهد المنخفض', en: 'Low-voltage network' },
     what: { ar: 'كابلات من لوحة الجهد المنخفض إلى خزائن التوزيع ثم إلى عدادات المنازل والمحلات.', en: 'Cables from the LV board to distribution pillars and then to the meters of homes and shops.' },
     why: { ar: 'هذا ما يصل فعلًا إلى المشترك. انقطاع الجهد المتوسط يطفئ كل المنازل خلف المحوّل.', en: 'This is what actually reaches the customer. An MV outage darkens every home behind the transformer.' },

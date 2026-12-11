@@ -4,6 +4,8 @@ import preact from '@preact/preset-vite';
 import { mathml } from './scripts/vite/mathml.mjs';
 // @ts-expect-error plain ESM build helper without types
 import { serviceWorker } from './scripts/vite/sw.mjs';
+// @ts-expect-error plain ESM build helper without types
+import { fontPreload } from './scripts/vite/fontPreload.mjs';
 import { readFileSync } from 'node:fs';
 
 /** three.js module → its shared chunk name (vite.config `manualChunks`). */
@@ -24,6 +26,7 @@ export default defineConfig({
     mathml(),
     preact(),
     serviceWorker(),
+    fontPreload(),
   ],
   build: {
     target: 'es2022', sourcemap: false,

@@ -86,7 +86,7 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
         <a class="set-row link-row" href="#/about"><span class="set-label">{t('about')}</span><Icon name="chev" size={18} class="chev" /></a>
       </Group>
       <footer class="set-foot">
-        <p>{t('footer')}</p>
+        <p>{t('footer')} <a href="#/about">{t('footerMore')}</a></p>
         <p dir="auto">{t('title')} · {t('st_version', { v: String(ENGINE_VERSION) })}</p>
       </footer>
     </div>

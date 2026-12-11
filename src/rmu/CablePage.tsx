@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { lang, store } from '../i18n/i18n';
+import { lang, store, t } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { Icon } from '../ui/icons';
 import { PageHead } from '../ui/PageHead';
@@ -81,7 +81,7 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
 
   return (
     <section class="rmu-page ds-page screen cab-page" data-test="cable-gallery">
-      <PageHead title={B(UI.title)} sub={B(UI.intro)} />
+      <PageHead crumbs={[{ href: '#/lab', label: t('nav_lab') }]} title={B(UI.title)} sub={B(UI.intro)} />
       <aside class="rmu-disclaimer" data-test="cable-safety">
         <Icon name="info" size={18} />
         <div>

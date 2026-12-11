@@ -54,5 +54,5 @@ test('why link: game trip → IDMT lab with the case card', async ({ page }) => 
   await expect(page.locator('[data-test=why-card]')).toBeVisible();
   await expect(page.locator('.lab-tag')).toBeVisible();
   const txt = await page.locator('[data-test=why-card]').innerText();
-  expect(txt).toMatch(/287 ms/);
+  expect(txt).toMatch(/287\sms/); // value and unit joined by U+202F (design-r1 I14)
 });

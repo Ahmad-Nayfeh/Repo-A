@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { lang, applyDocLang, store, t } from './i18n/i18n';
-import { ControlRoom, ModelNotes, Glossary, About } from './ui/Pages';
+import { ControlRoom } from './ui/Pages';
 import { Game } from './ui/Game';
-import { Grading } from './ui/Grading';
 import { Review } from './career/Review';
 import { Inspect } from './career/Inspect';
-import { CodexPage } from './career/Codex';
 import { Settings } from './ui/Settings';
 import { WhyLabRoute } from './why/route';
 import { parkedFor } from './why/park';
@@ -27,6 +25,19 @@ function MapRoute() {
   useEffect(() => { let alive = true; void import('./map/MapPage').then((m) => { if (alive) setC(() => m.MapPage); }); return () => { alive = false; }; }, []);
   return C ? <C /> : <p class="muted">{t('loading')}</p>;
 }
+
+/** A page in its own chunk (review design-r1: grading, the codex and the settings text pages left the entry so the entry
+ * keeps its 130 KB budget with the display face and the bidi pass). The import is cached by the module loader. */
+function Lazy<P extends object>({ load, props }: { load: () => Promise<ComponentType<P>>; props: P }) {
+  const [C, setC] = useState<ComponentType<P> | null>(null);
+  useEffect(() => { let alive = true; void load().then((c) => { if (alive) setC(() => c); }); return () => { alive = false; }; }, []);
+  return C ? <C {...props} /> : <p class="muted">{t('loading')}</p>;
+}
+const grading = () => import('./ui/Grading').then((m) => m.Grading);
+const codex = () => import('./career/Codex').then((m) => m.CodexPage);
+const notes = () => import('./ui/TextPages').then((m) => m.ModelNotes);
+const glossary = () => import('./ui/TextPages').then((m) => m.Glossary);
+const about = () => import('./ui/TextPages').then((m) => m.About);
 
 /** #/lab, the catalogue, loads its own chunk too (D-078: keeps the entry inside its budget). */
 function CatalogueRoute() {
@@ -121,14 +132,13 @@ export function App() {
       {route.path === '/shift' && lost && <section class="ds-card ds-page ds-narrow" data-test="shift-lost"><p>{t('why_lost')}</p><a class="ds-btn primary" href="#/control">{t('menu')}</a></section>}
       {route.path === '/' && <MapRoute />}
       {route.path === '/control' && <ControlRoom go={go} />}
-      {route.path === '/grading' && <Grading key={route.q.get('s') ?? '1'} seed={Number(route.q.get('s') ?? 1) >>> 0} initial={route.q.get('r')} onExit={() => go('#/control')} />}
-      {route.path === '/workshop' && <CodexPage go={go} />}
-      {route.path === '/codex' && <CodexPage go={go} />}
+      {route.path === '/grading' && <Lazy key={route.q.get('s') ?? '1'} load={grading} props={{ seed: Number(route.q.get('s') ?? 1) >>> 0, initial: route.q.get('r'), onExit: () => go('#/control') }} />}
+      {(route.path === '/workshop' || route.path === '/codex') && <Lazy key="codex" load={codex} props={{ go }} />}
       {route.path === '/review' && <Review key={route.q.get('c') ?? 'c1'} id={route.q.get('c') ?? 'c1'} go={go} />}
       {route.path === '/inspect' && <Inspect key={route.q.get('s') ?? ''} site={route.q.get('s') ?? 'R1-1'} go={go} />}
-      {route.path === '/notes' && <ModelNotes go={go} />}
-      {route.path === '/glossary' && <Glossary go={go} />}
-      {route.path === '/about' && <About go={go} />}
+      {route.path === '/notes' && <Lazy key="notes" load={notes} props={{ go }} />}
+      {route.path === '/glossary' && <Lazy key="glossary" load={glossary} props={{ go }} />}
+      {route.path === '/about' && <Lazy key="about" load={about} props={{ go }} />}
       {route.path === '/lab' && <CatalogueRoute />}
       {isRmuPath(route.path) && <RmuRoute path={route.path} go={go} />}
       {route.path === '/recall' && <ReviewRoute key={route.q.get('skip') ?? ''} q={route.q} go={go} />}

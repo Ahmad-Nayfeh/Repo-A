@@ -43,17 +43,42 @@ const P: Record<string, string> = {
   cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01',
   chev: 'M9 6l6 6-6 6',
+  circle: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
   star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  'star-o': 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  'play-c': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z',
+  // one icon per lab (review design-r1 P5): same 24 grid and stroke as the rest of the set
+  'lab-idmt': 'M4 4v16h16M7.5 6c.8 6 4 9.5 11.5 10.5M7.5 13.5h.01',
+  'lab-sc': 'M13.5 3 7 12.5h5M10.5 21 17 11.5h-5M4 20l3-3M20 4l-3 3',
+  'lab-3ph': 'M3 7.5c1.5-2.5 3-2.5 4.5 0s3 2.5 4.5 0 3-2.5 4.5 0 3 2.5 4.5 0M3 12c1.5 2.5 3 2.5 4.5 0s3-2.5 4.5 0 3 2.5 4.5 0 3-2.5 4.5 0M3 16.5c1.5-2.5 3-2.5 4.5 0s3 2.5 4.5 0 3-2.5 4.5 0 3 2.5 4.5 0',
+  'lab-power': 'M4 19h15V6zM4 19 19 6M9 19a5 5 0 0 0-1.2-3.3',
+  'lab-tx': 'M9 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM15 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+  'lab-rel': 'M20 12a8 8 0 1 1-3.3-6.5M20 12l1.5-5.5M16.7 5.5h.01',
+  'lab-load': 'M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0zM12 9v8M17.5 6h2.5M17.5 10h2.5',
+  'lab-cable': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 9a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7.2 14.2a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12.8 14.2a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  'lab-pv': 'M7 13h13l-2.5 7.5h-13zM5.8 16.8h13M12 13l-2 7.5M16 13l-2 7.5M6 7.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M8.5 2v1.2M3 7.5h1.2M12.8 7.5H14M4.6 3.6l.8.8M12.4 3.6l-.8.8',
+  'lab-earth': 'M12 3v9M5 12h14M7.5 15.5h9M10 19h4',
 };
+/** The icon of each lab (catalogue, home). */
+export const LAB_ICON: Record<string, string> = { idmt: 'lab-idmt', sc: 'lab-sc', '3ph': 'lab-3ph', power: 'lab-power', tx: 'lab-tx', rel: 'lab-rel', load: 'lab-load', cable: 'lab-cable', pv: 'lab-pv', earth: 'lab-earth' };
 
 export function Icon({ name, size = 20, class: cls = '', title }: { name: keyof typeof P | string; size?: number; class?: string; title?: string }) {
   const d = P[name] ?? P.x!;
   const filled = name === 'play' || name === 'pause' || name === 'stepf' || name === 'stepb' || name === 'fwd' || name === 'bolt' || name === 'star';
   return (
     <svg class={`ico ${cls}`} width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor"
-      stroke-width={filled ? 0 : 2} stroke-linecap="round" stroke-linejoin="round" aria-hidden={title ? undefined : 'true'} role={title ? 'img' : undefined}>
+      stroke-width={filled ? 0 : 1.75} stroke-linecap="round" stroke-linejoin="round" aria-hidden={title ? undefined : 'true'} role={title ? 'img' : undefined}>
       {title && <title>{title}</title>}
       <path d={d} />
     </svg>
+  );
+}
+
+/** 0–3 stars as icons (review design-r1 M7: no ☆ glyphs in the line-icon UI); the count is read out once. */
+export function Stars({ n, of = 3, size = 16 }: { n: number; of?: number; size?: number }) {
+  return (
+    <span class="stars" role="img" aria-label={`${n}/${of}`}>
+      {Array.from({ length: of }, (_, i) => <Icon key={i} name={i < n ? 'star' : 'star-o'} size={size} class={i < n ? 'on' : 'off'} />)}
+    </span>
   );
 }

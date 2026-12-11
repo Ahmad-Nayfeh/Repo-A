@@ -1,7 +1,7 @@
 import { profile, certsOf } from './store';
 import { CASES } from './sldCases';
 import { CODEX } from './codex';
-import { t, lang, fmt } from '../i18n/i18n';
+import { t, lang, fmt, noun } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
 import { bidi } from '../lab/kit/bidi';
 import { TRAINING } from '../ui/session';
@@ -38,16 +38,24 @@ export function Hub({ go }: { go: (h: string) => void }) {
   const nRecall = reviewCount();
   if (nRecall > 0) jobs.push({ key: 'recall', icon: 'book', kind: t('job_recall'), title: t('recall_title'), detail: t('recall_detail', { n: fmt(nRecall), m: fmt(minutesFor(nRecall)) }), href: '#/recall', xp: 0, count: nRecall });
   const all = ['op1', 'switching', 'inspector', 'reviewer', 'protection'];
+  const nextCert = all.find((c) => !certs.includes(c));
   return (
     <div class="hub">
       <section class="ds-card hub-top" aria-labelledby="hub-rank-h">
         <div class="hub-rank">
-          <h2 id="hub-rank-h">{t('hub_rank', { xp: fmt(p.xp) })}</h2>
+          <svg class="rank-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" /><circle class="fill" cx="22" cy="22" r="18" style={{ strokeDasharray: `${((certs.length / all.length) * 113.1).toFixed(1)} 200` }} /></svg>
+          <div class="hub-rank-txt">
+            <h2 id="hub-rank-h">{bidi(t('hub_rank', { xp: fmt(p.xp) }))}</h2>
+            <p class="small muted" data-test="rank-sum">{t('hub_certN', { d: fmt(certs.length), t: fmt(all.length), u: noun(all.length, 'cert') })}{nextCert ? <> · {t('hub_certNext', { c: t(`cert_${nextCert}`) })}</> : null}</p>
+          </div>
+        </div>
+        <a class="ds-btn" href="#/codex"><Icon name="book" size={18} /> {t('codex')} <bdi class="num" dir="ltr">{fmt(p.codex.length)}/{fmt(CODEX.length)}</bdi></a>
+        <details class="hub-certs">
+          <summary><Icon name="chev" size={16} class="disc" /> {t('hub_certs')}</summary>
           <ul class="certs" aria-label={t('hub_certs')}>
             {all.map((c) => <li key={c} class={certs.includes(c) ? 'on' : ''}><Icon name={certs.includes(c) ? 'check' : 'lock'} size={14} /> {t(`cert_${c}`)}</li>)}
           </ul>
-        </div>
-        <a class="ds-btn" href="#/codex"><Icon name="book" size={18} /> {t('codex')} <bdi class="num">{fmt(p.codex.length)}/{fmt(CODEX.length)}</bdi></a>
+        </details>
       </section>
       <section class="ds-section" aria-labelledby="hub-inbox-h">
         <h2 class="ds-section-h" id="hub-inbox-h">{t('hub_inbox')}</h2>
@@ -57,7 +65,7 @@ export function Hub({ go }: { go: (h: string) => void }) {
               <button class="ds-card job" onClick={() => go(j.href)}>
                 <span class="jb-ico" aria-hidden="true"><Icon name={j.icon} size={20} /></span>
                 <span class="jb-txt"><small class="jb-kind">{j.kind}</small><b>{bidi(j.title)}</b><small class="muted">{bidi(j.detail)}</small></span>
-                {j.xp > 0 && <span class="chip jb-xp">+{fmt(j.xp)}</span>}
+                {j.xp > 0 && <span class="chip jb-xp"><bdi dir="ltr">+{fmt(j.xp)}</bdi></span>}
                 {j.count !== undefined && <span class="chip jb-xp" data-test="recall-count" aria-hidden="true">{fmt(j.count)}</span>}
               </button>
             </li>

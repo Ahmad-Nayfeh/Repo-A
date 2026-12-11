@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { lang, store } from '../i18n/i18n';
+import { lang, store, t } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { recordEvidence } from '../lab/kit/evidence';
 import { Icon } from '../ui/icons';
@@ -90,14 +90,25 @@ function FeedbackBox({ fb }: { fb: Feedback }) {
   );
 }
 
+/** An operate label with its position symbol (I, O, earth) drawn as a small badge like the equipment's indicator,
+ * in the line-icon style, instead of a loose glyph in the text (review design-r1 M7). */
+function Op(s: Text) {
+  const m = /^(.*\S)\s+([IO⏚])$/.exec(tx(s));
+  if (!m) return B(s);
+  return <><span>{bidi(m[1]!)}</span><span class="pos-sym" title={m[2]}>{m[2] === '⏚' ? <Icon name="earth" size={14} title="⏚" /> : m[2]}</span></>;
+}
+
 /** Shown on both pages (review RMU-I2): generic training, never live work, not the employer's rules; generic model. */
 function Disclaimer() {
   return (
     <aside class="rmu-disclaimer" data-test="rmu-disclaimer">
       <Icon name="info" size={18} />
       <div>
-        <p lang="ar" dir="rtl">{bidi(UI.disclaimerAr)}</p>
-        <p lang="en" dir="ltr">{UI.disclaimerEn}</p>
+        {lang.value === 'ar' ? <p lang="ar" dir="rtl">{bidi(UI.disclaimerAr)}</p> : <p lang="en" dir="ltr">{UI.disclaimerEn}</p>}
+        <details class="rmu-other-lang">
+          <summary>{lang.value === 'ar' ? 'English' : 'العربية'}</summary>
+          {lang.value === 'ar' ? <p lang="en" dir="ltr">{UI.disclaimerEn}</p> : <p lang="ar" dir="rtl">{bidi(UI.disclaimerAr)}</p>}
+        </details>
         <p class="small" data-test="rmu-generic">{B(UI.generic)}</p>
       </div>
     </aside>
@@ -228,7 +239,7 @@ function Gallery(_p: { go: (h: string) => void }) {
 
   return (
     <section class="rmu-page ds-page screen" data-test="rmu-gallery">
-      <PageHead title={B(UI.galleryTitle)} sub={B(UI.galleryIntro)} />
+      <PageHead crumbs={[{ href: '#/lab', label: t('nav_lab') }]} title={B(UI.galleryTitle)} sub={B(UI.galleryIntro)} />
       <Disclaimer />
       <nav class="rmu-procs" aria-label={lang.value === 'ar' ? 'المعروضات' : 'Exhibits'} data-test="exhibits">
         {exhibitsShown(store.get('gs.dev.labs') === '1').map((e) => <a href={e.href} aria-current={e.id === 'rmu' ? 'page' : undefined} data-test={`exhibit-${e.id}`}>{lang.value === 'ar' ? e.ar : e.en}</a>)}
@@ -252,9 +263,9 @@ function Gallery(_p: { go: (h: string) => void }) {
             <h2 id="rmu-ops-h">{B(UI.operate)}</h2>
             <Seg label={tx(UI.unit)} value={fn} test="fn" items={FN_IDS.map((id) => ({ id, text: tx(FN_NAME[id]!) }))} onPick={setFn} />
             <div class="rmu-btns">
-              <button onClick={() => operate({ op: 'set', port, to: 'closed' })} aria-pressed={f.sw === 'closed'} data-test="op-close">{B(OPS.close)}</button>
-              <button onClick={() => operate({ op: 'set', port, to: 'open' })} aria-pressed={f.sw === 'open'} data-test="op-open">{B(OPS.open)}</button>
-              <button onClick={() => operate({ op: 'set', port, to: 'earthed' })} aria-pressed={f.sw === 'earthed'} data-test="op-earth">{B(OPS.earth)}</button>
+              <button onClick={() => operate({ op: 'set', port, to: 'closed' })} aria-pressed={f.sw === 'closed'} data-test="op-close">{Op(OPS.close)}</button>
+              <button onClick={() => operate({ op: 'set', port, to: 'open' })} aria-pressed={f.sw === 'open'} data-test="op-open">{Op(OPS.open)}</button>
+              <button onClick={() => operate({ op: 'set', port, to: 'earthed' })} aria-pressed={f.sw === 'earthed'} data-test="op-earth">{Op(OPS.earth)}</button>
             </div>
             <div class="rmu-btns">
               <button onClick={() => operate({ op: 'cover', port, to: f.cover === 'open' ? 'closed' : 'open' })} data-test="op-cover">{B(f.cover === 'open' ? OPS.coverClose : OPS.coverOpen)}</button>
@@ -270,7 +281,7 @@ function Gallery(_p: { go: (h: string) => void }) {
               <button onClick={() => operate({ op: 'fault', port: 'A.t' })} data-test="op-fault">{B(UI.fault)}</button>
             </div>
             <Seg label={tx(UI.tee)} value={tee} test="tee" items={[{ id: 'fuse', text: tx(UI.teeFuse) }, { id: 'cb', text: tx(UI.teeCb) }]} onPick={reset} />
-            <button class="link" onClick={() => reset(tee)}>{B(UI.reset)}</button>
+            <button class="ghost rmu-reset" onClick={() => reset(tee)}><Icon name="stepb" size={16} /> {B(UI.reset)}</button>
           </section>
           <section class="card rmu-parts" aria-labelledby="rmu-parts-h">
             <h2 id="rmu-parts-h">{B(UI.parts)}</h2>
@@ -287,11 +298,11 @@ function Gallery(_p: { go: (h: string) => void }) {
               <div class="rmu-card" data-test="part-card">
                 <h3 tabIndex={-1} ref={cardRef}>{B(sel.title)}</h3>
                 <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
-                {sel.labs && <p class="rmu-labs"><span class="muted">{B(UI.labs)}:</span> {sel.labs.map((l) => <a href={l.href}>{B(l.label)}</a>)}</p>}
+                {sel.labs && <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{sel.labs.map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>}
               </div>
             )}
           </section>
-          <p><a class="rmu-link" href={RMU_PLACES.field.href}>{B(UI.open3d)} <Icon name="chev" size={14} class="flip-rtl" /></a></p>
+          <p><a class="ds-btn rmu-link" href={RMU_PLACES.field.href}>{B(UI.open3d)} <Icon name="chev" size={16} class="flip-rtl" /></a></p>
           <Sources />
         </div>
       </div>
@@ -376,7 +387,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
 
   return (
     <section class="rmu-page ds-page screen" data-test="rmu-field">
-      <PageHead title={B(UI.fieldTitle)} sub={B(UI.fieldIntro)}><p class="ds-sub rmu-role" data-test="rmu-role">{B(UI.role)}</p></PageHead>
+      <PageHead crumbs={[{ href: '#/lab', label: t('nav_lab') }]} title={B(UI.fieldTitle)} sub={B(UI.fieldIntro)}><p class="ds-sub rmu-role" data-test="rmu-role">{B(UI.role)}</p></PageHead>
       <Disclaimer />
       <nav class="rmu-procs" aria-label={tx(UI.fieldTitle)}>
         <a href="#/field/isolate" aria-current={proc === 'isolate' ? 'page' : undefined} data-test="proc-isolate">{B(UI.procIsolate)}</a>
@@ -389,7 +400,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
               <>
                 <p class="eyebrow">{fmt(tx(UI.stepN), { n: fs.step + 1, of: P.steps.length })}</p>
                 <h2 id="rmu-goal" tabIndex={-1} ref={goalRef} data-test="step-goal">{B(STEP_GOAL[proc][step.id]!)}</h2>
-                <button class="link" onClick={() => { setShowHint(true); if (judged[step.id] === undefined) setHinted({ ...hinted, [step.id]: true }); }} data-test="hint">{B(UI.hint)}</button>
+                <button class="ghost rmu-hint" onClick={() => { setShowHint(true); if (judged[step.id] === undefined) setHinted({ ...hinted, [step.id]: true }); }} data-test="hint"><Icon name="bulb" size={16} /> {B(UI.hint)}</button>
                 {showHint && <p class="small" data-test="hint-text"><b>{B(UI.hintNext)}</b> {bidi(pending(P, fs).map((k) => opText(k, L(), two)).join(' · '))}</p>}
               </>
             ) : (
@@ -397,7 +408,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
                 <h2 id="rmu-goal">{B(UI.complete)}</h2>
                 <p>{B(proc === 'isolate' ? UI.completeIsolate : UI.completeRestore)}</p>
                 <p class="small">{fmt(tx(UI.firstTry), { n: okCount, of: P.steps.length })}</p>
-                {proc === 'isolate' && <a href="#/field/restore" class="rmu-link">{B(UI.next)}</a>}
+                {proc === 'isolate' && <a href="#/field/restore" class="ds-btn primary rmu-link">{B(UI.next)} <Icon name="chev" size={16} class="flip-rtl" /></a>}
               </div>
             )}
           </section>
@@ -415,9 +426,9 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
             <Seg label={tx(UI.unit)} value={fn} test="fn" items={FN_IDS.map((id) => ({ id, text: tx(FN_NAME[id]!) }))} onPick={setFn} />
             <p class="small muted rmu-sel">{bidi(portName(port, L(), two))}: {bidi(tx(POS[f.sw]!))}</p>
             <div class="rmu-btns">
-              <button onClick={() => doAct({ op: 'set', port, to: 'closed' })} aria-pressed={f.sw === 'closed'} data-test="op-close">{B(OPS.close)}</button>
-              <button onClick={() => doAct({ op: 'set', port, to: 'open' })} aria-pressed={f.sw === 'open'} data-test="op-open">{B(OPS.open)}</button>
-              <button onClick={() => doAct({ op: 'set', port, to: 'earthed' })} aria-pressed={f.sw === 'earthed'} data-test="op-earth">{B(OPS.earth)}</button>
+              <button onClick={() => doAct({ op: 'set', port, to: 'closed' })} aria-pressed={f.sw === 'closed'} data-test="op-close">{Op(OPS.close)}</button>
+              <button onClick={() => doAct({ op: 'set', port, to: 'open' })} aria-pressed={f.sw === 'open'} data-test="op-open">{Op(OPS.open)}</button>
+              <button onClick={() => doAct({ op: 'set', port, to: 'earthed' })} aria-pressed={f.sw === 'earthed'} data-test="op-earth">{Op(OPS.earth)}</button>
             </div>
             <div class="rmu-btns">
               <button onClick={() => doAct({ op: 'lock', port, shaft: 'main', on: !f.lock.main })} data-test="op-lockmain">{B(f.lock.main ? OPS.unlockMain : OPS.lockMain)}</button>
@@ -437,14 +448,14 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
               <button onClick={() => doAct({ op: 'permit' })} data-test="op-permit">{B(OPS.permit)}</button>
               <button onClick={() => doAct({ op: 'clear' })} data-test="op-clear">{B(OPS.clear)}</button>
             </div>
-            <button class="link" onClick={reset} data-test="reset">{B(UI.reset)}</button>
+            <button class="ghost rmu-reset" onClick={reset} data-test="reset"><Icon name="stepb" size={16} /> {B(UI.reset)}</button>
           </section>
           <section class="card rmu-rules" aria-labelledby="rmu-rules-h">
             <h2 id="rmu-rules-h">{B(UI.rules)}</h2>
             <ol>
               {([1, 2, 3, 4, 5] as Rule[]).map((r) => (
                 <li class={done.includes(r) ? 'done' : ''} data-test={`rule-${r}`} data-done={done.includes(r) ? '1' : '0'}>
-                  <span class="tick" aria-hidden="true">{done.includes(r) ? '✓' : r}</span>
+                  <span class="tick" aria-hidden="true">{done.includes(r) ? <Icon name="check" size={14} /> : r}</span>
                   <span>{B(RULES[r])}{done.includes(r) && <span class="rmu-sr">{` (${tx(UI.done)})`}</span>}</span>
                 </li>
               ))}
@@ -456,7 +467,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
             {log.length ? <ol data-test="log">{log.map((k) => <li>{bidi(opText(k, L(), two))}</li>)}</ol> : <p class="small muted">{B(UI.logEmpty)}</p>}
           </section>
           <StateTable net={fs.net} two={two} />
-          <p><a class="rmu-link" href={RMU_PLACES.gallery.href}>{B(UI.toGallery)} <Icon name="chev" size={14} class="flip-rtl" /></a></p>
+          <p><a class="ds-btn rmu-link" href={RMU_PLACES.gallery.href}>{B(UI.toGallery)} <Icon name="chev" size={16} class="flip-rtl" /></a></p>
           <Sources />
         </div>
       </div>

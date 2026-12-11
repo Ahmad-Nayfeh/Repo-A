@@ -8,6 +8,7 @@ import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Formula } from '../kit/Formula';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi } from '../kit/teach';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
@@ -292,27 +293,30 @@ export default function LoadLab({ go, screen }: LabProps) {
   );
   // «افهم», «تحقّق» and «للمتقدمين» parts open with the screen whose items they cue (review LOAD m-3)
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
-  const later = (n: number) => <p class="k-note" data-test={`later-${n}`}>{bidi(tx(S.later).replace('{n}', String(n)))}</p>;
+  const lu = mkLater(), lc = mkLater();
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const U_SCREEN = [0, 0, 1, 2, 3, -1]; // u[i] belongs to screen U_SCREEN[i] + 1; −1: always
   const understand = (
     <>
       <h2 class="k-h"><Rx t={S.idea} /></h2>
       {S.u.map((p, i) => (U_SCREEN[i]! < 0 || op[U_SCREEN[i]!] ? <p key={i}><Rx t={p} /></p> : null))}
-      {op[0] ? <Formula mathml={F.hs!} label={tx(S.fL.hs)} /> : later(1)}
-      {op[1] ? <><Formula mathml={F.v!} label={tx(S.fL.v)} /><Formula mathml={F.l!} label={tx(S.fL.l)} /></> : later(2)}
-      {op[2] ? <Formula mathml={F.o!} label={tx(S.fL.o)} /> : later(3)}
+      {op[0] ? <Formula mathml={F.hs!} label={tx(S.fL.hs)} /> : lu(1)}
+      {op[1] ? <><Formula mathml={F.v!} label={tx(S.fL.v)} /><Formula mathml={F.l!} label={tx(S.fL.l)} /></> : lu(2)}
+      {op[2] ? <Formula mathml={F.o!} label={tx(S.fL.o)} /> : lu(3)}
       {op[0] && op[1] ? <>
         <FadedSteps title={S.E1} steps={steps(0.8, 40)} blank={[]} />
         <FadedSteps title={S.E2} steps={steps(1.2, 30)} blank={[2, 3, 4, 5]} onDone={(ok) => recordEvidence('load.hs', ok, 'load.e2')} />
       </> : null}
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const check = (
     <>
-      {op[0] ? <SeededQ id="load.q1" make={q1} /> : later(1)}
-      {op[1] ? <><SeededQ id="load.q2" make={q2} /><SeededQ id="load.q3" make={q3} /></> : later(2)}
-      {op[2] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('load.day', ok, `load.${id}`)} /> : later(3)}
-      {op[3] ? <><SeededQ id="load.q4" make={q4} /><Quiz items={[Q6]} onAnswer={(id, ok) => recordEvidence('load.ev', ok, `load.${id}`)} /></> : later(4)}
+      {op[0] ? <SeededQ id="load.q1" make={q1} /> : lc(1)}
+      {op[1] ? <><SeededQ id="load.q2" make={q2} /><SeededQ id="load.q3" make={q3} /></> : lc(2)}
+      {op[2] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('load.day', ok, `load.${id}`)} /> : lc(3)}
+      {op[3] ? <><SeededQ id="load.q4" make={q4} /><Quiz items={[Q6]} onAnswer={(id, ok) => recordEvidence('load.ev', ok, `load.${id}`)} /></> : lc(4)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
   const o = (n: number) => screenOpen(n);

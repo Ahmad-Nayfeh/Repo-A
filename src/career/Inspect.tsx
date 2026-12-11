@@ -6,9 +6,11 @@ import { ScadaPanel } from '../ui/Scada';
 import { Sld } from './Sld';
 import { lang, t } from '../i18n/i18n';
 import { PageHead } from '../ui/PageHead';
+import { bidi } from '../lab/kit/bidi';
 import { complete, unlock } from './store';
 import { codexById } from './codex';
 import { TRAINING } from '../ui/session';
+import { Icon } from '../ui/icons';
 
 const L = (x: { ar: string; en: string }) => (lang.value === 'ar' ? x.ar : x.en);
 interface Q { q: { ar: string; en: string }; options: { ar: string; en: string }[]; answer: number; codex: string[] }
@@ -58,13 +60,13 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
           <div class="card-panel">
             <h3>{t('ins_plate')}</h3>
             <table class="points"><tbody>
-              <tr><th>{t('ins_type')}</th><td>LBS – CB – LBS (2L1T)</td></tr>
-              <tr><th>{t('ins_rating')}</th><td><bdi>13.8 kV / 17.5 kV · 60 Hz · 21 kA 1 s</bdi></td></tr>
-              <tr><th>{t('ins_currents')}</th><td><bdi>{t('ins_currentsV')}</bdi></td></tr>
-              <tr><th>{t('ins_tx')}</th><td><bdi>{st.kva} kVA · 13.8/0.4 kV · Dyn11</bdi></td></tr>
+              <tr><th>{t('ins_type')}</th><td dir="ltr">LBS – CB – LBS (2L1T)</td></tr>
+              <tr><th>{t('ins_rating')}</th><td>{bidi('13.8 kV / 17.5 kV · 60 Hz · 21 kA 1 s')}</td></tr>
+              <tr><th>{t('ins_currents')}</th><td>{bidi(t('ins_currentsV'))}</td></tr>
+              <tr><th>{t('ins_tx')}</th><td>{bidi(`${st.kva} kVA · 13.8/0.4 kV · Dyn11`)}</td></tr>
               <tr><th>{t('ins_ctrl')}</th><td>{st.remote ? t('automated') : t('manual')}</td></tr>
             </tbody></table>
-            <p class="src">{t('ws_source')}: R15-01 (32-SDMS-01 Rev.03) · {t('ws_lblV')}</p>
+            <p class="src">{t('ws_source')}: <bdi dir="ltr">R15-01 (32-SDMS-01 Rev.03)</bdi> · {t('ws_lblV')}</p>
           </div>
           <div class="card-panel">
             <h3>{t('ins_sld')}</h3>
@@ -76,13 +78,13 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
         <h3>{t('ins_quiz')}</h3>
         {qs.map((q, i) => (
           <div key={i} class="q">
-            <p><b>{i + 1}.</b> {L(q.q)}</p>
-            <div class="btns">{q.options.map((o, j) => <button key={j} class={ans[i] === null ? '' : j === q.answer ? 'right' : ans[i] === j ? 'wrong' : ''} onClick={() => pick(i, j)} disabled={ans[i] !== null && j !== ans[i] && j !== q.answer}>{L(o)}</button>)}</div>
-            {ans[i] !== null && <p class="term">{q.codex.map((c) => L(codexById.get(c)!.body)).slice(0, 1)}</p>}
+            <p class="q-stem"><b>{i + 1}.</b> {bidi(L(q.q))}</p>
+            <div class="q-opts">{q.options.map((o, j) => <button key={j} class={ans[i] === null ? '' : j === q.answer ? 'right' : ans[i] === j ? 'wrong' : ''} onClick={() => pick(i, j)} disabled={ans[i] !== null && j !== ans[i] && j !== q.answer}>{bidi(L(o))}</button>)}</div>
+            {ans[i] !== null && <p class="term">{bidi(L(codexById.get(q.codex[0]!)!.body))}</p>}
           </div>
         ))}
         {done && <p class={allRight ? 'big-win' : 'warn-text'}>{allRight ? t('ins_pass') : t('ins_fail')}</p>}
-        {done && <div class="btns">{others.slice(0, 3).map((o) => <button key={o.id} onClick={() => go(`#/inspect?s=${o.id}`)}>{t('ins_next', { id: o.id })}</button>)}<button onClick={() => go('#/codex')}>{t('codex')}</button></div>}
+        {done && <div class="q-next">{others.slice(0, 3).map((o) => <button key={o.id} onClick={() => go(`#/inspect?s=${o.id}`)}>{bidi(t('ins_next', { id: o.id }))}</button>)}<button onClick={() => go('#/codex')}><Icon name="book" size={18} /> {t('codex')}</button></div>}
       </section>
       {st.remote && <section class="card-panel"><ScadaPanel s={s} sel={{ kind: 'site', id: st.id }} onSelect={() => {}} /></section>}
     </div>

@@ -209,7 +209,7 @@ export function FadedSteps({ title, steps, blank, tol = 0.02, onDone }: { title:
                   {s.unit && <span class="k-unit">{s.unit}</span>}
                   <button class="primary" onClick={submit}>{t('chal_check')}</button>
                 </div>
-              ) : <div class="muted">…</div>}
+              ) : <div class="k-skel" aria-hidden="true"><i /><i /></div>}
           </li>
         ))}
       </ol>

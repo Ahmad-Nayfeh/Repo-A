@@ -156,9 +156,9 @@ export function Game({ s, onExit, onNext, onTakeOver }: { s: GameSession; onExit
           <b>{step ? t(`goalTut_${step.id}`) : goal}</b>
         </div>
         <div class="stats">
-          <div class={`stat ${sim.customersOff() > 0 ? 'bad' : 'good'}`}><Icon name="house" size={18} /><span><b>{fmt(sim.customersOff())}</b><small>{t('homesOff')}</small></span></div>
+          <div class={`stat ${sim.customersOff() > 0 ? 'bad' : 'good'}`}><Icon name="house" size={18} /><span><b>{fmt(sim.customersOff())}</b><small>{t('hudOff')}</small></span></div>
           <div class="stat"><Icon name="clock" size={18} /><span><b>{clock(sim.hourOfDay())}</b><small>{t('time')}</small></span></div>
-          <div class="stat" title={t('cmlRuleNote')}><Icon name="star" size={18} /><span><b>{fmt(sim.metrics().cmlOfgem)}</b><small>{t('customerMinutes')}</small></span></div>
+          <div class="stat" title={t('cmlRuleNote')}><Icon name="star" size={18} /><span><b>{fmt(sim.metrics().cmlOfgem)}</b><small>{t('hudCml')}</small></span></div>
         </div>
         {!tutorial && <button class={`hint-btn ${idle && hintTier === 0 ? 'pulse' : ''}`} onClick={openHint} aria-label={t('hint')}><Icon name="bulb" size={20} /> <span>{t('hint')}</span></button>}
       </header>

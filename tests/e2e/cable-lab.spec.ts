@@ -108,7 +108,7 @@ test('cable lab: no answer visible before its attempt (every step and sheet)', a
   // nothing on the opening screen, in «افهم», «تحقّق» or the sheets gives a key before its attempt
   await none();
   for (const s of [1, 2]) { await step(page, s); await none(); }
-  await expect(body(page).locator('[data-test^=later-]')).toHaveCount(5); // Q1, Q2, Q3, Q4, Q5 wait for their screens
+  await expect(body(page).locator('[data-test^=later-]')).toHaveCount(3); // one locked card lists screens 1, 2 and 3 (Q1…Q5 wait for them; design-r1 I8)
   await step(page, 0);
   for (const sheet of [0, 1]) {
     await page.locator('.lab-foot button.ghost').nth(sheet).click();

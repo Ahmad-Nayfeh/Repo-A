@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { lang, store } from '../i18n/i18n';
+import { lang, store, t } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { Icon } from '../ui/icons';
 import { PageHead } from '../ui/PageHead';
@@ -80,12 +80,13 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
 
   return (
     <section class="rmu-page ds-page screen" data-test="tx-gallery">
-      <PageHead title={B(UI.title)} sub={B(UI.intro)} />
+      <PageHead crumbs={[{ href: '#/lab', label: t('nav_lab') }]} title={B(UI.title)} sub={B(UI.intro)} />
       <aside class="rmu-disclaimer" data-test="tx-safety">
         <Icon name="info" size={18} />
         <div>
           <p><b>{B(UI.safetyHead)}</b></p>
-          <p>{B(UI.safety)} <a href={RMU_PLACES.field.href} data-test="tx-field">{B(UI.toField)}</a></p>
+          <p>{B(UI.safety)}</p>
+          <p><a class="ds-btn" href={RMU_PLACES.field.href} data-test="tx-field">{B(UI.toField)} <Icon name="chev" size={16} class="flip-rtl" /></a></p>
           <p class="small" data-test="tx-generic">{B(UI.generic)}</p>
         </div>
       </aside>
@@ -138,7 +139,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
               <div class="rmu-card" data-test="part-card">
                 <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>
                 <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
-                <p class="rmu-labs"><span class="muted">{B(UI.labs)}:</span> {sel.labs.map((l) => <a href={l.href}>{B(l.label)}</a>)}</p>
+                <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{sel.labs.map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>
               </div>
             )}
           </section>
