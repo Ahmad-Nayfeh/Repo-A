@@ -88,6 +88,10 @@ Recommendation: **A for every released lab**, B only where a lab's subject is it
 
 Roll-out: one lab per round, each with its own review round (the chain's text is new teaching content); `idmt` and `cable` first.
 
+### 5.1 Steps that wait for a screen (`needs`, D-088)
+
+When a lab's own predict items already ask for a break (cable: hotter soil lowers the rating, voltage limits a long feeder, I²t…), the chain step names that screen in `needs`. It waits, and a button opens the screen; after the screen's items have had their attempt, the step opens. The screen's items are then the step's prediction, and the chain never states their answer first. `OpeningChain` (src/lab/kit/OpeningChain.tsx) packs this, with shared labels, for every retrofit.
+
 ## 6. Writing checklist (for each new chain)
 
 1. Write the goal sentence; read it aloud; does every later step serve it?

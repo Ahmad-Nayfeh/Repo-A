@@ -26,7 +26,7 @@ const step = (page: Page, n: number) => page.locator('.lab-step').nth(n).click()
 for (const lng of ['ar', 'en'] as const) {
   test(`cable lab (${lng})`, async ({ page }) => {
     await init(page, lng);
-    await page.goto('./#/lab/cable');
+    await page.goto('./#/lab/cable?s=1'); // screen 1 (the opening chain is the default, D-088)
     await expect(page.locator('.lab-head h1')).toBeVisible();
     await expect(body(page).locator('svg[role=img]')).toHaveCount(1); // cross-section drawing
     for (const scr of [0, 1, 2, 3]) {
@@ -102,7 +102,7 @@ for (const lng of ['ar', 'en'] as const) {
 
 test('cable lab: no answer visible before its attempt (every step and sheet)', async ({ page }) => {
   await init(page, 'en');
-  await page.goto('./#/lab/cable');
+  await page.goto('./#/lab/cable?s=1'); // screen 1 (the opening chain is the default, D-088)
   const keys = ['293', '234.5', '2.52', '64.4', '240 mm²', '278'];
   const none = async () => { const t = await page.locator('.lab').innerText(); for (const k of keys) expect(t).not.toContain(k); };
   // nothing on the opening screen, in «افهم», «تحقّق» or the sheets gives a key before its attempt
@@ -159,7 +159,7 @@ test('cable lab: no answer visible before its attempt (every step and sheet)', a
 
 test('cable lab: screen 4 is no calculator for screens 1–3 (review CABLE-I1)', async ({ page }) => {
   await init(page, 'en');
-  await page.goto('./#/lab/cable');
+  await page.goto('./#/lab/cable?s=1'); // screen 1 (the opening chain is the default, D-088)
   const keys = ['293.2', '234.5', '293', '234'];
   const none = async () => { const t = await page.locator('.lab').innerText(); for (const k of keys) expect(t).not.toContain(k); };
   // the review's steps: screen 4 first, C10 attempted, then 35 °C / 2.0 / one cable and two touching. Nothing to set:
@@ -190,7 +190,7 @@ test('cable lab: screen 4 is no calculator for screens 1–3 (review CABLE-I1)',
 test('cable lab at 360 px: no sideways scroll after answering (Arabic)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await init(page, 'ar');
-  await page.goto('./#/lab/cable');
+  await page.goto('./#/lab/cable?s=1'); // screen 1 (the opening chain is the default, D-088)
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   for (const scr of [0, 1, 2, 3]) {
     await screen(page, scr);

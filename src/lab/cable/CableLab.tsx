@@ -16,7 +16,8 @@ import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
 import { CB } from '../../data/cables';
 import F from './cable.texmap';
-import { S, C1, C3, C4, C6, C7, C9, Q4, Q5 } from './strings';
+import { S, C1, C3, C4, C6, C7, C9, Q4, Q5, CHC, CHAIN_CABLE } from './strings';
+import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import {
   SECTIONS, SCC, U_KV, K_AL, K_CU, GAME, DEPTHS, SOILS, lay, s1, s2, s3, size, rx, tClear,
   C2, C2W, C5, C5W, C8, C8W, SC_2KM, T_2KM, DESIGN, C10, type CableId,
@@ -351,7 +352,8 @@ function q3Draw(r: () => number): Made {
 
 export default function CableLab({ go, screen, payload, shiftCase, back }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
-  const [scr, setScr] = useState(() => (screen && /^[1-4]$/.test(screen) ? Number(screen) - 1 : 0));
+  // −1 = the opening chain (D-088), the default unless an address or a shift names a screen; 0…3 = the reviewed screens 1–4
+  const [scr, setScr] = useState(() => (screen && /^[1-4]$/.test(screen) ? Number(screen) - 1 : payload || shiftCase ? 0 : -1));
   // «افهم» and «للمتقدمين» parts open with their screen, so no idea or note there names a key before its attempt
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
   const lu = mkLater(), lc = mkLater();
@@ -364,7 +366,8 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
     <>
       {from && <FromShift c={from} reveal={() => screenOpen(1)} />}
       {payload && !shiftCase && <FromShiftNone />}
-      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
+      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></Field>
+      {scr === -1 && <OpeningChain storeKey="gs.labcable.chain" texts={CHC} steps={CHAIN_CABLE} screenOpen={screenOpen} onGo={(n) => { goScr(n); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} />}
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
       {scr === 2 && <Screen3 />}

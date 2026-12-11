@@ -144,3 +144,21 @@ Given tables, not IEC 60287; continuous rating for one or several identical, equ
 ## Method
 
 Every number above is computed by `src/engine/cable.ts` and independently in Python (`validation/check_cable.py`: the tables typed again from the PDFs and compared value by value, numpy/cmath restatements, the SCC p. 82 figure, research/20 E6.1/E6.2 printed values, the DPS 285 A route). `tests/unit/cable-lab.test.ts` pins the lab values.
+
+## Opening "but… so…" chain (D-088, docs/METHOD-but-so.md)
+
+«جرّب» opens on «السلسلة», listed before screens 1–4. The screens keep their numbers, addresses (`?s=1…4`), items, keys and gates. A «لماذا؟» shift case or a payload opens screen 1 as before. The chain gates nothing and records no evidence; its progress is `gs.labcable.chain`.
+
+Goal: carry the load to distant customers without overheating, voltage sag or fault damage. Simplest build: the smallest section.
+
+| # | But… | So you add… | Name | Waits for |
+|---|---|---|---|---|
+| 1 | The small section runs above its insulation limit | the section by its catalogue current | current rating | — (predict check) |
+| 2 | The catalogue figure holds only in its reference trench | correction factors from the same catalogue | corrected rating Iz | screen 1 |
+| 3 | A loaded neighbour heats the soil | grouping factor, eased by spacing | grouping factor | screen 1 |
+| 4 | On a long feeder the voltage falls below the allocation while the cable stays cool | voltage-drop check | allowed voltage drop | screen 2 |
+| 5 | Fault current heats faster than heat leaves | I²t check with the real clearing time | short-circuit withstand | screen 3 |
+| 6 | Earth-fault current returns in the thin metal screen | screen check | screen withstand | screen 3 |
+| 7 | Each check gives its own minimum | smallest standard section passing all | choosing the section | screen 4 |
+
+**No key leaks.** Steps 2–7 state the answers of C1–C10 in words, so each waits for the screen whose items predict it (`needs`): the screen's items are the prediction. The chain has no digit and no MCQ key text. Tests: tests/unit/opening-chains.test.ts and tests/e2e/opening-chains.spec.ts (row `cable`). cable-lab.spec opens `?s=1`; the layout routes add `/lab/cable`.

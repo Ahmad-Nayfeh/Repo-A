@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 // clipped or spilling text (outside intended scrollers), no two tap targets on top of each other, axe serious/critical
 // clean. The owner's main concern with the redesign was text placement; this keeps it from regressing.
 const ROUTES = [
-  '/', '/control', '/lab', '/lab/idmt', '/lab/pv', '/lab/idmt?s=2', '/codex', '/settings', '/notes', '/glossary', '/about',
+  '/', '/control', '/lab', '/lab/idmt', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/codex', '/settings', '/notes', '/glossary', '/about',
   '/review?c=c1', '/inspect?s=R1-1', '/recall', '/gallery/rmu', '/gallery/tx', '/gallery/cable', '/gallery/substation', '/field/isolate',
 ];
 const WIDTHS = [360, 390, 1280] as const;

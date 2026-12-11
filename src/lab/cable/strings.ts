@@ -1,4 +1,5 @@
 import type { Text, QuizItem } from '../kit/teach';
+import type { ButSoStep } from '../kit/ButSoChain';
 
 /** Cable lab text (docs/labs/cable.md; terms docs/terms.md §B8). Western digits, Latin units; «بالـ» + no-break space + unit. */
 const T = (ar: string, en: string): Text => ({ ar, en });
@@ -183,3 +184,70 @@ export const Q5 = mcq('q5', T('كابل يجتاز السعة وهبوط الج�
   [T('حماية تفصل العطل أسرع', 'Protection that clears the fault faster'), T('حمل أقل على المغذّي', 'Less load on the feeder'), T('تباعد أكبر بين الكابلات', 'More spacing between the cables')], 0,
   { b: T('تيار الحمل لا يغيّر تيار العطل ولا زمنه.', 'The load current changes neither the fault current nor its duration.'), c: T('التباعد يرفع السعة المستمرة؛ القصر أديباتي لا تخرج فيه الحرارة.', 'Spacing raises the continuous rating; a fault is adiabatic, the heat does not leave.') },
   T('I²·t = k²·S²: بزمن أقصر يتحمّل المقطع نفسه تيارًا أكبر. (أو تقليل تيار العطل، وهذا خارج يد مصمّم الكابل غالبًا.)', 'I²·t = k²·S²: with a shorter time the same section withstands a larger current. (Or a lower fault current, usually outside the cable designer\'s hands.)'));
+
+// ── the opening "but… so…" chain (D-088; docs/METHOD-but-so.md) ──────────────────────────────────────────────────
+// No digit anywhere; every step whose break is a «جرّب» key waits for that screen (`needs`), so C1–C10's answers are never
+// stated before their attempt. Continues the idmt chain (a fault must be cleared before the cable is damaged).
+export const CHC = {
+  name: T('السلسلة: من أرخص كابل إلى المقطع الصحيح', 'The chain: from the cheapest cable to the right section'),
+  intro: T('لماذا يُختار مقطع الكابل بثلاثة فحوص؟ كل خطوة كسر واحد وإصلاح واحد. أغلب الكسور تتوقّعها أنت في شاشات المختبر: تنتظر السلسلة حتى تجيب هناك، ثم تكمل.', 'Why is a cable section chosen by three checks? Each step is one break and one fix. You predict most breaks yourself on the lab\'s screens: the chain waits until you have answered there, then goes on.'),
+  goal: T('أوصل الحمل إلى مشتركين بعيدين عبر كابل جهد متوسط، دون أن يسخن الكابل فوق حدّه، ودون أن يهبط الجهد عندهم، ودون أن يتلف في عطل.', 'Carry the load to distant customers over an MV cable, without the cable running hotter than its limit, without the voltage sagging at their end, and without damage in a fault.'),
+  start: T('أي كابل جهد متوسط يصل إلى الحمل؛ وأرخصه أصغر مقطع.', 'Any MV cable that reaches the load; the cheapest is the smallest section.'),
+  result: T('مقطع يحمل التيار في خندقه الحقيقي مع جيرانه، ويُبقي هبوط الجهد في حصّته، ويتحمّل حرارة العطل حتى تفصله الحماية، مع شاشة تتحمّل العطل الأرضي: أصغر مقطع ينجح في الفحوص كلها.', 'A section that carries the current in its real trench with its neighbours, keeps the voltage drop within its allocation, and withstands the fault heat until the protection clears it, with a screen that withstands the earth fault: the smallest section that passes every check.'),
+  done: T('اكتملت السلسلة: الشاشات الأربع هي فحوصها بالأرقام.', 'The chain is complete: the four screens are its checks in numbers.'),
+};
+const oc = (a: string, e: string) => T(a, e);
+export const CHAIN_CABLE: ButSoStep[] = [
+  {
+    id: 'heat',
+    check: { q: T('أصغر مقطع يحمل تيار الحمل كل يوم. ما أول ما ينكسر؟', 'The smallest section carries the load current every day. What breaks first?'),
+      options: [oc('يسخن الموصل فوق حدّ عازله فيتقادم العزل', 'The conductor runs above its insulation limit and ages it'), oc('يرتفع الجهد عند المشتركين فوق المسموح', 'The voltage at the customers rises above the limit'), oc('لا شيء: الألمنيوم يمرّر أي تيار دون مشكلة', 'Nothing: aluminium passes any current without trouble')],
+      answer: 0, why: T('مقاومة الموصل تحوّل جزءًا من التيار حرارة؛ إذا لم تخرج الحرارة بالسرعة نفسها ارتفعت حرارة العازل فوق حدّه وقصر عمره.', 'The conductor\'s resistance turns part of the current into heat; if the heat does not leave as fast, the insulation runs above its limit and its life shortens.'),
+      notes: [null, T('الحمل يُهبط الجهد في الكابل، لا يرفعه.', 'Load lowers the voltage along the cable, it does not raise it.'), T('كل موصل له مقاومة، فكل تيار يسخّنه؛ المهم أين تذهب الحرارة.', 'Every conductor has resistance, so every current heats it; what matters is where the heat goes.')] },
+    but: T('المقطع الصغير يسخن تحت الحمل فوق حرارة عازله، فيتقادم العزل وينهار قبل عمره.', 'The small section runs hotter than its insulation allows under load, so the insulation ages and fails early.'),
+    so: T('مقطعًا يُختار بالتيار الذي يحمله دون أن يتجاوز موصله حدّ العازل، كما يعطيه كتالوج المصنّع.', 'A section chosen by the current it carries without its conductor exceeding the insulation limit, as the maker\'s catalogue gives it.'),
+    name: T('سعة التيار', 'Current rating'),
+  },
+  {
+    id: 'site', needs: 1,
+    but: T('رقم الكتالوج يصحّ في خندقه المرجعي فقط؛ تربة أسخن وأجفّ وأعمق تُخرج الحرارة أبطأ.', 'The catalogue figure holds only in its reference trench; hotter, drier, deeper soil lets the heat out more slowly.'),
+    so: T('معاملات تصحيح من الكتالوج نفسه تُضرب في رقمه لظروف خندقك.', 'Correction factors from the same catalogue, multiplied into its figure for your trench.'),
+    name: T('السعة المصحّحة Iz', 'Corrected rating Iz'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'group', needs: 1,
+    but: T('كابل مجاور محمّل في الخندق نفسه يسخّن التربة حول الأول.', 'A loaded neighbour in the same trench heats the soil around the first cable.'),
+    so: T('معامل تجميع يخفض السعة، ويخففه التباعد بين الدوائر.', 'A grouping factor that lowers the rating, eased by spacing the circuits.'),
+    name: T('معامل التجميع', 'Grouping factor'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'vd', needs: 2,
+    but: T('في مغذٍّ طويل يهبط الجهد عند آخر مشترك تحت حصّة التخطيط، ولو بقي الكابل باردًا.', 'On a long feeder the voltage at the last customer falls below the planning allocation, even while the cable stays cool.'),
+    so: T('فحصًا لهبوط الجهد على طول المغذّي مقابل حصّته، بجانب فحص الحرارة.', 'A voltage-drop check along the feeder against its allocation, beside the heat check.'),
+    name: T('هبوط الجهد المسموح', 'Allowed voltage drop'),
+    sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
+  },
+  {
+    id: 'sc', needs: 3,
+    but: T('تيار العطل يسخّن الموصل أسرع مما تخرج الحرارة، حتى تفصله الحماية.', 'Fault current heats the conductor faster than heat can leave, until the protection clears it.'),
+    so: T('فحصًا لحرارة العطل مقابل ما يتحمّله المقطع.', 'A check of the fault\'s heat against what the section withstands.'),
+    name: T('تحمّل القصر', 'Short-circuit withstand'),
+    sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
+  },
+  {
+    id: 'screen', needs: 3,
+    but: T('في العطل الأرضي يعود التيار في الشاشة المعدنية، وهي أرقّ بكثير من الموصل.', 'In an earth fault the current returns in the metal screen, which is much thinner than the conductor.'),
+    so: T('فحصًا للشاشة وحدها بتيار العطل الأرضي وزمنه.', 'A check of the screen alone with the earth-fault current and its time.'),
+    name: T('تحمّل الشاشة', 'Screen withstand'),
+    sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
+  },
+  {
+    id: 'pick', needs: 4,
+    but: T('كل فحص يعطي حدًّا أدنى مختلفًا للمقطع، والمقطع الأكبر أغلى وأثقل.', 'Each check gives its own minimum section, and a larger section costs more and weighs more.'),
+    so: T('أصغر مقطع قياسي ينجح في الفحوص كلها معًا.', 'The smallest standard section that passes every check together.'),
+    name: T('اختيار المقطع', 'Choosing the section'),
+    sim: { n: 4, label: T('الشاشة 4', 'Screen 4') },
+  },
+];

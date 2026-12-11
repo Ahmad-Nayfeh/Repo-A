@@ -26,6 +26,11 @@ export interface ButSoStep {
   name?: Text;
   /** a simulator screen that shows this break */
   sim?: { n: number; label: Text };
+  /**
+   * the «جرّب» screen whose predict items ask for this break's key: the step waits until that screen is open, so the
+   * screen's items are the prediction and the chain never states their answer first (D-088)
+   */
+  needs?: number;
   /** predict the break before it is shown */
   check?: { q: Text; options: Text[]; answer: number; why?: Text; /** one note per wrong option (its misconception), by index */ notes?: (Text | null)[] };
 }
@@ -38,8 +43,10 @@ export function useChain(storeKey: string, total: number) {
   return { n, open, done: n >= total };
 }
 
-export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, onAnswer, after }: {
+export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, onAnswer, after, wait }: {
   goal: Text; start: Text; steps: ButSoStep[]; result: Text; labels: ButSoLabels; chain: ReturnType<typeof useChain>;
+  /** shown instead of the next step while it waits for its screen (`needs`); null when the step may open */
+  wait?: (s: ButSoStep) => ComponentChildren | null;
   onSim?: (n: number) => void; onAnswer?: (id: string, ok: boolean) => void;
   /** shown under the result once the whole chain is open (the summary table) */ after?: ComponentChildren;
 }) {
@@ -87,7 +94,7 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
       {cur && (
         <div class="bs-next" data-test="bs-next">
           <p class="bs-prog">{prog}</p>
-          {cur.check ? (
+          {wait?.(cur) ?? (cur.check ? (
             <div class="bs-q" role="group" aria-labelledby={`bsq-${cur.id}`}>
               <p class="bs-qh" id={`bsq-${cur.id}`}><b>{tx(labels.predict)}</b> <Rx t={cur.check.q} /></p>
               <div class="k-opts">
@@ -107,7 +114,7 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
             </div>
           ) : (
             <button type="button" class="primary bs-go" onClick={reveal} data-test="bs-reveal">{tx(labels.next)} <Icon name="chev" size={16} class="flip-rtl" /></button>
-          )}
+          ))}
         </div>
       )}
       {!cur && <>

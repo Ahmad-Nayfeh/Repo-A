@@ -763,3 +763,24 @@ The released `idmt` lab gains screen 1 «السلسلة» in front of its review
   - labs.spec opens `?s=2`;
   - the layout routes add `/lab/idmt?s=2`, keeping `/lab/idmt` (now the chain).
 - **Spec:** docs/labs/idmt.md §16.
+
+## D-088 — `cable`: opening chain, with steps that wait for the lab's own screens (roll-out step 2) (2026-12-11)
+
+`cable` gains «السلسلة», listed before its four screens. Those screens keep their numbers, addresses, items, keys and gates; a shift case or payload still opens screen 1.
+- **The chain (7 steps):** smallest section overheats → current rating; reference trench → correction factors (Iz); neighbours → grouping factor; long feeder sags → allowed voltage drop; fault heat → short-circuit withstand; earth fault in the thin screen → screen withstand; each check gives its own minimum → choosing the section.
+- **Why steps wait:** six of the seven breaks are the answers of C1–C10. Each of those steps waits for the screen whose items ask for it (`ButSoStep.needs`; `ButSoChain` prop `wait`), so the screen's items are the prediction and the chain never states their answer first.
+- **New kit piece:** `src/lab/kit/OpeningChain.tsx`, with shared labels for every retrofit. METHOD §5.1.
+- **Unchanged:** no evidence is recorded and nothing is gated.
+- **Own review pass:**
+  - keys absent at every reachable step with no screen open;
+  - a MutationObserver over the walk;
+  - focus after each reveal;
+  - axe and no sideways scroll at 360 and 1280 px in both languages;
+  - Arabic run order.
+
+  One Important finding, fixed before the push: the voltage-drop fix named «تحقّق» Q4's remedy ("a larger section or a shorter feeder"), and the withstand fix hinted at Q5's (the clearing time). Both fixes now state only the check, and the unit test compares key texts case-insensitively against a list of remedy words.
+- **Tests:**
+  - `tests/unit/opening-chains.test.ts`: no digit, no MCQ key text, waits in screen order, checks well formed, name after need;
+  - `tests/e2e/opening-chains.spec.ts`;
+  - cable-lab.spec opens `?s=1`;
+  - the layout routes add `/lab/cable`.

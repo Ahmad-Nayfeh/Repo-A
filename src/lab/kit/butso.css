@@ -77,3 +77,6 @@
   .k-readout.tp-n3 { grid-template-columns: minmax(0, 1fr); }
 }
 .tp-dev { display: grid; gap: var(--sp-2); }
+.bs-wait { display: grid; gap: var(--sp-3); }
+.bs-wait p { margin: 0; }
+.bs-wait .bs-go { justify-self: start; }
