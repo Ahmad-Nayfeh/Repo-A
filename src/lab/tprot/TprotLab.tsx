@@ -218,6 +218,7 @@ function Screen3({ net, setNet, iMax }: { net: Net; setNet: (n: Net) => void; iM
           [S.readWorst, `${num(c.sweep.worst.margin, 3)} s · ${sig(c.sweep.worst.iA, 3)} A`]]} />
         <Lamps test="lamps3" rows={[[S.lamp3.load, c.load], [S.lamp3.inrush, c.inrush], [S.lamp3.lv, c.lv], [S.lamp3.damage, c.damage], [S.lamp3.upstream, c.upstream], [S.lamp3.earth, c.earth]]} />
         {all && <p class="k-fb ok" role="status" data-test="all-on"><Rx t={S.allOn} /></p>}
+        <p class="k-note" data-test="cap-note"><Rx t={S.capNote} /> <SourceChip c={TP.cap} /></p>
         <p class="k-note"><SourceChip c={TP.pickup} /> <SourceChip c={TP.lvWindow} /> <SourceChip c={TP.hsReach} /> <SourceChip c={PR.cti} /> <SourceChip c={TP.withstand} /></p>
         <p class="k-note"><Rx t={S.inrushRelay} /> <SourceChip c={PR.harm2} /></p>
         <a class="btn ghost" href="#/lab/idmt?s=3"><Rx t={S.toIdmt} /></a>
@@ -233,7 +234,7 @@ function Screen4({ net }: { net: Net }) {
   const [rel, setRel] = useState<'numerical' | 'electromech'>('numerical');
   const [iF, setIF] = useState(12000);
   const va = RELAY_VA[rel], rb = burdenOhm(va);
-  const cc = ctCheck(net.kva, ratio, va, net.relay, net.ie);
+  const cc = ctCheck(net.kva, ratio, va, net.relay, EARTH_A);
   const sat = useMemo(() => saturation(iF, ratio, rb), [iF, ratio, rb]);
   const peak = (Math.SQRT2 * iF) / ratio;
   const step = peak > 100 ? 50 : peak > 40 ? 20 : peak > 20 ? 10 : 5;
@@ -345,6 +346,7 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
       {op[2] ? <div>
         <p><Rx t={S.u[1]!} /> <SourceChip c={TP.hsReach} /></p>
         <Formula mathml={F.t!} label={tx(S.fL.t)} />
+        <p class="k-note"><SourceChip c={TP.cap} /></p>
         <p><Rx t={S.E2d} /></p>
         <FadedSteps title={S.E2} steps={e2Steps()} blank={[2, 3]} onDone={(ok) => recordEvidence('tprot.relay', ok, `${LAB}.e2`)} />
       </div> : lu(3)}
@@ -362,7 +364,8 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
     <>
       {op[0] ? <Quiz items={[QA]} onAnswer={(id, ok) => recordEvidence('tprot.chain', ok, `${LAB}.${id}`)} /> : lc(1)}
       {op[1] ? <SeededQ id="tprot.q1" make={q1} /> : lc(2)}
-      {op[2] ? <SeededQ id="tprot.q2" make={q2} /> : lc(3)}
+      {/* q2 prints an LV fault current, C1's key for 500 kVA: it waits for screens 2 and 3 (review I-6) */}
+      {op[2] && op[1] ? <SeededQ id="tprot.q2" make={q2} /> : lc(op[2] ? 2 : 3)}
       {op[3] ? <SeededQ id="tprot.q3" make={q3} /> : lc(4)}
       <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
@@ -374,6 +377,9 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
       <p><Rx t={S.adv.where} /> <SourceChip c={TP.secSmart} /></p>
       <p><Rx t={S.adv.power} /> <SourceChip c={TP.secRelay} /> <SourceChip c={TP.secSmart} /></p>
       <p><Rx t={S.adv.takeover} /> <SourceChip c={TP.striker} /></p>
+      <p><Rx t={S.adv.transfer} /> <SourceChip c={TP.striker} /></p>
+      <p><Rx t={S.adv.isolate} /></p>
+      <a class="btn ghost" href="#/field/isolate"><Rx t={S.adv.fieldL} /></a>
       <p><Rx t={S.adv.more} /></p>
       <p class="k-note"><Rx t={S.adv.notModel} /></p>
     </>

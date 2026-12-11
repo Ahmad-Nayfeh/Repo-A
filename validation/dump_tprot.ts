@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import * as T from '../src/engine/tprot';
 import { q1, q2, q3, Q1_KVA, Q2_CASES, Q3_CASES, SK_MVA } from '../src/lab/tprot/items';
 import { splitmix32 } from '../src/engine/rng';
+import { S } from '../src/lab/tprot/strings';
 
 const OUT = join(process.argv[2] ?? join(process.cwd(), 'validation', 'out'), 'tprot.json');
 const cases: { name: string; kind: string; in: unknown; out: unknown }[] = [];
@@ -45,6 +46,11 @@ for (const ratio of T.RATIOS) for (const va of [0.1, 3]) {
 }
 rec('P-09 wire 3 m 4 mm² 75 °C', 'wire', { l: 3, s: 4, t: 75 }, T.wireOhm());
 rec('P-10 inrush wave samples 1000 kVA', 'wave', { kva: 1000, t: [0.002, 0.004, 0.0123, 0.05, 0.1, 0.2] }, [0.002, 0.004, 0.0123, 0.05, 0.1, 0.2].map((t) => T.inrushWave(1000, t)));
+// the M ≤ 20 convention (review tprot-r1 I-2): the texts that state it and the numbers they print
+rec('P-14 cap texts', 'cap', { c4: S.c4.en, c4s: S.c4s.en, capNote: S.capNote.en, recipe: { kva: 1000, relay: { curve: 'IEC_SI', isA: 65, tms: 0.15, i2A: 900 }, iMax: 12189.2, sk: SK_MVA } },
+  { upstream015: T.relayCheck(1000, { curve: 'IEC_SI', isA: 65, tms: 0.15, i2A: 900 }, { curve: 'IEC_SI', pickupA: 400, tms: 0.15 }, 12189.2, SK_MVA, 15, 20).upstream });
+rec('P-15 wake on the fault current', 'wake', { earth: 20, ratios: T.RATIOS, wake: T.WAKE_A },
+  T.RATIOS.map((r) => T.ctCheck(1000, r, 0.1, { curve: 'IEC_SI', isA: 65, tms: 0.15, i2A: 900 }, 20).wake));
 // seeded items: 60 instances each with the stream the lab uses
 const draw = (make: (r: () => number) => unknown, seed: number) => { const g = splitmix32(seed); return make(() => g() / 4294967296); };
 rec('P-11 Q1 instances', 'q1', { space: Q1_KVA }, Array.from({ length: 60 }, (_, s) => draw(q1, 1000 + s)));

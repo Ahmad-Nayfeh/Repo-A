@@ -664,7 +664,7 @@ The owner asked for explanations built like short "how it's built" videos and li
 - **Method as a teaching spec** (docs/METHOD-but-so.md): twelve rules (goal first; simplest build; one break → one fix; name after need; every kind of constraint; show the break in the simulator; predict first; no key leaks; sources with each rule; summary table; length; Arabic first), the mapping onto «جرّب/افهم/تحقّق», a writing checklist, and a retrofit plan (an opening chain screen per lab rather than rewriting reviewed screens; `idmt` and `cable` first).
 - **Kit component** `ButSoChain` + `ButSoTable` (src/lab/kit/ButSoChain.tsx, butso.css in the lab chunk): the guide's diagram (red «لكن…» box → «فتضيف…» card with the part's name as a chip; blue goal and result), predict checks that keep the break and fix out of the DOM until answered (right or wrong; no dead end), `sim` links to the screen that shows the break, progress stored as a gate (`gs.lab<id>.chain`), RTL by logical properties (break on the reading-start side, arrow flipped), stacked under 600 px, table as cards on phones, polite live region, transform-only motion (opacity never animated, so axe contrast holds at every frame), none under reduced motion.
 - **Pilot: a new lab, not a rebuild.** `idmt` is a released, reviewed procedure lab whose items, keys and evidence would all move; transformer protection is a build-up by nature (switch → fuse → striker → breaker → relay → CT → stages → power → grading) and links `idmt`, `sc`, `tx`, `load` and the RMU, transformer and substation exhibits. Recorded as `tprot` «حماية المحوّل: من المصهر إلى المرحّل», concept type, `ready: false` until an independent review round; ORDER after `idmt` in every start mode; place «المختبر»; skills `tprot.chain/fuse/relay/ct`; spaced-review generators `tprot.q1–q3`; icon `lab-tprot`.
-- **Chain**: 14 steps, 9 with a predict check (answers spread over the option positions). Screens 2–4 show the breaks: feeder relay alone (a 500 kVA LV fault at 409 A is below 1.1 × 400 A), the fuse on a TCC with withstand, inrush point, striker band and a 20 A earth-fault marker (50 A melts on 1000 kVA inrush; no fuse up to 100 A for 2000 kVA), the relay with six lamps (load, inrush, LV window, withstand, grading with the feeder, earth) — the game's feeder at TMS 0.1 cannot sit above an instantaneous tee-off with 0.3 s, so the learner raises it to 0.15 and is sent to `idmt` C5 — and the CT (effective ALF, a flux-limit saturation sketch, self-power wake-up).
+- **Chain**: 14 steps, 10 with a predict check (answers spread over the option positions; after review round 1, D-085: 15 steps, 10 checks). Screens 2–4 show the breaks: feeder relay alone (a 500 kVA LV fault at 409 A is below 1.1 × 400 A), the fuse on a TCC with withstand, inrush point, striker band and a 20 A earth-fault marker (50 A melts on 1000 kVA inrush; no fuse up to 100 A for 2000 kVA), the relay with six lamps (load, inrush, LV window, withstand, grading with the feeder, earth) — the game's feeder at TMS 0.1 cannot sit above an instantaneous tee-off with 0.3 s, so the learner raises it to 0.15 and is sent to `idmt` C5 — and the CT (effective ALF, a flux-limit saturation sketch, self-power wake-up).
 - **Engine** `src/engine/tprot.ts` (dmath only; reuses protection, coordination and fuse). **Cross-check** `validation/check_tprot.py` in run_all.sh: 1 223 comparisons, independent Python restatement, saturation re-implemented plus its analytic onset, the seeded instances recomputed from their prompts, and the guide's worked example (3760 / 4873 / 6274 A) reproduced.
 - **Sources.** The guide was used as a worked example and a list of claims to check, not as a source. Re-sourced from research/ (PR-08/09/11/12/13/22/23, T12-j, PF-36, research/15 R15-02/03/10/19/20, research/17 R17-01/03/04) into `TP` in src/data/constants.ts with chips; assumptions marked (illustrative fuse family and 100 A limit, withstand shape below 2 s, CT data, wake-up current, required-accuracy rule, saturation model, inrush waveform). Not used: the guide's "32-SDMS-11 CT 200/1 5P10 2.5 VA" (32-SDMS-11 not found publicly, research/17) and DES-P04.
 - **Terms** docs/terms.md §B15 (T174–T184), pending owner sign-off. **Limits** docs/LIMITS.md row. **Spec** docs/labs/tprot.md.
@@ -681,3 +681,39 @@ Re-measured after D-078/D-082 (display face, new icons, lazy chunks): 10 routes,
 - **Checked, no change needed:** fonts are self-hosted and precached; no cumulative layout shift from the font swap on any page (CLS ≤ 0.001), so no fallback metric overrides were added; no third-party request in the build (also true for the Android app, which serves the same `dist`).
 - **Tried, not kept:** preloading every face of the page language from index.html (first paint 1 s earlier in the simulation, but the largest paint later; English idmt 91 → 85, Arabic codex 92 → 88), and no entry fade on the first page of a visit (it uncovered a 0.09 layout shift from the font swap on the Arabic control room, which the fade hides). Next levers, not done in this pass: the game and engine out of the entry chunk (58 KB of the 115 KB entry unused off the game; the control room, hub and inspection import the session), one language's strings in the entry, Arabic font files subset to the app's code points (−30 % each), fallback metric overrides for the swap shift.
 - **Offline test widened** (`tests/e2e/offline.spec.ts`): the precache must hold both Readex Pro subsets, a Plex Arabic face, the three.js and RMU scene chunks and two lab chunks; with the network off, nine main routes (home, control room, catalogue, two labs, the 3D gallery drawing frames, a game, codex, settings) open by in-app navigation and by a full reload.
+## D-085 — `tprot` review round 1 fixed (research/REVIEW-tprot-r1.md); still `ready: false` (2026-12-11)
+
+All 21 findings fixed (1 Critical, 7 Important, 13 Minor).
+- **C-1** `ButSoChain`: the chosen option is stored with its step (`{n, k}`) and cleared in `reveal()`, so no render ever shows the next question answered. New e2e test: a MutationObserver over the whole document records any unanswered `.bs-q` holding feedback or a marked option during the walk. Reverting the fix makes it fail on six transitions per language.
+- **I-1** Earth lamp: the IEC start rule used for the feeder now applies here too (1.1 × Ie> ≤ 20 A; `START` in tprot.ts). The CT wake-up check uses the 20 A fault current, not the setting. Green recipe: Ie> 15 A, 100/1 or 50/1. C6's fixes were reworded and the e2e test updated.
+- **I-2** IDMT curves are held flat above 20·Is in this lab. This is now stated:
+  - an assumption chip (`TP.cap`) on screen 3 and in «افهم»;
+  - a sentence saying the formula alone needs feeder TMS 0.175;
+  - C4 now reads 0.211 s, and c4s 0.316 s (with 0.227/0.340 s named for flat curves);
+  - a LIMITS entry.
+
+  check_tprot.py P-14 now computes both readings independently and asserts that the texts say which one the lab uses.
+- **I-3** "Left to the LV breaker" now means a fault just past that breaker (≈ the terminal-fault current). The terminal fault itself is the tee-off's job, which the withstand lamp covers.
+- **I-4** The chain was re-cut to 15 steps, one break → one fix, each break caused or left by the fix before it. Step 5 is now size + one-shot → VCB. The earth fault is left to step 10 and the control room to step 13. The two trip paths got their own step 14 (trip coil needs DC → low-energy actuator). The fixed-delay clause was dropped from step 8.
+- **I-5** Options are of similar length and the correct one is the longest in at most half the checks (unit test). Distractors are real misconceptions, each with its own note (`check.notes`, shown on a wrong pick). QA and C4 were rebalanced.
+- **I-6** q2 waits for screens 2 and 3. QA no longer prints 1004 A.
+- **I-7** Focus moves to the newly opened step (`tabIndex=-1`) after every reveal (e2e).
+- **Minor fixes:**
+  - m-1: 502.0 A everywhere; e2e keys hold both forms.
+  - m-2: the grid station's breaker and relay are named in the start box; the naming-order test now checks core nouns in both languages over breaks, fixes, questions and notes.
+  - m-3: the fuse lamp says "at that current"; IEC 62271-105 transfer current is named in «للمتقدمين».
+  - m-4: vacuum arc interrupted at current zero as the metal vapour condenses.
+  - m-5: "tens of milliseconds".
+  - m-6: IEC 60076-5 neglects the source impedance, so the withstand is a little over 2 s with it.
+  - m-7: the LBS break is "to change the load or isolate it"; isolating, earthing and locking are in «للمتقدمين» with a link to the field procedure.
+  - m-8: «قاطع فراغ (VCB)», IDMT and TMS in long form at first mention, «مُشغِّل فصل منخفض الطاقة» for the breaker's actuator, «يعمل مرة واحدة ثم يُستبدل», «من المصهر بعد انصهاره», «دليل صاحب المنصّة».
+  - m-9: progress reads "n + 1 of N"; the chain section is labelled «السلسلة».
+  - m-10: D-083 counts corrected.
+  - m-11: g1 now credits the fuses.
+  - m-12: CT thermal duty and the false residual current on inrush are in «لم نحسب» and LIMITS.
+  - m-13: the result is qualified to RMUs whose tee-off is a breaker.
+- **Tests:**
+  - tprot unit: 24.
+  - e2e tprot: 8.
+  - layout (tprot): 6.
+  - check_tprot: 1 242 comparisons.

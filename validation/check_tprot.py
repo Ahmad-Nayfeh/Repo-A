@@ -56,11 +56,11 @@ def damage(i, kva, uk):
     return 2 * isc * isc / (i * i) if i >= 2 * rated(kva) else INF
 
 
-def op_time(curve, i, is_, tms, i2=None):
+def op_time(curve, i, is_, tms, i2=None, cap=True):
     t1 = INF
     if i > is_:
         k, a = CURVES[curve]
-        m = min(i / is_, 20)
+        m = min(i / is_, 20) if cap else i / is_
         t1 = tms * k / (m ** a - 1)
     t2 = 0.0 if (i2 is not None and i > i2) else INF
     return min(t1, t2)
@@ -101,7 +101,7 @@ def relay_check(c):
     return {
         "load": r["isA"] >= 1.5 * in_, "inrush": tin > 0.1,
         "lv": math.isfinite(tlv) and tlv >= 0.4 and (i2 is None or i2 >= 1.3 * itf),
-        "damage": worst <= 0, "upstream": margin >= 0.3 - 1e-9, "earth": c["ie"] <= c["earth"],
+        "damage": worst <= 0, "upstream": margin >= 0.3 - 1e-9, "earth": 1.1 * c["ie"] <= c["earth"],
         "tLv": tlv, "tInrush": tin, "worstMargin": margin,
     }
 
@@ -199,6 +199,32 @@ def main():
                 s = math.sin(2 * math.pi * 60 * t)
                 ref = math.sqrt(2) * 12 * in_ * math.exp(-t / 0.1) * s * s if s > 0 else 0.0
                 row(name, f"i({t})", "py", ref, got, 1e-9, absolute=True)
+        elif kind == "cap":
+            # independent on the flat-above-20·Is point: both readings computed, and the lab must name the one it draws
+            f = lambda tms, i, cap: op_time("IEC_SI", i, 400, tms, cap=cap)  # noqa: E731
+            row(name, "C4 feeder @10 kA, formula", "py", 0.211, round(f(0.1, 10000, False), 3), 0)
+            row(name, "C4 feeder @10 kA, capped", "py", 0.227, round(f(0.1, 10000, True), 3), 0)
+            row(name, "c4s TMS 0.15, formula", "py", 0.316, round(f(0.15, 10000, False), 3), 0)
+            row(name, "c4s TMS 0.15, capped", "py", 0.340, round(f(0.15, 10000, True), 3), 0)
+            for txt in ("0.211 s",):
+                row(name, f"C4 prints {txt}", "text", True, txt in inp["c4"], 0)
+            for txt in ("0.211 s", "0.316 s", "0.227 s", "0.340 s", "20 times"):
+                row(name, f"c4s prints {txt}", "text", True, txt in inp["c4s"], 0)
+            # the green recipe: margin to the feeder over the sweep, with and without the cap
+            r = inp["recipe"]["relay"]
+            def worst(tms, cap):
+                i0 = 1.1 * 400
+                pts = logspace(i0, inp["recipe"]["iMax"], 80)
+                return min(f(tms, i, cap) - op_time("IEC_SI", i, r["isA"], r["tms"], r["i2A"], cap=cap) for i in pts)
+            row(name, "recipe passes capped at 0.15", "py", True, worst(0.15, True) >= 0.3, 0)
+            row(name, "recipe fails uncapped at 0.15", "py", True, worst(0.15, False) < 0.3, 0)
+            tmin = next(t / 1000 for t in range(50, 1001, 25) if worst(t / 1000, False) >= 0.3)
+            row(name, "uncapped feeder TMS needed", "py", 0.175, tmin, 1e-12)
+            row(name, "capNote names 0.175 and 20", "text", True, "0.175" in inp["capNote"] and "20 times" in inp["capNote"], 0)
+            row(name, "engine: capped verdict", "py", True, out["upstream015"], 0)
+        elif kind == "wake":
+            for ratio, got in zip(inp["ratios"], out):
+                row(name, f"wake {ratio}/1 on {inp['earth']} A", "py", inp["earth"] / ratio >= inp["wake"] - 1e-12, got, 0)
         elif kind == "q1":
             space = set(inp["space"])
             for q in out:

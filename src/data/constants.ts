@@ -284,5 +284,7 @@ export const TP = {
   reqRule: k('TP.req_rule', 'max(2·I>>, 20·I>)', '', 'lab assumption: a common maker rule; each relay maker states its own (PR-12)', 'A', 'قاعدة شائعة؛ لكل مصنّع قاعدته', 'common rule; each maker has its own'),
   wake: k('TP.wake', 0.2, 'A secondary, one phase energised', 'lab assumption (makers state their own minimum, research/03 §self-powered, PR-13)', 'A', 'قيمة توضيحية', 'illustrative value'),
   sat: k('TP.sat_model', 'flux limit √2·E_ALF; no magnetising current below it; no DC offset', '', 'lab sketch model', 'A', 'نموذج تخطيطي', 'sketch model'),
+  cap: k('TP.cap', 20, '×Is: IDMT curve held flat above (definite minimum time)', 'protection.ts M_CAP; research/27 PR.M_cap (PR-05: vendor convention, not in the IEC 60255-151 formula)', 'A',
+    'افتراض: المنحنى ثابت فوق 20 ضعف الضبط (اصطلاح مصنّعين)', 'assumption: curve flat above 20× the setting (maker convention)'),
   earthEx: k('TP.earth_ex', 20, 'A earth fault through a resistance (example)', 'lab assumption', 'A', 'مثال افتراضي', 'example value'),
 } as const;

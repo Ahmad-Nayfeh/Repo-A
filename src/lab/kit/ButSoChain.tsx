@@ -27,9 +27,9 @@ export interface ButSoStep {
   /** a simulator screen that shows this break */
   sim?: { n: number; label: Text };
   /** predict the break before it is shown */
-  check?: { q: Text; options: Text[]; answer: number; why?: Text };
+  check?: { q: Text; options: Text[]; answer: number; why?: Text; /** one note per wrong option (its misconception), by index */ notes?: (Text | null)[] };
 }
-export interface ButSoLabels { goal: Text; result: Text; but: Text; so: Text; predict: Text; next: Text; right: Text; wrong: Text; progress: Text; see: Text; startK: Text }
+export interface ButSoLabels { chain: Text; goal: Text; result: Text; but: Text; so: Text; predict: Text; next: Text; right: Text; wrong: Text; progress: Text; see: Text; startK: Text }
 
 export function useChain(storeKey: string, total: number) {
   const read = () => { const n = Number(store.get(storeKey)); return Number.isFinite(n) ? Math.min(Math.max(0, n), total) : 0; };
@@ -45,21 +45,35 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
 }) {
   void lang.value;
   const { n, open } = chain;
-  const [pick, setPick] = useState<number | null>(null);
+  // the answer belongs to its step (review tprot-r1 C-1): a pick made on step n never marks step n + 1's options,
+  // not even for the one render before an effect would run
+  const [picked, setPicked] = useState<{ n: number; k: number } | null>(null);
+  const pick = picked && picked.n === n ? picked.k : null;
   const live = useRef<HTMLParagraphElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const focusTo = useRef<string | null>(null);
   const cur = steps[n];
   const answered = pick !== null;
-  useEffect(() => { setPick(null); }, [n]);
-  const reveal = () => { open(n + 1); if (live.current) live.current.textContent = `${tx(labels.but)} ${tx(steps[n]!.but)}`; };
-  const choose = (k: number) => { if (answered || !cur?.check) return; setPick(k); onAnswer?.(cur.id, k === cur.check.answer); };
-  const prog = tx(labels.progress).replace('{n}', String(n)).replace('{of}', String(steps.length));
+  // focus follows the reveal (review I-7): the newly opened step takes focus, so the next Tab reaches its question
+  useEffect(() => {
+    const id = focusTo.current; focusTo.current = null;
+    if (id) root.current?.querySelector<HTMLElement>(`[data-bs="${id}"]`)?.focus();
+  }, [n]);
+  const reveal = () => {
+    const s = steps[n]!;
+    setPicked(null); focusTo.current = s.id; open(n + 1);
+    if (live.current) live.current.textContent = `${tx(labels.but)} ${tx(s.but)} ${tx(labels.so)} ${tx(s.so)}`;
+  };
+  const choose = (k: number) => { if (answered || !cur?.check) return; setPicked({ n, k }); onAnswer?.(cur.id, k === cur.check.answer); };
+  const prog = tx(labels.progress).replace('{n}', String(n + 1)).replace('{of}', String(steps.length));
+  const note = cur?.check && pick !== null && pick !== cur.check.answer ? cur.check.notes?.[pick] : null;
   return (
-    <section class="bs" aria-label={tx(labels.goal)} data-test="chain">
+    <section class="bs" aria-label={tx(labels.chain)} data-test="chain" ref={root}>
       <div class="bs-end bs-goal"><b class="bs-k">{tx(labels.goal)}</b><p><Rx t={goal} /></p></div>
       <div class="bs-start"><b class="bs-k">{tx(labels.startK)}</b><p><Rx t={start} /></p></div>
       <ol class="bs-steps">
         {steps.slice(0, n).map((s, i) => (
-          <li key={s.id} class="bs-step" data-test={`bs-${s.id}`}>
+          <li key={s.id} class="bs-step" data-test={`bs-${s.id}`} data-bs={s.id} tabIndex={-1} aria-label={`${i + 1}. ${tx(labels.but)} ${tx(s.but)}`}>
             <span class="bs-n" aria-hidden="true">{i + 1}</span>
             <div class="bs-but"><b class="bs-k">{tx(labels.but)}</b><p><Rx t={s.but} /></p>
               {s.sim && onSim && <button type="button" class="bs-sim" onClick={() => onSim(s.sim!.n)}><Icon name="eye" size={16} /> <Rx t={s.sim.label} /></button>}
@@ -86,6 +100,7 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
               {answered && (
                 <div class={`k-fb ${pick === cur.check.answer ? 'ok' : 'no'}`} role="status">
                   <b>{tx(pick === cur.check.answer ? labels.right : labels.wrong)}</b>
+                  {note && <p data-test="bs-note"><Rx t={note} /></p>}
                   {cur.check.why && <p><Rx t={cur.check.why} /></p>}
                   <button type="button" class="primary" onClick={reveal} data-test="bs-reveal">{tx(labels.see)}</button>
                 </div>

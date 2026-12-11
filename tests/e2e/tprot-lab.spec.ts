@@ -30,7 +30,7 @@ async function chain(page: Page) {
   return -1;
 }
 // keys of the «جرّب» items (screens 2–4); none may show before its attempt
-const KEYS = ['409.3', '502.1', '0.293', '4870', '0.1 A'];
+const KEYS = ['409.3', '502.1', '502.0', '0.293', '4870', '0.1 A'];
 
 for (const lng of ['ar', 'en'] as const) {
   test(`tprot lab (${lng}): chain gate, simulators, lamps, axe`, async ({ page }) => {
@@ -52,12 +52,13 @@ for (const lng of ['ar', 'en'] as const) {
     // a wrong prediction still opens the break (no dead end), and is recorded as evidence
     await page.locator('[data-test=bs-next] .k-opt[data-opt="2"]').click();
     await expect(page.locator('[data-test=bs-next] .k-fb.no')).toBeVisible();
+    await expect(page.locator('[data-test=bs-note]')).toBeVisible(); // the wrong option's own note
     await page.locator('[data-test=bs-reveal]').click();
     await expect(page.locator('[data-test=bs-fuse]')).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.tprot.chain') || '{}').n)).toBe(2);
-    expect(await chain(page)).toBe(12);
+    expect(await chain(page)).toBe(13);
     await expect(page.locator('[data-test=bs-result]')).toBeVisible();
-    await expect(page.locator('[data-test=bs-table] tbody tr')).toHaveCount(14);
+    await expect(page.locator('[data-test=bs-table] tbody tr')).toHaveCount(15);
     await leaks(page);
     await axeClean(page);
     // a sim link from the chain opens its screen
@@ -97,6 +98,8 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(lamp(page, 'lamps3', 2)).toHaveAttribute('data-ok', '1');
     await page.locator('input[name=hs][value=yes]').check({ force: true });
     const ie = page.locator('[data-test=ie]'); await ie.focus(); for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+    await expect(lamp(page, 'lamps3', 5)).toHaveAttribute('data-ok', '0'); // Ie> 20 A does not start on a 20 A fault (1.1 rule)
+    await page.keyboard.press('ArrowLeft');
     const ft = page.locator('[data-test=ftms]'); await ft.focus(); for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowRight');
     await expect(page.locator('[data-test=all-on]')).toBeVisible();
     await leaks(page);
@@ -166,5 +169,41 @@ for (const lng of ['ar', 'en'] as const) {
       expect(await wide(page)).toBeLessThanOrEqual(0);
       await axeClean(page);
     }
+  });
+}
+
+// review tprot-r1 C-1 and I-7: no frame ever shows an unanswered question's answer, and focus follows each reveal
+for (const lng of ['ar', 'en'] as const) {
+  test(`tprot chain (${lng}): no transient answer leak, focus on the revealed step`, async ({ page }) => {
+    await init(page, lng);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __answered: Set<string>; __leaks: string[] };
+      w.__answered = new Set(); w.__leaks = [];
+      document.addEventListener('click', (e) => {
+        const q = (e.target as Element).closest?.('.bs-q');
+        if (q && (e.target as Element).closest('.k-opt')) w.__answered.add(q.getAttribute('aria-labelledby') ?? '');
+      }, true);
+      const scan = () => document.querySelectorAll('.bs-q').forEach((q) => {
+        const id = q.getAttribute('aria-labelledby') ?? '';
+        if (!w.__answered.has(id) && q.querySelector('.k-fb, .k-opt.right, .k-opt.wrong')) w.__leaks.push(id);
+      });
+      new MutationObserver(scan).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+    });
+    await page.goto('./#/lab/tprot');
+    await expect(page.locator('[data-test=chain]')).toBeVisible();
+    for (let k = 0; k < 20; k++) {
+      const nx = page.locator('[data-test=bs-next]');
+      if (!(await nx.count())) break;
+      const opt = nx.locator('.k-opt').first();
+      if (await opt.count()) { await opt.focus(); await page.keyboard.press('Enter'); }
+      const btn = page.locator('[data-test=bs-reveal]');
+      await btn.focus(); await page.keyboard.press('Enter');
+      await page.waitForTimeout(50);
+      const n = Number(await page.evaluate(() => localStorage.getItem('gs.labtprot.chain')));
+      const id = await page.locator('.bs-step').nth(n - 1).getAttribute('data-bs');
+      expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.getAttribute('data-bs')), `focus after reveal ${n}`).toBe(id);
+    }
+    await expect(page.locator('[data-test=bs-result]')).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __leaks: string[] }).__leaks)).toEqual([]);
   });
 }

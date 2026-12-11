@@ -10,6 +10,8 @@
 .bs-end .bs-k { color: var(--live); }
 .bs-start { border: 1px dashed var(--line2); background: var(--card-bg); }
 .bs-start .bs-k { color: var(--muted); }
+.bs-step:focus { outline: none; }
+.bs-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--btn-r); }
 .bs-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
 /* one row: number · break · arrow · fix; the two boxes are equal width and equal height */
 .bs-step { display: grid; grid-template-columns: 28px minmax(0, 1fr) 24px minmax(0, 1fr); align-items: stretch; gap: var(--sp-2); }

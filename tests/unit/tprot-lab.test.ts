@@ -59,12 +59,17 @@ describe('engine: the relay', () => {
     const c = T.relayCheck(1000, { curve: 'IEC_SI', isA: 65, tms: 0.1 }, F(0.1), iMax, SK_MVA, 40, 20);
     expect([c.load, c.inrush, c.lv, c.damage, c.upstream, c.earth]).toEqual([true, true, false, true, false, false]);
   });
-  it('a valid set: SI 65 A, TMS 0.15, I>> 900 A, Ie> 20 A under the feeder at TMS 0.15 (not at 0.1)', () => {
+  it('a valid set: SI 65 A, TMS 0.15, I>> 900 A, Ie> 15 A under the feeder at TMS 0.15 (not at 0.1)', () => {
     const r = { curve: 'IEC_SI' as const, isA: 65, tms: 0.15, i2A: 900 };
-    const ok = T.relayCheck(1000, r, F(0.15), iMax, SK_MVA, 20, 20);
+    const ok = T.relayCheck(1000, r, F(0.15), iMax, SK_MVA, 15, 20);
     expect([ok.load, ok.inrush, ok.lv, ok.damage, ok.upstream, ok.earth].every(Boolean)).toBe(true);
     near(ok.sweep.worst.margin, 0.3401, 1e-3);
     expect(T.relayCheck(1000, r, F(0.1), iMax, SK_MVA, 20, 20).upstream).toBe(false);
+  });
+  it('earth lamp uses the start rule: Ie> 20 A does not start on a 20 A fault (review I-1); 18 A does', () => {
+    const r = { curve: 'IEC_SI' as const, isA: 65, tms: 0.15, i2A: 900 };
+    expect(T.relayCheck(1000, r, F(0.15), iMax, SK_MVA, 20, 20).earth).toBe(false);
+    expect(T.relayCheck(1000, r, F(0.15), iMax, SK_MVA, 18, 20).earth).toBe(true);
   });
   it('an I>> below 1.3 × the LV fault, or below inrush, is caught', () => {
     const c = T.relayCheck(1000, { curve: 'IEC_SI', isA: 65, tms: 0.15, i2A: 450 }, F(0.15), iMax, SK_MVA, 20, 20);
@@ -84,7 +89,7 @@ describe('engine: the CT', () => {
   it('a heavier burden lowers the limit; self-power wakes only from 0.2 A', () => {
     expect(T.accurateA(100, T.burdenOhm(3))).toBeLessThan(T.accurateA(100, T.burdenOhm(0.1)) / 4);
     const r = { curve: 'IEC_SI' as const, isA: 65, tms: 0.15, i2A: 900 };
-    expect(T.RATIOS.map((x) => T.ctCheck(1000, x, 0.1, r, 20).wake)).toEqual([true, true, false, false]);
+    expect(T.RATIOS.map((x) => T.ctCheck(1000, x, 0.1, r, 20).wake)).toEqual([true, true, false, false]); // the 20 A fault current, not the setting (review I-1)
   });
   it('saturation sketch: a perfect copy below E_ALF/R_loop, a smaller one above', () => {
     const rb = T.burdenOhm(0.1);
@@ -98,7 +103,7 @@ describe('engine: the CT', () => {
 
 describe('the chain (docs/METHOD-but-so.md)', () => {
   it('every step has one break and one fix in both languages; checks are well formed', () => {
-    expect(CHAIN.length).toBe(14);
+    expect(CHAIN.length).toBe(15);
     expect(new Set(CHAIN.map((s) => s.id)).size).toBe(CHAIN.length);
     for (const s of CHAIN) {
       for (const t of [s.but, s.so]) { expect(t.ar.length).toBeGreaterThan(10); expect(t.en.length).toBeGreaterThan(10); }
@@ -110,16 +115,35 @@ describe('the chain (docs/METHOD-but-so.md)', () => {
     expect(checks.length).toBeGreaterThanOrEqual(7);
     expect(new Set(checks.map((s) => s.check!.answer)).size).toBeGreaterThan(1);
   });
-  it('a part is named only in its fix, after its break (the name never appears in an earlier break)', () => {
+  it('predict checks are not answerable by length, and every wrong option has its own note (review I-5)', () => {
+    const checks = CHAIN.filter((s) => s.check).map((s) => s.check!);
+    for (const lng of ['ar', 'en'] as const) {
+      const longest = checks.filter((c) => { const l = c.options.map((o) => o[lng].length); return l[c.answer] === Math.max(...l); }).length;
+      expect(longest, lng).toBeLessThanOrEqual(Math.floor(checks.length / 2));
+      for (const c of checks) { const l = c.options.map((o) => o[lng].length); expect(Math.max(...l) / Math.min(...l), `${lng} ${c.q.en}`).toBeLessThan(1.8); }
+    }
+    for (const c of checks) c.options.forEach((_, k) => { if (k !== c.answer) expect(c.notes?.[k], c.q.en).toBeTruthy(); else expect(c.notes?.[k] ?? null).toBeNull(); });
+    const qa = QA.options.map((o) => o.text.ar.length);
+    expect(Math.max(...qa) / Math.min(...qa)).toBeLessThan(1.6);
+  });
+  it('a part is named only from its own fix on, in both languages (M4; review m-2)', () => {
+    // core nouns per step; the grid station's breaker and relay are named in the start box, so «قاطع المغذّي» is allowed early
+    const CORE: Record<string, string[]> = {
+      lbs: ['مفتاح فصل الحمل', 'LBS', 'load-break switch'], fuse: ['مصهر', 'مصاهر', 'fuse'], striker: ['إبرة', 'striker'],
+      vcb: ['قاطع فراغ', 'VCB', 'vacuum'], relay: ['مرحّل الحماية', 'protection relay'], ct: ['محوّل التيار', 'محوّل تيار', 'CT', 'current transformer'],
+      idmt: ['IDMT', 'زمن عكسي', 'inverse'], hs: ['I>>', 'الضبط العالي', 'high-set'], earth: ['3I₀', '50N', 'earth-fault element'],
+      sat: ['ALF', 'فئة', 'class'], self: ['ذاتي التغذية', 'self-powered'], dual: ['مزدوج', 'dual'], trip: ['مُشغِّل فصل', 'trip actuator', 'two trip paths'], grade: ['هامش التنسيق', 'grading margin'],
+    };
+    const text = (s: (typeof CHAIN)[number]) => [s.but, s.so, s.check?.q, ...(s.check?.options ?? []), ...(s.check?.notes ?? []), s.check?.why].filter(Boolean).flatMap((t) => [t!.ar, t!.en]).join(' ');
     CHAIN.forEach((s, i) => {
-      if (!s.name) return;
-      const core = s.name.en.replace(/\s*\(.*\)$/, '').split(':')[0]!.toLowerCase();
-      for (const e of CHAIN.slice(0, i)) expect(e.but.en.toLowerCase()).not.toContain(core);
+      for (const c of CORE[s.id] ?? []) for (const e of CHAIN.slice(0, i)) expect(text(e), `${s.id} «${c}» in ${e.id}`).not.toContain(c);
+      // and the name is shown no earlier than its own fix: the step's own break does not use it either
+      for (const c of CORE[s.id] ?? []) expect([s.but.ar, s.but.en].join(' '), `${s.id} break names «${c}»`).not.toContain(c);
     });
   });
   it('no key of a «جرّب» item is printed in the chain (the chain is qualitative)', () => {
     const text = CHAIN.flatMap((s) => [s.but, s.so, s.check?.q, ...(s.check?.options ?? []), s.check?.why].filter(Boolean).flatMap((t) => [t!.ar, t!.en])).join(' ');
-    for (const key of ['409', '502', '0.293', '0.29 ', '4870', '4873', '0.1 A', '0.23']) expect(text).not.toContain(key);
+    for (const key of ['409', '502', '0.293', '0.29 ', '4870', '4873', '0.1 A', '0.211', '1004']) expect(text).not.toContain(key);
   });
   it('the result and the summary exist; QA has wrong-answer notes for every distractor', () => {
     expect(S.result.ar).toContain('محوّل التيار');

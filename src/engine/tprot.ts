@@ -63,7 +63,7 @@ export function inrushWave(kva: number, tS: number, fHz = 60): number {
  */
 export function feederOnly(kva: number, feeder: ElementSetting, skMVA: number): { itf: number; guaranteed: boolean; t: number; tDamage: number; inTime: boolean } {
   const uk = UK[kva] ?? 6, itf = throughFaultA(kva, uk, skMVA);
-  const guaranteed = itf >= 1.1 * feeder.pickupA, t = elementTime(feeder, itf) + BREAKER_S, tDamage = damageTime(itf, kva, uk);
+  const guaranteed = itf >= START * feeder.pickupA, t = elementTime(feeder, itf) + BREAKER_S, tDamage = damageTime(itf, kva, uk);
   return { itf, guaranteed, t, tDamage, inTime: guaranteed && t <= tDamage };
 }
 
@@ -113,12 +113,15 @@ export const LV_MIN_S = 0.4;
 /** high-set reach: I>> at least 1.3 × the LV fault (R17-03) */
 export const HS_REACH = 1.3;
 export const CTI_S = 0.3;
+/** start guaranteed from 1.1 × the setting (IEC 60255-151 practice, PR-05): the same rule for the feeder and the earth element */
+export const START = 1.1;
 
 export interface RelayCheck { load: boolean; inrush: boolean; lv: boolean; damage: boolean; upstream: boolean; earth: boolean; tLv: number; tInrush: number; sweep: SweepResult; worstDamage: { iA: number; t: number; tDamage: number } }
 /**
  * The six lamps of screen 2. Damage: relay + breaker below the withstand curve from max(2·In, 1.1·Is) to the LV
  * through-fault, and the relay must operate at that through-fault. Upstream: the feeder relay `feeder` must be slower by
- * CTI at every current up to `iMaxA` (the maximum MV fault at the RMU). Earth: the earth element's setting ≤ `earthA`.
+ * CTI at every current up to `iMaxA` (the maximum MV fault at the RMU). Earth: start guaranteed, 1.1 × Ie> ≤ `earthA`
+ * (review tprot-r1 I-1). The curves are flat above 20·Is (protection.ts M_CAP, a maker convention, chip TP.cap).
  */
 export function relayCheck(kva: number, r: TRelay, feeder: ElementSetting, iMaxA: number, skMVA: number, ieA: number, earthA: number): RelayCheck {
   const uk = UK[kva] ?? 6, inA = ratedA(kva), itf = throughFaultA(kva, uk, skMVA);
@@ -136,7 +139,7 @@ export function relayCheck(kva: number, r: TRelay, feeder: ElementSetting, iMaxA
     load: r.isA >= OVERLOAD * inA,
     inrush: tInrush > INRUSH_S,
     lv: Number.isFinite(tLv) && tLv >= LV_MIN_S && (r.i2A === undefined || r.i2A >= HS_REACH * itf),
-    damage, upstream: sweep.ok, earth: ieA <= earthA, tLv, tInrush, sweep, worstDamage: worst,
+    damage, upstream: sweep.ok, earth: START * ieA <= earthA, tLv, tInrush, sweep, worstDamage: worst,
   };
 }
 
@@ -164,8 +167,9 @@ export const requiredA = (r: TRelay) => Math.max(r.i2A !== undefined ? 2 * r.i2A
 export const WAKE_A = 0.2;
 
 export interface CtCheck { cont: boolean; acc: boolean; wake: boolean; alf: number; accA: number; reqA: number; wakeSec: number }
-export function ctCheck(kva: number, ratio: number, relayVA: number, r: TRelay, ieA: number): CtCheck {
-  const rb = burdenOhm(relayVA), accA = accurateA(ratio, rb), reqA = requiredA(r), wakeSec = ieA / ratio;
+/** `earthA`: the earth-fault current the relay must wake on (on CT power, the fault current is its energy, not the setting) */
+export function ctCheck(kva: number, ratio: number, relayVA: number, r: TRelay, earthA: number): CtCheck {
+  const rb = burdenOhm(relayVA), accA = accurateA(ratio, rb), reqA = requiredA(r), wakeSec = earthA / ratio;
   return { cont: ratedA(kva) <= ratio, acc: accA >= reqA, wake: wakeSec >= WAKE_A - 1e-12, alf: alfEff(ratio, rb), accA, reqA, wakeSec };
 }
 
