@@ -170,7 +170,7 @@ export interface CtCheck { cont: boolean; acc: boolean; wake: boolean; alf: numb
 /** `earthA`: the earth-fault current the relay must wake on (on CT power, the fault current is its energy, not the setting) */
 export function ctCheck(kva: number, ratio: number, relayVA: number, r: TRelay, earthA: number): CtCheck {
   const rb = burdenOhm(relayVA), accA = accurateA(ratio, rb), reqA = requiredA(r), wakeSec = earthA / ratio;
-  return { cont: ratedA(kva) <= ratio, acc: accA >= reqA, wake: wakeSec >= WAKE_A - 1e-12, alf: alfEff(ratio, rb), accA, reqA, wakeSec };
+  return { cont: ratedA(kva) <= ratio, acc: accA >= reqA, wake: wakeSec >= START * WAKE_A - 1e-12 /* the earth element's 1.1 margin (review r2 n-6) */, alf: alfEff(ratio, rb), accA, reqA, wakeSec };
 }
 
 export interface SatPoint { deg: number; ideal: number; real: number }

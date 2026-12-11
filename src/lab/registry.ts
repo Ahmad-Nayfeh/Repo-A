@@ -34,8 +34,8 @@ export const LABS: LabMeta[] = [
   { id: 'cable', type: 'procedure', ready: true, load: () => import('./cable/CableLab') },
   { id: 'pv', type: 'concept', ready: true, load: () => import('./pv/PvLab') },
   { id: 'earth', type: 'concept', ready: true, load: () => import('./earth/EarthLab') },
-  // built as the pilot of the "but… so…" method (D-083); released after an independent review round
-  { id: 'tprot', type: 'concept', ready: false, load: () => import('./tprot/TprotLab') },
+  // pilot of the "but… so…" method (D-083); released after review rounds 1–2 (D-085, D-086)
+  { id: 'tprot', type: 'concept', ready: true, load: () => import('./tprot/TprotLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */

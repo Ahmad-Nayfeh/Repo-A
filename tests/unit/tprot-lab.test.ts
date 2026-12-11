@@ -89,7 +89,7 @@ describe('engine: the CT', () => {
   it('a heavier burden lowers the limit; self-power wakes only from 0.2 A', () => {
     expect(T.accurateA(100, T.burdenOhm(3))).toBeLessThan(T.accurateA(100, T.burdenOhm(0.1)) / 4);
     const r = { curve: 'IEC_SI' as const, isA: 65, tms: 0.15, i2A: 900 };
-    expect(T.RATIOS.map((x) => T.ctCheck(1000, x, 0.1, r, 20).wake)).toEqual([true, true, false, false]); // the 20 A fault current, not the setting (review I-1)
+    expect(T.RATIOS.map((x) => T.ctCheck(1000, x, 0.1, r, 20).wake)).toEqual([true, false, false, false]); // the 20 A fault current, not the setting (review I-1)
   });
   it('saturation sketch: a perfect copy below E_ALF/R_loop, a smaller one above', () => {
     const rb = T.burdenOhm(0.1);
@@ -113,13 +113,17 @@ describe('the chain (docs/METHOD-but-so.md)', () => {
     // predict first: at least half the breaks are predicted before they are shown, and the key is not always first
     const checks = CHAIN.filter((s) => s.check);
     expect(checks.length).toBeGreaterThanOrEqual(7);
-    expect(new Set(checks.map((s) => s.check!.answer)).size).toBeGreaterThan(1);
+    const pos = checks.map((s) => s.check!.answer);
+    for (const k of [0, 1, 2]) { expect(pos.filter((x) => x === k).length).toBeGreaterThan(0); expect(pos.filter((x) => x === k).length).toBeLessThanOrEqual(Math.ceil(0.6 * pos.length)); }
   });
   it('predict checks are not answerable by length, and every wrong option has its own note (review I-5)', () => {
     const checks = CHAIN.filter((s) => s.check).map((s) => s.check!);
     for (const lng of ['ar', 'en'] as const) {
-      const longest = checks.filter((c) => { const l = c.options.map((o) => o[lng].length); return l[c.answer] === Math.max(...l); }).length;
-      expect(longest, lng).toBeLessThanOrEqual(Math.floor(checks.length / 2));
+      // the key's length rank (0 shortest … 2 longest) and its position are spread: no rank or slot gives it away (r2 n-5)
+      const rank = checks.map((c) => { const l = c.options.map((o) => o[lng].length); return l.filter((x) => x < l[c.answer]!).length; });
+      const cap = Math.ceil(0.6 * checks.length);
+      for (const r of [0, 1, 2]) expect(rank.filter((x) => x === r).length, `${lng} rank ${r}: ${rank}`).toBeLessThanOrEqual(cap);
+      expect(new Set(rank).size, `${lng} ranks ${rank}`).toBeGreaterThanOrEqual(3);
       for (const c of checks) { const l = c.options.map((o) => o[lng].length); expect(Math.max(...l) / Math.min(...l), `${lng} ${c.q.en}`).toBeLessThan(1.8); }
     }
     for (const c of checks) c.options.forEach((_, k) => { if (k !== c.answer) expect(c.notes?.[k], c.q.en).toBeTruthy(); else expect(c.notes?.[k] ?? null).toBeNull(); });
@@ -160,9 +164,9 @@ describe('items and registration', () => {
     }
     expect(Q2_CASES.length).toBe(36); expect(Q3_CASES.length).toBe(16);
   });
-  it('lab registered, not ready until review; skills, place, order, review generators', () => {
+  it('lab registered and released after review round 2 (D-086); skills, place, order, review generators', () => {
     const l = LABS.find((x) => x.id === 'tprot');
-    expect(l?.ready).toBe(false);
+    expect(l?.ready).toBe(true);
     expect(LAB_SKILLS.tprot).toEqual(['tprot.chain', 'tprot.fuse', 'tprot.relay', 'tprot.ct']);
     expect(placeOfLab('tprot')).toBe('lab');
     for (const m of ['student', 'newDist', 'engineer'] as const) expect(ORDER[m]).toContain('tprot');

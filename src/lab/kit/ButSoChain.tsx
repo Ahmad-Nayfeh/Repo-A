@@ -49,7 +49,6 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
   // not even for the one render before an effect would run
   const [picked, setPicked] = useState<{ n: number; k: number } | null>(null);
   const pick = picked && picked.n === n ? picked.k : null;
-  const live = useRef<HTMLParagraphElement>(null);
   const root = useRef<HTMLElement>(null);
   const focusTo = useRef<string | null>(null);
   const cur = steps[n];
@@ -62,7 +61,7 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
   const reveal = () => {
     const s = steps[n]!;
     setPicked(null); focusTo.current = s.id; open(n + 1);
-    if (live.current) live.current.textContent = `${tx(labels.but)} ${tx(s.but)} ${tx(labels.so)} ${tx(s.so)}`;
+    // focus moves to the new step, whose own content (break, fix, name, link) is read; no second announcement (review r2 n-8)
   };
   const choose = (k: number) => { if (answered || !cur?.check) return; setPicked({ n, k }); onAnswer?.(cur.id, k === cur.check.answer); };
   const prog = tx(labels.progress).replace('{n}', String(n + 1)).replace('{of}', String(steps.length));
@@ -73,7 +72,7 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
       <div class="bs-start"><b class="bs-k">{tx(labels.startK)}</b><p><Rx t={start} /></p></div>
       <ol class="bs-steps">
         {steps.slice(0, n).map((s, i) => (
-          <li key={s.id} class="bs-step" data-test={`bs-${s.id}`} data-bs={s.id} tabIndex={-1} aria-label={`${i + 1}. ${tx(labels.but)} ${tx(s.but)}`}>
+          <li key={s.id} class="bs-step" data-test={`bs-${s.id}`} data-bs={s.id} tabIndex={-1}>
             <span class="bs-n" aria-hidden="true">{i + 1}</span>
             <div class="bs-but"><b class="bs-k">{tx(labels.but)}</b><p><Rx t={s.but} /></p>
               {s.sim && onSim && <button type="button" class="bs-sim" onClick={() => onSim(s.sim!.n)}><Icon name="eye" size={16} /> <Rx t={s.sim.label} /></button>}
@@ -111,7 +110,6 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
           )}
         </div>
       )}
-      <p class="sr-only" aria-live="polite" ref={live} />
       {!cur && <>
         <div class="bs-end bs-result" data-test="bs-result"><b class="bs-k">{tx(labels.result)}</b><p><Rx t={result} /></p></div>
         {after}

@@ -110,6 +110,8 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(fb(page, 'c5')).toContainText(lng === 'ar' ? '2.5' : '2.5');
     await enter(page, 'c6', '0.1');
     await expect(page.locator('[data-test=s4-open]')).toBeVisible();
+    await expect(lamp(page, 'lamps4', 2)).toHaveAttribute('data-ok', '0'); // 100/1 gives 0.2 A: no 1.1 margin (review r2 n-6)
+    await page.locator('input[name=ratio][value="50"]').check({ force: true });
     await expect(lamp(page, 'lamps4', 2)).toHaveAttribute('data-ok', '1');
     await page.locator('input[name=ratio][value="200"]').check({ force: true });
     await expect(lamp(page, 'lamps4', 2)).toHaveAttribute('data-ok', '0');

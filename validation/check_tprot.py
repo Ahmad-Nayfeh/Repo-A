@@ -224,7 +224,7 @@ def main():
             row(name, "engine: capped verdict", "py", True, out["upstream015"], 0)
         elif kind == "wake":
             for ratio, got in zip(inp["ratios"], out):
-                row(name, f"wake {ratio}/1 on {inp['earth']} A", "py", inp["earth"] / ratio >= inp["wake"] - 1e-12, got, 0)
+                row(name, f"wake {ratio}/1 on {inp['earth']} A", "py", inp["earth"] / ratio >= 1.1 * inp["wake"] - 1e-12, got, 0)
         elif kind == "q1":
             space = set(inp["space"])
             for q in out:

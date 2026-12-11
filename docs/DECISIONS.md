@@ -717,3 +717,18 @@ All 21 findings fixed (1 Critical, 7 Important, 13 Minor).
   - e2e tprot: 8.
   - layout (tprot): 6.
   - check_tprot: 1 242 comparisons.
+
+## D-086 — `tprot` released after review round 2 (research/REVIEW-tprot-r2.md: converged, no Critical or Important) (2026-12-11)
+
+The eight Minor findings are fixed, and `tprot` is `ready: true`. It now appears in the catalogue, on the map place «المختبر», in the next-step logic and in the spaced review (`tprot.q1–q3`).
+- **n-1:** the result sentence now points to the fuse-switch of steps 3–4.
+- **n-2, n-4, step 5:**
+  - The break is now one break only: no fuse both rides inrush and fits the holder. The fix names "no wire to melt, so no fuse size limits it" before "again and again".
+  - The explanation says the larger fuse needs a rating the holder does not take.
+  - The note on the distractor says inrush may fall a little as a multiple of In (makers quote 5–15×), but grows in amperes.
+  - METHOD gains rule M3b, "a left break".
+- **n-3:** the tap changer is off-circuit, set once for the site.
+- **n-5, option-length test:** the key's position and length rank must each be spread (every rank and slot used, none above 60 %). Four options were re-balanced to meet it.
+- **n-6, wake lamp:** it now uses the earth element's 1.1 margin, so only 50/1 (0.4 A) wakes on the 20 A fault. C6's solution says 100/1 is only just enough and 50/1 is the safe choice. The e2e test, unit tests and check_tprot.py were updated to match.
+- **n-7:** «المصهر المنصهر» is gone from the strings.
+- **n-8:** the focused step has no `aria-label` and the live region is removed. A screen reader reads the step once, with its break, fix, name chip and link.
