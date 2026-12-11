@@ -70,7 +70,7 @@ function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => 
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
-const AR = '"IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif', LA = '"IBM Plex Sans", sans-serif';
+const AR = '"Tayyar Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif', LA = '"IBM Plex Sans", sans-serif';
 function plateTex() {
   return canvasTex(512, 332, (c) => {
     c.fillStyle = '#e7e8e3'; c.fillRect(0, 0, 512, 332); c.strokeStyle = '#444'; c.lineWidth = 6; c.strokeRect(8, 8, 496, 316);

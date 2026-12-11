@@ -11,8 +11,8 @@ async function playShift(page: Page, seed: number, d: 'easy' | 'normal' | 'hard'
   await page.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); localStorage.setItem('gs.viewV3', '1'); localStorage.setItem('gs.tutorial', '1'); }, lang);
   await page.goto('/#/control');
   await page.waitForFunction(() => !!(window as any).__gs);
-  const a = await page.evaluate(([s, dd]) => {
-    const acts = (window as any).__gs.botActions(s, dd);
+  const a = await page.evaluate(async ([s, dd]) => {
+    const acts = await (window as any).__gs.botActions(s, dd);
     return btoa(unescape(encodeURIComponent(JSON.stringify(acts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }, [seed, d] as const);
   await page.goto(`/#/play?v=1&s=${seed}&d=${d}&a=${a}`);

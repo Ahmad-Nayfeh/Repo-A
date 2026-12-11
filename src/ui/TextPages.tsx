@@ -1,7 +1,7 @@
 import { t, lang } from '../i18n/i18n';
 import { SIMPLIFICATIONS } from './notes';
 import * as P from '../data/params';
-import { ENGINE_VERSION } from './session';
+import { ENGINE_VERSION } from '../engine/version';
 import { PageHead } from './PageHead';
 import { bidi } from '../lab/kit/bidi';
 

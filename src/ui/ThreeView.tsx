@@ -6,10 +6,7 @@ import { t, store } from '../i18n/i18n';
 import type { CityView } from '../three/city';
 import { SOFTWARE_GL, glRenderer } from '../three/gpu';
 
-/** WebGL available? (checked once; the 2D mimic is the fallback) */
-export function webglOk(): boolean {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
-}
+export { webglOk } from '../three/gpu';
 /**
  * WebGL backed by a GPU (not a software rasteriser such as SwiftShader or llvmpipe). The 3D city is the first-run
  * default only then: on a software renderer it costs seconds of main-thread time per frame (Lighthouse on #/play: 49).

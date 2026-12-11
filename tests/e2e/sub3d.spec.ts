@@ -22,7 +22,8 @@ async function open(page: Page, url: string, o: { q3d?: string; lng?: 'ar' | 'en
   await page.setViewportSize({ width: o.w ?? 900, height: o.h ?? 700 });
   await page.addInitScript((o) => {
     localStorage.setItem('gs.lang', o.lng ?? 'ar'); localStorage.setItem('gs.dev.labs', '1');
-    if (o.q3d) localStorage.setItem('gs.q3d', o.q3d);
+    // a chosen 3D quality starts the model at once; without one, SwiftShader gets the start button (D-084)
+    localStorage.setItem('gs.q3d', o.q3d ?? 'low');
     if (o.motion) localStorage.setItem('gs.motion', o.motion);
   }, o);
   await page.goto(url);

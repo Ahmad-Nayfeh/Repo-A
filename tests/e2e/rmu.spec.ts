@@ -18,7 +18,8 @@ async function open(page: Page, url: string, o: { q3d?: string; lng?: 'ar' | 'en
   await page.setViewportSize({ width: o.w ?? 900, height: o.h ?? 700 });
   await page.addInitScript((o) => {
     localStorage.setItem('gs.lang', o.lng ?? 'ar'); localStorage.setItem('gs.dev.labs', '1');
-    if (o.q3d) localStorage.setItem('gs.q3d', o.q3d);
+    // a chosen 3D quality starts the model at once; without one, SwiftShader gets the start button (D-084)
+    localStorage.setItem('gs.q3d', o.q3d ?? 'low');
   }, o);
   await page.goto(url);
   const hasGl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
@@ -65,6 +66,27 @@ test.describe('RMU gallery and field', () => {
     await expect(page.locator('[data-test=part-card]')).toBeVisible();
     await expect(page.locator('[data-test=part-card] a[href^="#/lab/"]').first()).toBeAttached();
     expect(errors).toEqual([]);
+  });
+
+  test('software renderer, no chosen quality: the page shows at once and the model starts on a tap (D-084)', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 700 });
+    await page.addInitScript(() => { localStorage.setItem('gs.lang', 'en'); localStorage.removeItem('gs.q3d'); });
+    const three: string[] = [];
+    page.on('request', (r) => { if (/\/three-[\w-]+\.js$/.test(r.url())) three.push(r.url()); });
+    await page.goto('/#/gallery/rmu');
+    const hasGl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+    test.skip(!hasGl, 'no WebGL 2 in this browser');
+    const btn = page.locator('[data-test=start-3d]');
+    await expect(btn).toBeVisible();
+    await expect(page.locator('.rmu-stage canvas')).toHaveCount(0);
+    expect(await page.locator('.rmu-stage table tbody tr, .rmu-table-wrap table tbody tr').count()).toBeGreaterThan(2); // the text alternative works without 3D
+    expect(three, 'three.js is not fetched before the tap').toEqual([]);
+    await btn.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !!(window as W).__rmu, null, { timeout: 60_000 });
+    await idle(page);
+    await expect(btn).toHaveCount(0);
+    expect(await page.evaluate(() => (window as W).__rmu!.tier)).toBe('low');
   });
 
   test('gallery interlocks: closed→earthed and cover-while-open refused with the reason, announced', async ({ page }) => {

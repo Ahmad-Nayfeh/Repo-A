@@ -23,6 +23,10 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
   const i = STEPS.indexOf(step);
   const top = useRef<HTMLHeadingElement>(null);
   useEffect(() => { top.current?.focus(); }, [step]);
+  // a step renders when it is first opened and stays mounted from then on, so switching back keeps its state as before;
+  // a lab no longer renders all three steps at load (one long render task; Lighthouse pass, D-084)
+  const [seen, setSeen] = useState<ReadonlySet<StepId>>(() => new Set([step]));
+  if (!seen.has(step)) setSeen(new Set([...seen, step]));
   // redesign prototype: the shared page header; breadcrumb back to the catalogue (or to where the lab was opened from)
   const id = /^#\/lab\/([^/?]+)/.exec(location.hash)?.[1];
   const sub = id ? t(`lab_${id}_d`) : '';
@@ -46,7 +50,7 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
         ))}
       </ol>
       {/* each step opens with its name as a hidden h2, so the step's own h3 cards follow the h1 in order (Lighthouse pass, D-084) */}
-      {STEPS.map((s) => <div key={s} class="lab-body" hidden={s !== step}><h2 class="sr-only">{t(`lab_step_${s}`)}</h2>{steps[s]}</div>)}
+      {STEPS.map((s) => <div key={s} class="lab-body" hidden={s !== step}><h2 class="sr-only">{t(`lab_step_${s}`)}</h2>{seen.has(s) || s === step ? steps[s] : null}</div>)}
       <footer class="lab-foot">
         {advanced && <button class="ghost" onClick={() => setSheet('adv')}><Icon name="book" size={16} /> {t('lab_adv')}</button>}
         {inGrid && <button class="ghost" onClick={() => setSheet('grid')}><Icon name="house" size={16} /> {t('lab_inGrid')}</button>}

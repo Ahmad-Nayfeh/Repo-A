@@ -13,7 +13,8 @@ import { viewOf, type SceneView } from '../three/rmu/pose';
 import type { RmuScene, SpotDef, ViewId } from '../three/rmu/scene';
 import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
 import { exhibitsShown, RMU_PLACES } from './places';
-import { afterPageShown } from './paint';
+import { afterPageShown, start3d } from './paint';
+import { Tap3D } from './Tap3D';
 import './rmu.css';
 
 /**
@@ -44,9 +45,12 @@ type SceneOpts = Omit<ConstructorParameters<typeof RmuScene>[1], 'keysLabel' | '
 /** Mounts the lazy 3D scene; returns it once built (null while loading or without WebGL). */
 function useScene(host: { current: HTMLDivElement | null }, make: () => SceneOpts, key: string) {
   const [scene, setScene] = useState<RmuScene | null>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'nogl'>('loading');
+  const [start, setStart] = useState(() => start3d() !== 'tap'); // software renderer or weak GPU: starts on a tap (D-084)
+  const [state, setState] = useState<'loading' | 'ok' | 'nogl' | 'tap'>('loading');
   useEffect(() => {
     if (!glOk()) { setState('nogl'); return; }
+    if (!start) { setState('tap'); return; }
+    setState('loading');
     let alive = true, s: RmuScene | null = null;
     // the chunk loads at once, the scene is built once the page is on screen (its first frame can hold a slow GPU; D-084)
     void Promise.all([import('../three/rmu/scene'), afterPageShown()]).then(([m]) => {
@@ -63,15 +67,16 @@ function useScene(host: { current: HTMLDivElement | null }, make: () => SceneOpt
       const w = window as unknown as { __rmu?: RmuScene };
       if (s && w.__rmu === s) delete w.__rmu;
     };
-  }, [key]);
-  return { scene, state };
+  }, [key, start]);
+  return { scene, state, start: () => setStart(true) };
 }
 
-function Stage3D({ host, state, label }: { host: { current: HTMLDivElement | null }; state: string; label: string }) {
+function Stage3D({ host, state, label, onStart }: { host: { current: HTMLDivElement | null }; state: string; label: string; onStart: () => void }) {
   return (
     <div class="rmu-stage" dir="ltr">
-      <div class="rmu-host" ref={host} aria-label={label} />
+      <div class="rmu-host" ref={host} role="group" aria-label={label} />
       {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
+      {state === 'tap' && <Tap3D onStart={onStart} />}
       {state === 'nogl' && <p class="rmu-stage-msg" dir="auto">{tx(UI.noGl)}</p>}
     </div>
   );
@@ -197,7 +202,7 @@ function Gallery(_p: { go: (h: string) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
   const plist = useMemo(() => parts(tee), [tee, lang.value]);
-  const { scene, state } = useScene(host, () => ({
+  const { scene, state, start } = useScene(host, () => ({
     layout: 'one', tees: [tee], ids: ['A'],
     spots: plist.map((p, i) => ({ id: p.id, at: GALLERY_SPOTS[p.id]!, label: `${i + 1}. ${tx(p.title)}`, text: String(i + 1), inside: p.inside, kind: 'part' }) satisfies SpotDef),
     onSpot: (id) => { setPart(id); setTimeout(() => cardRef.current?.focus(), 0); },
@@ -248,7 +253,7 @@ function Gallery(_p: { go: (h: string) => void }) {
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">
-          <Stage3D host={host} state={state} label={tx(UI.caption)} />
+          <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} />
           <div class="rmu-tools">
             <Seg label={tx(UI.views)} value={view} test="view" items={(['front', 'cut', 'panel', 'cable'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'front']) }))} onPick={(v) => { pv(v); if (v === 'cut' && cut < 0.5) setCut(0.75); }} />
             <label class="rmu-cut">
@@ -339,7 +344,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
   const goalRef = useRef<HTMLHeadingElement>(null);
   const two = true;
   const skill = `field.${proc}`;
-  const { scene, state } = useScene(host, () => ({
+  const { scene, state, start } = useScene(host, () => ({
     layout: 'two', tees: ['fuse', 'cb'], ids: ['A', 'B'], spots: FIELD_SPOTS(),
     onSpot: (id) => { const [r, f] = id.split('.'); if (r && f) { setRmuSel(r as 'A' | 'B'); setFn(f as FnId); } },
     onPick: (p) => { const [r, f] = p.split('.'); setRmuSel(r as 'A' | 'B'); setFn(f as FnId); },
@@ -414,7 +419,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
               </div>
             )}
           </section>
-          <Stage3D host={host} state={state} label={tx(UI.caption)} />
+          <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} />
           <div class="rmu-tools">
             <Seg label={tx(UI.views)} value={view} test="view" items={(['both', 'A', 'B'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'both']) }))} onPick={pickView} />
           </div>

@@ -56,9 +56,9 @@ test('complete a shift through the UI session and see the shift report with star
   await page.addInitScript(() => localStorage.setItem('gs.lang', 'en'));
   await page.goto('/#/play?v=1&s=777&d=easy');
   await expect(page.locator('.goal b')).toBeVisible();
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const g = (window as any).__gs;
-    const acts = g.botActions(777, 'easy');
+    const acts = await g.botActions(777, 'easy'); // the bot loads the engine on first use (D-084)
     const s = g.session();
     for (const a of acts.slice(1)) s.apply(a); // first action (advance to trip) already applied by the session
   });
@@ -89,7 +89,7 @@ test('log shows translated entries, never raw engine values (G re-verification r
     await page.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); localStorage.setItem('gs.viewV3', '1'); }, lang);
     await page.goto('/#/play?v=1&s=777&d=easy');
     await page.waitForFunction(() => !!(window as any).__gs?.session());
-    await page.evaluate(() => { const g = (window as any).__gs; const s = g.session(); for (const a of g.botActions(777, 'easy').slice(1)) s.apply(a); });
+    await page.evaluate(async () => { const g = (window as any).__gs; const s = g.session(); for (const a of (await g.botActions(777, 'easy')).slice(1)) s.apply(a); });
     await page.locator('.results .btns button').nth(2).click(); // back to the network (share, watch, network, menu)
     await page.locator('.tabs2 button').nth(3).click();         // Log tab (SCADA, crews, evidence, log)
     const text = await page.locator('.log').innerText();
@@ -167,6 +167,7 @@ test('lesson 1 → next lesson opens lesson 2 without the lesson 1 guide (regres
 
 test('project documents linked from Model notes and About are published with the game (D-022)', async ({ page, request }) => {
   await page.goto('/#/about');
+  await page.locator('a[href^="./docs/"]').first().waitFor(); // the about page is its own chunk, after the strings chunk (D-084)
   const hrefs = await page.locator('a[href^="./docs/"]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
   expect(hrefs.length).toBeGreaterThanOrEqual(4);
   for (const h of new Set(hrefs)) expect((await request.get(h)).status(), h).toBe(200);

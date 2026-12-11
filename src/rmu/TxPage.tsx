@@ -7,7 +7,8 @@ import { INSIDE_K, SHOW_K, TX_SPOTS, TX_VIEWS, type TxPartId, type TxViewId } fr
 import type { TxScene } from '../three/tx/txScene';
 import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
 import { exhibitsShown, RMU_PLACES } from './places';
-import { afterPageShown } from './paint';
+import { afterPageShown, start3d } from './paint';
+import { Tap3D } from './Tap3D';
 import './rmu.css';
 
 /**
@@ -29,7 +30,8 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
   const [part, setPart] = useState<TxPartId | null>(null);
   const [view, setView] = useState<TxViewId>('front');
   const [scene, setScene] = useState<TxScene | null>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'nogl'>('loading');
+  const [start, setStart] = useState(() => start3d() !== 'tap'); // software renderer or weak GPU: starts on a tap (D-084)
+  const [state, setState] = useState<'loading' | 'ok' | 'nogl' | 'tap'>('loading');
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
@@ -49,6 +51,8 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
 
   useEffect(() => {
     if (!glOk()) { setState('nogl'); return; }
+    if (!start) { setState('tap'); return; }
+    setState('loading');
     let alive = true, s: TxScene | null = null;
     // the chunk loads at once, the scene is built once the page is on screen (its first frame can hold a slow GPU; D-084)
     void Promise.all([import('../three/tx/txScene'), afterPageShown()]).then(([m]) => {
@@ -70,7 +74,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
       const w = window as unknown as { __tx?: TxScene };
       if (s && w.__tx === s) delete w.__tx;
     };
-  }, [lang.value]);
+  }, [lang.value, start]);
 
   const rows = TX_PARTS.map((p, i) => [`${i + 1}. ${tx(p.title)}`, tx(p.body)]);
   useEffect(() => { scene?.table(UI.head.map(tx), rows); }, [scene, lang.value]);
@@ -98,8 +102,9 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
       <div class="rmu-grid">
         <div class="rmu-main">
           <div class="rmu-stage" dir="ltr">
-            <div class="rmu-host" ref={host} aria-label={tx(UI.caption)} />
+            <div class="rmu-host" ref={host} role="group" aria-label={tx(UI.caption)} />
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
+            {state === 'tap' && <Tap3D onStart={() => setStart(true)} />}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="tx-nogl">{tx(UI.noGl)}</p>}
           </div>
           <div class="rmu-tools">

@@ -61,7 +61,7 @@ function signTex() {
     c.beginPath(); c.moveTo(128, 22); c.lineTo(238, 206); c.lineTo(18, 206); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#111'; c.beginPath(); c.moveTo(142, 64); c.lineTo(100, 140); c.lineTo(132, 140); c.lineTo(110, 192); c.lineTo(160, 118); c.lineTo(128, 118); c.lineTo(150, 64); c.closePath(); c.fill();
     c.textAlign = 'center'; c.fillStyle = '#111';
-    c.font = '700 44px "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.fillText('خطر', 128, 262);
+    c.font = '700 44px "Tayyar Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.fillText('خطر', 128, 262);
     c.font = '700 30px "IBM Plex Sans", sans-serif'; c.fillText('DANGER', 128, 302);
   });
 }
@@ -70,10 +70,10 @@ function plateTex() {
   return canvasTex(384, 240, (c) => {
     c.fillStyle = '#e8e9e4'; c.fillRect(0, 0, 384, 240); c.strokeStyle = '#3a3d40'; c.lineWidth = 6; c.strokeRect(6, 6, 372, 228);
     c.fillStyle = '#1d1f22'; c.textAlign = 'center';
-    c.font = '700 30px "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.fillText('محطة توزيع مدمجة', 192, 52);
+    c.font = '700 30px "Tayyar Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.fillText('محطة توزيع مدمجة', 192, 52);
     c.font = '600 26px "IBM Plex Sans", sans-serif'; c.fillText('13.8 kV / 400 V · 500 kVA', 192, 102);
     c.fillText('Dyn11 · ONAN', 192, 142);
-    c.fillStyle = '#8a1c1c'; c.font = '700 22px "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.fillText('نموذج تعليمي عام', 192, 184);
+    c.fillStyle = '#8a1c1c'; c.font = '700 22px "Tayyar Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.fillText('نموذج تعليمي عام', 192, 184);
     c.font = '600 18px "IBM Plex Sans", sans-serif'; c.fillText('GENERIC TEACHING MODEL', 192, 214);
   });
 }

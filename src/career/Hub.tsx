@@ -4,7 +4,7 @@ import { CODEX } from './codex';
 import { t, lang, fmt, noun } from '../i18n/i18n';
 import { Icon } from '../ui/icons';
 import { bidi } from '../lab/kit/bidi';
-import { TRAINING } from '../ui/session';
+import { TRAINING } from '../ui/daily';
 import { generateScenario } from '../engine/scenario/district';
 import { reviewCount } from '../review/live';
 import { minutesFor } from '../review/schedule';

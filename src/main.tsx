@@ -11,12 +11,13 @@ import '@fontsource/noto-sans-arabic/400.css';
 import '@fontsource/noto-sans-arabic/700.css';
 import './styles.css';
 import { App } from './app';
-import { applyDocLang } from './i18n/i18n';
+import { applyDocLang, lang, loadLang } from './i18n/i18n';
 import { initNative } from './native';
 import { initMotion } from './ui/motion';
 
 applyDocLang();
 initMotion();
-render(<App />, document.getElementById('app')!);
+// the page language's strings first (their own chunk, preloaded by index.html; D-084), then the first render
+void loadLang(lang.value).catch(() => undefined).then(() => render(<App />, document.getElementById('app')!));
 registerSW();
 initNative();

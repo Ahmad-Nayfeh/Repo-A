@@ -1,7 +1,8 @@
 import { isNativeApp, SITE_PAGE } from '../native';
 import { useState } from 'preact/hooks';
 import { t, fmt } from '../i18n/i18n';
-import { dailyResult, todayUTC, ENGINE_VERSION, dailyCondition } from './session';
+import { dailyResult, todayUTC, dailyCondition } from './daily';
+import { ENGINE_VERSION } from '../engine/version';
 import type { Difficulty } from '../engine/scenario/district';
 import { store } from '../i18n/i18n';
 import { Icon, Stars } from './icons';

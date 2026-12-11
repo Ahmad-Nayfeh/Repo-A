@@ -24,5 +24,6 @@ Notes:
 - Sounds are synthesized with the Web Audio API (no audio assets). Icons are Unicode glyphs.
 - Game code: MIT (see `LICENSE`).
 | @fontsource/ibm-plex-sans-arabic, @fontsource/ibm-plex-mono | game text and numbers | SIL OFL 1.1 (fonts), MIT (packaging) | bundled, no third-party requests |
+| Tayyar Arabic (src/assets/fonts/tayyar-arabic/) | Arabic text: a renamed subset of IBM Plex Sans Arabic (Reserved Font Name "Plex"), made by scripts/fonts/subset-arabic.py (D-084) | SIL OFL 1.1, `OFL.txt` beside the files | bundled, no third-party requests |
 | three | 3D city | MIT | lazy-loaded chunk |
 | marked | docs pages at build time | MIT | dev only |

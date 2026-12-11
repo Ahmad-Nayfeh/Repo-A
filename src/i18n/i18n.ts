@@ -1,6 +1,5 @@
 import { signal, computed } from '@preact/signals';
-import { en } from './en';
-import { ar } from './ar';
+import type { en } from './en';
 
 export type Lang = 'en' | 'ar';
 export type Digits = 'latn' | 'arab';
@@ -21,7 +20,11 @@ export const lang = signal<Lang>(initialLang());
 export const digits = signal<Digits>((store.get('gs.digits') as Digits) || 'latn'); // Western digits by default (SYNTHESIS §6)
 export const dir = computed(() => (lang.value === 'ar' ? 'rtl' : 'ltr'));
 
-export function setLang(l: Lang) { lang.value = l; store.set('gs.lang', l); applyDocLang(); }
+/** Switch language: the strings of the other language load first (own chunk, precached offline), then the page switches. */
+export function setLang(l: Lang): Promise<void> {
+  store.set('gs.lang', l);
+  return loadLang(l).then(() => { lang.value = l; applyDocLang(); });
+}
 export function setDigits(d: Digits) { digits.value = d; store.set('gs.digits', d); }
 export function applyDocLang() {
   document.documentElement.lang = lang.value;
@@ -29,12 +32,20 @@ export function applyDocLang() {
 }
 
 type Dict = typeof en;
-const dicts: Record<Lang, Dict> = { en, ar };
+/**
+ * Strings per language, each in its own chunk (D-084): the entry carries neither; main.tsx loads the page language's
+ * before the first render (index.html preloads it beside the entry), and setLang() loads the other on a switch. The
+ * service worker precaches both, so a switch works offline; the stored key (gs.lang) is unchanged.
+ */
+const dicts: Partial<Record<Lang, Record<string, string>>> = {};
+export function loadLang(l: Lang): Promise<void> {
+  if (dicts[l]) return Promise.resolve();
+  return (l === 'ar' ? import('./ar').then((m) => m.ar) : import('./en').then((m) => m.en)).then((d) => { dicts[l] = d; });
+}
 
 /** Translate a key with {param} substitution. Numbers in params are formatted per the digits setting. */
 export function t(key: keyof Dict | string, params: Record<string, string | number> = {}): string {
-  const d = dicts[lang.value] as Record<string, string>;
-  let s = d[key as string] ?? (en as Record<string, string>)[key as string] ?? String(key);
+  let s = dicts[lang.value]?.[key as string] ?? dicts.en?.[key as string] ?? String(key);
   if (lang.value === 'ar' && digits.value === 'arab') s = s.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[Number(c)]!); // template digits only; IDs in params stay Latin
   for (const [k, v] of Object.entries(params)) s = s.split(`{${k}}`).join(typeof v === 'number' ? fmt(v) : v);
   return s;

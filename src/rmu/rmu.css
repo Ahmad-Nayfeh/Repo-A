@@ -141,3 +141,8 @@
 .sub-flow li.sub-mv::marker { color: #e0912a; }
 .sub-flow li.sub-lv::marker { color: #2a9fd0; }
 .sub-flow p { margin: 0; }
+
+/* software renderer or weak GPU (D-084): the model starts from a button in the empty stage */
+.rmu-tap3d { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--sp-3); padding: var(--sp-4); text-align: center; }
+.rmu-tap3d .ds-btn { min-height: 44px; }
+.rmu-stage-msg-inline { margin: 0; max-width: 36ch; color: #c9d3e0; font-size: var(--fs-1); }

@@ -137,7 +137,7 @@ export function signAtlas(): THREE.CanvasTexture {
       const x = i * 256;
       c.fillStyle = cols[i]!; c.fillRect(x, 0, 256, 96);
       c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(x + 6, 6, 244, 84);
-      c.fillStyle = '#fff'; c.font = 'bold 54px "Noto Sans Arabic", "IBM Plex Sans Arabic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#fff'; c.font = 'bold 54px "Noto Sans Arabic", "Tayyar Arabic", "IBM Plex Sans Arabic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.direction = 'rtl'; c.fillText(name, x + 128, 52);
     });
   });

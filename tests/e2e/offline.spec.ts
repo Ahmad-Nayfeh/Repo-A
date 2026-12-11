@@ -22,6 +22,9 @@ const ROUTES: [string, (p: Page) => Promise<void>][] = [
   ['#/gallery/rmu', async (p) => {
     await expect(p.locator('.rmu-page')).toBeVisible();
     const gl = await p.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+    const tap = p.locator('[data-test=start-3d]'); // software renderer: the model starts on a tap (D-084)
+    if (gl) await tap.or(p.locator('.rmu-stage canvas')).first().waitFor();
+    if (gl && await tap.isVisible()) await tap.click();
     if (gl) await p.waitForFunction(() => { const r = (window as unknown as { __rmu?: { frames: number; disposed: boolean } }).__rmu; return !!r && !r.disposed && r.frames > 0; }, null, { timeout: 60_000 });
   }],
   ['#/play?v=1&s=777&d=easy', async (p) => { await expect(p.locator('.goal b')).toBeVisible(); }],
@@ -37,7 +40,7 @@ test('works offline after the first visit: every main route, a lab, the 3D galle
   await page.waitForTimeout(1000);
   const pre = await cached(page);
   for (const re of [/^readex-pro-arabic-600-normal-.*\.woff2$/, /^readex-pro-latin-600-normal-.*\.woff2$/, /^ibm-plex-sans-arabic-arabic-400-normal-.*\.woff2$/,
-    /^three-.*\.js$/, /^scene-.*\.js$/, /^RmuPage-.*\.js$/, /^IdmtLab-.*\.js$/, /^PvLab-.*\.js$/, /^index-.*\.css$/, /^index\.html$/]) {
+    /^tayyar-arabic-400-.*\.woff2$/, /^ar-.*\.js$/, /^en-.*\.js$/, /^GameRoute-.*\.js$/, /^three-.*\.js$/, /^scene-.*\.js$/, /^RmuPage-.*\.js$/, /^IdmtLab-.*\.js$/, /^PvLab-.*\.js$/, /^index-.*\.css$/, /^index\.html$/]) {
     expect(pre.some((f) => re.test(f)), `precached: ${re}`).toBe(true);
   }
 
@@ -49,6 +52,13 @@ test('works offline after the first visit: every main route, a lab, the 3D galle
     await page.evaluate((h) => { location.hash = h; }, hash);
     await ok(page);
   }
+  // both languages' strings are precached: switching language works offline (D-084: they are separate chunks)
+  await page.evaluate(() => { location.hash = '#/settings'; });
+  const was = await page.evaluate(() => document.documentElement.lang);
+  const radios = page.locator('[aria-labelledby=st-lang] [role=radio]');
+  await radios.first().waitFor();
+  await radios.filter({ hasText: was === 'ar' ? 'English' : 'العربية' }).click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.lang)).not.toBe(was);
   // a full reload of each route with the network off (the service worker answers the navigation)
   for (const [hash, ok] of ROUTES) {
     await page.goto(`/${hash}`);

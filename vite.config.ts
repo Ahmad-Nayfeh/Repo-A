@@ -6,6 +6,8 @@ import { mathml } from './scripts/vite/mathml.mjs';
 import { serviceWorker } from './scripts/vite/sw.mjs';
 // @ts-expect-error plain ESM build helper without types
 import { fontPreload } from './scripts/vite/fontPreload.mjs';
+// @ts-expect-error plain ESM build helper without types
+import { langPreload } from './scripts/vite/langPreload.mjs';
 import { readFileSync } from 'node:fs';
 
 /** three.js module → its shared chunk name (vite.config `manualChunks`). */
@@ -27,6 +29,7 @@ export default defineConfig({
     preact(),
     serviceWorker(),
     fontPreload(),
+    langPreload(),
   ],
   build: {
     target: 'es2022', sourcemap: false,
@@ -35,5 +38,5 @@ export default defineConfig({
     // them: scripts/gates.mjs fails if the entry chunk imports three, and holds each 3D chunk to a budget.
     rollupOptions: { output: { manualChunks: threeChunks } },
   },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  test: { include: ['tests/**/*.test.ts'], environment: 'node', setupFiles: ['tests/setup-i18n.ts'] },
 } as never);

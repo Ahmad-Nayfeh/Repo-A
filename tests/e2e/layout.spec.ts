@@ -187,9 +187,9 @@ for (const lang of ['ar', 'en'] as const) {
     await page.goto('/#/control');
     /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- window.__gs test seam */
     await page.waitForFunction(() => !!(window as any).__gs);
-    const a = await page.evaluate(() => {
+    const a = await page.evaluate(async () => {
       /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- window.__gs test seam */
-      const acts = (window as any).__gs.botActions(40, 'normal');
+      const acts = await (window as any).__gs.botActions(40, 'normal');
       return btoa(unescape(encodeURIComponent(JSON.stringify(acts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     });
     await page.goto(`/#/play?v=1&s=40&d=normal&a=${a}`);

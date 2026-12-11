@@ -91,7 +91,7 @@ function mimicTex(kind: FnKind, n: number): THREE.CanvasTexture {
     c.strokeStyle = '#4a525b'; c.lineWidth = 3; c.strokeRect(6, 6, w - 12, h - 12);
     // title strip
     c.fillStyle = '#16191d'; c.fillRect(14, 12, w - 28, 34);
-    c.fillStyle = '#f2f3f1'; c.font = '600 21px "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#f2f3f1'; c.font = '600 21px "Tayyar Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const name = kind === 'ring' ? `${n} · حلقة  RING` : kind === 'fuse' ? `${n} · محوّل  FUSE` : `${n} · محوّل  CB`;
     c.fillText(name, w / 2, 30);
     c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 7;
@@ -151,7 +151,7 @@ function gaugeTex(): THREE.CanvasTexture {
     c.strokeStyle = '#333'; c.lineWidth = 3;
     for (let k = 0; k <= 10; k++) { const a = -2.1 + k * 0.42 - Math.PI / 2; c.beginPath(); c.moveTo(128 + Math.cos(a) * 70, 128 + Math.sin(a) * 70); c.lineTo(128 + Math.cos(a) * 80, 128 + Math.sin(a) * 80); c.stroke(); }
     c.fillStyle = '#222'; c.font = '700 26px "IBM Plex Sans", sans-serif'; c.textAlign = 'center'; c.fillText('SF6', 128, 190);
-    c.font = '600 22px "IBM Plex Sans Arabic", sans-serif'; c.fillText('الضغط', 128, 92);
+    c.font = '600 22px "Tayyar Arabic", "IBM Plex Sans Arabic", sans-serif'; c.fillText('الضغط', 128, 92);
   });
 }
 
@@ -160,7 +160,7 @@ function plateTex(kind: 'name' | 'warn' | 'notice' | 'tag'): THREE.CanvasTexture
   if (kind === 'name') return canvasTex(256, 96, (c) => {
     c.fillStyle = '#e9eae6'; c.fillRect(0, 0, 256, 96); c.strokeStyle = '#555'; c.lineWidth = 3; c.strokeRect(4, 4, 248, 88);
     c.fillStyle = '#222'; c.textAlign = 'center'; c.font = '700 22px "IBM Plex Sans", sans-serif'; c.fillText('RMU  13.8 kV  SF6', 128, 36);
-    c.font = '600 20px "IBM Plex Sans Arabic", sans-serif'; c.fillText('نموذج تعليمي عام', 128, 70);
+    c.font = '600 20px "Tayyar Arabic", "IBM Plex Sans Arabic", sans-serif'; c.fillText('نموذج تعليمي عام', 128, 70);
   });
   if (kind === 'warn') return canvasTex(128, 112, (c) => {
     c.fillStyle = '#f5c400'; c.beginPath(); c.moveTo(64, 6); c.lineTo(122, 106); c.lineTo(6, 106); c.closePath(); c.fill();
@@ -169,15 +169,15 @@ function plateTex(kind: 'name' | 'warn' | 'notice' | 'tag'): THREE.CanvasTexture
   });
   if (kind === 'notice') return canvasTex(256, 160, (c) => { // caution notice / barrier for adjacent live parts (rule 5)
     c.fillStyle = '#fff'; c.fillRect(0, 0, 256, 160); c.fillStyle = '#c8102e'; c.fillRect(0, 0, 256, 56);
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 34px "IBM Plex Sans Arabic", sans-serif'; c.fillText('خطر', 128, 40);
-    c.fillStyle = '#111'; c.font = '700 26px "IBM Plex Sans Arabic", sans-serif'; c.fillText('أجزاء حيّة', 128, 94);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 34px "Tayyar Arabic", "IBM Plex Sans Arabic", sans-serif'; c.fillText('خطر', 128, 40);
+    c.fillStyle = '#111'; c.font = '700 26px "Tayyar Arabic", "IBM Plex Sans Arabic", sans-serif'; c.fillText('أجزاء حيّة', 128, 94);
     c.font = '700 22px "IBM Plex Sans", sans-serif'; c.fillText('DANGER · LIVE', 128, 136);
     c.strokeStyle = '#c8102e'; c.lineWidth = 8; c.strokeRect(4, 4, 248, 152);
   });
   return canvasTex(128, 192, (c) => { // caution tag hung with the padlock
     c.fillStyle = '#f5c400'; c.fillRect(0, 0, 128, 192); c.fillStyle = '#111'; c.fillRect(0, 150, 128, 42);
     c.beginPath(); c.arc(64, 18, 9, 0, 7); c.fillStyle = '#7a6a00'; c.fill();
-    c.fillStyle = '#111'; c.textAlign = 'center'; c.font = '700 26px "IBM Plex Sans Arabic", sans-serif'; c.fillText('لا تشغّل', 64, 72);
+    c.fillStyle = '#111'; c.textAlign = 'center'; c.font = '700 26px "Tayyar Arabic", "IBM Plex Sans Arabic", sans-serif'; c.fillText('لا تشغّل', 64, 72);
     c.font = '700 18px "IBM Plex Sans", sans-serif'; c.fillText('DO NOT', 64, 104); c.fillText('OPERATE', 64, 128);
     c.fillStyle = '#f5c400'; c.font = '700 16px "IBM Plex Sans", sans-serif'; c.fillText('⚠ ⚠ ⚠', 64, 176);
   });

@@ -9,3 +9,8 @@ export function glRenderer(gl: WebGLRenderingContext | WebGL2RenderingContext): 
   const ext = gl.getExtension('WEBGL_debug_renderer_info');
   return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).toLowerCase();
 }
+
+/** WebGL available? (checked once; the 2D mimic is the fallback). Here, not in ThreeView, so Settings needs no game code (D-084). */
+export function webglOk(): boolean {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+}
