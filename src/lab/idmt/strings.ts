@@ -1,4 +1,5 @@
 import type { Text, QuizItem } from '../kit/teach';
+import type { ButSoStep, ButSoLabels } from '../kit/ButSoChain';
 
 /** IDMT lab text (docs/labs/idmt.md; terms per docs/terms.md and D-041). Western digits, Latin units (D-034). */
 const T = (ar: string, en: string): Text => ({ ar, en });
@@ -139,3 +140,100 @@ export const Q3: QuizItem = {
   },
   solution: T('في مثال المختبر: 0.380 s عند 12 189 A، لكن 0.073 s فقط عند 642 A. افحص المدى كله.', 'In the lab example: 0.380 s at 12 189 A, but only 0.073 s at 642 A. Check the whole range.'),
 };
+
+// ── the opening "but… so…" chain (D-087; docs/METHOD-but-so.md) ──────────────────────────────────────────────────
+// Qualitative only: no digit in any chain text, so no key of C1…C7, E1…E4 or Q1…Q3 can appear (unit test). It continues
+// from the tprot chain (a tee-off relay under the feeder relay) and names each part only in its own fix.
+const o = (a: string, e: string) => T(a, e);
+export const CH = {
+  scrL: T('الشاشة', 'Screen'),
+  scr: [T('السلسلة', 'The chain'), T('الزمن والمنحنى', 'Time and the curve')] as const,
+  intro: T('قبل الحساب: لماذا يبدو مرحّل المغذّي هكذا؟ كل خطوة كسر واحد وإصلاح واحد. توقّع الكسر أولًا، ثم انظر إليه على المنحنى. هذه السلسلة تكمل سلسلة مختبر حماية المحوّل.', 'Before the numbers: why does a feeder relay look like this? Each step is one break and one fix. Predict the break first, then see it on the curve. This chain continues the one in the transformer protection lab.'),
+  lbl: {
+    chain: T('السلسلة: من الحدّ اللحظي إلى التنسيق', 'The chain: from an instant threshold to grading'), goal: T('الهدف', 'Goal'), startK: T('أبسط بناء', 'The simplest build'), result: T('النتيجة', 'Result'),
+    but: T('لكن…', 'But…'), so: T('فتضيف…', 'So you add…'), predict: T('توقّع:', 'Predict:'),
+    next: T('ماذا ينكسر بعد ذلك؟', 'What breaks next?'), see: T('اكشف الكسر', 'Show the break'),
+    right: T('صحيح', 'Right'), wrong: T('ليس هذا', 'Not this one'), progress: T('{n} من {of} خطوة', 'Step {n} of {of}'),
+  } satisfies ButSoLabels,
+  goal: T('على عطل في المغذّي افتح أقرب قاطع إلى العطل وحده، بسرعة، دون أن يفصل أي قاطع على الحمل أو على تيار الاندفاع.', 'On a feeder fault, open only the breaker nearest the fault, fast, without any breaker tripping on load or on inrush.'),
+  start: T('قاطع في بداية المغذّي يفتحه مرحّل حين يتجاوز التيار حدًّا ثابتًا، فورًا.', 'A breaker at the start of the feeder, opened by a relay the instant the current exceeds a fixed threshold.'),
+  result: T('مرحّلات بمنحنيات زمن عكسي، لكل منها تيار ضبط ومضاعف زمن، وعنصر أرضي، ومتدرّجة بهامش من الأقرب إلى العطل نحو المحطة: يفصل الأقرب وحده. شاشة «الزمن والمنحنى» و «افهم» تحسبان ذلك بالأرقام.', 'Relays with inverse-time curves, each with a setting current and a time multiplier, an earth element, and graded by a margin from the one nearest the fault towards the station: the nearest trips alone. The «time and the curve» screen and «افهم» work it out in numbers.'),
+  sumCap: T('الملخص: كل كسر وإصلاحه', 'Summary: every break and its fix'),
+  sumCols: [T('لكن…', 'But…'), T('فتضيف…', 'So you add…'), T('الاسم', 'Name')] as [Text, Text, Text],
+  done: T('اكتملت السلسلة. شاشة «الزمن والمنحنى» تحسب زمن المرحّل، و «افهم» يحسب التنسيق.', 'The chain is complete. The «time and the curve» screen computes the relay time, and «افهم» computes the grading.'),
+  toCurve: T('شاهده على المنحنى في الشاشة 2', 'See it on the curve on screen 2'),
+  toGrade: T('اضبطه في «افهم»', 'Set it in «افهم»'),
+};
+
+export const CHAIN_IDMT: ButSoStep[] = [
+  {
+    id: 'dt',
+    check: { q: T('المرحّل يفصل فورًا فوق حدّ ثابت. ما أول ما ينكسر؟', 'The relay trips at once above a fixed threshold. What breaks first?'),
+      options: [o('يفصل على دفعات سليمة قصيرة فوق الحدّ', 'It trips on short healthy bursts above it'), o('يبطئ على العطل الكبير القريب من المحطة', 'It is slow on a large fault near the station'), o('لا يرى أي عطل يقع بعيدًا عن المحطة', 'It sees no fault far from the station')],
+      answer: 0, why: T('تيار الاندفاع عند إغلاق المحوّلات، وتيار عودة الأحمال بعد انقطاع طويل، يتجاوزان الحدّ لحظات ثم يزولان؛ المرحّل اللحظي يفصل عليهما.', 'Transformer inrush at closing, and cold-load pickup after a long outage, exceed the threshold for moments and then fade; an instant relay trips on them.'),
+      notes: [null, T('اللحظي هو الأسرع على أي عطل فوق حدّه؛ ليس هذا ما ينكسر.', 'Instant is the fastest on any fault above its threshold; that is not what breaks.'), T('العطل البعيد يرى تيارًا أصغر، لكنه غالبًا فوق حدّ مضبوط تحت تيارات العطل.', 'A far fault draws less, but usually still above a threshold set below fault currents.')] },
+    but: T('الدفعات السليمة القصيرة، كالاندفاع عند إغلاق المحوّلات وعودة الأحمال بعد انقطاع، تتجاوز الحدّ لحظات فيفصل المغذّي بلا عطل.', 'Short healthy bursts, such as inrush when transformers close and loads returning after an outage, exceed the threshold for moments, so the feeder trips with no fault.'),
+    so: T('تأخيرًا ثابتًا: لا يفصل إلا إذا بقي التيار فوق الحدّ مدة محدّدة.', 'A fixed delay: trip only if the current stays above the threshold for a set time.'),
+    name: T('زمن محدّد (DT)', 'Definite time (DT)'),
+  },
+  {
+    id: 'inv',
+    check: { q: T('التأخير الثابت نفسه لكل التيارات. أين ينكسر؟', 'The same fixed delay for every current. Where does it break?'),
+      options: [o('يعامل العطل الكبير كالحمل الزائد الخفيف', 'It treats a large fault like a mild overload'), o('يفصل على الاندفاع رغم التأخير', 'It still trips on inrush despite the delay'), o('لا يمكن ضبط التأخير بعد التركيب', 'The delay cannot be set after installation')],
+      answer: 0, why: T('العطل الكبير ينتظر ما ينتظره الحمل الزائد الخفيف، بينما حرارة الكابل تكبر مع مربع التيار: الأكبر يجب أن يُفصل أسرع.', 'A large fault waits as long as a mild overload, while cable heating grows with the square of the current: the larger must clear faster.'),
+      notes: [null, T('تأخير أطول من الاندفاع يتجاوزه؛ هذا ما أصلحته الخطوة السابقة.', 'A delay longer than the inrush rides through it; the previous step fixed that.'), T('التأخير قابل للضبط؛ المشكلة أنه واحد لكل التيارات.', 'The delay can be set; the trouble is that it is one value for every current.')] },
+    but: T('العطل الكبير ينتظر ما ينتظره الحمل الزائد الخفيف، وحرارة الكابل والمعدّات تكبر مع مربع التيار.', 'A large fault waits as long as a mild overload, while the heating of cable and equipment grows with the square of the current.'),
+    so: T('زمنًا يتبع التيار: زيادة صغيرة تنتظر طويلًا، وزيادة كبيرة تفصل سريعًا، على منحنى معروف.', 'A time that follows the current: a small excess waits long, a large one trips fast, along a known curve.'),
+    name: T('منحنى زمن عكسي (IDMT)', 'Inverse-time curve (IDMT)'),
+    sim: { n: 2, label: T('شاهده على المنحنى في الشاشة 2', 'See it on the curve on screen 2') },
+  },
+  {
+    id: 'knobs',
+    check: { q: T('منحنى واحد لكل المغذّيات. ماذا ينكسر؟', 'One curve for every feeder. What breaks?'),
+      options: [o('لا شيء: المنحنى القياسي يكفي لكل مغذٍّ', 'Nothing: the standard curve suits any feeder'), o('حمل المغذّيات وأزمنتها المطلوبة تختلف', 'Feeders differ in load and in the times they need'), o('المنحنى لا يعمل إلا على كابلات قصيرة', 'The curve works on short cables only')],
+      answer: 1, why: T('مغذٍّ يحمل حملًا أكبر يحتاج حدًّا أعلى، ومرحّل تحت مرحّل يحتاج أن يُزاح زمنه؛ الشكل نفسه لا يكفي.', 'A feeder with more load needs a higher start, and a relay above another needs its time shifted; one fixed curve cannot do both.'),
+      notes: [T('المنحنى القياسي شكل؛ المكان الذي يبدأ عنده وارتفاعه يختلفان من مغذٍّ إلى آخر.', 'The standard curve is a shape; where it starts and how high it sits differ between feeders.'), null, T('طول الكابل يغيّر تيار العطل لا صلاحية المنحنى.', 'Cable length changes the fault current, not whether the curve works.')] },
+    but: T('المغذّيات تختلف في حملها وفي الزمن المطلوب منها، ومنحنى واحد ثابت لا يناسبها كلها.', 'Feeders differ in load and in the time asked of them, and one fixed curve cannot suit them all.'),
+    so: T('مفتاحين: تيار يبدأ عنده المنحنى فوق الحمل، ومضاعف يزيح المنحنى كله في الزمن.', 'Two knobs: a current where the curve starts, above load, and a multiplier that slides the whole curve in time.'),
+    name: T('تيار الضبط و TMS', 'Setting current and TMS'),
+    sim: { n: 2, label: T('حرّك التيار في الشاشة 2', 'Move the current on screen 2') },
+  },
+  {
+    id: 'stages',
+    but: T('قاطع المغذّي وحده يفصل الشارع كله، حتى لعطل على تفرّع واحد في آخره.', 'The feeder breaker alone cuts the whole street, even for a fault on one tee-off at its end.'),
+    so: T('قواطع أقرب إلى الأحمال، كقاطع التفرّع في RMU، لكل منها مرحّله.', 'Breakers nearer the loads, such as the tee-off breaker in the RMU, each with its own relay.'),
+    name: T('حماية على مراحل', 'Protection in stages'),
+  },
+  {
+    id: 'cti',
+    check: { q: T('مرحّل التفرّع ومرحّل المغذّي يريان العطل نفسه. ماذا يحدث؟', 'The tee-off and feeder relays see the same fault. What happens?'),
+      options: [o('يفصل التفرّع وحده لأنه الأقرب دائمًا', 'Only the tee-off trips, as it is nearer'), o('قد يفصلان معًا، فينقطع الشارع كله', 'They may both trip, and the street goes dark'), o('يفصل المغذّي وحده لأن تياره أكبر', 'Only the feeder trips, its current is larger')],
+      answer: 1, why: T('القرب لا يعني شيئًا للمرحّل: يرى تيارًا وزمنًا فقط. إن كان زمناهما متقاربين فصلا معًا.', 'Nearness means nothing to a relay: it sees a current and a time. If their times are close, both trip.'),
+      notes: [T('المرحّل لا يعرف مكانه؛ الأقرب يفصل أولًا فقط إذا كان أسرع بوضوح.', 'A relay does not know where it is; the nearer trips first only if it is clearly faster.'), null, T('في المغذّي الشعاعي يمرّ تيار العطل نفسه في المرحّلين.', 'On a radial feeder the same fault current passes both relays.')] },
+    but: T('المرحّلان يريان العطل نفسه؛ إن تقاربا في الزمن فصل المغذّي مع التفرّع وانقطع الشارع كله.', 'Both relays see the same fault; if their times are close, the feeder trips with the tee-off and the whole street goes dark.'),
+    so: T('فارقًا زمنيًا مضمونًا: المرحّل الأعلى أبطأ من الأدنى بهامش يغطّي فتح القاطع وتجاوز المرحّل والأخطاء.', 'A guaranteed time gap: the upper relay slower than the lower by a margin that covers breaker opening, relay overshoot and errors.'),
+    name: T('هامش التنسيق (CTI)', 'Grading margin (CTI)'),
+    sim: { n: 3, label: T('اضبطه في «افهم»', 'Set it in «افهم»') },
+  },
+  {
+    id: 'max',
+    check: { q: T('ضبطت الهامش على تيار العطل الذي حسبته اليوم. متى ينكسر؟', 'You set the margin at the fault current you computed today. When does it break?'),
+      options: [o('عند عطل أكبر يمرّ بالتفرّع، حين يضيق الهامش', 'On a larger fault through the tee-off, as the margin shrinks'), o('عند عطل أصغر، لأن المنحنيات تتباعد', 'On a smaller fault, as the curves move apart'), o('لا ينكسر: الهامش ثابت عند كل تيار', 'It does not: the margin is the same at every current')],
+      answer: 0, why: T('في منحنيين من الشكل نفسه يضيق الفارق كلما كبر التيار؛ أكبر عطل يمكن أن يمرّ بالتفرّع هو الأصعب.', 'For two curves of the same shape the gap shrinks as the current rises; the largest fault that can pass the tee-off is the hardest.'),
+      notes: [null, T('تباعد المنحنيين عند التيار الأصغر يزيد الهامش، فلا ينكسر هناك في هذه الحالة.', 'Curves further apart at a smaller current give more margin, so it does not break there in this case.'), T('المنحنيان ينحدران بمقدارين مختلفين، فالهامش يتغيّر مع التيار.', 'The two curves fall at different rates, so the margin changes with the current.')] },
+    but: T('في منحنيين من الشكل نفسه، الهامش المضبوط على تيار عطل واحد يضيق عند عطل أكبر يمرّ بالتفرّع.', 'For two curves of the same shape, a margin set at one fault current shrinks on a larger fault through the tee-off.'),
+    so: T('ضبط الهامش عند أكبر تيار عطل يمكن أن يمرّ بالمرحّل الأدنى، بالحالة القصوى لا بحالة اليوم.', 'Setting the margin at the largest fault current that can pass the lower relay, in the maximum case, not today\'s.'),
+    name: T('أقصى تيار عطل مارّ', 'Maximum through-fault'),
+    sim: { n: 3, label: T('اضبطه في «افهم»', 'Set it in «افهم»') },
+  },
+  {
+    id: 'earth',
+    check: { q: T('عطل أرضي على مغذٍّ نقطة تعادله مؤرّضة عبر مقاومة. ماذا يرى عنصر الطور؟', 'An earth fault on a feeder whose neutral is earthed through a resistor. What does the phase element see?'),
+      options: [o('تيارًا محدودًا قريبًا من ضبطه، فيبطئ كثيرًا', 'A limited current near its setting, so it is very slow'), o('تيارًا أكبر من العطل الثلاثي، فيسرع', 'More current than a three-phase fault, so it is fast'), o('العطل نفسه بلا فرق، فلا حاجة لشيء آخر', 'The same as any fault, so nothing else is needed')],
+      answer: 0, why: T('المقاومة تحدّ تيار العطل الأرضي إلى قيمة قريبة من ضبط الطور أو تحته؛ يلزم عنصر يراقب مجموع التيارات الثلاثة بضبط أصغر.', 'The resistor limits earth-fault current to near or below the phase setting; an element that watches the sum of the three currents, with a smaller setting, is needed.'),
+      notes: [null, T('مقاومة التأريض وُضعت لتحدّ هذا التيار، فهو أصغر لا أكبر.', 'The earthing resistor is there to limit this current, so it is smaller, not larger.'), T('مقداره هو الفرق: المقاومة تجعله أصغر بكثير من العطل الثلاثي.', 'Its size is the difference: the resistor makes it much smaller than a three-phase fault.')] },
+    but: T('مقاومة تأريض نقطة التعادل تحدّ تيار العطل الأرضي، فيقترب من ضبط عنصر الطور أو يقلّ عنه.', 'The neutral earthing resistor limits earth-fault current, so it comes near or below the phase element\'s setting.'),
+    so: T('عنصرًا ثانيًا على مجموع التيارات الثلاثة، بضبطه ومنحناه.', 'A second element on the sum of the three currents, with its own setting and curve.'),
+    name: T('عنصر العطل الأرضي', 'Earth-fault element'),
+  },
+];

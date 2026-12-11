@@ -732,3 +732,34 @@ The eight Minor findings are fixed, and `tprot` is `ready: true`. It now appears
 - **n-6, wake lamp:** it now uses the earth element's 1.1 margin, so only 50/1 (0.4 A) wakes on the 20 A fault. C6's solution says 100/1 is only just enough and 50/1 is the safe choice. The e2e test, unit tests and check_tprot.py were updated to match.
 - **n-7:** «المصهر المنصهر» is gone from the strings.
 - **n-8:** the focused step has no `aria-label` and the live region is removed. A screen reader reads the step once, with its break, fix, name chip and link.
+
+## D-087 — `idmt`: an opening "but… so…" chain screen (roll-out step 1, METHOD §5 option A) (2026-12-11)
+
+The released `idmt` lab gains screen 1 «السلسلة» in front of its reviewed content. The reviewed content is now screen 2 «الزمن والمنحنى», unchanged. The chain continues from `tprot`:
+- **Goal:** on a feeder fault, open only the nearest breaker, fast, without tripping on load or inrush.
+- **Steps (7):** definite time → inverse curve → setting current and TMS → protection in stages → grading margin → maximum through-fault (for curves of the same shape) → earth-fault element.
+- **Predict checks:** 6 of the 7 steps, with options of similar length, keys spread over position and length rank, and a note on each wrong option.
+- **Sim links:** to screen 2 and to «افهم», plus the summary table.
+- **Nothing changed in the reviewed lab:**
+  - The chain gates nothing and records no skill evidence (e2e checks no `gs.skills.idmt*` key is written).
+  - Items, keys, skills, LAB_SKILLS and the spaced review are unchanged. The only new storage key is `gs.labidmt.chain`.
+- **Routing:**
+  - `?s=2` opens screen 2, and `?s=3` opens screen 2 with «افهم» (tprot's C5 link).
+  - A «لماذا؟» case opens on screen 2 with its card, so the game link behaves as before.
+- **Keys:**
+  - The chain has no digit at all, so none of idmt's numeric keys can appear.
+  - It avoids C2's and C7/Q3's word keys.
+  - Step 6 is limited to curves of the same shape, so C7's mixed-shape counter-example stays a surprise.
+- **Own review pass (as a reviewer would):**
+  - keys checked at every chain step in screen order and in reverse order (after «افهم» and «تحقّق» were opened);
+  - a MutationObserver checked that no frame shows an unanswered question's answer;
+  - focus checked after each reveal;
+  - axe at 360 and 1280 px in both languages, no sideways scroll, and Arabic run order inside the chain.
+
+  No Critical or Important finding. One minor fixed: «في الـ RMU» → «في RMU».
+- **Tests:**
+  - tests/unit/idmt-chain.test.ts (4);
+  - tests/e2e/idmt-chain.spec.ts (4);
+  - labs.spec opens `?s=2`;
+  - the layout routes add `/lab/idmt?s=2`, keeping `/lab/idmt` (now the chain).
+- **Spec:** docs/labs/idmt.md §16.

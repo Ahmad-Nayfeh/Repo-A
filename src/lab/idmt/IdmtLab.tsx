@@ -14,7 +14,8 @@ import { SourceChip, Challenge, Quiz, FadedSteps, tx, type NStep, type Text, typ
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import F from './idmt.texmap';
-import { S, C2, Q3 } from './strings';
+import { S, C2, Q3, CH, CHAIN_IDMT } from './strings';
+import { ButSoChain, ButSoTable, useChain } from '../kit/ButSoChain';
 import { gameFault, maxFault, lvFaultMv, steps, minTms, F_GAME, T_CB, CTI, INT } from './model';
 
 /**
@@ -164,8 +165,26 @@ function WhyCard({ c }: { c: NonNullable<LabProps['whyCase']> }) {
   );
 }
 
-export default function IdmtLab({ go, payload, whyCase, back }: LabProps) {
-  const [step, setStep] = useState<StepId>('try');
+/**
+ * Screen 1 (D-087): the opening "but… so…" chain. It records no evidence and gates nothing, so the lab's reviewed items,
+ * keys and progress records are unchanged; its own progress is `gs.labidmt.chain`. Sim links: 2 → screen 2, 3 → «افهم».
+ */
+function Chain({ onSim }: { onSim: (n: number) => void }) {
+  const chain = useChain('gs.labidmt.chain', CHAIN_IDMT.length);
+  return (
+    <>
+      <p><Rx t={CH.intro} /></p>
+      <ButSoChain goal={CH.goal} start={CH.start} steps={CHAIN_IDMT} result={CH.result} labels={CH.lbl} chain={chain} onSim={onSim}
+        after={<><p class="k-note" data-test="chain-done"><Rx t={CH.done} /></p><ButSoTable steps={CHAIN_IDMT} caption={CH.sumCap} cols={CH.sumCols} /></>} />
+    </>
+  );
+}
+
+export default function IdmtLab({ go, payload, whyCase, back, screen }: LabProps) {
+  // ?s=1 the chain (default), ?s=2 the curve screen, ?s=3 the curve screen with «افهم» open (grading); a «لماذا؟» case opens on screen 2
+  const [step, setStep] = useState<StepId>(() => (screen === '3' && !whyCase ? 'understand' : 'try'));
+  const [scr, setScr] = useState(() => (whyCase || payload || screen === '2' || screen === '3' ? 1 : 0));
+  const onSim = (n: number) => { setScr(1); setStep(n === 3 ? 'understand' : 'try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); };
   const [iF, setIF] = useState(() => Math.round(whyCase && whyCase.element === 'phase' ? whyCase.iPhaseA : gameFault(4)));
   const [ieee, setIeee] = useState(false);
   const xs = useMemo(() => logspace(100, 20000, 180), []);
@@ -183,8 +202,10 @@ export default function IdmtLab({ go, payload, whyCase, back }: LabProps) {
   const F15 = { ...F_GAME, tms: 0.15 };
   const fades: [number, number[]][] = [[2, []], [4, [4]], [5, [3, 4]], [7, [0, 1, 2, 3, 4]]];
 
-  const tryStep = (
+  const picker = <div class="k-field"><span class="k-lbl"><Rx t={CH.scrL} /></span><Choices name="screen" value={String(scr)} options={CH.scr.map((t, i) => ({ id: String(i), label: `${i + 1} · ${tx(t)}` }))} onChange={(v) => setScr(Number(v))} /></div>;
+  const tryStep = scr === 0 ? <>{picker}<Chain onSim={onSim} /></> : (
     <>
+      {picker}
       {whyCase && <WhyCard c={whyCase} />}
       {payload && !whyCase && <p class="k-fb no" role="status"><Rx t={S.why.none} /></p>}
       <p><Rx t={S.tryIntro} /></p>

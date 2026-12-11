@@ -8,7 +8,7 @@ for (const lang of ['ar', 'en'] as const) {
     page.on('pageerror', (e) => errs.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
     await page.addInitScript((l) => { localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', l); localStorage.setItem('gs.mode', 'student'); }, lang);
-    await page.goto('/#/lab/idmt');
+    await page.goto('/#/lab/idmt?s=2'); // screen 2: the reviewed curve screen (screen 1 is the opening chain, D-087)
     await expect(page.locator('.lab')).toBeVisible();
     const before = await page.locator('[data-test=fault]').getAttribute('aria-valuetext');
     await page.locator('[data-test=fault]').focus();

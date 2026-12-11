@@ -287,3 +287,21 @@ Note: PLAN §3.2 says "every objective has at least one challenge and one **quiz
 ## Method (how the numbers were made)
 
 Throwaway TypeScript scripts in the session scratchpad, run with `npx --no-install tsx`, importing the repo's engine by absolute path: `shortCircuit` on a radial «شبكتك» equivalent built from `params.ts` (game call `{cFactor: 1.0, maxCase: false}`; max case `{cFactor: 1.1, maxCase: true}`), `elementTime` for every relay time, `marginSweep` (80 points, CTI 0.3 s, `breakerS` 0) for every grading verdict, `fuse.ts` for the fuse values, and `GameSession` (with a stub `localStorage`) for the seeds. Re-checked after the 2026-12-04 edit to `shortcircuit.ts`: unchanged.
+
+## 16. Opening "but… so…" chain (D-087, docs/METHOD-but-so.md)
+
+«جرّب» now has two screens: **1 «السلسلة»** (default) and **2 «الزمن والمنحنى»** (everything in §3–§5 «جرّب» as reviewed, unchanged). `?s=2` opens screen 2, `?s=3` screen 2 with «افهم» open (tprot's link to C5); a «لماذا؟» case (`?p=`) opens on screen 2 with its card. The chain gates nothing and records no evidence: items, keys, skills and progress records are unchanged; its own progress is `gs.labidmt.chain`.
+
+Goal: on a feeder fault, open only the breaker nearest the fault, fast, without any breaker tripping on load or inrush. Simplest build: one feeder breaker, a relay that trips the instant the current exceeds a fixed threshold.
+
+| # | But… | So you add… | Name | Predict | Link |
+|---|---|---|---|---|---|
+| 1 | Short healthy bursts (inrush, cold load) exceed the threshold | a fixed delay | DT | ✓ | — |
+| 2 | A large fault waits as long as a mild overload; heating grows with I² | time that follows the current | IDMT curve | ✓ | screen 2 |
+| 3 | Feeders differ in load and in the time asked of them | a start current above load and a multiplier that slides the curve | setting current and TMS | ✓ | screen 2 |
+| 4 | The feeder breaker alone cuts the whole street | breakers nearer the loads, each with its relay | protection in stages | — | — |
+| 5 | Both relays see the same fault and may trip together | a guaranteed time gap | grading margin (CTI) | ✓ | «افهم» |
+| 6 | For curves of the same shape the gap shrinks on a larger fault | grade at the largest fault through the lower relay | maximum through-fault | ✓ | «افهم» |
+| 7 | The neutral earthing resistor limits earth-fault current near or below the phase setting | a second element on the sum of the three currents | earth-fault element | ✓ | — |
+
+**No key leaks.** The chain contains no digit, so no numeric key (C1 0.428 s, C3 0.400 s, C5/C6 TMS 0.300, C7 0.073 s / 0.325, E1–E4, Q1, Q2) can appear. It also avoids the word keys of C2 ("start not guaranteed" near the setting) and C7/Q3 (check the whole range, the margin can shrink at a mid current). Step 6 says "for curves of the same shape" on purpose, so C7's mixed-shape counter-example stays a surprise. Tests: tests/unit/idmt-chain.test.ts (no digit, no word key, name after need, checks well formed and spread) and tests/e2e/idmt-chain.spec.ts (keys absent at every chain step in screen order and in reverse order, no transient answer, focus after each reveal, axe at 360 and 1280 px, no sideways scroll, Arabic run order).
