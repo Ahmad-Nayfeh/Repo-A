@@ -8,6 +8,7 @@ import type { SubScene } from '../three/sub/subScene';
 import { SUB } from '../data/substation';
 import { FLOW_TEXT, SUB_PARTS, SUB_SOURCES, SUB_UI as UI, type Text } from './subStrings';
 import { exhibitsShown, RMU_PLACES } from './places';
+import { afterPageShown } from './paint';
 import './rmu.css';
 
 /**
@@ -52,7 +53,8 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
   useEffect(() => {
     if (!glOk()) { setState('nogl'); return; }
     let alive = true, s: SubScene | null = null;
-    void import('../three/sub/subScene').then((m) => {
+    // the chunk loads at once, the scene is built once the page is on screen (its first frame can hold a slow GPU; D-084)
+    void Promise.all([import('../three/sub/subScene'), afterPageShown()]).then(([m]) => {
       if (!alive || !host.current) return;
       try {
         s = new m.SubScene(host.current, {

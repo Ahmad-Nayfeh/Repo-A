@@ -13,6 +13,7 @@ import { viewOf, type SceneView } from '../three/rmu/pose';
 import type { RmuScene, SpotDef, ViewId } from '../three/rmu/scene';
 import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
 import { exhibitsShown, RMU_PLACES } from './places';
+import { afterPageShown } from './paint';
 import './rmu.css';
 
 /**
@@ -47,7 +48,8 @@ function useScene(host: { current: HTMLDivElement | null }, make: () => SceneOpt
   useEffect(() => {
     if (!glOk()) { setState('nogl'); return; }
     let alive = true, s: RmuScene | null = null;
-    void import('../three/rmu/scene').then((m) => {
+    // the chunk loads at once, the scene is built once the page is on screen (its first frame can hold a slow GPU; D-084)
+    void Promise.all([import('../three/rmu/scene'), afterPageShown()]).then(([m]) => {
       if (!alive || !host.current) return;
       try {
         s = new m.RmuScene(host.current, { ...make(), keysLabel: tx(UI.keys), caption: tx(UI.caption), quality: store.get('gs.q3d') });

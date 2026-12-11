@@ -45,7 +45,8 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
           </li>
         ))}
       </ol>
-      {STEPS.map((s) => <div key={s} class="lab-body" hidden={s !== step}>{steps[s]}</div>)}
+      {/* each step opens with its name as a hidden h2, so the step's own h3 cards follow the h1 in order (Lighthouse pass, D-084) */}
+      {STEPS.map((s) => <div key={s} class="lab-body" hidden={s !== step}><h2 class="sr-only">{t(`lab_step_${s}`)}</h2>{steps[s]}</div>)}
       <footer class="lab-foot">
         {advanced && <button class="ghost" onClick={() => setSheet('adv')}><Icon name="book" size={16} /> {t('lab_adv')}</button>}
         {inGrid && <button class="ghost" onClick={() => setSheet('grid')}><Icon name="house" size={16} /> {t('lab_inGrid')}</button>}

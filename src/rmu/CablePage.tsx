@@ -8,6 +8,7 @@ import type { CableScene } from '../three/cable/cableScene';
 import { CB3D } from '../data/cables';
 import { CABLE_PARTS, CABLE_SOURCES, CABLE_UI as UI, type Text } from './cableStrings';
 import { exhibitsShown, RMU_PLACES } from './places';
+import { afterPageShown } from './paint';
 import './rmu.css';
 
 /**
@@ -50,7 +51,8 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
   useEffect(() => {
     if (!glOk()) { setState('nogl'); return; }
     let alive = true, s: CableScene | null = null;
-    void import('../three/cable/cableScene').then((m) => {
+    // the chunk loads at once, the scene is built once the page is on screen (its first frame can hold a slow GPU; D-084)
+    void Promise.all([import('../three/cable/cableScene'), afterPageShown()]).then(([m]) => {
       if (!alive || !host.current) return;
       try {
         s = new m.CableScene(host.current, {
