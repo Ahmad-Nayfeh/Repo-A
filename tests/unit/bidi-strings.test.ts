@@ -19,6 +19,8 @@ import { stepText, swName } from '../../src/lab/rel/RelLab';
 import { s1, flisr, MODES } from '../../src/lab/rel/model';
 import { lang } from '../../src/i18n/i18n';
 import * as RV from '../../src/review/strings';
+import * as TPS from '../../src/lab/tprot/strings';
+import { TP } from '../../src/data/constants';
 
 /** The rel lab builds its step lines and switch names at run time: collect them in Arabic. */
 function relRuntime(): { ar: string }[] {
@@ -49,6 +51,8 @@ describe('bidi runs cover every Arabic lab string', () => {
     ...arabic(CA), ...arabic(CB), ...arabic(CAB3D), ...arabic(CB3D), ...arabic(SUB3D), ...arabic(SUB), ...arabic(CA.S.q1(240, 45, 1.5, 1.25)), ...arabic(CA.S.q2(185, 200, 2.5, 0.85)), ...arabic(CA.S.q3(12, 0.4)), CA.S.later.ar.replace('{n}', '3'),
     ...arabic(PVS), ...arabic(PV), ...arabic(PVS.S.q1(0.5, 120)), ...arabic(PVS.S.q2(0.7)), ...arabic(PVS.S.q4(100, '0.95', 410)), ...arabic(PVS.S.q4(60, '1.00', 405)), PVS.S.later.ar.replace('{n}', '4'),
     ...arabic(EAS), ...arabic(EA), ...arabic(EAS.S.q1(500, 3)), ...arabic(EAS.S.q2(100, 800, '3.18', 10)), ...arabic(EAS.S.q3(300, '3.6')), EAS.S.later.ar.replace('{n}', '2'), EAS.S.eprShare.ar.replace('{s}', '100'),
+    ...arabic(TPS), ...arabic(TP), ...arabic(TPS.S.q1(1000)), ...arabic(TPS.S.q2(1000, 6, 65, 0.15, '672.4')), ...arabic(TPS.S.q3(100, '0.5', '0.116')), TPS.S.smallest.ar.replace('{r}', '63'), TPS.S.lbl.progress.ar.replace('{n}', '3').replace('{of}', '14'),
+    TPS.S.fromRelay.ar.replace('{is}', '65').replace('{hs}', '900 A').replace('{ie}', '20'), TPS.S.fromRelay.ar.replace('{hs}', TPS.S.hsOffWord.ar),
     ...arabic(RV), RV.R.meta.ar.replace('{n}', '4').replace('{m}', '8'), RV.R.prog.ar.replace('{n}', '2').replace('{of}', '5')];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('keeps ≈, ≤, ≥, ≠, ±, ×, · and ÷ inside a run', () => {

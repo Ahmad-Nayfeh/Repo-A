@@ -246,3 +246,43 @@ export const EA = {
     'قيمة افتراضية للتمرين (حصة الأرض)', 'exercise value (earth share)'),
   model: k('EA.model', 'computed', '', 'derived: src/engine/earth.ts, cross-checked in validation/check_earth.py (EA-E26)', 'D', 'ناتج النموذج', 'model result'),
 } as const;
+
+/**
+ * Transformer protection built up (the `tprot` lab, docs/labs/tprot.md §0; D-083). Every number the lab draws is
+ * computed by src/engine/tprot.ts; these entries carry its sources. The owner's guide «RMU Protection Built Up» was used
+ * as a worked example of the method only: each claim taken from it is re-sourced here or marked as an assumption.
+ */
+export const TP = {
+  inrush: k('TP.inrush', 12, '×In,T for 0.1 s (selection point); 8–12×FLC at 0.1 s empirical', 'PR-08 (fuse selection assumptions); PR-23 / R17-04 slide 73', 'Vs',
+    'قاعدة اختيار المصهر (ABB)؛ 8–12 مرة تجريبيًا (IEEE)', 'fuse selection rule (ABB); 8–12× empirical (IEEE)'),
+  inrushShape: k('TP.inrush_shape', 0.1, 's envelope time constant of the drawn pulses', 'lab assumption: shape only', 'A',
+    'شكل توضيحي', 'illustrative shape'),
+  withstand: k('TP.withstand', 2, 's at the maximum through-fault (20× In at 500 kVA, 17× at 1000/1500 kVA)', 'T12-01 §5.2.11 Table 7 (research/12 T12-j); IEC 60076-5 thermal ability (PF-36)', 'V',
+    'SEC 51-SDMS-04 الجدول 7 (تحمّل 2 s)', 'SEC 51-SDMS-04 Table 7 (2 s withstand)'),
+  damageShape: k('TP.damage_shape', 'I²t constant below the maximum through-fault, drawn from 2·In', '', 'lab assumption (equal heating; the shape of the IEEE C57.109 frequent-fault curve, standard not read)', 'A',
+    'افتراض: I²t ثابت تحت التيار الأقصى', 'assumption: constant I²t below the maximum'),
+  uk2000: k('TP.uk_2000', 6, '% minimum for 1251–2500 kVA', 'IEC 60076-5 Table 1 (PF-36)', 'V', 'IEC 60076-5 الجدول 1', 'IEC 60076-5 Table 1'),
+  fuseMax: k('TP.fuse_max', 100, 'A largest fuse in the lab', 'lab assumption; one maker limits its RMU fuse-switch to 1600 kVA (research/15 R15-19), another to 2000 kVA (R15-20)', 'A',
+    'افتراض المختبر؛ الحدّ يختلف بين المصنّعين', 'lab assumption; the limit differs between makers'),
+  striker: k('TP.striker', 'a striker opens all three poles of the switch', '', 'IEC 62271-105 (PR-09; research/15 R15-10)', 'V', 'IEC 62271-105', 'IEC 62271-105'),
+  strikerTime: k('TP.striker_s', 0.1, 's fuse-initiated opening of the switch (upper end of 30–100 ms)', 'PR-11 (snippet)', 'S', 'قيمة نموذجية', 'typical value'),
+  backup: k('TP.backup', 'no clearing between Imin and I3 ≈ 3·In; the striker hands over to the switch', '', 'PR-08, PR-09, PR-10', 'Vs', 'ABB / IEC 62271-105', 'ABB / IEC 62271-105'),
+  vendorCb: k('TP.vendor_cb', 'circuit breaker with relay recommended for larger transformers, low overcurrents and earth faults', '', 'research/15 R15-19 (ABB) and R15-20 (Schneider), read', 'Vs',
+    'توصيات مصنّعين منشورة', 'published maker guidance'),
+  pickup: k('TP.pickup', 1.5, '×In,T minimum phase setting', 'the game\'s grading rule (src/engine/grading.ts T_OVERLOAD); makers set from about 1.1–1.3·In (research/17 R17-01)', 'A',
+    'قاعدة وضع التنسيق في اللعبة', 'the game\'s grading rule'),
+  lvWindow: k('TP.lv_window', 0.4, 's left to the LV breaker at the LV through-fault', 'the game\'s grading rule (grading.ts LV_MIN_S); LV short-time stages 0.2–0.4 s (research/17 R17-01)', 'A',
+    'قاعدة وضع التنسيق في اللعبة', 'the game\'s grading rule'),
+  hsReach: k('TP.hs_reach', 1.3, '× the LV fault level for I>>', 'research/17 R17-03 (GE P64x)', 'Vs', 'دليل مصنّع (GE)', 'maker guide (GE)'),
+  secRelay: k('TP.sec_relay', '50/51 + 50N/51N, self-powered from its CTs, quicker than upstream, selective with LV', '', 'SEC 32-SDMS-04 §4.5.2, App. 1.6, 2.1 (research/15 R15-02)', 'V',
+    'SEC 32-SDMS-04', 'SEC 32-SDMS-04'),
+  secSmart: k('TP.sec_smart', 'dual-powered relay; bushing-mounted CTs 300–600/1 5P15 15 VA; trip by striker and by coil', '', 'SEC 32-SDMS-13 Rev.00 §4.5.1–4.5.9 (research/15 R15-03)', 'V',
+    'SEC 32-SDMS-13', 'SEC 32-SDMS-13'),
+  alf: k('TP.alf', 'ALF_eff = ALF·(R_CT + R_n)/(R_CT + R_b)', '', 'PR-12 (ABB REU615 CT requirements, IEC 60044-1 / 61869-2 P class)', 'Vs', 'IEC 61869-2 (عبر دليل ABB)', 'IEC 61869-2 (via ABB manual)'),
+  ctIllus: k('TP.ct_illus', '5P10, 2.5 VA; R_CT 5 mΩ per turn; relay 0.1 VA (numerical) or 3 VA (electromechanical); 3 m of 4 mm² Cu', '', 'lab assumption (illustrative CT; a real check uses the routine test report)', 'A',
+    'قيم توضيحية', 'illustrative values'),
+  reqRule: k('TP.req_rule', 'max(2·I>>, 20·I>)', '', 'lab assumption: a common maker rule; each relay maker states its own (PR-12)', 'A', 'قاعدة شائعة؛ لكل مصنّع قاعدته', 'common rule; each maker has its own'),
+  wake: k('TP.wake', 0.2, 'A secondary, one phase energised', 'lab assumption (makers state their own minimum, research/03 §self-powered, PR-13)', 'A', 'قيمة توضيحية', 'illustrative value'),
+  sat: k('TP.sat_model', 'flux limit √2·E_ALF; no magnetising current below it; no DC offset', '', 'lab sketch model', 'A', 'نموذج تخطيطي', 'sketch model'),
+  earthEx: k('TP.earth_ex', 20, 'A earth fault through a resistance (example)', 'lab assumption', 'A', 'مثال افتراضي', 'example value'),
+} as const;

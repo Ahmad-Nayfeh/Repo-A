@@ -1,0 +1,77 @@
+/* The "but… so…" chain (src/lab/kit/ButSoChain.tsx, docs/METHOD-but-so.md). Lives in the labs' lazy chunk.
+   Design system D-078/D-082: card tokens, 4/8 spacing, five type sizes, logical properties only (RTL by the document). */
+.bs { display: grid; gap: var(--sp-3); }
+.bs p { margin: 0; }
+.bs .sr-only, .k-lamps.tp .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bs-k { display: block; font-size: var(--fs-1); font-weight: 700; letter-spacing: 0; margin-block-end: var(--sp-1); }
+:root[lang='en'] .bs-k { letter-spacing: .06em; text-transform: uppercase; }
+.bs-end, .bs-start { padding: var(--sp-3) var(--sp-4); border-radius: var(--card-r); line-height: var(--lh-text); }
+.bs-end { border: 1.5px solid color-mix(in srgb, var(--live) 60%, var(--card-line)); background: color-mix(in srgb, var(--live) 8%, var(--card-bg)); }
+.bs-end .bs-k { color: var(--live); }
+.bs-start { border: 1px dashed var(--line2); background: var(--card-bg); }
+.bs-start .bs-k { color: var(--muted); }
+.bs-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+/* one row: number · break · arrow · fix; the two boxes are equal width and equal height */
+.bs-step { display: grid; grid-template-columns: 28px minmax(0, 1fr) 24px minmax(0, 1fr); align-items: stretch; gap: var(--sp-2); }
+.bs-n { align-self: center; inline-size: 28px; block-size: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 var(--fs-1) var(--mono); color: var(--muted); border: 1px solid var(--line2); background: var(--panel2); }
+.bs-but, .bs-so { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--btn-r); line-height: var(--lh-text); min-width: 0; }
+.bs-but { border: 1.5px solid color-mix(in srgb, var(--off) 55%, var(--card-line)); background: color-mix(in srgb, var(--off) 7%, var(--card-bg)); }
+.bs-but .bs-k { color: var(--off); }
+.bs-so { border: 1px solid var(--card-line); background: var(--card-bg); }
+.bs-so .bs-k { color: var(--muted); }
+.bs-arrow { align-self: center; display: grid; place-items: center; color: var(--muted); }
+.bs-name { align-self: flex-start; margin-block-start: auto; display: inline-flex; padding: 2px var(--sp-3); border-radius: 999px; font-size: var(--fs-1); font-weight: 700;
+  color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.bs-sim { align-self: flex-start; margin-block-start: auto; min-height: var(--tap, 44px); display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3);
+  font-size: var(--fs-2); background: transparent; border: 1px solid color-mix(in srgb, var(--off) 45%, var(--line2)); color: var(--text); border-radius: var(--btn-r); }
+.bs-next { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--card-line); border-radius: var(--card-r); background: var(--card-bg); }
+.bs-prog { color: var(--muted); font-size: var(--fs-1); }
+.bs-q { display: grid; gap: var(--sp-3); }
+.bs-qh { font-size: var(--fs-3); line-height: 1.5; }
+.bs-qh b { color: var(--off); }
+.bs-go { justify-self: start; }
+.bs-next .k-fb .primary { justify-self: start; }
+.bs-step { animation: bs-in .35s ease-out both; }
+@keyframes bs-in { from { transform: translateY(8px); } to { transform: none; } }
+:root[data-motion='reduced'] .bs-step { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) .bs-step { animation: none; } }
+/* phones: the two boxes stack; the arrow points down; the number sits on the start edge of the break */
+@media (max-width: 600px) {
+  .bs-step { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .bs-n { justify-self: start; }
+  .bs-arrow { block-size: 20px; }
+  .bs-arrow svg { transform: rotate(90deg); }
+}
+/* the reference table; stacks into one card per row under 600 px */
+.bs-sum { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-2); line-height: 1.55; border: 1px solid var(--card-line); border-radius: var(--card-r); overflow: hidden; background: var(--card-bg); }
+.bs-sum caption { text-align: start; font-weight: 700; font-size: var(--fs-3); padding-block-end: var(--sp-2); }
+.bs-sum th, .bs-sum td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; font-family: inherit; }
+.bs-sum tbody tr:last-child td { border-bottom: 0; }
+.bs-sum td:nth-child(2) { color: var(--text); }
+.bs-sum td:nth-child(4) { font-weight: 600; color: var(--accent); }
+.bs-sum-n { font-family: var(--mono); color: var(--muted); inline-size: 2.2em; }
+@media (max-width: 600px) {
+  .bs-sum, .bs-sum tbody, .bs-sum tr, .bs-sum td { display: block; }
+  .bs-sum thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bs-sum { border: 0; background: none; }
+  .bs-sum tbody { display: grid; gap: var(--sp-2); }
+  .bs-sum tr { border: 1px solid var(--card-line); border-radius: var(--btn-r); background: var(--card-bg); padding: var(--sp-2) var(--sp-3); }
+  .bs-sum td { border: 0; padding: var(--sp-1) 0; }
+  .bs-sum td[data-l]::before { content: attr(data-l); display: block; font-size: var(--fs-1); color: var(--muted); font-weight: 700; }
+  .bs-sum-n { inline-size: auto; }
+}
+/* lamps with a red off state for this lab's verdicts (a lamp that fails is a "but" you can see) */
+.k-lamps.tp li:not(.on) i { background: var(--off); }
+.k-lamps.tp li { align-items: flex-start; }
+.k-lamps.tp li i { margin-block-start: .45em; }
+.k-legend .lg.lgband i { height: 10px; opacity: .3; }
+/* even grids (no ragged last row): four choices 2 × 2 on phones, one row above; readouts by count */
+.tp-c4 .k-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.k-readout.tp-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k-readout.tp-n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.k-readout.tp-n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .tp-c4 .k-choices, .k-readout.tp-n4, .k-readout.tp-n6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k-readout.tp-n3 { grid-template-columns: minmax(0, 1fr); }
+}
+.tp-dev { display: grid; gap: var(--sp-2); }

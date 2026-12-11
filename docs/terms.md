@@ -274,6 +274,24 @@ Proposed with the 3D package-substation gallery (D-080). **Pending owner sign-of
 | T172 | **خزانة التوزيع** (ج. خزائن التوزيع) | LV distribution cabinet (feeder pillar) | D/C | «البلر» (spoken loan of *pillar*) | [game] workshop «خزائن التوزيع»; SEC DPS "Distribution Cabinet" | owner sign-off pending |
 | T173 | **القفل الميكانيكي** (ج. الأقفال الميكانيكية) | (mechanical) interlock | — | «الإنترلوك» (spoken loan); «القفل» alone (a padlock) | [P]; used on the RMU pages | owner sign-off pending |
 
+### B15. Transformer protection built up (`tprot` lab) and the "but… so…" method
+
+Proposed with the `tprot` lab (D-083). **Pending owner sign-off**; the lab uses these terms meanwhile. Rows T07–T09, T14, T20, T42–T58 are reused unchanged. Owner questions: is «لكن… / فتضيف…» the right pair for the chain (or «لكن… / فالحلّ…»)? Is «مرحّل ذاتي التغذية» what Saudi engineers say for a CT-powered relay (or «مرحّل يتغذّى من محوّل التيار»)?
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T174 | **لكن… / فتضيف…** (عنوانا صندوقَي السلسلة) | But… / So you add… | — | «المشكلة / الحل» (a list, not a chain) | docs/METHOD-but-so.md; the owner's guide | owner sign-off pending |
+| T175 | **حدّ تحمّل المحوّل** | transformer (through-fault) withstand | — | «منحنى الضرر» (calque of *damage curve*; kept only in «للمتقدمين») | [P]; SEC 51-SDMS-04 "short-circuit withstand" | owner sign-off pending |
+| T176 | **نقطة الاندفاع** | inrush point (12·In for 0.1 s) | — | «نقطة التدفق» (T20 rejects «التدفق») | [P]; T20 | owner sign-off pending |
+| T177 | **مجموعة المفتاح والمصهر** | switch-fuse combination | — | «كومبينيشن» (spoken) | [P]; IEC 62271-105 title | owner sign-off pending |
+| T178 | **قاطع فراغ** | vacuum circuit breaker | VCB | «قاطع فاكيوم» (spoken) | [P] | owner sign-off pending |
+| T179 | **الحِمل** (لمحوّل التيار) | (CT) burden | R_b, VA | «العبء» (literal; heard in textbooks — accepted synonym) | [P] | owner sign-off pending |
+| T180 | **فئة الدقة**؛ **ALF الفعلي** | accuracy class; effective accuracy-limit factor | 5P10; ALF_eff | «معامل حدّ الدقة» spelled out every time (ALF stays Latin, R4) | [P]; IEC 61869-2 | owner sign-off pending |
+| T181 | **التشبّع** | (CT) saturation | — | «الإشباع» (accepted synonym) | [P] | owner sign-off pending |
+| T182 | **مرحّل ذاتي التغذية**؛ **مرحّل مزدوج التغذية** | self-powered relay; dual-powered relay | — | «مرحّل بلا بطارية» | [P]; SEC 32-SDMS-04 "self-powered", 32-SDMS-13 "dual powered" | owner sign-off pending |
+| T183 | **محوّل تيار حلقي** | core-balance CT | CBCT | «محوّل تيار التوازن» | [P] | owner sign-off pending |
+| T184 | **التوصيل المتبقي** | residual connection | 3I₀ | «الجمع المتبقي» | [P] | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

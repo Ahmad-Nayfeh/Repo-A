@@ -228,3 +228,39 @@ for (const width of [390, 1280] as const) {
     expect(found).toEqual([]);
   });
 }
+
+// The transformer protection lab (D-083; not released, so opened with the developer flag): the "but… so…" chain open
+// with its summary table, and each simulator screen open after its predict items, at 360, 390 and 1280 px, both languages.
+for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
+  test(`layout (${lang}, ${width} px): tprot chain and simulator screens`, async ({ browser }) => {
+    test.setTimeout(200_000);
+    const ctx = await browser.newContext({ viewport: { width, height: width > 1000 ? 900 : 800 } });
+    await ctx.addInitScript((l) => {
+      localStorage.setItem('gs.lang', l); localStorage.setItem('gs.mode', 'newDist'); localStorage.setItem('gs.dev.labs', '1');
+      localStorage.setItem('gs.labtprot.chain', '14'); for (const n of [2, 3, 4]) localStorage.setItem(`gs.labtprot.open.${n}`, '1');
+    }, lang);
+    const page = await ctx.newPage();
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    const found: string[] = [];
+    for (const s of [1, 2, 3, 4]) {
+      const r = `/lab/tprot?s=${s}`;
+      await page.goto(`/#${r}`);
+      await page.reload(); // a fresh load: a hash change alone keeps the lab on its current screen
+      await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(500);
+      if (s === 3) await page.locator('input[name=hs][value=yes]').check({ force: true });
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (sw > width) found.push(`${r}: page scrolls sideways (${sw} px)`);
+      for (const c of await clipped(page)) found.push(`${r}: clipped ${c}`);
+      for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
+      for (const o of await orphans(page)) found.push(`${r}: orphan last word in ${o}`);
+      for (const g of await ragged(page)) found.push(`${r}: ragged grid ${g}`);
+      const axe = await new AxeBuilder({ page } as never).analyze();
+      for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
+    }
+    await ctx.close();
+    expect(found).toEqual([]);
+    expect(errs).toEqual([]);
+  });
+}

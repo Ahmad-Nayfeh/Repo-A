@@ -22,6 +22,7 @@ const SHORT: Record<string, { ar: string; en: string }> = {
   earth: { ar: 'ارتفاع جهد الأرض، وجهد اللمس والخطوة، وقواعد السلامة.', en: 'Earth potential rise, touch and step voltage, the safety rules.' },
   pv: { ar: 'ارتفاع الجهد ظهرًا، والسعة الاستيعابية، ومنحنى البطة.', en: 'Voltage rise at noon, hosting capacity and the duck curve.' },
   tx: { ar: 'النسبة و uk، والمفاقيد، ومبدّل الجهد، والتشغيل المتوازي.', en: 'Ratio and uk, losses, the tap changer and parallel operation.' },
+  tprot: { ar: 'لماذا يحتاج المحوّل مصهرًا، ثم قاطعًا ومرحّلًا ومحوّل تيار.', en: 'Why a transformer needs a fuse, then a breaker, relay and CT.' },
 };
 
 /** Skills of a lab at the proficient streak (src/lab/kit/evidence.ts), for the card's progress line. */

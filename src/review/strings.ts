@@ -62,4 +62,7 @@ export const SKILL: Record<string, L> = {
   'earth.epr': { ar: 'ارتفاع جهد الأرض عند المحطة', en: 'earth potential rise at a substation' },
   'earth.profile': { ar: 'جهد سطح الأرض حول القطب', en: 'ground-surface voltage around the electrode' },
   'earth.rod': { ar: 'مقاومة قضيب التأريض', en: 'earth rod resistance' },
+  'tprot.fuse': { ar: 'نقطة اندفاع المحوّل', en: 'a transformer\'s inrush point' },
+  'tprot.relay': { ar: 'زمن مرحّل التفرّع عند عطل الجهد المنخفض', en: 'tee-off relay time at the LV fault' },
+  'tprot.ct': { ar: 'حدّ دقة محوّل التيار مع حِمله الحقيقي', en: 'a CT\'s accuracy limit with its real burden' },
 };

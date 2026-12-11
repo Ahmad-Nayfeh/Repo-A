@@ -32,6 +32,7 @@ const ADAPT: Record<string, Adapter> = {
   cable: { load: () => import('../lab/cable/CableLab'), tol: (q) => q.tol!, far: byTol },
   pv: { load: () => import('../lab/pv/items'), tol: (q) => q.tol!, far: rel(0.03, 0) },
   earth: { load: () => import('../lab/earth/items'), tol: (q) => q.tol!, far: rel(0.03, 0) },
+  tprot: { load: () => import('../lab/tprot/items'), tol: (q) => q.tol!, far: rel(0.03, 0) },
 };
 
 /** A generator, ready to make items: `make(seed)` gives the same item for the same seed (labs' splitmix32 stream). */

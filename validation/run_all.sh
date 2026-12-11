@@ -68,5 +68,12 @@ node "$tmp/dump_earth.mjs" validation/out
 python3 validation/check_earth.py validation/out/earth.json || fail=1
 
 echo
+echo "== transformer protection built up (validation/dump_tprot.ts, validation/check_tprot.py)"
+npx --no-install esbuild validation/dump_tprot.ts --bundle --platform=node --format=esm --log-level=warning \
+  --outfile="$tmp/dump_tprot.mjs"
+node "$tmp/dump_tprot.mjs" validation/out
+python3 validation/check_tprot.py validation/out/tprot.json || fail=1
+
+echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi
 echo "CROSS-CHECK PASSED"

@@ -1,6 +1,6 @@
 # STATUS — read this first
 
-_Last updated: 2026-12-10 (platform round, branch `claude/tayyar-platform`)_
+_Last updated: 2026-12-11 (platform round, branch `claude/tayyar-platform`)_
 
 ## Current phase — Tayyar platform (labs + game + one engine)
 - Renamed «تيّار · Tayyar» (D-031). Plan: PLAN.md; decisions D-030…D-047 in docs/DECISIONS.md; research in research/ (REPORT.md, SOURCES.md, reviews round 1–4).
@@ -35,6 +35,7 @@ v3 shipped (D-019…D-029): realistic 3D night city (default), one integrated ca
 - Release 1 playtest: pass-after-fixes → fixes applied — docs/qc/REVIEW-release1-playtest.md (Re-verification) + D-015.
 
 ## Next (priority)
+00. **«لكن… فتضيف…» method (D-083)**: docs/METHOD-but-so.md + kit `ButSoChain`; pilot lab `tprot` «حماية المحوّل: من المصهر إلى المرحّل» built, `ready: false` — next: an independent review round, then the owner's sign-off on terms §B15 and a retrofit chain screen for `idmt` and `cable` (METHOD §5).
 0. Package substation gallery `#/gallery/substation` (D-080) released after review round 1 (research/REVIEW-sub3d-r1.md); terms §B14 pending owner sign-off. MV cable gallery `#/gallery/cable` (D-079) released after review round 1 (research/REVIEW-cable3d-r1.md). Owner items in docs/NEEDS-AHMAD.md §12. Deferred (D-075): a separate map review round (three.js r187 done, D-076). The Minor review items of D-062…D-073 are fixed (D-077) except the owner decisions listed there.
 1. ~~Independent review of Grading mode~~ done: docs/qc/REVIEW-grading.md — fail → fixes (D-018) → re-verification pass-after-fixes; GR-07 phone layout fixed afterwards (sticky compact status, failing-rule count, larger chart labels).
 2. Roadmap: home district & condition-of-the-day; earth-fault grading; Heatwave once LV transfer/demand response is modelled (D-016).

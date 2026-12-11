@@ -1,0 +1,7 @@
+{
+  "in": "I_n=\\frac{S_r}{\\sqrt{3}\\,U_r}",
+  "itf": "I_{tf}=\\frac{I_n}{u_k+S_r/S''_k}",
+  "dmg": "t_w=2\\,\\mathrm{s}\\times\\left(\\frac{I_n/u_k}{I}\\right)^2",
+  "t": "t=\\mathrm{TMS}\\cdot\\frac{k}{(I/I_s)^{\\alpha}-1}",
+  "alf": "\\mathrm{ALF}_{eff}=\\mathrm{ALF}\\cdot\\frac{R_{CT}+R_n}{R_{CT}+R_b}"
+}

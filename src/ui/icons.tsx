@@ -58,9 +58,10 @@ const P: Record<string, string> = {
   'lab-cable': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 9a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7.2 14.2a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12.8 14.2a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   'lab-pv': 'M7 13h13l-2.5 7.5h-13zM5.8 16.8h13M12 13l-2 7.5M16 13l-2 7.5M6 7.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M8.5 2v1.2M3 7.5h1.2M12.8 7.5H14M4.6 3.6l.8.8M12.4 3.6l-.8.8',
   'lab-earth': 'M12 3v9M5 12h14M7.5 15.5h9M10 19h4',
+  'lab-tprot': 'M12 3l7 3v5.5c0 4.3-3 7.8-7 9.5-4-1.7-7-5.2-7-9.5V6zM10.5 9.5a2.5 2.5 0 1 0 0 5M13.5 9.5a2.5 2.5 0 1 1 0 5',
 };
 /** The icon of each lab (catalogue, home). */
-export const LAB_ICON: Record<string, string> = { idmt: 'lab-idmt', sc: 'lab-sc', '3ph': 'lab-3ph', power: 'lab-power', tx: 'lab-tx', rel: 'lab-rel', load: 'lab-load', cable: 'lab-cable', pv: 'lab-pv', earth: 'lab-earth' };
+export const LAB_ICON: Record<string, string> = { idmt: 'lab-idmt', sc: 'lab-sc', '3ph': 'lab-3ph', power: 'lab-power', tx: 'lab-tx', rel: 'lab-rel', load: 'lab-load', cable: 'lab-cable', pv: 'lab-pv', earth: 'lab-earth', tprot: 'lab-tprot' };
 
 export function Icon({ name, size = 20, class: cls = '', title }: { name: keyof typeof P | string; size?: number; class?: string; title?: string }) {
   const d = P[name] ?? P.x!;
