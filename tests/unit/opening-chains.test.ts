@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { ButSoStep } from '../../src/lab/kit/ButSoChain';
 import type { QuizItem } from '../../src/lab/kit/teach';
 import * as CA from '../../src/lab/cable/strings';
+import * as EA from '../../src/lab/earth/strings';
 
 /**
  * Opening "but… so…" chains of released labs (D-088 onwards; idmt has its own test): METHOD rules and no key of the lab's
@@ -13,6 +14,10 @@ const LABS: Row[] = [
     // «تحقّق» Q4/Q5 open with the screens the chain waits for, so their remedies stay out of the chain
     keyWords: ['shorter feeder', 'مغذّيًا أقصر', 'مغذٍّ أقصر', 'clearing time', 'زمن الإزالة', 'faster protection', 'حماية أسرع', 'clears the fault faster', 'تفصل العطل أسرع'],
     core: { heat: ['سعة', 'rating'], site: ['معامل', 'correction', 'Iz'], group: ['تجميع', 'grouping'], vd: ['هبوط الجهد', 'voltage drop', 'voltage-drop'], sc: ['تحمّل القصر', 'short-circuit'], screen: ['تحمّل الشاشة', 'screen withstand'], pick: ['اختيار المقطع'] } },
+  { lab: 'earth', steps: EA.CHAIN_EARTH, texts: EA.CHE, mcq: [EA.C1, EA.C3, EA.C4, EA.C6, EA.C7, EA.C9, EA.C10, EA.C11, EA.C12, EA.C13, EA.Q4, EA.Q5], screens: 4,
+    // C3, C7, C9, C10 word keys and no safety verdict (owner decision O-1)
+    keyWords: ['about twice', 'نحو الضعف', 'ten times', 'عشرة أضعاف', 'more than half', 'more than a quarter', 'tolerable', 'safe ', 'آمن', 'مسموح', 'earth end first', 'الطرف الأرضي أولًا'],
+    core: { earth: ['التأريض', 'earthing'], epr: ['EPR', 'ارتفاع جهد الأرض'], touch: ['جهد اللمس', 'touch voltage', 'اللمس والخطوة'], rods: ['شبكة القضبان', 'set of rods'], transfer: ['الجهد المنقول', 'transferred'], rules: ['قواعد العمل', 'working rules'] } },
 ];
 const words = (s: ButSoStep) => [s.but, s.so, s.name, s.check?.q, ...(s.check?.options ?? []), ...(s.check?.notes ?? []), s.check?.why].filter(Boolean) as { ar: string; en: string }[];
 

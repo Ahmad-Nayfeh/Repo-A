@@ -42,7 +42,7 @@
   .bs-step { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
   .bs-n { justify-self: start; }
   .bs-arrow { block-size: 20px; }
-  .bs-arrow svg { transform: rotate(90deg); }
+  :root .bs-step .bs-arrow svg, :root[dir] .bs-step .bs-arrow svg.flip-rtl { transform: rotate(90deg); } /* down on phones, both directions (own review, D-089) */
 }
 /* the reference table; stacks into one card per row under 600 px */
 .bs-sum { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-2); line-height: 1.55; border: 1px solid var(--card-line); border-radius: var(--card-r); overflow: hidden; background: var(--card-bg); }

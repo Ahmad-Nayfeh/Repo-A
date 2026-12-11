@@ -31,6 +31,8 @@ export interface ButSoStep {
    * screen's items are the prediction and the chain never states their answer first (D-088)
    */
   needs?: number;
+  /** «تحقّق» items (evidence ids) whose key this step states: the step also waits for their first attempt */
+  afterItems?: string[];
   /** predict the break before it is shown */
   check?: { q: Text; options: Text[]; answer: number; why?: Text; /** one note per wrong option (its misconception), by index */ notes?: (Text | null)[] };
 }

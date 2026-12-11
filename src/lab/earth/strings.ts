@@ -1,4 +1,5 @@
 import type { Text, QuizItem } from '../kit/teach';
+import type { ButSoStep } from '../kit/ButSoChain';
 
 /**
  * Earthing lab text (docs/labs/earth.md; proposed terms docs/terms.md §B11, owner sign-off pending). Western digits,
@@ -296,3 +297,59 @@ export const Q5 = mcq('q5', T('لماذا تُؤرَّض نقطة تعادل م�
   [T('ليعود تيار العطل الأرضي إلى المصدر فتعمل الحماية، ولتحديد ارتفاع الجهد', 'so the earth-fault current returns to the source and the protection operates, and to limit the voltage rise'), T('لتصبح الأرض بجهد صفر دائمًا', 'so that earth is always at zero volts'), T('لأن التعادل والأرض موصل واحد', 'because neutral and earth are one conductor')], 0,
   { b: S.c1w.b, c: S.c11w.b },
   T('التأريض يعطي تيار العطل الأرضي طريقًا معروفًا إلى المصدر فتراه الحماية وتفصل، ويحدّ ارتفاع الجهد أثناء العطل. الأرض نفسها ترتفع أثناء العطل، والتعادل موصل غير الأرض.', 'Earthing gives the earth-fault current a known path to the source so the protection sees it and trips, and it limits the voltage rise during the fault. Earth itself rises during the fault, and neutral is a different conductor from earth.'));
+
+// ── the opening "but… so…" chain (D-089; docs/METHOD-but-so.md) ──────────────────────────────────────────────────
+// No digit, no safety verdict or tolerable value (owner decision O-1). Every step that states a key waits for its screen
+// (`needs`) or for its «تحقّق» item (`afterItems`). Continues the idmt chain (the earth element needs earth-fault current).
+export const CHE = {
+  name: T('السلسلة: لماذا نؤرّض وماذا يحدث حول القطب', 'The chain: why we earth and what happens around the electrode'),
+  intro: T('كل خطوة كسر واحد وإصلاح واحد. أغلب الكسور تتوقّعها أنت في شاشات المختبر أو في «تحقّق»: تنتظر السلسلة حتى تجيب هناك، ثم تكمل.', 'Each step is one break and one fix. You predict most breaks yourself on the lab\'s screens or in «تحقّق»: the chain waits until you have answered there, then goes on.'),
+  goal: T('إذا لمس طور هيكلًا معدنيًا أو الأرض، يجب أن يُعرف العطل ويُفصل، وأن يبقى ما يلمسه الناس قريبًا من جهد ما يقفون عليه.', 'When a phase touches a metal frame or the ground, the fault must be detected and cleared, and what people touch must stay close to the voltage of what they stand on.'),
+  start: T('لا شيء موصول بالأرض: نقطة تعادل المصدر وأغلفة المعدّات معزولة عنها.', 'Nothing is connected to earth: the source neutral and the equipment frames are insulated from it.'),
+  result: T('نقطة تعادل مؤرّضة عبر مقاومة تحدّ التيار، وأقطاب بمقاومة منخفضة، وأغلفة مربوطة بها، ومعرفة بما ينقل الجهد خارج المحطة، وقواعد عمل لا تُكسر. لا يحدّد المختبر حدًّا عدديًا للأمان: ذلك لقرار صاحب المنصّة ولقواعد جهة العمل.', 'A neutral earthed through a current-limiting resistor, low-resistance electrodes with the frames bonded to them, knowing what carries the voltage beyond the substation, and working rules that are never broken. The lab sets no numeric safety limit: that is for the platform owner\'s decision and the employer\'s rules.'),
+  done: T('اكتملت السلسلة: الشاشات الأربع تقيس كل كسر بالأرقام.', 'The chain is complete: the four screens measure each break in numbers.'),
+};
+export const CHAIN_EARTH: ButSoStep[] = [
+  {
+    id: 'earth', needs: 1, afterItems: ['earth.q5'],
+    but: T('طور يلمس غلافًا معدنيًا معزولًا: يبقى الغلاف على جهد الطور، ولا يمرّ تيار يكفي ليراه المرحّل.', 'A phase touches an insulated metal frame: the frame stays at phase voltage, and too little current flows for a relay to see.'),
+    so: T('ربط الأغلفة بقطب في الأرض، وتأريض نقطة تعادل المصدر، فيجد تيار العطل طريقًا معروفًا إلى المصدر.', 'Bonding the frames to an electrode in the ground and earthing the source neutral, so the fault current finds a known path back to the source.'),
+    name: T('التأريض', 'Earthing'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'epr', needs: 1,
+    but: T('التيار الداخل إلى القطب يرفع جهده وجهد كل ما رُبط به فوق الأرض البعيدة.', 'The current entering the electrode lifts it, and everything bonded to it, above remote earth.'),
+    so: T('حدًّا لتيار العطل الأرضي عند المصدر بمقاومة في نقطة التعادل، ومقاومة تأريض منخفضة يطلبها الكود.', 'A limit on earth-fault current at the source, with a resistor in the neutral, and a low earthing resistance that the code asks for.'),
+    name: T('ارتفاع جهد الأرض (EPR)', 'Earth potential rise (EPR)'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'touch', needs: 2,
+    but: T('الأرض حول القطب ليست على جهد واحد: من يلمس الغلاف وهو واقف على بعد خطوة، أو يمشي، يقع بين جهدين.', 'The ground around the electrode is not at one voltage: someone touching the frame while standing a step away, or walking, is caught between two voltages.'),
+    so: T('حسابًا لجهد سطح الأرض حول القطب، وفرقَي اللمس والخطوة، وفرشة تأريض تحت مقبض التشغيل تجعل ما تحت القدمين قريبًا من جهد الغلاف.', 'A calculation of the ground-surface voltage around the electrode and of the touch and step differences, and a ground mat under the operating handle that keeps the feet near the frame\'s voltage.'),
+    name: T('جهد اللمس والخطوة', 'Touch and step voltage'),
+    sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
+  },
+  {
+    id: 'rods', needs: 3,
+    but: T('قضيب واحد في رمل جافّ له مقاومة كبيرة، فيبقى ارتفاع الجهد كبيرًا.', 'One rod in dry sand has a high resistance, so the rise stays large.'),
+    so: T('قضبانًا عدّة متباعدة موصولة معًا، أو مواد تخفض مقاومية التربة حيث يلزم.', 'Several rods spaced apart and joined together, or materials that lower the soil resistivity where needed.'),
+    name: T('شبكة القضبان', 'A set of rods'),
+    sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
+  },
+  {
+    id: 'transfer', needs: 4,
+    but: T('معادن تخرج من المحطة، كتعادل الجهد المنخفض وشاشات الكابلات، قد تحمل جزءًا من الارتفاع إلى أماكن بعيدة.', 'Metal that leaves the substation, such as the LV neutral and cable screens, can carry part of the rise to distant places.'),
+    so: T('معرفة ما يُربط بأرض المحطة وما يُفصل عنها، كما يطلبه كود التوزيع ومواصفة التأريض.', 'Knowing what is bonded to the substation earth and what is kept apart from it, as the distribution code and the earthing specification ask.'),
+    name: T('الجهد المنقول', 'Transferred potential'),
+    sim: { n: 4, label: T('الشاشة 4', 'Screen 4') },
+  },
+  {
+    id: 'rules', needs: 4, afterItems: ['earth.q4'],
+    but: T('موصل تأريض مفصول أو وصلة مؤقتة تُركّب بترتيب خاطئ يعيد الخطر إلى من يعمل.', 'A disconnected earth lead, or a portable earth fitted in the wrong order, brings the danger back to the person working.'),
+    so: T('قواعد عمل ثابتة لموصلات التأريض والوصلات المؤقتة، تتبع إجراء جهة التشغيل.', 'Fixed working rules for earth leads and portable earths, following the operator\'s procedure.'),
+    name: T('قواعد العمل', 'Working rules'),
+    sim: { n: 4, label: T('الشاشة 4', 'Screen 4') },
+  },
+];

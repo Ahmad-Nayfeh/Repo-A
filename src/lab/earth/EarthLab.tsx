@@ -13,6 +13,8 @@ import { lang, store } from '../../i18n/i18n';
 import { EA } from '../../data/constants';
 import F from './earth.texmap';
 import { q1, q2, q3, type Made } from './items';
+import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
+import { CHE, CHAIN_EARTH } from './strings';
 import { S, C1, C3, C4, C6, C7, C9, C10, C11, C12, C13, Q4, Q5 } from './strings';
 import { s1, s2, C2, C5, C8, E1, E2, E3, LENGTHS, NRODS, RHOS, dwight, secR, oneRod, type Earthing } from './model';
 
@@ -416,7 +418,8 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
 }
 export default function EarthLab({ go, screen }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
-  const [scr, setScr] = useState(() => (screen && /^[1-4]$/.test(screen) ? Number(screen) - 1 : 0));
+  // −1 = the opening chain (D-089), the default unless the address names a screen; 0…3 = the reviewed screens 1–4
+  const [scr, setScr] = useState(() => (screen && /^[1-4]$/.test(screen) ? Number(screen) - 1 : -1));
   const [net, setNet] = useState<Net>(DEFAULT_NET);
   // «افهم», «تحقّق» and «للمتقدمين» parts open with their screen, so no idea, example or note names a key before its attempt
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
@@ -424,7 +427,8 @@ export default function EarthLab({ go, screen }: LabProps) {
   const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const tryStep = (
     <>
-      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
+      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></Field>
+      {scr === -1 && <OpeningChain storeKey="gs.labearth.chain" texts={CHE} steps={CHAIN_EARTH} screenOpen={screenOpen} onGo={(n) => { goScr(n); window.scrollTo?.({ top: 0 }); }} onCheck={() => setStep('check')} extra={<Banner />} />}
       {scr === 0 && <Screen1 net={net} setNet={setNet} />}
       {scr === 1 && <Screen2 net={net} />}
       {scr === 2 && <Screen3 />}

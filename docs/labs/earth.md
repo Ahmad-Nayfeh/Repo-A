@@ -272,3 +272,17 @@ Open questions:
 ## Method
 
 Numbers in this spec were computed in a scratch Python restatement on 2026-12-04/05; fault currents and clearing times are the `sc`/`idmt` engine values recorded in those specs. `src/engine/earthing.ts` and `validation/check_earth.py` must reproduce §11 before the lab is marked ready. SEC and Distribution Code values were read from the PDFs in §12 with pdftotext.
+
+## Opening "but… so…" chain (D-089, docs/METHOD-but-so.md)
+
+«جرّب» opens on «السلسلة», listed before screens 1–4, which keep their numbers, addresses (`?s=1…4`), items, keys and gates. The owner banner shows under the chain too. The chain gates nothing and records no evidence; its progress is `gs.labearth.chain`.
+
+The chain has six steps:
+1. Insulated frame at phase voltage → earthing. Waits for screen 1 and «تحقّق» Q5, whose answer this step states.
+2. The electrode lifts everything bonded to it → limit the current with the NER and keep R_E low: EPR. Waits for screen 1.
+3. The ground is not at one voltage → touch and step voltage, with the ground mat. Waits for screen 2.
+4. One rod in dry sand → several spaced rods or low-resistivity materials. Waits for screen 3.
+5. Metal leaving the substation carries the rise → transferred potential. Waits for screen 4.
+6. A disconnected lead or a wrong order → working rules. Waits for screen 4 and Q4.
+
+No digit and no safety verdict or tolerable value appear (O-1). There is no MCQ key text and none of C3/C7/C9/C10's word keys (unit test `opening-chains`, row `earth`). `ButSoStep.afterItems` makes a step wait for a «تحقّق» item's first attempt, read from `gs.evItems`.

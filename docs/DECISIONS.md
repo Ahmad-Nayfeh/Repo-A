@@ -784,3 +784,15 @@ The released `idmt` lab gains screen 1 «السلسلة» in front of its review
   - `tests/e2e/opening-chains.spec.ts`;
   - cable-lab.spec opens `?s=1`;
   - the layout routes add `/lab/cable`.
+
+## D-089 — `earth`: opening chain; steps may also wait for a «تحقّق» item (roll-out step 3) (2026-12-11)
+
+`earth` gains «السلسلة», listed before its four reviewed screens, which are unchanged. The owner banner also shows under the chain.
+- **The chain (6 steps):** earthing → EPR → touch and step voltage → a set of rods → transferred potential → working rules.
+- **Waiting:** every step waits for the screen that predicts it. Two steps also wait for a «تحقّق» item whose answer they state: the earthing step for Q5 ("why earth the neutral"), and the rules step for Q4. This uses the new `ButSoStep.afterItems`, read from `gs.evItems`. While waiting, the chain shows a button to «تحقّق».
+- **O-1 kept:** no safety verdict and no tolerable value, enforced by the unit test's word list.
+- **Own review pass:** keys, MutationObserver, focus, axe 360/1280 in both languages, sideways scroll and Arabic run order. One Minor fixed: on phones in Arabic the chain's arrow pointed sideways, because the RTL flip overrode the rotation. It now points down in both directions; this fixes `tprot`, `idmt` and `cable` too.
+- **Tests:**
+  - `opening-chains` unit and e2e rows for `earth`;
+  - the e2e marks the awaited items as attempted for the full walk;
+  - layout route `/lab/earth`.

@@ -7,7 +7,8 @@ import AxeBuilder from '@axe-core/playwright';
  * skill evidence; axe at 360 and 1280 px; no sideways scroll; Arabic runs left to right. A lab adds one row.
  */
 const LABS = [
-  { lab: 'cable', steps: 7, screens: 4, keys: ['293', '234.5', '2.52', '64.4', '240 mm²', '278'] },
+  { lab: 'cable', steps: 7, screens: 4, keys: ['293', '234.5', '2.52', '64.4', '240 mm²', '278'], items: [] as string[] },
+  { lab: 'earth', steps: 6, screens: 4, keys: ['2785', '6130', '886.5', '666 V', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'ten times'], items: ['earth.q5', 'earth.q4'] },
 ];
 const axeClean = async (page: Page) => {
   const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
@@ -68,14 +69,17 @@ for (const L of LABS) for (const lng of ['ar', 'en'] as const) for (const width 
     await page.locator('[data-test=bs-wait] button').click();
     await expect(page.locator('[data-test=chain]')).toHaveCount(0);
     // every screen answered (the lab's own gate flags): the chain completes
-    await page.evaluate(({ lab, n }) => { for (let i = 1; i <= n; i++) localStorage.setItem(`gs.lab${lab}.open.${i}`, '1'); }, { lab: L.lab, n: L.screens });
+    await page.evaluate(({ lab, n, items }) => {
+      for (let i = 1; i <= n; i++) localStorage.setItem(`gs.lab${lab}.open.${i}`, '1');
+      localStorage.setItem('gs.evItems', JSON.stringify(items)); // «تحقّق» items the chain waits for, as attempted
+    }, { lab: L.lab, n: L.screens, items: L.items });
     await page.reload();
     await page.locator('input[name=screen][value="-1"]').check({ force: true });
     await walk(page, []);
     await expect(page.locator('[data-test=bs-result]')).toBeVisible();
     await expect(page.locator('[data-test=bs-table] tbody tr')).toHaveCount(L.steps);
     expect(await page.evaluate(() => (window as unknown as { __leaks: string[] }).__leaks)).toEqual([]);
-    expect(await page.evaluate((lab) => Object.keys(localStorage).filter((k) => k.startsWith(`gs.skills.${lab}`)), L.lab)).toEqual([]);
+    expect(await page.evaluate((lab) => Object.keys(localStorage).filter((k) => k.startsWith(`gs.skills.${lab}`)), L.lab)).toEqual([]); // the chain records nothing
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await axeClean(page);
     if (lng === 'ar') expect(await runOrder(page)).toEqual([]);
