@@ -1,8 +1,9 @@
 # STATUS — read this first
 
-_Last updated: 2026-12-11 (platform round, branch `claude/tayyar-platform`)_
+_Last updated: 2026-12-12 (platform round, branch `claude/tayyar-platform`)_
 
 ## Current phase — Tayyar platform (labs + game + one engine)
+- Version 1.5.1 (2026-12-12): new silent explainer video (D-090, `video/silent/`; old narrated pipeline in `video/legacy/`), published on the information page; home link «شاهد فيديو الشرح (3 دقائق)».
 - Renamed «تيّار · Tayyar» (D-031). Plan: PLAN.md; decisions D-030…D-047 in docs/DECISIONS.md; research in research/ (REPORT.md, SOURCES.md, reviews round 1–4).
 - Version 1.5.0 (2026-12-11), not deployed: D-079…D-089 (3D cable and substation exhibits, game «لماذا؟» links, design pass D-082, tprot lab and opening «لكن… لذلك…» chains, Lighthouse round 2) on top of the redesign D-078. Released labs (`ready: true`, each after independent review rounds with no Critical/Important finding left): transformer protection «لكن… فتضيف…» pilot (D-086), IDMT, short circuit, three-phase, power and PF, transformer (D-059), reliability and FLISR (D-063), transformer loading in heat + EV (D-065), MV cable sizing (D-066), rooftop PV on LV feeders (D-069). Places: district map home (D-056), 3D RMU gallery «المعرض» and field procedures «الميدان» (D-068); 3D transformer cutaway in «المعرض» `#/gallery/tx` (D-072, released D-073). Earth lab released (D-071), voltages only until the owner picks a shock criterion. Specs in docs/labs/. Links game → lab («لماذا؟»: trips → IDMT; from the results screen overload → cable, earth fault → sc, restoration → rel, each with a «من مناوبتك» card and a way back to the same shift, D-081) and each lab → game («في الشبكة»).
 - Engine: threephase.ts, per-unit, IEC 60909 path, deterministic dmath (sin/cos/atan2 in degrees). Cross-checked in Python: validation/ (SC, PU, 3PH; docs/VALIDATION.md).

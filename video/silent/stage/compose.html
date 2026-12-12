@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Tayyar silent explainer — compositor</title>
+<style>
+@font-face { font-family: 'Readex Pro'; font-weight: 600; src: url('/fonts/readex/readex-pro-arabic-600-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Readex Pro'; font-weight: 600; src: url('/fonts/readex/readex-pro-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193; }
+@font-face { font-family: 'Plex Ar'; font-weight: 400; src: url('/fonts/plex/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Plex Ar'; font-weight: 400; src: url('/fonts/plex/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Plex Ar'; font-weight: 500; src: url('/fonts/plex/ibm-plex-sans-arabic-arabic-500-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Plex Ar'; font-weight: 500; src: url('/fonts/plex/ibm-plex-sans-arabic-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Plex Ar'; font-weight: 600; src: url('/fonts/plex/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Plex Ar'; font-weight: 600; src: url('/fonts/plex/ibm-plex-sans-arabic-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Plex Ar'; font-weight: 700; src: url('/fonts/plex/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Plex Ar'; font-weight: 700; src: url('/fonts/plex/ibm-plex-sans-arabic-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+:root { --night: #080c14; --night2: #0d1320; --ink: #eef2f8; --muted: #9aa6ba; --amber: #f4b740; --amber2: #f09a1a; --cyan: #3cc0ff; --line: rgba(255,255,255,.09); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); color: var(--ink); font-family: 'Plex Ar', sans-serif; }
+#root { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+#bg { position: absolute; inset: -200px; will-change: transform; }
+#bg .g1 { position: absolute; width: 1400px; height: 1000px; right: -100px; top: -300px; background: radial-gradient(closest-side, rgba(244,183,64,.13), rgba(244,183,64,0)); }
+#bg .g2 { position: absolute; width: 1500px; height: 1100px; left: -200px; bottom: -350px; background: radial-gradient(closest-side, rgba(60,192,255,.11), rgba(60,192,255,0)); }
+#grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.018) 1px, transparent 1px); background-size: 4px 4px; pointer-events: none; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.w { display: inline-block; will-change: transform, opacity; }
+/* hook */
+#hook { position: absolute; inset: 0; }
+#hookText { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+#hookText .l1 { font-family: 'Readex Pro'; font-weight: 600; font-size: 76px; line-height: 1.35; }
+#hookText .l2 { margin-top: 22px; font-size: 48px; font-weight: 500; color: #c3cbd8; }
+/* brand */
+#brand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#brand .logo { width: 150px; height: 150px; filter: drop-shadow(0 24px 60px rgba(244,183,64,.25)); }
+#brand h1 { font-family: 'Readex Pro'; font-weight: 600; font-size: 190px; line-height: 1.15; margin-top: 10px; letter-spacing: 0; }
+#brand .latin { direction: ltr; font-family: 'Readex Pro'; font-size: 30px; letter-spacing: .5em; color: var(--amber); margin-top: 34px; padding-left: .5em; }
+#brand .promise { margin-top: 46px; font-size: 50px; font-weight: 500; color: #dfe5ef; }
+/* window */
+#win { position: absolute; left: 231px; top: 216px; width: 1458px; height: 820px; border-radius: 26px; will-change: transform, opacity; }
+#win .frame { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; background: #0b0f17; box-shadow: 0 40px 120px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.10); }
+#win img { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+#win .shine { position: absolute; inset: 0; border-radius: 26px; pointer-events: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
+#touch { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+#touch .dot { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.28); border: 3px solid rgba(255,255,255,.92); box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#touch .rip { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--amber); }
+/* captions above the window */
+#capbox { position: absolute; left: 231px; right: 231px; top: 30px; height: 176px; }
+#kick { position: absolute; right: 0; top: 14px; font-size: 30px; font-weight: 600; color: var(--amber); display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+#kick i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 18px rgba(244,183,64,.7); }
+.cap { position: absolute; right: 0; top: 66px; font-family: 'Readex Pro'; font-weight: 600; font-size: 64px; line-height: 1.35; white-space: nowrap; transform-origin: 100% 50%; }
+.cap .hl { color: var(--amber); }
+.cap .cy { color: var(--cyan); }
+/* section cards */
+#card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#card .num { font-family: 'Readex Pro'; font-size: 34px; color: var(--amber); letter-spacing: .1em; }
+#card .t { font-family: 'Readex Pro'; font-weight: 600; font-size: 120px; line-height: 1.3; }
+#card .s { font-size: 44px; color: var(--muted); font-weight: 500; margin-top: 10px; }
+/* close */
+#close { position: absolute; inset: 0; }
+#close .phone { position: absolute; left: 250px; top: 110px; width: 418px; height: 860px; border-radius: 60px; background: #05070b; box-shadow: 0 50px 140px -30px rgba(0,0,0,.9), 0 0 0 2px rgba(255,255,255,.12), inset 0 0 0 10px #05070b; overflow: hidden; }
+#close .phone img { position: absolute; left: 12px; top: 12px; width: 394px; height: 836px; border-radius: 50px; object-fit: cover; object-position: top; }
+#close .txt { position: absolute; right: 230px; top: 0; bottom: 0; width: 900px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+#close .logo { width: 120px; height: 120px; }
+#close h2 { font-family: 'Readex Pro'; font-weight: 600; font-size: 150px; line-height: 1.2; margin-top: 8px; }
+#close .chips { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 34px; }
+#close .chip { font-size: 36px; font-weight: 600; padding: 12px 30px; border-radius: 999px; border: 2px solid rgba(244,183,64,.45); background: rgba(244,183,64,.08); }
+#close .url { margin-top: 48px; direction: ltr; white-space: nowrap; font-family: 'Readex Pro'; font-size: 46px; font-weight: 600; color: #160f02; background: linear-gradient(135deg, var(--amber), var(--amber2)); padding: 16px 40px; border-radius: 22px; box-shadow: 0 24px 60px -20px rgba(240,154,26,.7); }
+#fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="bg"><div class="g1"></div><div class="g2"></div></div>
+  <svg id="hook" viewBox="0 0 1920 1080"></svg>
+  <div id="hookText"><div class="l1"></div><div class="l2"></div></div>
+  <div id="brand"><svg class="logo" viewBox="18 18 72 72"></svg><h1>تيّار</h1><div class="latin">TAYYAR</div><div class="promise"></div></div>
+  <div id="card"><div class="num"></div><div class="t"></div><div class="s"></div></div>
+  <div id="win"><div class="frame"><img id="imA" alt=""><img id="imB" alt=""><div id="touch"><div class="rip"></div><div class="dot"></div></div></div><div class="shine"></div></div>
+  <div id="capbox"><div id="kick"><i></i><span></span></div><div class="cap" id="capA"></div><div class="cap" id="capB"></div></div>
+  <div id="close"><div class="phone"><img id="phoneImg" alt=""></div><div class="txt"><svg class="logo" viewBox="18 18 72 72"></svg><h2>تيّار</h2><div class="chips"></div><div class="url">ahmadnayfeh.com/apps/grid-shift</div></div></div>
+  <div id="grain"></div>
+  <div id="fade"></div>
+</div>
+<script src="edl.js"></script>
+<script src="render.js"></script>
+</body>
+</html>

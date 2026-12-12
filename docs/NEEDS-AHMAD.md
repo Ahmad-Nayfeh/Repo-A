@@ -39,9 +39,9 @@ If you have 10 minutes, play Training 1–3 and one Hard free-play seed, and not
 
 The game is served from the site repository at https://ahmadnayfeh.com/apps/grid-shift/app/ (built files only, no sourcemaps). You can set this repository to private (Settings → General → Danger Zone → Change visibility). On the GitHub Free plan this repository's own Pages copy (/Repo-A/) will then stop; the copy on ahmadnayfeh.com keeps working. **But:** the game links to five documents in this repository (Model notes and About screens: FIDELITY.md, VALIDATION.md, SOURCES.md, SYNTHESIS.md, DECISIONS.md). Those links work only while the repository is public; decide what to do with them first (docs/site-move.md). Copies made while the repository was public under MIT cannot be withdrawn.
 
-## 5. Optional: your own voice for the explainer video
+## 5. Explainer video — done (2026-12-12, D-090)
 
-The narration in the explainer video uses Microsoft's neural Arabic voice through the free `edge-tts` client (D-020). Microsoft does not clearly publish terms for this use outside the Edge browser. If you prefer zero doubt, record the 17 short lines in `video/script.json` with your phone (one file per line, any format), put them in `video/audio/<id>.mp3`, and the next session re-renders the video with your voice.
+The narrated video was replaced by a silent one (Arabic text on screen, recorded from the real app 1.5.1). Nothing to record any more. If you want music or a voice later, say so; the edit in `video/silent/stage/edl.js` has the timings.
 
 ## 6. Make this repository private (ready since 2026-11-27, D-022)
 
@@ -50,7 +50,7 @@ Nothing in the game links here any more. Settings → General → Danger Zone �
 ## 7. Owner checklist (2026-11-27) — everything else is done on our side
 1. Make this repository private (Settings → General → Danger Zone → Change visibility). Nothing in the game links here any more (D-022).
 2. Play on your phone: https://ahmadnayfeh.com/apps/grid-shift/app/ — lesson 1, one design review, one inspection. Report anything that looks unreal or unclear (a screenshot is enough).
-3. Decide on the explainer video: re-record it with the new 3D game (synthetic voice again), or with your own voice (record the 17 lines in `video/script.json`).
+3. ~~Decide on the explainer video~~ done: a new silent video (D-090).
 4. Tell us which next step matters most for your work: (a) transformer faults with the tee-off breaker and relay (only one substation goes dark), (b) the SEC ATS automatic changeover for bulk customers, (c) SF6 gas alarms that block closing, (d) more SLD review cases (4-way RMUs, metered RMUs), (e) pedestrians/more city detail.
 
 ## 8. Android app signing key — keep it safe (2026-11-27, D-031)

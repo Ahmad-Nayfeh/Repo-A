@@ -28,7 +28,7 @@ Old addresses: the game was at `ahmad-nayfeh.github.io/grid-shift/` and the vide
 | Path in `Ahmad-Nayfeh/ahmadnayfeh.com` | What it is | Who writes it |
 |---|---|---|
 | `public/apps/grid-shift/app/` | The built game (contents of `dist/`) | `scripts/deploy-site.sh` in this repository |
-| `public/apps/grid-shift/media/` | Explainer video, Arabic captions, poster | By hand when the video changes |
+| `public/apps/grid-shift/media/` | Explainer video (silent since D-090, no captions file), poster | By hand when the video changes |
 | `content/apps/details/grid-shift.ts` | Text of the game's page, English and Arabic | By hand when features change |
 | `public/images/apps/grid-shift/` | Screenshots on the page | By hand when screens change |
 | `content/apps/index.ts` | The one-line entry in the apps list | Only this app's entry |

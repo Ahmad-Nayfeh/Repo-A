@@ -805,3 +805,12 @@ The released `idmt` lab gains screen 1 «السلسلة» in front of its review
   - `opening-chains` unit and e2e rows for `earth`;
   - the e2e marks the awaited items as attempted for the full walk;
   - layout route `/lab/earth`.
+
+## D-090 — New explainer video: silent, Arabic on-screen text, recorded frame by frame (2026-12-12, owner request)
+
+Replaces the narrated video of D-020 on https://ahmadnayfeh.com/apps/grid-shift/#video. The owner judged the synthetic voice unacceptable and asked for a silent explainer whose meaning comes from on-screen text and the real app.
+- **Content (about 2:50, 1920×1080, 30 fps, H.264 yuv420p, faststart, no audio track):** hook (a district goes dark) → brand and promise → the district map home → «غرفة التحكم»: Lesson 1 in the 3D night city (locate → isolate → restore), the shift report of seed 8 and «لماذا؟» opening the cable lab with «من مناوبتك» → «المختبر»: the catalogue, the `tprot` «لكن… فتضيف…» chain (predict first), screen 2 (answer, then the fuse curve and lamps), the earth lab's touch-voltage plot → «المعرض»: RMU cutaway, transformer cut, cable layers, package substation doors (high tier) → «الميدان»: an interlock refusal with its reason, then the isolation steps → close (free, Arabic, offline, web + Android, the address).
+- **Pipeline (`video/silent/`):** `shots.cjs` records the real production build, one shot per scene, with a virtual clock (`lib/vclock.js`: `performance.now`, `Date`, timers, `requestAnimationFrame` and every Web Animation advance exactly 1/30 s per frame), so slow software-GL frames still give perfectly smooth 30 fps; taps are recorded with their positions. `stage/compose.html` + `render.js` draw every frame from the time alone (kinetic Arabic captions word by word, title cards, the app window with camera moves and a touch indicator); `edl.js` is the edit; `compose.cjs` pipes the frames into ffmpeg. Fonts: Readex Pro 600 (headings) and IBM Plex Sans Arabic, the app's own. Numbers with units are kept as isolated LTR runs.
+- **No external assets:** everything drawn in code or recorded from the app; no music, no voice. The old pipeline is kept in `video/legacy/`.
+- **Site:** the captions file is removed (nothing is spoken); the page note now says the video has no voice-over. The home link says «شاهد فيديو الشرح (3 دقائق)» (app 1.5.1).
+- Reversible: yes; re-record with `node video/silent/shots.cjs` and `node video/silent/compose.cjs` (usage in the header comments of both scripts; needs `npx vite build` first).
