@@ -1,0 +1,135 @@
+/* =====================================================================================================
+   DESIGN PROPOSAL (branch claude/design-proposal only; research/PROPOSAL-identity-3d.md):
+   per-section identities on the shared bones of design system v5.
+   · <html data-section="home|control|lab|gallery|field|codex|recall|settings"> is set from the route (src/app.tsx)
+   · <html data-look="vivid|calm"> picks the overall direction (localStorage gs.look; vivid when absent)
+   · only tokens, backgrounds (CSS gradients, no image files), header ornaments and one micro-motion per section change;
+     type scale, spacing, card anatomy, buttons, focus rings and the state palette (live/dead/alarm/ok) stay shared
+   · every token block below passes WCAG AA (text, muted, faint, kicker and links ≥ 4.5:1 on bg and panel; button
+     ink on accent ≥ 4.5:1; focus ≥ 3:1), checked by research/proposal-palettes.py (it also generated the token blocks)
+   ===================================================================================================== */
+
+/* ---------- tokens per section: vivid (default) then calm premium ---------- */
+:root[data-theme='light'][data-section='home'] { --bg: #fff6ea; --bg2: #fdeacf; --panel: #ffffff; --panel2: #fffaf2; --raise: #fdf0de; --raise2: #f7e1c3; --line: #efd9bb; --line2: #ddbf95; --text: #2a1a0c; --muted: #6a5240; --faint: #6c5644; --accent: #b4480b; --accent-ink: #ffffff; --live: #0b5fa3; --focus: #b4480b; --s-kick: #b4480b; }
+:root[data-theme='light'][data-section='control'] { --bg: #e8f1f6; --bg2: #d8e6ef; --panel: #fbfdfe; --panel2: #f1f7fa; --raise: #e3eef4; --raise2: #d3e3ec; --line: #c5d9e4; --line2: #a4bfd0; --text: #0b1d2a; --muted: #3d5466; --faint: #485f70; --accent: #006b80; --accent-ink: #ffffff; --live: #005f9e; --focus: #006b80; --s-kick: #006b80; }
+:root[data-theme='light'][data-section='lab'] { --bg: #f7f3e6; --bg2: #eee8d6; --panel: #fffef9; --panel2: #fbf8ee; --raise: #f1ecdd; --raise2: #e6e0cd; --line: #dbd3bd; --line2: #c2b89c; --text: #14213d; --muted: #49536a; --faint: #515b70; --accent: #1d4ed8; --accent-ink: #ffffff; --live: #1d4ed8; --focus: #1d4ed8; --s-kick: #1d4ed8; }
+:root[data-theme='light'][data-section='gallery'] { --bg: #f0eae1; --bg2: #e5ddd0; --panel: #fffdf9; --panel2: #f8f3ec; --raise: #eee7dc; --raise2: #e3d9ca; --line: #dcd1c0; --line2: #c4b6a0; --text: #1f1a17; --muted: #594f47; --faint: #5e544b; --accent: #7a2648; --accent-ink: #ffffff; --live: #1f5f8b; --focus: #7a2648; --s-kick: #7a2648; }
+:root[data-theme='light'][data-section='field'] { --bg: #fbf9f1; --bg2: #f2eedf; --panel: #ffffff; --panel2: #fbf9f0; --raise: #f4f0e2; --raise2: #e9e3cd; --line: #e2dbc1; --line2: #c8be9b; --text: #141414; --muted: #4a4a40; --faint: #52524a; --accent: #7a5800; --accent-ink: #ffffff; --live: #0b5fa3; --focus: #111111; --s-kick: #7a5800; }
+:root[data-theme='light'][data-section='codex'] { --bg: #f8f0e0; --bg2: #eee2ca; --panel: #fffaf0; --panel2: #fbf3e4; --raise: #f3e8d3; --raise2: #e9dabd; --line: #e2d2b3; --line2: #ccb68f; --text: #2b1d12; --muted: #62503d; --faint: #69553f; --accent: #9a3412; --accent-ink: #ffffff; --live: #0f5a6b; --focus: #9a3412; --s-kick: #9a3412; }
+:root[data-theme='light'][data-section='recall'] { --bg: #f5f1fd; --bg2: #eae3fa; --panel: #ffffff; --panel2: #faf8ff; --raise: #efe9fc; --raise2: #e2d8fa; --line: #dcd1f4; --line2: #c1b1e9; --text: #1e1538; --muted: #54497a; --faint: #5a4f80; --accent: #6d28d9; --accent-ink: #ffffff; --live: #5b21b6; --focus: #6d28d9; --s-kick: #6d28d9; }
+:root[data-theme='light'][data-section='settings'] { --bg: #f4f3f0; --bg2: #e9e8e3; --panel: #ffffff; --panel2: #faf9f7; --raise: #f0efea; --raise2: #e4e2db; --line: #dbd9d1; --line2: #c2bfb4; --text: #18181b; --muted: #52525b; --faint: #5a5a62; --accent: #9a5d00; --accent-ink: #ffffff; --live: #0a6bb5; --focus: #9a5d00; --s-kick: #9a5d00; }
+:root[data-theme='dark'][data-section='home'] { --bg: #0e0d1a; --bg2: #15142a; --panel: #191831; --panel2: #121126; --raise: #211f3d; --raise2: #2a2849; --line: #2b2950; --line2: #3d3a6b; --text: #f3efff; --muted: #aaa6cc; --faint: #9c98c2; --accent: #ffb357; --accent-ink: #2a1500; --live: #7cc8ff; --focus: #ffd08a; --s-kick: #ffb357; }
+:root[data-theme='dark'][data-section='control'] { --bg: #03111b; --bg2: #061b29; --panel: #0a2232; --panel2: #071a27; --raise: #0e2b3e; --raise2: #12354b; --line: #16384d; --line2: #22506b; --text: #e3f6ff; --muted: #8fb3c6; --faint: #82a6b9; --accent: #2fe0ff; --accent-ink: #00191f; --live: #5fd0ff; --focus: #9ff0ff; --s-kick: #2fe0ff; }
+:root[data-theme='dark'][data-section='lab'] { --bg: #0a2246; --bg2: #0d2a55; --panel: #10305d; --panel2: #0c2850; --raise: #163a6b; --raise2: #1c447a; --line: #26497e; --line2: #36619b; --text: #eaf3ff; --muted: #a9c1e0; --faint: #9cb6d8; --accent: #8cc8ff; --accent-ink: #04203f; --live: #8cc8ff; --focus: #d8ecff; --s-kick: #8cc8ff; }
+:root[data-theme='dark'][data-section='gallery'] { --bg: #0c0b0a; --bg2: #141210; --panel: #1a1714; --panel2: #13110e; --raise: #221e1a; --raise2: #2b2620; --line: #2f2923; --line2: #473d33; --text: #f3ece2; --muted: #b4a896; --faint: #a69a87; --accent: #e9c27a; --accent-ink: #1d1405; --live: #f0cf8e; --focus: #ffe2a8; --s-kick: #e9c27a; }
+:root[data-theme='dark'][data-section='field'] { --bg: #101010; --bg2: #171716; --panel: #1b1b19; --panel2: #141413; --raise: #242421; --raise2: #2e2e2a; --line: #30302b; --line2: #4a4a42; --text: #f5f5ef; --muted: #b5b5a8; --faint: #a8a89b; --accent: #ffd400; --accent-ink: #111111; --live: #7cc8ff; --focus: #ffe873; --s-kick: #ffd400; }
+:root[data-theme='dark'][data-section='codex'] { --bg: #16100b; --bg2: #1e160f; --panel: #231a12; --panel2: #1b140d; --raise: #2c2117; --raise2: #36291c; --line: #3a2c1f; --line2: #57432e; --text: #f5ead8; --muted: #c3ae90; --faint: #b6a083; --accent: #e8b86b; --accent-ink: #22160a; --live: #f0c987; --focus: #ffd99e; --s-kick: #e8b86b; }
+:root[data-theme='dark'][data-section='recall'] { --bg: #100b1e; --bg2: #17112b; --panel: #1b1532; --panel2: #140f27; --raise: #241c42; --raise2: #2c2350; --line: #2e2556; --line2: #433873; --text: #f0eaff; --muted: #b2a6d6; --faint: #a499ca; --accent: #c4a7ff; --accent-ink: #1b0d3d; --live: #d6c4ff; --focus: #e6dbff; --s-kick: #c4a7ff; }
+:root[data-theme='dark'][data-section='settings'] { --bg: #0e0f12; --bg2: #14161a; --panel: #181b20; --panel2: #121418; --raise: #1f2329; --raise2: #272c33; --line: #2a2f37; --line2: #3b424d; --text: #eceef2; --muted: #a2a9b5; --faint: #959ca8; --accent: #f4b740; --accent-ink: #1a1203; --live: #7cc8ff; --focus: #ffe08a; --s-kick: #f4b740; }
+:root[data-look='calm'][data-theme='light'][data-section='home'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #a14d0d; --accent-ink: #ffffff; --live: #0a62a8; --focus: #a14d0d; --s-kick: #a14d0d; }
+:root[data-look='calm'][data-theme='light'][data-section='control'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #0f6475; --accent-ink: #ffffff; --live: #0a62a8; --focus: #0f6475; --s-kick: #0f6475; }
+:root[data-look='calm'][data-theme='light'][data-section='lab'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #2f4fa8; --accent-ink: #ffffff; --live: #0a62a8; --focus: #2f4fa8; --s-kick: #2f4fa8; }
+:root[data-look='calm'][data-theme='light'][data-section='gallery'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #7a3550; --accent-ink: #ffffff; --live: #0a62a8; --focus: #7a3550; --s-kick: #7a3550; }
+:root[data-look='calm'][data-theme='light'][data-section='field'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #7a5b00; --accent-ink: #ffffff; --live: #0a62a8; --focus: #111111; --s-kick: #7a5b00; }
+:root[data-look='calm'][data-theme='light'][data-section='codex'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #8a3a1c; --accent-ink: #ffffff; --live: #0a62a8; --focus: #8a3a1c; --s-kick: #8a3a1c; }
+:root[data-look='calm'][data-theme='light'][data-section='recall'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #5b3aa8; --accent-ink: #ffffff; --live: #0a62a8; --focus: #5b3aa8; --s-kick: #5b3aa8; }
+:root[data-look='calm'][data-theme='light'][data-section='settings'] { --bg: #f6f5f2; --bg2: #ecebe6; --panel: #ffffff; --panel2: #faf9f7; --raise: #f1f0ec; --raise2: #e6e4de; --line: #e4e1da; --line2: #cdc9bf; --text: #1a1b1e; --muted: #545660; --faint: #5b5d66; --accent: #5e5a52; --accent-ink: #ffffff; --live: #0a62a8; --focus: #5e5a52; --s-kick: #5e5a52; }
+:root[data-look='calm'][data-theme='dark'][data-section='home'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #f0a25a; --accent-ink: #111111; --live: #7cc8ff; --focus: #f0a25a; --s-kick: #f0a25a; }
+:root[data-look='calm'][data-theme='dark'][data-section='control'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #5fd3e6; --accent-ink: #111111; --live: #7cc8ff; --focus: #5fd3e6; --s-kick: #5fd3e6; }
+:root[data-look='calm'][data-theme='dark'][data-section='lab'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #9cb8ff; --accent-ink: #111111; --live: #7cc8ff; --focus: #9cb8ff; --s-kick: #9cb8ff; }
+:root[data-look='calm'][data-theme='dark'][data-section='gallery'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #e2b974; --accent-ink: #111111; --live: #7cc8ff; --focus: #e2b974; --s-kick: #e2b974; }
+:root[data-look='calm'][data-theme='dark'][data-section='field'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #ffd400; --accent-ink: #111111; --live: #7cc8ff; --focus: #ffd400; --s-kick: #ffd400; }
+:root[data-look='calm'][data-theme='dark'][data-section='codex'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #e6ad7a; --accent-ink: #111111; --live: #7cc8ff; --focus: #e6ad7a; --s-kick: #e6ad7a; }
+:root[data-look='calm'][data-theme='dark'][data-section='recall'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #c3aef5; --accent-ink: #111111; --live: #7cc8ff; --focus: #c3aef5; --s-kick: #c3aef5; }
+:root[data-look='calm'][data-theme='dark'][data-section='settings'] { --bg: #0f1115; --bg2: #15181d; --panel: #171a20; --panel2: #121419; --raise: #1e2229; --raise2: #262b33; --line: #272c34; --line2: #39404b; --text: #eceef2; --muted: #a2a8b3; --faint: #959ba6; --accent: #c9c2b5; --accent-ink: #111111; --live: #7cc8ff; --focus: #c9c2b5; --s-kick: #c9c2b5; }
+
+/* ---------- shared bones: what every section gets, in its own colours ---------- */
+/* section cue in the bar: the brand tile and the current tab take the section accent, a 3 px rule on top */
+:root[data-section] .tabbar { box-shadow: var(--card-shadow), inset 0 3px 0 var(--accent); }
+:root[data-section] .ds-kicker, :root[data-section] .eyebrow, :root[data-section] .goal-k { color: var(--s-kick); }
+:root[data-section] body { background: var(--s-motif, none), var(--bg); background-attachment: scroll; }
+:root[data-section] .ds-head { position: relative; }
+/* home place tiles wear their section's colour, so the map teaches the way round */
+.t-control { background: linear-gradient(160deg, #0e8aa3, #035566); }
+.t-lab, .t-yard, .t-design, .t-auto { background: linear-gradient(160deg, #3b6fe0, #1d3f9e); }
+.t-codex { background: linear-gradient(160deg, #b8541f, #7d2e0c); }
+.t-gallery { background: linear-gradient(160deg, #9b3560, #5e1834); }
+.t-field { background: repeating-linear-gradient(-45deg, #ffd000 0 7px, #1a1a1a 7px 14px); color: #fff; }
+.t-field svg { filter: drop-shadow(0 0 2px #000); }
+.t-yard { background: linear-gradient(160deg, #4c63c9, #2a3a85); }
+.t-auto { background: linear-gradient(160deg, #6a4fd0, #3c2a8a); }
+.t-design { background: linear-gradient(160deg, #2f7fc2, #1b4c7c); }
+
+/* ---------- home «الحي»: dawn over the district ---------- */
+:root[data-theme='light'][data-section='home'] { --s-motif: radial-gradient(700px 360px at 85% -80px, rgb(255 176 92 / .45), transparent 70%), radial-gradient(800px 420px at 10% -160px, rgb(120 190 255 / .35), transparent 70%), linear-gradient(180deg, #ffe7c7 0, transparent 520px); }
+:root[data-theme='dark'][data-section='home'] { --s-motif: radial-gradient(700px 360px at 85% -80px, rgb(255 160 70 / .22), transparent 70%), radial-gradient(900px 480px at 10% -160px, rgb(110 90 255 / .25), transparent 70%); }
+:root[data-section='home'] .ds-head h1, :root[data-section='home'] .map-page h1 { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #d6336c)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- control room: a lit SCADA console ---------- */
+:root[data-theme='light'][data-section='control'] { --s-motif: linear-gradient(rgb(0 107 128 / .05) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, rgb(0 107 128 / .05) 1px, transparent 1px) 0 0 / 24px 100%; }
+:root[data-theme='dark'][data-section='control'] { --s-motif: radial-gradient(900px 400px at 50% -160px, rgb(47 224 255 / .14), transparent 70%), linear-gradient(rgb(47 224 255 / .04) 1px, transparent 1px) 0 0 / 100% 4px; }
+:root[data-section='control'] .ds-kicker { font-family: var(--mono); }
+:root[data-section='control'] .ds-head h1::before { content: ''; display: inline-block; inline-size: 10px; block-size: 10px; border-radius: 50%; margin-inline-end: 12px; vertical-align: .2em;
+  background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent), 0 0 12px var(--ok); }
+:root[data-section='control'] .ds-card, :root[data-section='control'] .card { border-top: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line)); }
+:root[data-theme='dark'][data-section='control'] .ds-card, :root[data-theme='dark'][data-section='control'] .card { box-shadow: var(--card-shadow), 0 0 0 1px rgb(47 224 255 / .06), inset 0 1px 0 rgb(47 224 255 / .10); }
+
+/* ---------- labs: a bright engineering notebook (light) / a blueprint (dark) ---------- */
+:root[data-theme='light'][data-section='lab'] { --s-motif: linear-gradient(rgb(29 78 216 / .09) 1px, transparent 1px) 0 0 / 100% 120px, linear-gradient(90deg, rgb(29 78 216 / .09) 1px, transparent 1px) 0 0 / 120px 100%, linear-gradient(rgb(29 78 216 / .045) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, rgb(29 78 216 / .045) 1px, transparent 1px) 0 0 / 24px 100%; }
+:root[data-theme='dark'][data-section='lab'] { --s-motif: linear-gradient(rgb(255 255 255 / .08) 1px, transparent 1px) 0 0 / 100% 120px, linear-gradient(90deg, rgb(255 255 255 / .08) 1px, transparent 1px) 0 0 / 120px 100%, linear-gradient(rgb(255 255 255 / .035) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, rgb(255 255 255 / .035) 1px, transparent 1px) 0 0 / 24px 100%; }
+:root[data-section='lab'] .ds-head h1 { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-decoration-thickness: .14em; text-underline-offset: .3em; text-decoration-skip-ink: none; }
+:root[data-theme='light'][data-section='lab'] .ds-card, :root[data-theme='light'][data-section='lab'] .card { box-shadow: 0 1px 0 rgb(20 33 61 / .06), 3px 3px 0 rgb(29 78 216 / .10); }
+
+/* ---------- gallery «المعرض»: a museum stage, spot-lit exhibits ---------- */
+:root[data-theme='light'][data-section='gallery'] { --s-motif: radial-gradient(520px 640px at 50% -260px, rgb(255 255 255 / .95), transparent 72%), linear-gradient(180deg, transparent 70%, rgb(90 60 30 / .06)); }
+:root[data-theme='dark'][data-section='gallery'] { --s-motif: conic-gradient(from 168deg at 50% -120px, transparent 0deg, rgb(255 214 150 / .13) 12deg, transparent 24deg), radial-gradient(600px 500px at 50% -200px, rgb(255 214 150 / .14), transparent 70%); }
+:root[data-section='gallery'] .ds-kicker { letter-spacing: 0; }
+:root[data-section='gallery'] .ds-head::after { content: ''; display: block; inline-size: 72px; block-size: 3px; margin-block-start: var(--sp-2); background: var(--accent); border-radius: 2px; }
+:root[data-section='gallery'] .rmu-stage { border-radius: 20px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .55), 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* ---------- field «الميدان»: high-visibility safety (yellow and black, tags, lockout) ---------- */
+:root[data-section='field'] .ds-head::before { content: ''; display: block; block-size: 10px; border-radius: 3px; margin-block-end: var(--sp-3);
+  background: repeating-linear-gradient(-45deg, #ffd000 0 14px, #141414 14px 28px); }
+:root[data-section='field'] button.primary, :root[data-section='field'] .ds-btn.primary, :root[data-section='field'] button[aria-pressed='true'] { background: #ffd000; color: #111; border: 2px solid #111; }
+:root[data-theme='dark'][data-section='field'] button.primary, :root[data-theme='dark'][data-section='field'] .ds-btn.primary, :root[data-theme='dark'][data-section='field'] button[aria-pressed='true'] { border-color: #ffd000; }
+:root[data-section='field'] .rmu-disclaimer, :root[data-section='field'] .rmu-fb-safety { border-inline-start: 6px solid var(--off); }
+:root[data-theme='light'][data-section='field'] { --s-motif: linear-gradient(180deg, rgb(255 208 0 / .16), transparent 260px); }
+:root[data-theme='dark'][data-section='field'] { --s-motif: linear-gradient(180deg, rgb(255 212 0 / .08), transparent 260px); }
+
+/* ---------- encyclopedia «الموسوعة»: a warm reference book ---------- */
+:root[data-theme='light'][data-section='codex'] { --s-motif: radial-gradient(rgb(120 80 30 / .06) 1px, transparent 1.3px) 0 0 / 7px 7px, radial-gradient(900px 500px at 50% -200px, rgb(255 236 200 / .8), transparent 70%); }
+:root[data-theme='dark'][data-section='codex'] { --s-motif: radial-gradient(rgb(255 220 170 / .035) 1px, transparent 1.3px) 0 0 / 7px 7px, radial-gradient(900px 500px at 50% -200px, rgb(232 184 107 / .10), transparent 70%); }
+:root[data-section='codex'] .ds-head { padding-block-end: var(--sp-4); border-block-end: 4px double color-mix(in srgb, var(--accent) 45%, var(--line)); }
+:root[data-section='codex'] .ds-card, :root[data-section='codex'] .cx-card { border-inline-start: 4px solid color-mix(in srgb, var(--accent) 55%, var(--line)); }
+
+/* ---------- review «المراجعة»: flash cards that come back ---------- */
+:root[data-theme='light'][data-section='recall'] { --s-motif: radial-gradient(420px 300px at 90% 0, rgb(167 139 250 / .35), transparent 70%), radial-gradient(380px 300px at 0 120px, rgb(110 231 183 / .25), transparent 70%); }
+:root[data-theme='dark'][data-section='recall'] { --s-motif: radial-gradient(420px 300px at 90% 0, rgb(139 92 246 / .25), transparent 70%), radial-gradient(380px 300px at 0 120px, rgb(52 211 153 / .12), transparent 70%); }
+:root[data-section='recall'] .ds-card, :root[data-section='recall'] .card { border-radius: 20px; box-shadow: var(--card-shadow), 6px 6px 0 -1px color-mix(in srgb, var(--accent) 14%, var(--panel)), 6px 6px 0 0 var(--line); }
+
+/* ---------- settings: quiet and neutral ---------- */
+:root[data-section='settings'] { --s-motif: none; }
+
+/* ---------- calm premium: no textures; one section rule and the accent carry the identity ---------- */
+:root[data-look='calm'][data-section] { --s-motif: radial-gradient(900px 300px at 50% -200px, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
+:root[data-look='calm'][data-section] .ds-head::before { content: ''; display: block; inline-size: 40px; block-size: 4px; border-radius: 2px; margin-block-end: var(--sp-3); background: var(--accent); }
+:root[data-look='calm'][data-section='field'] .ds-head::before { inline-size: 64px; background: repeating-linear-gradient(-45deg, #ffd000 0 8px, #141414 8px 16px); }
+:root[data-look='calm'][data-section] .ds-card, :root[data-look='calm'][data-section] .card, :root[data-look='calm'][data-section] .cx-card { border-top-width: 1px; border-inline-start-width: 1px; border-color: var(--card-line); }
+:root[data-look='calm'][data-section='recall'] .ds-card, :root[data-look='calm'][data-section='recall'] .card { box-shadow: var(--card-shadow); border-radius: var(--card-r); }
+:root[data-look='calm'][data-section='lab'] .ds-head h1 { text-decoration: none; }
+:root[data-look='calm'][data-section='home'] .ds-head h1, :root[data-look='calm'][data-section='home'] .map-page h1 { background: none; color: var(--text); }
+:root[data-look='calm'][data-section='codex'] .ds-head { border-block-end: 1px solid var(--line); }
+:root[data-look='calm'][data-section='gallery'] .ds-head::after { display: none; }
+:root[data-look='calm'][data-section='control'] .ds-head h1::before { box-shadow: none; }
+
+/* ---------- micro-motion: one small move per section, only when motion is allowed (D-074), never above 3 Hz ---------- */
+@keyframes s-led { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes s-rule { from { inline-size: 0; } }
+@keyframes s-spot { from { opacity: 0; } }
+@keyframes s-stripe { from { background-position: 0 0; } to { background-position: 40px 0; } }
+@keyframes s-lift { from { opacity: 0; transform: translateY(6px); } }
+:root[data-motion='full'][data-section='control'] .ds-head h1::before { animation: s-led 2.4s ease-in-out infinite; }
+:root[data-motion='full'][data-section='gallery'] .ds-head::after { animation: s-rule .6s var(--ease) both; }
+:root[data-motion='full'][data-section='gallery'] .rmu-stage { animation: s-spot .8s ease-out both; }
+:root[data-motion='full'][data-section='field'] .ds-head::before { animation: s-stripe 1.2s linear 1; }
+:root[data-motion='full'][data-section='codex'] .cx-card, :root[data-motion='full'][data-section='recall'] .card { animation: s-lift .35s var(--ease) both; }

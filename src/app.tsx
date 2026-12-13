@@ -42,6 +42,18 @@ function CatalogueRoute() {
   return C ? <C /> : <p class="muted">{t('loading')}</p>;
 }
 
+/** Design proposal: which section's identity a route wears (src/sections.css). */
+export function sectionOf(path: string): string {
+  if (path === '/') return 'home';
+  if (path === '/recall') return 'recall';
+  if (path === '/lab' || path.startsWith('/lab/')) return 'lab';
+  if (path === '/gallery' || path.startsWith('/gallery/')) return 'gallery';
+  if (path === '/field' || path.startsWith('/field/')) return 'field';
+  if (['/codex', '/workshop', '/glossary', '/notes'].includes(path)) return 'codex';
+  if (['/settings', '/about'].includes(path)) return 'settings';
+  return 'control'; // control room, game, grading, design review, inspection
+}
+
 function parseHash(): { path: string; q: URLSearchParams } {
   const h = location.hash.replace(/^#/, '') || '/';
   const [p, qs] = h.split('?');
@@ -63,6 +75,8 @@ export function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => { applyDocLang(); }, [lang.value]);
+  useEffect(() => { document.documentElement.dataset.section = sectionOf(route.path); }, [route.path]);
+  useEffect(() => { let look = 'vivid'; try { look = localStorage.getItem('gs.look') ?? 'vivid'; } catch { /* storage unavailable */ } document.documentElement.dataset.look = look; }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; store.set('gs.theme', theme); }, [theme]);
 
   // test & bot seam (docs/org/game-design.md: agents need a harness to play); scores are local, so nothing to protect.
