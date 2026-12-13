@@ -16,8 +16,8 @@ for (const lang of ['ar', 'en'] as const) {
     await expect(page.locator('.map-svg')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     const nav = page.getByRole('navigation', { name: lang === 'ar' ? 'التنقل الرئيسي' : 'Main navigation' });
-    await expect(nav.getByRole('link', { name: lang === 'ar' ? 'الرئيسية' : 'Home' })).toHaveAttribute('aria-current', 'page');
-    await expect(nav.getByRole('link')).toHaveText(lang === 'ar' ? [/تيّار/, 'الرئيسية', 'الموسوعة', 'الإعدادات'] : [/Tayyar/, 'Home', 'Codex', 'Settings']);
+    await expect(nav.getByRole('link', { name: lang === 'ar' ? 'استكشف' : 'Explore' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link')).toHaveText(lang === 'ar' ? [/تيّار/, 'المسار', 'استكشف', 'الموسوعة', 'الإعدادات'] : [/Tayyar/, 'Path', 'Explore', 'Codex', 'Settings']);
     const r = await new AxeBuilder({ page } as never).analyze();
     expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 
@@ -85,16 +85,16 @@ test('map: reduced motion stops the cable animation', async ({ browser }) => {
   }
 });
 
-test('map: places open the right routes; the lab catalogue is under the home tab', async ({ page }) => {
+test('map: places open the right routes; the lab catalogue is under the explore tab', async ({ page }) => {
   await init(page, 'en');
   await page.goto('/#/map');
-  await expect(page).toHaveURL(/#\/$/); // the map is home (redesign): the old address redirects
+  await expect(page).toHaveURL(/#\/explore$/); // the map is «استكشف» (D-095): the old address redirects
   await expect(page.locator('.map-svg')).toBeVisible();
   await expect(page.locator('[data-test=place-yard]')).toHaveAttribute('href', '#/lab/tx'); // tx released (D-059)
   await page.locator('[data-test=place-lab]').click();
   await expect(page).toHaveURL(/#\/lab$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lab');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Explore' })).toHaveAttribute('aria-current', 'page');
   await page.goto('/#/map');
   await page.locator('[data-test=place-codex]').click();
   await expect(page).toHaveURL(/#\/codex$/);
@@ -102,7 +102,7 @@ test('map: places open the right routes; the lab catalogue is under the home tab
   await page.locator('[data-test=place-control]').click();
   await expect(page).toHaveURL(/#\/control$/);
   await expect(page.locator('.hub')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Explore' })).toHaveAttribute('aria-current', 'page');
   await page.goto('/#/map');
   await page.locator('[data-test=place-yard]').click();
   await expect(page).toHaveURL(/#\/lab\/tx$/);
@@ -122,22 +122,20 @@ test('map: developer flag opens labs not yet released, as the catalogue does', a
   for (const l of ['tx', 'load', 'power']) await expect(page.locator(`[data-test=lab-${l}]`)).toHaveAttribute('href', `#/lab/${l}`);
 });
 
-test('map: next-step card follows the start mode and the evidence, never locks', async ({ page }) => {
+test('map: next-step card is the path\'s next station (D-095), never locks', async ({ page }) => {
   await init(page, 'en');
-  await page.goto('/#/map');
-  // no mode yet: new in distribution → lesson 1 first
+  await page.goto('/#/explore');
+  // a new learner: lesson 1, as on the path home
   await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/tutorial');
-  await page.locator('[data-test=map-mode-engineer]').click();
-  await expect(page.locator('[data-test=map-mode-engineer]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/lab/idmt');
-  await page.locator('[data-test=map-mode-student]').click();
-  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/lab/power');
-  expect(await page.evaluate(() => localStorage.getItem('gs.mode'))).toBe('student');
-  // evidence: a started lab comes first
-  await page.evaluate(() => localStorage.setItem('gs.skills.sc.ik3', JSON.stringify({ streak: 1, ok: 1, n: 1, updatedAt: 1 })));
+  await expect(page.locator('[data-test=map-mode-engineer]')).toHaveCount(0); // no start-mode picker any more
+  // lessons 1 and 2 done: the RMU exhibit comes next (an optional station, offered in order)
+  await page.evaluate(() => { localStorage.setItem('gs.tutorial', '1'); localStorage.setItem('gs.career', JSON.stringify({ xp: 20, codex: [], done: ['lesson1', 'lesson2'], incidents: [] })); });
   await page.reload();
-  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/lab/sc');
-  await expect(page.locator('[data-test=map-next]')).toContainText('4 of its skills');
+  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/gallery/rmu');
+  // a learner who already worked through the sc lab is not sent back to the exhibit
+  await page.evaluate(() => { for (const k of ['sc.ik3', 'sc.earth', 'sc.pu', 'sc.lv']) localStorage.setItem(`gs.skills.${k}`, JSON.stringify({ streak: 1, ok: 1, n: 1, updatedAt: 1 })); });
+  await page.reload();
+  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/training?t=1');
   // every place stays a link
   const all = await page.locator('.mp-list [data-test^="place-"]').count();
   await expect(page.locator('.mp-list a[data-test^="place-"]')).toHaveCount(all);

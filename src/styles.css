@@ -377,8 +377,9 @@ button.act { font-weight: 600; }
 .net.v2 .cable-halo { stroke: var(--glowc); stroke-width: 3.4; stroke-linecap: round; opacity: .22; pointer-events: none; }
 .net.v2 .cable.dead { stroke: var(--dead); stroke-width: .9; stroke-dasharray: 1.2 1; }
 .net.v2 .cable.suspect { stroke: color-mix(in srgb, var(--warn) 60%, var(--dead)); stroke-width: 1.1; }
-.net.v2 .flow { stroke: #fff; stroke-width: .5; stroke-dasharray: .7 3.3; stroke-linecap: round; opacity: .85; animation: flow 1.1s linear infinite; pointer-events: none; }
-:root[data-theme='light'] .net.v2 .flow { stroke: #e9f6ff; }
+.net.v2 .flow { stroke: var(--net-flow); stroke-width: .5; stroke-dasharray: .7 3.3; stroke-linecap: round; opacity: .85; animation: flow 1.1s linear infinite; pointer-events: none; }
+:root { --net-flow: #fff; --net-homes-lit: #4a5d7c; --net-fault-ink: #fff; --net-truck: #f2f4f8; --net-truck-line: #8794a8; }
+:root[data-theme='light'] { --net-flow: #e9f6ff; --net-homes-lit: #6b7f9d; --net-truck: #ffffff; --net-truck-line: #6c7a90; }
 @keyframes flow { to { stroke-dashoffset: -4; } }
 .net.v2 .cable-hit { stroke: transparent; stroke-width: 5; cursor: pointer; }
 .net.v2 .cable-g.sel .cable { stroke-width: 2.4; }
@@ -408,8 +409,7 @@ button.act { font-weight: 600; }
 .net.v2 .nop-txt { font: 700 1.7px var(--mono); fill: var(--accent); }
 .net.v2 .fpi-flag2 { stroke-width: .3; } .net.v2 .fpi-flag2.lit { fill: var(--warn); stroke: var(--warn); } .net.v2 .fpi-flag2.dark { fill: none; stroke: var(--muted); }
 /* homes */
-.net.v2 .homes2.lit, .net.v2 .homes.lit { --wf: var(--win); --hb: #4a5d7c; }
-:root[data-theme='light'] .net.v2 .homes2.lit { --hb: #6b7f9d; }
+.net.v2 .homes2.lit, .net.v2 .homes.lit { --wf: var(--win); --hb: var(--net-homes-lit); }
 .net.v2 .homes2.lit use, .net.v2 .homes.lit use { filter: drop-shadow(0 0 .8px color-mix(in srgb, var(--win) 80%, transparent)); }
 .net.v2 .homes.dark use { filter: none; opacity: .85; }
 .net.v2 .homes-n { font: 600 1.8px var(--mono); fill: var(--muted); }
@@ -427,7 +427,7 @@ button.act { font-weight: 600; }
 .net.v2 .cb-g:focus-visible .sw-hit { fill: color-mix(in srgb, var(--focus) 22%, transparent); stroke: var(--focus); stroke-width: .3; }
 .net.v2 .trip-ring { fill: none; stroke: var(--off); stroke-width: .35; animation: tripring 1.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes tripring { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.6); } }
-.net.v2 .fault-mark circle { fill: var(--off); stroke: var(--bg); stroke-width: .3; } .net.v2 .fault-mark path { fill: #fff; }
+.net.v2 .fault-mark circle { fill: var(--off); stroke: var(--bg); stroke-width: .3; } .net.v2 .fault-mark path { fill: var(--net-fault-ink); }
 .net.v2 .fault-mark { animation: beacon 1.2s steps(2) infinite; }
 @keyframes beacon { 50% { opacity: .35; } }
 /* legacy v2 symbols kept for the solution player and older drawings */

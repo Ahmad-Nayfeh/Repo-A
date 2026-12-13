@@ -16,7 +16,7 @@ export function PageHead({ crumbs = [], kicker, title, sub, actions, children, t
   crumbs?: { href: string; label: string }[] | null; kicker?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren;
   actions?: ComponentChildren; children?: ComponentChildren; titleRef?: Ref<HTMLHeadingElement>;
 }) {
-  const all = crumbs ? [{ href: '#/', label: t('nav_start') }, ...crumbs] : [];
+  const all = crumbs ? [{ href: '#/', label: t('nav_path') }, ...crumbs] : [];
   return (
     <header class="ds-head">
       {all.length > 0 && (

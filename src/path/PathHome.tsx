@@ -1,0 +1,105 @@
+import { useEffect, useRef } from 'preact/hooks';
+import { lang, fmt } from '../i18n/i18n';
+import { Icon, LAB_ICON } from '../ui/icons';
+import { bidi } from '../lab/kit/bidi';
+import { isNativeApp, SITE_PAGE } from '../native';
+import { reviewCount } from '../review/live';
+import { pathState, stationHref, skipHref, type Station, type Unit } from './path';
+import { livePathCtx } from './live';
+import { stationTitle, px } from './titles';
+import { P } from './strings';
+import './path.css';
+
+const KIND_ICON: Record<Station['kind'], string> = { lesson: 'play', lab: 'flask', gallery: 'cube', field: 'rmu', check: 'check', review: 'permit', inspect: 'eye' };
+const icon = (s: Station) => (s.kind === 'lab' ? LAB_ICON[s.ref] ?? 'flask' : KIND_ICON[s.kind]);
+
+/**
+ * Home «المسار» (D-095): one hero card with one button (the next station), the progress of the whole path, then the
+ * units as lists of stations. The current unit is open; the others fold (a tap opens them; nothing is locked).
+ * Free roam (the district map, places, catalogue) is one tab away, «استكشف».
+ */
+export function PathHome() {
+  void lang.value;
+  const st = pathState(livePathCtx());
+  const fresh = st.next?.id === 'lesson1' && st.done.size === 0;
+  const due = reviewCount();
+  const h = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { document.title = `${px(P.title)} · ${lang.value === 'ar' ? 'تيّار' : 'Tayyar'}`; }, [lang.value]);
+  const next = st.next;
+  const skip = next ? skipHref(next) : null;
+  const unitName = (u: Unit) => px(P.units[u.id] ?? { ar: u.id, en: u.id });
+
+  const row = (s: Station) => {
+    const done = st.done.has(s.id), now = next?.id === s.id;
+    return (
+      <li key={s.id} class={`pt-st${done ? ' done' : ''}${now ? ' now' : ''}`}>
+        <a href={stationHref(s)} data-test={`station-${s.id}`} aria-current={now ? 'step' : undefined}>
+          <span class={`pt-dot k-${s.kind}`} aria-hidden="true"><Icon name={done ? 'check' : icon(s)} size={18} /></span>
+          <span class="pt-txt"><b>{bidi(stationTitle(s))}</b><small>{px(P.kinds[s.kind])}{s.optional ? ` · ${px(P.optional)}` : ''}</small></span>
+          {now ? <span class="pt-tag now">{px(P.now)}</span> : done ? <span class="pt-tag ok">{px(P.done)}</span> : <Icon name="chev" size={18} class="flip-rtl pt-chev" />}
+        </a>
+      </li>
+    );
+  };
+
+  return (
+    <div class="path-page ds-page screen">
+      <header class="ds-head pt-head">
+        <h1 tabIndex={-1} ref={h}>{px(P.title)}</h1>
+        <p class="ds-sub">{px(P.lead)}</p>
+      </header>
+      <section class="pt-hero ds-card" aria-labelledby="pt-hero-h" data-test="path-hero">
+        <p class="ds-kicker"><span class="pt-led" aria-hidden="true" />{px(next ? (fresh ? P.startK : P.nextK) : P.doneK)}</p>
+        <h2 id="pt-hero-h">{next ? bidi(stationTitle(next)) : px(P.doneK)}</h2>
+        <p class="pt-lead">{bidi(next ? (fresh ? px(P.lead1) : `${px(P.kinds[next.kind])} · ${px(P.unitN, { n: fmt(st.unit), t: fmt(st.units.length) })}`) : px(P.doneLead))}</p>
+        <a class={`ds-btn primary pt-go k-${next?.kind ?? 'lesson'}`} href={next ? stationHref(next) : '#/daily'} data-test="path-go">
+          <span>{px(next ? (fresh ? P.start1 : next.kind === 'gallery' || next.kind === 'field' ? P.open : P.go) : P.daily)}{next && !fresh && <span class="sr-only">: {stationTitle(next)}</span>}</span>
+          <Icon name="chev" size={20} class="flip-rtl" />
+        </a>
+        {fresh && <a class="pt-sub-link" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'} data-test="home-video"><Icon name="play-c" size={20} /> {px(P.video)}</a>}
+        {skip && <a class="pt-sub-link" href={skip} data-test="path-skip">{px(P.skip)}</a>}
+      </section>
+
+      <div class="pt-prog" aria-hidden="true">
+        <span>{px(P.unitN, { n: fmt(st.unit), t: fmt(st.units.length) })}</span>
+        <span>{px(P.stations, { d: fmt(st.count.done), t: fmt(st.count.total) })}</span>
+      </div>
+      <div class="pt-bar" role="img" aria-label={`${px(P.unitN, { n: fmt(st.unit), t: fmt(st.units.length) })} · ${px(P.stations, { d: fmt(st.count.done), t: fmt(st.count.total) })}`}>
+        {st.units.map((u) => {
+          const req = u.stations.filter((s) => !s.optional), d = req.filter((s) => st.done.has(s.id)).length;
+          return <i key={u.n} style={{ '--f': req.length ? d / req.length : 0 }} />;
+        })}
+      </div>
+      {due > 0 && <a class="pt-due" href="#/recall"><Icon name="book" size={18} /> {px(P.due, { n: fmt(due) })}</a>}
+
+      <ol class="pt-units">
+        {st.units.map((u) => {
+          const d = u.stations.filter((s) => st.done.has(s.id)).length;
+          const cur = u.n === st.unit && !!next;
+          const head = (
+            <span class="pt-uh">
+              <span class="pt-un">{px(P.unitShort, { n: fmt(u.n) })} · {unitName(u)}</span>
+              <small>{d === u.stations.length ? px(P.done) : u.n > st.unit ? px(P.later) : px(P.unitDone, { d: fmt(d), t: fmt(u.stations.length) })}</small>
+            </span>
+          );
+          return (
+            <li key={u.n} class={`pt-unit ds-card${cur ? ' cur' : ''}${u.n > st.unit ? ' later' : ''}`} data-test={`unit-${u.n}`}>
+              {cur ? (
+                <><h2 class="pt-uh-h">{head}</h2><ol class="pt-sts">{u.stations.map(row)}</ol></>
+              ) : (
+                <details><summary>{head}<Icon name="chev" size={18} class="disc" /></summary><ol class="pt-sts">{u.stations.map(row)}</ol></details>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      <a class="pt-explore" href="#/explore" data-test="path-explore">
+        <span class="mp-ico t-lab" aria-hidden="true"><Icon name="map" size={20} /></span>
+        <span class="pt-txt"><b>{px(P.explore)}</b><small>{px(P.exploreD)}</small></span>
+        <Icon name="chev" size={18} class="flip-rtl pt-chev" />
+      </a>
+    </div>
+  );
+}
+export default PathHome;

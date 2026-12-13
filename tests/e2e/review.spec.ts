@@ -203,7 +203,7 @@ test('skip test from the map: pass marks the tested skills known; fail changes n
   const st = await page.evaluate((ks) => ks.map((k) => JSON.parse(localStorage.getItem(`gs.skills.${k}`)!).streak), skills2);
   for (const s of st) expect(s).toBeGreaterThanOrEqual(3);
   await page.locator('.rv-acts a').click();
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/explore$/);
   await expect(page.locator('[data-test=place-yard]')).toContainText('3');
   // the place still opens
   await expect(page.locator('[data-test=place-yard]')).toHaveAttribute('href', '#/lab/tx');

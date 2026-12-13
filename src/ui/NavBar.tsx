@@ -1,7 +1,7 @@
 import { t, lang } from '../i18n/i18n';
 import { Icon } from './icons';
 
-type Tab = 'home' | 'codex' | 'settings';
+type Tab = 'path' | 'explore' | 'codex' | 'settings';
 /**
  * Routes that show the app navigation (one top bar; compact on phones). Never the game screens or grading.
  * D-078 ("the map is home"): three tabs. الرئيسية (the district map, `/`, and the places under it: the control room
@@ -9,15 +9,17 @@ type Tab = 'home' | 'codex' | 'settings';
  * and the field), الموسوعة, الإعدادات (with notes, glossary, about).
  */
 export const NAV_ROUTES: Record<string, Tab> = {
-  '/': 'home', '/map': 'home', '/control': 'home', '/lab': 'home', '/review': 'home', '/inspect': 'home', '/recall': 'home', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
+  '/': 'path', '/explore': 'explore', '/map': 'explore', '/control': 'explore', '/lab': 'explore', '/review': 'path', '/inspect': 'path', '/recall': 'path', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
 };
-export const navTab = (path: string): Tab | undefined => NAV_ROUTES[path] ?? (/^\/(lab|gallery|field)(\/|$)/.test(path) ? 'home' : undefined);
+/** D-095: four tabs, «المسار · استكشف · الموسوعة · الإعدادات». Stations of the path (labs, exhibits, field) sit under «المسار». */
+export const navTab = (path: string): Tab | undefined => NAV_ROUTES[path] ?? (/^\/(lab|gallery|field)(\/|$)/.test(path) ? 'path' : undefined);
 
 export function NavBar({ path }: { path: string }) {
   void lang.value;
   const cur = navTab(path);
   const items = [
-    { id: 'home', href: '#/', icon: 'map', label: t('nav_start') },
+    { id: 'path', href: '#/', icon: 'flag', label: t('nav_path') },
+    { id: 'explore', href: '#/explore', icon: 'map', label: t('nav_explore') },
     { id: 'codex', href: '#/codex', icon: 'book', label: t('nav_codex') },
     { id: 'settings', href: '#/settings', icon: 'sliders', label: t('nav_settings') },
   ];

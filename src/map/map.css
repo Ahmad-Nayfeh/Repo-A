@@ -1,3 +1,6 @@
+/* map tokens (D-095): night art in the dark theme, a warm day in the light theme (the art's own values: artTokens.ts) */
+:root { --map-bg: #0a1019; --map-frame: #1d2838; --map-cable: #3cc0ff; --map-cable-o: .35; --map-flow: #9be3ff; --map-kerb: #263247; --map-amber: #f4b740; }
+:root[data-theme='light'] { --map-bg: #f3eadb; --map-frame: var(--line2); --map-cable: #0a72c2; --map-cable-o: .55; --map-flow: #ffffff; --map-kerb: #b9ab92; --map-amber: #c77a00; }
 /* District map (D-056). Loaded with the map's own chunk. The illustration stays a night scene in both themes; in the
    light theme it is framed as a window (1 px border, no heavy shadow), not a dark slab (review design-r1 I16). */
 
@@ -29,7 +32,7 @@
 /* stage: the SVG fills its width; pins are HTML over it */
 .mp-stage {
   position: relative; margin: 0; inline-size: 100%; border-radius: var(--r-lg); overflow: hidden; align-self: start;
-  background: #0a1019; border: 1px solid #1d2838;
+  background: var(--map-bg); border: 1px solid var(--map-frame);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 24px 48px -34px rgba(0, 0, 0, .9);
 }
 .map-page.desk .mp-stage { align-self: center; }
@@ -39,11 +42,11 @@
 .map-svg { display: block; inline-size: 100%; block-size: 100%; }
 
 /* energised cables: a steady glow plus current flowing along them (a moving dash, not a flash) */
-.map-svg .cable { fill: none; stroke: #3cc0ff; stroke-opacity: .35; stroke-width: 3.2; stroke-linejoin: round; }
-.map-svg .flow { fill: none; stroke: #9be3ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 12; animation: mp-flow 1.4s linear infinite; }
+.map-svg .cable { fill: none; stroke: var(--map-cable); stroke-opacity: var(--map-cable-o); stroke-width: 3.2; stroke-linejoin: round; }
+.map-svg .flow { fill: none; stroke: var(--map-flow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 12; animation: mp-flow 1.4s linear infinite; }
 @keyframes mp-flow { to { stroke-dashoffset: -28; } }
-.map-svg .kerb { stroke: #263247; stroke-width: 1; }
-.map-svg .kerb.on { stroke: #f4b740; stroke-width: 1.6; }
+.map-svg .kerb { stroke: var(--map-kerb); stroke-width: 1; }
+.map-svg .kerb.on { stroke: var(--map-amber); stroke-width: 1.6; }
 .map-svg .bld { cursor: pointer; transition: filter .2s var(--ease); }
 .map-svg .bld.hl { filter: brightness(1.22) drop-shadow(0 0 6px rgba(244, 183, 64, .45)); }
 .map-svg .beacon { animation: mp-beacon 2.4s ease-in-out infinite; } /* 0.42 Hz, smooth: far below the 3 Hz flash limit */
@@ -127,7 +130,7 @@
 .mp-legend { list-style: none; margin: calc(-1 * var(--sp-3)) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); color: var(--muted); font-size: var(--fs-1); }
 .mp-legend li { display: inline-flex; align-items: center; gap: 8px; }
 .mp-legend i { display: inline-block; flex: none; }
-.lg-cable { inline-size: 26px; block-size: 3px; border-radius: 2px; background: #3cc0ff; box-shadow: 0 0 6px #3cc0ff; }
+.lg-cable { inline-size: 26px; block-size: 3px; border-radius: 2px; background: var(--map-cable); box-shadow: 0 0 6px var(--map-cable); }
 .lg-ring { inline-size: 14px; block-size: 14px; border-radius: 50%; border: 3px solid var(--line2); border-block-start-color: var(--accent); border-inline-end-color: var(--accent); }
 .lg-next { inline-size: 22px; block-size: 14px; border-radius: 999px; border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
 @media (max-width: 599px) {

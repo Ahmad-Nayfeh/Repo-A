@@ -1,14 +1,12 @@
-import { useState } from 'preact/hooks';
 import { t, lang, store, noun } from '../i18n/i18n';
 import { Icon, LAB_ICON } from '../ui/icons';
-import { ORDER, visibleLabs, type StartMode } from './registry';
+import { visibleLabs } from './registry';
+import { UNITS } from '../path/path';
 import { RMU_CARDS } from '../rmu/places';
 import { LAB_SKILLS, PROFICIENT, placeOfLab } from '../map/places';
-import { ModePicker } from './ModePicker';
 import { getEvidence } from './kit/evidence';
 import { PageHead } from '../ui/PageHead';
 import { bidi } from './kit/bidi';
-import { getMode } from './Catalogue';
 
 /** One line per lab for its card (D-078): short enough for two lines at every width; the lab page shows the full line. */
 const SHORT: Record<string, { ar: string; en: string }> = {
@@ -32,20 +30,20 @@ function labProgress(id: string): { done: number; tried: number; total: number; 
   return { done: ev.filter((e) => e.streak >= PROFICIENT).length, tried: ev.filter((e) => e.n > 0).length, total: sk.length, started: ev.some((e) => e.n > 0) };
 }
 
-/** #/lab — the catalogue (redesign prototype): page header, the start point as one segmented row, the labs as a grid. */
+/** #/lab — the catalogue: page header, the labs as a grid in the path's order (D-095). */
 export function Catalogue() {
   void lang.value;
-  const [mode, setMode] = useState<StartMode | null>(getMode());
-  const pick = (m: StartMode) => { store.set('gs.mode', m); setMode(m); };
   const dev = store.get('gs.dev.labs') === '1';
   const labs = visibleLabs(dev);
-  const order = ORDER[mode ?? 'newDist'];
-  const sorted = [...labs].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  // the path's order (D-095): one way through, so the catalogue lists the labs as the path meets them; the start-mode
+  // picker is gone (the path's skip tests do its job)
+  const order: string[] = UNITS.flatMap((u) => u.stations).filter((s) => s.kind === 'lab').map((s) => s.ref);
+  const rank = (id: string) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
+  const sorted = [...labs].sort((a, b) => rank(a.id) - rank(b.id));
   const rmu = RMU_CARDS.filter((c) => c.ready || dev);
   return (
     <div class="lab-cat ds-page screen">
       <PageHead title={t('nav_lab')} sub={t('lab_intro')} />
-      <div data-test="mode-card"><ModePicker mode={mode} onPick={pick} test={(m) => `mode-${m}`} /></div>
       {sorted.length === 0 ? <p class="ds-card muted" data-test="lab-empty">{t('lab_none')}</p> : (
         <ul class="lab-list ds-grid ds-grid-2">
           {sorted.map((l) => {

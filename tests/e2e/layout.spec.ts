@@ -5,10 +5,43 @@ import AxeBuilder from '@axe-core/playwright';
 // clipped or spilling text (outside intended scrollers), no two tap targets on top of each other, axe serious/critical
 // clean. The owner's main concern with the redesign was text placement; this keeps it from regressing.
 const ROUTES = [
-  '/', '/control', '/lab', '/lab/idmt', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/lab/earth', '/lab/sc', '/lab/tx', '/codex', '/settings', '/notes', '/glossary', '/about',
+  '/', '/explore', '/control', '/lab', '/lab/idmt', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/lab/earth', '/lab/sc', '/lab/tx', '/codex', '/settings', '/notes', '/glossary', '/about',
   '/review?c=c1', '/inspect?s=R1-1', '/recall', '/gallery/rmu', '/gallery/tx', '/gallery/cable', '/gallery/substation', '/field/isolate',
 ];
 const WIDTHS = [360, 390, 1280] as const;
+
+/**
+ * Phone rules (D-095): no text under 14 px and no tap target under 44 × 44 px. Exempt: SVG text (plots, diagrams),
+ * the 3D city's floating labels (.c3-label: every action they offer is also in the site panel, ≥ 44 px), visually
+ * hidden text, links inside running text (WCAG 2.5.8 inline exception); a checkbox or radio inside a label is
+ * measured by its label.
+ */
+async function phoneRules(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const name = (e: Element) => `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')}`;
+    const skip = (e: Element) => !!e.closest('svg, canvas, .sr-only, .rmu-sr, [aria-hidden="true"], dialog:not([open]), [hidden], .c3-label, details:not([open]) > :not(summary)');
+    const shown = (e: Element) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0'; };
+    const tiny = new Set<string>();
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) {
+      const n = tw.currentNode; const e = n.parentElement;
+      if (!e || !n.textContent!.trim() || skip(e) || !shown(e)) continue;
+      const fs = parseFloat(getComputedStyle(e).fontSize);
+      if (fs < 13.95) tiny.add(`${e.parentElement ? `${name(e.parentElement)} > ` : ""}${name(e)} ${fs}px`);
+    }
+    for (const t of tiny) out.push(`text < 14 px: ${t}`);
+    for (const e of document.querySelectorAll<HTMLElement>('a[href], button, [role="button"], input, select, summary, [tabindex="0"]')) {
+      if (skip(e) || !shown(e)) continue;
+      const s = getComputedStyle(e);
+      if (e.tagName === 'A' && s.display === 'inline') continue;
+      const box = (e.tagName === 'INPUT' && e.closest('label')) ? e.closest('label')! : e;
+      const r = box.getBoundingClientRect();
+      if (r.width < 43.5 || r.height < 43.5) out.push(`target < 44 px: ${name(box)} ${Math.round(r.width)}×${Math.round(r.height)} «${(box.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)}»`);
+    }
+    return [...new Set(out)];
+  });
+}
 
 /** Text boxes whose content is wider or taller than the box, outside scrollers, SVG and visually hidden text. */
 async function clipped(page: Page): Promise<string[]> {
@@ -36,6 +69,9 @@ async function overlaps(page: Page): Promise<string[]> {
     const sel = 'a[href], button, input, select, textarea, summary, [role=button], [role=slider], [tabindex="0"]';
     const els = [...document.querySelectorAll<HTMLElement>(`main ${sel.split(', ').join(', main ')}`)].filter((e) => {
       if (e.closest('[aria-hidden="true"], svg, .rmu-stage, .city3d, .tx-stage, .mp-stage, [hidden], dialog:not([open])')) return false;
+      // the phone tab bar (fixed) and the sticky step footer float over the content by design; the page pads its end so
+      // nothing stays under them once scrolled (D-095)
+      if (e.closest('.tb-items, .lab-foot') && /fixed|sticky/.test(getComputedStyle(e.closest('.tb-items, .lab-foot')!).position)) return false;
       if (e.tagName !== 'SUMMARY' && e.closest('details:not([open])')) return false; // a closed disclosure's body is not drawn
       const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
       return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0';
@@ -155,6 +191,7 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
       for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
       for (const o of await orphans(page)) found.push(`${r}: orphan last word in ${o}`);
       for (const g of await ragged(page)) found.push(`${r}: ragged grid ${g}`);
+      if (width <= 390) for (const m of await phoneRules(page)) found.push(`${r}: ${m}`);
       const axe = await new AxeBuilder({ page } as never).analyze();
       for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
     }
@@ -256,6 +293,7 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
       for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
       for (const o of await orphans(page)) found.push(`${r}: orphan last word in ${o}`);
       for (const g of await ragged(page)) found.push(`${r}: ragged grid ${g}`);
+      if (width <= 390) for (const m of await phoneRules(page)) found.push(`${r}: ${m}`);
       const axe = await new AxeBuilder({ page } as never).analyze();
       for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
     }

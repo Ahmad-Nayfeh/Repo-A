@@ -336,7 +336,7 @@ export const ar: Record<keyof typeof en, string> = {
  
  
   lab_gallery_h: 'المعرض والميدان',
-  nav_start: 'الرئيسية', nav_crumbs: 'مسار الصفحة', home_promise: 'حيّ كامل على شبكة 13.8 kV: شغّله، وافهمه، وأصلح أعطاله.', control_sub: 'المناوبة: الدروس، وأوامر العمل، ومناوبة اليوم.', lab_prog: '{d} من {t} {u}', lab_prog0: 'لم تبدأ بعد',
+  nav_path: 'المسار', nav_explore: 'استكشف', nav_start: 'الرئيسية', nav_crumbs: 'مسار الصفحة', home_promise: 'حيّ كامل على شبكة 13.8 kV: شغّله، وافهمه، وأصلح أعطاله.', control_sub: 'المناوبة: الدروس، وأوامر العمل، ومناوبة اليوم.', lab_prog: '{d} من {t} {u}', lab_prog0: 'لم تبدأ بعد',
   nav_main: 'التنقل الرئيسي', nav_home: 'غرفة التحكم', nav_lab: 'المختبر', nav_codex: 'الموسوعة', nav_settings: 'الإعدادات', nav_shift: 'المناوبة', nav_map: 'الخريطة',
   st_display: 'اللغة والعرض', st_digitsNote: 'تنطبق على النص العربي', st_sound: 'الصوت', st_soundFx: 'المؤثرات الصوتية', st_voice: 'التعليق الصوتي في الدرس 1',
   st_motion: 'الحركة', st_motionNote: 'حركة الكابلات والكاميرا والانتقالات', motion_device: 'حسب الجهاز', motion_reduce: 'مخفَّفة', motion_full: 'كاملة', st_map: 'الخريطة', st_mapDefault: 'العرض الافتراضي للخريطة', mapCity: 'المدينة ثلاثية الأبعاد', mapDiagram: 'المخطط (ثنائي الأبعاد)', st_q3d: 'جودة العرض ثلاثي الأبعاد', q_auto: 'تلقائية', q_low: 'منخفضة', q_medium: 'متوسطة', q_high: 'عالية',

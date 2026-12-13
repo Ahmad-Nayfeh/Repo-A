@@ -8,7 +8,7 @@ import { ReviewRoute } from './review/route';
 import { NavBar, navTab } from './ui/NavBar';
 import { live } from './ui/live';
 
-/** The home (#/) is the district map (redesign prototype; D-056): it loads its own chunk, so the illustration and its styles stay out of the entry. */
+/** «استكشف» (#/explore) is the district map (D-056; home until D-095): it loads its own chunk, so the illustration and its styles stay out of the entry. */
 function MapRoute() {
   const [C, setC] = useState<ComponentType | null>(null);
   useEffect(() => { let alive = true; void import('./map/MapPage').then((m) => { if (alive) setC(() => m.MapPage); }); return () => { alive = false; }; }, []);
@@ -33,6 +33,7 @@ const gameRoute = () => import('./ui/GameRoute').then((m) => m.GameRoute);
 const control = () => import('./ui/Pages').then((m) => m.ControlRoom);
 const review = () => import('./career/Review').then((m) => m.Review);
 const inspect = () => import('./career/Inspect').then((m) => m.Inspect);
+const pathHome = () => import('./path/PathHome').then((m) => m.PathHome);
 const settings = () => import('./ui/Settings').then((m) => m.Settings);
 
 /** #/lab, the catalogue, loads its own chunk too (D-078: keeps the entry inside its budget). */
@@ -42,18 +43,34 @@ function CatalogueRoute() {
   return C ? <C /> : <p class="muted">{t('loading')}</p>;
 }
 
+/** Which section's identity a route wears (src/sections.css, D-095). */
+export function sectionOf(path: string): string {
+  if (path === '/' || path === '/explore') return 'home';
+  if (path === '/recall') return 'recall';
+  if (path === '/lab' || path.startsWith('/lab/')) return 'lab';
+  if (path === '/gallery' || path.startsWith('/gallery/')) return 'gallery';
+  if (path === '/field' || path.startsWith('/field/')) return 'field';
+  if (['/codex', '/workshop', '/glossary', '/notes'].includes(path)) return 'codex';
+  if (['/settings', '/about'].includes(path)) return 'settings';
+  return 'control'; // control room, game, grading, design review, inspection
+}
+
+/** Theme (D-095): `auto` (the default) follows the device; `light` or `dark` when chosen in Settings. */
+const darkQ = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+export const resolveTheme = (t: string) => (t === 'light' || t === 'dark' ? t : darkQ?.matches ? 'dark' : 'light');
+
 function parseHash(): { path: string; q: URLSearchParams } {
   const h = location.hash.replace(/^#/, '') || '/';
   const [p, qs] = h.split('?');
   let path = p || '/';
-  // the map is home now: the old #/map address redirects to #/ (history entry replaced, no extra hop)
-  if (path === '/map') { path = '/'; history.replaceState(history.state, '', `#/${qs ? `?${qs}` : ''}`); }
+  // the map lives at #/explore now (D-095): the old #/map address redirects there (history entry replaced, no extra hop)
+  if (path === '/map') { path = '/explore'; history.replaceState(history.state, '', `#/explore${qs ? `?${qs}` : ''}`); }
   return { path, q: new URLSearchParams(qs ?? '') };
 }
 
 export function App() {
   const [route, setRoute] = useState(parseHash());
-  const [theme, setThemeS] = useState(store.get('gs.theme') ?? 'dark');
+  const [theme, setThemeS] = useState(store.get('gs.theme') ?? 'auto');
   void lang.value;
 
   useEffect(() => {
@@ -63,7 +80,17 @@ export function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => { applyDocLang(); }, [lang.value]);
-  useEffect(() => { document.documentElement.dataset.theme = theme; store.set('gs.theme', theme); }, [theme]);
+  useEffect(() => {
+    const apply = () => { document.documentElement.dataset.theme = resolveTheme(theme); };
+    apply();
+    if (theme === 'auto') { try { localStorage.removeItem('gs.theme'); } catch { /* storage unavailable */ } } else store.set('gs.theme', theme);
+    if (theme !== 'auto' || !darkQ) return undefined;
+    darkQ.addEventListener('change', apply);
+    return () => darkQ.removeEventListener('change', apply);
+  }, [theme]);
+  // set during render as well, so the first paint already has the right theme and section colours (no flash)
+  document.documentElement.dataset.theme = resolveTheme(theme);
+  document.documentElement.dataset.section = sectionOf(route.path);
 
   // test & bot seam (docs/org/game-design.md: agents need a harness to play); scores are local, so nothing to protect.
   // The bot runs load the engine on first use (D-084), so they return promises.
@@ -79,7 +106,8 @@ export function App() {
     <main class={`app ${nav ? 'has-nav' : ''} ${inGame ? 'in-game' : ''}`}>
       {nav && <NavBar path={route.path} />}
       {inGame && <Lazy load={gameRoute} props={{ path: route.path, q: route.q, go }} />}
-      {route.path === '/' && <MapRoute />}
+      {route.path === '/' && <Lazy key="path" load={pathHome} props={{}} />}
+      {route.path === '/explore' && <MapRoute />}
       {route.path === '/control' && <Lazy key="control" load={control} props={{ go }} />}
       {route.path === '/grading' && <Lazy key={route.q.get('s') ?? '1'} load={grading} props={{ seed: Number(route.q.get('s') ?? 1) >>> 0, initial: route.q.get('r'), onExit: () => go('#/control') }} />}
       {(route.path === '/workshop' || route.path === '/codex') && <Lazy key="codex" load={codex} props={{ go }} />}

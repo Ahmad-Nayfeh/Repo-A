@@ -58,8 +58,8 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
       <Group title={t('st_display')} icon="globe">
         <Seg id="st-lang" label={t('language')} value={lang.value} onChange={setLang}
           options={[{ v: 'ar', label: 'العربية' }, { v: 'en', label: 'English' }]} />
-        <Seg id="st-theme" label={t('theme')} value={theme === 'light' ? 'light' : 'dark'} onChange={setTheme}
-          options={[{ v: 'dark', label: t('themeDark') }, { v: 'light', label: t('themeLight') }]} />
+        <Seg id="st-theme" label={t('theme')} value={theme === 'light' || theme === 'dark' ? theme : 'auto'} onChange={setTheme}
+          options={[{ v: 'auto', label: t('motion_device') }, { v: 'light', label: t('themeLight') }, { v: 'dark', label: t('themeDark') }]} />
         <Seg id="st-digits" label={t('digitsLabel')} note={lang.value === 'en' ? t('st_digitsNote') : undefined} value={digits.value} onChange={setDigits}
           options={[{ v: 'latn', label: t('digitsLatn') }, { v: 'arab', label: t('digitsArab') }]} />
         <Seg id="st-motion" label={t('st_motion')} note={t('st_motionNote')} value={motion} onChange={(v) => { setMotionPref(v); setMo(v); }}

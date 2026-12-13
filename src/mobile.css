@@ -1,0 +1,59 @@
+/* =====================================================================================================
+   MOBILE RULES (D-095, research/PROPOSAL-identity-3d.md §D). Enforced by tests/e2e/layout.spec.ts at 360 and 390 px:
+   · smallest text 14 px on phones; every tap target ≥ 44 × 44 px
+   · phones: navigation is a bottom tab bar (64 px + safe area); the top bar keeps only the brand
+   · phones: compact page headers (title 26 px, the breadcrumb is the way back: first and last step only)
+   · the lab footer (the step's "next" button) sticks above the tab bar, in the thumb zone
+   ===================================================================================================== */
+
+/* targets everywhere (not only phones): the few controls that were under 44 px */
+.rmu-other-lang summary { min-block-size: var(--tap); }
+:root .rmu-cut input[type='range'] { min-block-size: var(--tap); }
+:root .rmu-other-lang summary { min-inline-size: var(--tap); justify-content: center; }
+.guide-top button.icon-only { min-width: var(--tap); min-height: var(--tap); }
+.ring-tabs button, .sc-toggle button { min-height: var(--tap); }
+.tb-brand { min-inline-size: var(--tap); justify-content: center; }
+.ds-crumbs a { min-inline-size: var(--tap); justify-content: center; }
+input.switch { min-block-size: 0; }
+label.set-row:has(input.switch) { min-block-size: var(--tap); }
+.lab-foot button.ghost, .lab-foot .ds-btn.ghost, .k-worked li > button.ghost, .why-link, .app-update button { min-height: var(--tap); }
+.app-update button { min-width: var(--tap); }
+a.btn { min-height: var(--tap); display: inline-flex; align-items: center; }
+.pk.DI, .pk.DP { color: color-mix(in srgb, var(--good) 72%, var(--text)); }
+
+@media (max-width: 600px) {
+  :root { --fs-1: .875rem; }                                  /* 14 — the smallest text on a phone */
+  small, code, kbd, .mono { font-size: max(var(--fs-1), .85em); }
+  .ds-head h1, h1 { font-size: 1.625rem; line-height: 1.3; }  /* 26 */
+  .ds-head { gap: var(--sp-1); }
+  .ds-sub { font-size: var(--fs-2); }
+  /* the breadcrumb: the first step (the path) and the page's parent only */
+  .ds-crumbs li:not(:first-child):not(:last-child) { display: none; }
+  .ds-crumbs li:last-child:not(:first-child) .ds-sep { display: inline; }
+  /* the gallery and field pages' smaller type (.8–.9rem) is 14 px on a phone */
+  :root .rmu-cut, :root .rmu-seg button, :root .rmu-ops h3, :root .rmu-btns button, :root .rmu-plist button, :root .rmu-disclaimer p,
+  :root .rmu-log ol, :root .rmu-table table, :root .rmu-src ul { font-size: var(--fs-1); }
+  :root .rmu-spot .n, :root .rmu-spot-unit .n { font-size: var(--fs-1); min-width: 26px; height: 26px; border-radius: 13px; }
+}
+
+/* ---------- phones: bottom tab bar ---------- */
+@media (max-width: 720px) {
+  .app:has(> .tabbar) { padding-bottom: calc(96px + var(--safe-b)); }
+  .tabbar { justify-content: flex-start; }
+  .tb-brand b { display: inline; font-size: var(--fs-3); }
+  .tb-items {
+    position: fixed; z-index: 40; inset-inline: 0; inset-block-end: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0;
+    padding: 4px max(8px, var(--safe-r)) calc(4px + var(--safe-b)) max(8px, var(--safe-l));
+    background: color-mix(in srgb, var(--panel) 94%, transparent); border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 30px -24px rgb(0 0 0 / .5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .tb-item { flex-direction: column; gap: 2px; min-height: 56px; padding: 4px 2px; font-size: var(--fs-1); border-radius: 12px; justify-content: center; }
+  .tb-item.on { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: none; color: var(--accent); }
+  .tb-label { display: block; line-height: 1.2; }
+  /* the step footer of a lab sticks above the tab bar */
+  .lab-foot {
+    position: sticky; inset-block-end: calc(68px + var(--safe-b)); z-index: 5; margin-inline: calc(-1 * var(--sp-4)); padding: var(--sp-3) var(--sp-4);
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+}
+@media (max-width: 720px) and (prefers-reduced-transparency: reduce) { .tb-items, .lab-foot { background: var(--panel); backdrop-filter: none; } }

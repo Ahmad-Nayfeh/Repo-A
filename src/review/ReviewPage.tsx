@@ -5,6 +5,9 @@ import { Challenge, bidi, tx, type Text } from '../lab/kit/teach';
 import { getEvidence, itemSeed, markKnown } from '../lab/kit/evidence';
 import { PLACES, type PlaceId } from '../map/places';
 import { PLACE_TEXT } from '../map/strings';
+import { unitLabs, UNITS } from '../path/path';
+import { livePathCtx } from '../path/live';
+import { P as PS } from '../path/strings';
 import { planReview, planSkip, candidates, skipPassed, daysUntil, minutesFor, DAY_MS, type Pick } from './schedule';
 import { liveReviewCtx } from './live';
 import { loadMaker, type RItem } from './items';
@@ -72,10 +75,26 @@ function Item({ p, n, of, mode, onNext }: { p: Pick; n: number; of: number; mode
   );
 }
 
+/**
+ * What a skip test covers: a map place (`skip=<place>`, D-067), one lab of the path (`skip=lab:<id>`) or a unit's check
+ * (`skip=unit:<n>`, its open labs; D-095).
+ */
+function skipTarget(id: string | null): { id: string; labs: string[]; title: string; back: string } | null {
+  if (!id) return null;
+  const pl = PLACES.find((x) => x.id === id && x.measure === 'skills');
+  if (pl) return { id: pl.id, labs: pl.labs, title: fill(R.skipTitle, { p: tx(PLACE_TEXT[pl.id as PlaceId].name) }), back: '#/explore' };
+  const lab = /^lab:([a-z0-9]+)$/.exec(id);
+  if (lab) return { id, labs: [lab[1]!], title: fill(R.skipTitle, { p: t(`lab_${lab[1]}`) }), back: '#/' };
+  const unit = /^unit:(\d+)$/.exec(id);
+  const u = unit ? UNITS.find((x) => x.n === Number(unit[1])) : undefined;
+  if (u) { const nm = PS.units[u.id]!; return { id, labs: unitLabs(livePathCtx(), u.n), title: fill(PS.skipUnit, { p: tx(nm) }), back: '#/' }; }
+  return null;
+}
+
 export function ReviewPage({ q, go: _go }: { q: URLSearchParams; go: (h: string) => void }) {
   void lang.value;
   const skipId = q.get('skip');
-  const place = PLACES.find((x) => x.id === skipId && x.measure === 'skills');
+  const place = skipTarget(skipId);
   const [run, setRun] = useState(0);
   const [now] = useState(() => Date.now());
   // planned once per visit: answering must not reshuffle the list. A skip test takes a new seed on every visit, so a
@@ -106,8 +125,8 @@ export function ReviewPage({ q, go: _go }: { q: URLSearchParams; go: (h: string)
     setIdx(idx + 1);
   };
 
-  const title = place ? fill(R.skipTitle, { p: tx(PLACE_TEXT[place.id as PlaceId].name) }) : tx(R.title);
-  const backHref = place ? '#/' : '#/control';
+  const title = place ? place.title : tx(R.title);
+  const backHref = place ? place.back : '#/control';
   const ctx = liveReviewCtx(now);
   const soon = candidates(ctx).filter((c) => c.overdue < 0).map((c) => -c.overdue);
   const nextDays = soon.length ? Math.min(...soon) : null;
@@ -125,7 +144,7 @@ export function ReviewPage({ q, go: _go }: { q: URLSearchParams; go: (h: string)
           <a class="ds-btn rv-go" href={backHref}>{tx(R.back)}</a>
         </section>
       )}
-      {place && empty && <section class="card" data-test="rv-none"><h2>{tx(R.skipNone)}</h2><a class="ds-btn rv-go" href="#/">{tx(R.toMap)}</a></section>}
+      {place && empty && <section class="card" data-test="rv-none"><h2>{tx(R.skipNone)}</h2><a class="ds-btn rv-go" href={place.back}>{tx(R.toMap)}</a></section>}
       {plan.length > 0 && !finished && plan[idx] && (
         <Item key={`${run}-${idx}`} p={plan[idx]!} n={idx + 1} of={plan.length} mode={place ? 'skip' : 'review'} onNext={next} />
       )}

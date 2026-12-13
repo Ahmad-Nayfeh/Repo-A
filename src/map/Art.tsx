@@ -1,3 +1,4 @@
+import { artTokens } from './artTokens';
 import type { JSX } from 'preact';
 import type { PlaceId } from './places';
 
@@ -74,11 +75,10 @@ function shade(hex: string, k: number): string {
   return `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
-const TINT: Record<string, string> = {
-  control: '#3d4a7c', lab: '#2c5d68', yard: '#6b5f4c', auto: '#4b4275', codex: '#35577a', station: '#3b4656',
-};
 
 export function Scene({ layout, places, hl, next }: { layout: Layout; places: PlaceId[]; hl: PlaceId | null; next: PlaceId | null }) {
+  const A = artTokens();
+  const TINT = A.tint;
   const n = places.length;
   const F = frame(layout, n);
   const P = (gx: number, gy: number, z = 0): V => [F.ox + (gx - gy) * 0.866 * F.u, F.oy + (gx + gy) * 0.5 * F.u - z * F.u];
@@ -101,7 +101,7 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
     );
   };
   /** windows on the +gy (left) face and the +gx (right) face of a box */
-  const windows = (cx: number, cy: number, w: number, d: number, z0: number, rows: number, colsL: number, colsR: number, lit: string, seed: number, off = '#1a2232') => {
+  const windows = (cx: number, cy: number, w: number, d: number, z0: number, rows: number, colsL: number, colsR: number, lit: string, seed: number, off = A.winOff) => {
     const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - d / 2, y1 = cy + d / 2;
     const out: JSX.Element[] = [];
     const on = (k: number) => ((k * 7 + seed * 13) % 10) < 7;
@@ -132,9 +132,9 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
     const x0 = cx - s, x1 = cx + s, y0 = cy - s, y1 = cy + s, z = 0.12;
     return (
       <g>
-        {poly('#0d141f', P(x0, y1, 0), P(x1, y1, 0), P(x1, y1, z), P(x0, y1, z))}
-        {poly('#090e16', P(x1, y0, 0), P(x1, y1, 0), P(x1, y1, z), P(x1, y0, z))}
-        {poly('#141d2b', P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z))}
+        {poly(A.plot[0], P(x0, y1, 0), P(x1, y1, 0), P(x1, y1, z), P(x0, y1, z))}
+        {poly(A.plot[1], P(x1, y0, 0), P(x1, y1, 0), P(x1, y1, z), P(x1, y0, z))}
+        {poly(A.plot[2], P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z))}
         <polygon class={`kerb${on ? ' on' : ''}`} points={pts(P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z))} fill="none" />
       </g>
     );
@@ -144,9 +144,9 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
     return (
       <g>
         <ellipse cx={x} cy={y} rx={F.u * 0.9} ry={F.u * 0.5} fill="url(#mp-pool)" />
-        <line x1={x} y1={y} x2={x} y2={top} stroke="#4a5669" stroke-width="1.4" />
+        <line x1={x} y1={y} x2={x} y2={top} stroke={A.pole} stroke-width="1.4" />
         <circle cx={x} cy={top} r="5" fill="url(#mp-halo)" />
-        <circle cx={x} cy={top} r="1.8" fill="#ffd27a" />
+        <circle cx={x} cy={top} r="1.8" fill={A.lit} />
       </g>
     );
   };
@@ -154,32 +154,32 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
     const [x, y] = P(gx, gy, 0), top = y - 1.5 * F.u * s, r = F.u * 0.55 * s;
     const fr = [-150, -110, -70, -30, 10, 200].map((a) => {
       const t = (a * Math.PI) / 180, ex = x + Math.cos(t) * r, ey = top + Math.sin(t) * r * 0.6 + r * 0.35;
-      return <path key={a} d={`M${x},${top} Q${(x + ex) / 2},${top - r * 0.35} ${ex.toFixed(1)},${ey.toFixed(1)}`} stroke="#3f8068" stroke-width={2.2 * s} fill="none" stroke-linecap="round" />;
+      return <path key={a} d={`M${x},${top} Q${(x + ex) / 2},${top - r * 0.35} ${ex.toFixed(1)},${ey.toFixed(1)}`} stroke={A.palm} stroke-width={2.2 * s} fill="none" stroke-linecap="round" />;
     });
     return (
       <g>
-        <ellipse cx={x} cy={y} rx={F.u * 0.35} ry={F.u * 0.18} fill="#05080d" opacity=".6" />
-        <path d={`M${x},${y} Q${x + 3 * s},${(y + top) / 2} ${x},${top}`} stroke="#7a6347" stroke-width={2.4 * s} fill="none" />
+        <ellipse cx={x} cy={y} rx={F.u * 0.35} ry={F.u * 0.18} fill={A.shadow} opacity=".6" />
+        <path d={`M${x},${y} Q${x + 3 * s},${(y + top) / 2} ${x},${top}`} stroke={A.trunk} stroke-width={2.4 * s} fill="none" />
         {fr}
       </g>
     );
   };
 
   const art = (id: string, cx: number, cy: number): JSX.Element => {
-    const tint = TINT[id] ?? '#3b4656';
+    const tint = TINT[id] ?? A.tint.station;
     switch (id) {
       case 'control': {
         const [mx, my] = P(cx + 0.3, cy - 0.3, 2.35);
         return (
           <g>
             {box(cx, cy, 3.2, 2.6, 1.7, tint)}
-            {windows(cx, cy, 3.2, 2.6, 0, 1, 5, 4, '#7fd6ff', 1)}
-            {windows(cx, cy, 3.2, 2.6, 0.55, 2, 5, 4, '#ffd27a', 3)}
+            {windows(cx, cy, 3.2, 2.6, 0, 1, 5, 4, A.litBlue, 1)}
+            {windows(cx, cy, 3.2, 2.6, 0.55, 2, 5, 4, A.lit, 3)}
             {box(cx + 0.3, cy - 0.3, 1.6, 1.3, 2.35, shade(tint, -0.1), 1.7)}
-            <line x1={mx} y1={my} x2={mx} y2={my - 1.5 * F.u} stroke="#8a97ab" stroke-width="1.6" />
-            <line x1={mx - 6} y1={my - 0.9 * F.u} x2={mx + 6} y2={my - 0.9 * F.u} stroke="#8a97ab" stroke-width="1.2" />
-            <line x1={mx - 4} y1={my - 1.2 * F.u} x2={mx + 4} y2={my - 1.2 * F.u} stroke="#8a97ab" stroke-width="1.2" />
-            <circle cx={mx} cy={my - 1.5 * F.u} r="2.6" fill="#f4b740" class="beacon" />
+            <line x1={mx} y1={my} x2={mx} y2={my - 1.5 * F.u} stroke={A.metal} stroke-width="1.6" />
+            <line x1={mx - 6} y1={my - 0.9 * F.u} x2={mx + 6} y2={my - 0.9 * F.u} stroke={A.metal} stroke-width="1.2" />
+            <line x1={mx - 4} y1={my - 1.2 * F.u} x2={mx + 4} y2={my - 1.2 * F.u} stroke={A.metal} stroke-width="1.2" />
+            <circle cx={mx} cy={my - 1.5 * F.u} r="2.6" fill={A.amber} class="beacon" />
           </g>
         );
       }
@@ -189,39 +189,39 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
           const a = cx - 1.6 + i * 1.07, b = a + 1.07, y0 = cy - 1.2, y1 = cy + 1.2, h = 1.2;
           roof.push(<g key={i}>
             {poly(shade(tint, -0.4), P(b, y0, h), P(b, y1, h), P(b, y1, h + 0.55), P(b, y0, h + 0.55))}
-            {poly('#5cc7e6', P(a, y0, h), P(b, y0, h + 0.55), P(b, y1, h + 0.55), P(a, y1, h))}
+            {poly(A.glass, P(a, y0, h), P(b, y0, h + 0.55), P(b, y1, h + 0.55), P(a, y1, h))}
             {poly(shade(tint, -0.2), P(a, y1, h), P(b, y1, h), P(b, y1, h + 0.55))}
           </g>);
         }
         return (
           <g>
             {box(cx, cy, 3.2, 2.4, 1.2, tint)}
-            {windows(cx, cy, 3.2, 2.4, 0, 2, 6, 4, '#ffd27a', 2)}
+            {windows(cx, cy, 3.2, 2.4, 0, 2, 6, 4, A.lit, 2)}
             <g opacity=".9">{roof}</g>
-            {cyl(cx + 2.1, cy - 0.7, 0.45, 1.5, '#5b6f86')}
-            {cyl(cx + 2.1, cy + 0.4, 0.45, 1.1, '#5b6f86')}
+            {cyl(cx + 2.1, cy - 0.7, 0.45, 1.5, A.tank)}
+            {cyl(cx + 2.1, cy + 0.4, 0.45, 1.1, A.tank)}
           </g>
         );
       }
       case 'yard': {
         const tx = (gx: number, gy: number, k: number) => (
           <g key={k}>
-            {box(gx, gy, 0.95, 0.75, 0.8, '#6f7787')}
-            {[0.2, 0.4, 0.6, 0.8].map((f) => { const a = P(gx - 0.475 + f * 0.95, gy + 0.375, 0.1), b = P(gx - 0.475 + f * 0.95, gy + 0.375, 0.7); return <line key={f} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#3a4250" stroke-width="1.6" />; })}
-            {[-0.25, 0, 0.25].map((o) => <g key={o}>{cyl(gx + o, gy - 0.1, 0.07, 1.15, '#c9b48d', 0.8)}</g>)}
+            {box(gx, gy, 0.95, 0.75, 0.8, A.box)}
+            {[0.2, 0.4, 0.6, 0.8].map((f) => { const a = P(gx - 0.475 + f * 0.95, gy + 0.375, 0.1), b = P(gx - 0.475 + f * 0.95, gy + 0.375, 0.7); return <line key={f} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={A.fins} stroke-width="1.6" />; })}
+            {[-0.25, 0, 0.25].map((o) => <g key={o}>{cyl(gx + o, gy - 0.1, 0.07, 1.15, A.bush, 0.8)}</g>)}
           </g>
         );
         const fence: JSX.Element[] = [];
         const s = 1.75, c = [P(cx - s, cy - s), P(cx + s, cy - s), P(cx + s, cy + s), P(cx - s, cy + s)];
         for (let i = 0; i < 4; i++) {
           const a = c[i]!, b = c[(i + 1) % 4]!;
-          fence.push(<line key={i} x1={a[0]} y1={a[1] - 0.45 * F.u} x2={b[0]} y2={b[1] - 0.45 * F.u} stroke="#8a97ab" stroke-width="1" opacity=".55" />);
+          fence.push(<line key={i} x1={a[0]} y1={a[1] - 0.45 * F.u} x2={b[0]} y2={b[1] - 0.45 * F.u} stroke={A.metal} stroke-width="1" opacity=".55" />);
         }
         return (
           <g>
-            {poly('#1a2230', ...c)}
+            {poly(A.dark2, ...c)}
             {box(cx - 0.9, cy - 0.9, 1.3, 1, 0.9, tint)}
-            {windows(cx - 0.9, cy - 0.9, 1.3, 1, 0, 1, 2, 1, '#ffd27a', 4)}
+            {windows(cx - 0.9, cy - 0.9, 1.3, 1, 0, 1, 2, 1, A.lit, 4)}
             {tx(cx + 0.5, cy - 0.6, 1)}
             {tx(cx - 0.6, cy + 0.6, 2)}
             {tx(cx + 0.7, cy + 0.8, 3)}
@@ -234,22 +234,22 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
         return (
           <g>
             {box(cx, cy, 2.6, 2.4, 1.3, tint)}
-            {windows(cx, cy, 2.6, 2.4, 0, 2, 4, 4, '#7fd6ff', 5)}
+            {windows(cx, cy, 2.6, 2.4, 0, 2, 4, 4, A.litBlue, 5)}
             {box(cx - 0.4, cy - 0.4, 0.9, 0.9, 3.1, shade(tint, 0.05), 1.3)}
-            {windows(cx - 0.4, cy - 0.4, 0.9, 0.9, 1.3, 3, 1, 1, '#ffd27a', 6)}
-            <ellipse cx={dx + 9} cy={dy - 8} rx="10" ry="6" transform={`rotate(-30 ${dx + 9} ${dy - 8})`} fill="#c8d2e0" />
-            <line x1={dx + 9} y1={dy - 8} x2={dx + 15} y2={dy - 15} stroke="#c8d2e0" stroke-width="1.2" />
-            <line x1={dx - 4} y1={dy} x2={dx - 4} y2={dy - 26} stroke="#8a97ab" stroke-width="1.4" />
+            {windows(cx - 0.4, cy - 0.4, 0.9, 0.9, 1.3, 3, 1, 1, A.lit, 6)}
+            <ellipse cx={dx + 9} cy={dy - 8} rx="10" ry="6" transform={`rotate(-30 ${dx + 9} ${dy - 8})`} fill={A.dish} />
+            <line x1={dx + 9} y1={dy - 8} x2={dx + 15} y2={dy - 15} stroke={A.dish} stroke-width="1.2" />
+            <line x1={dx - 4} y1={dy} x2={dx - 4} y2={dy - 26} stroke={A.metal} stroke-width="1.4" />
           </g>
         );
       }
       case 'codex': {
         const x0 = cx - 1.6, x1 = cx + 1.6, y0 = cy - 1.1, y1 = cy + 1.1, h = 1.25, r = 0.7;
-        const cols = [0, 1, 2, 3, 4, 5].map((i) => { const g = x0 + 0.25 + i * 0.54, a = P(g, y1 + 0.05, 0.05), b = P(g, y1 + 0.05, h - 0.12); return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#d9e2ee" stroke-width="3" stroke-linecap="round" opacity=".85" />; });
+        const cols = [0, 1, 2, 3, 4, 5].map((i) => { const g = x0 + 0.25 + i * 0.54, a = P(g, y1 + 0.05, 0.05), b = P(g, y1 + 0.05, h - 0.12); return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={A.cols} stroke-width="3" stroke-linecap="round" opacity=".85" />; });
         return (
           <g>
             {box(cx, cy, 3.2, 2.2, h, tint)}
-            {windows(cx, cy, 3.2, 2.2, 0, 1, 6, 3, '#ffd27a', 7)}
+            {windows(cx, cy, 3.2, 2.2, 0, 1, 6, 3, A.lit, 7)}
             {cols}
             {poly(shade(tint, 0.05), P(x0, y0, h), P(x1, y0, h), P(x1, cy, h + r), P(x0, cy, h + r))}
             {poly(shade(tint, -0.1), P(x0, cy, h + r), P(x1, cy, h + r), P(x1, y1, h), P(x0, y1, h))}
@@ -258,16 +258,16 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
         );
       }
       default:
-        return <g>{box(cx, cy, 2.6, 2.2, 1.3, tint)}{windows(cx, cy, 2.6, 2.2, 0, 2, 4, 3, '#ffd27a', 8)}</g>;
+        return <g>{box(cx, cy, 2.6, 2.2, 1.3, tint)}{windows(cx, cy, 2.6, 2.2, 0, 2, 4, 3, A.lit, 8)}</g>;
     }
   };
   const station = (cx: number, cy: number) => (
     <g>
-      {poly('#151d2a', P(cx - 1.5, cy - 1.5), P(cx + 1.5, cy - 1.5), P(cx + 1.5, cy + 1.5), P(cx - 1.5, cy + 1.5))}
-      {box(cx - 0.3, cy - 0.3, 1.3, 1.1, 1.1, '#6f7787')}
-      {[-0.6, -0.3, 0].map((o) => <g key={o}>{cyl(cx + o - 0.1, cy - 0.5, 0.08, 1.7, '#c9b48d', 1.1)}</g>)}
-      {[[0.8, -0.9], [0.8, 0.9]].map(([a, b]) => { const p = P(cx + a!, cy + b!, 0), q = P(cx + a!, cy + b!, 2.2); return <line key={b} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="#8a97ab" stroke-width="1.6" />; })}
-      {(() => { const p = P(cx + 0.8, cy - 0.9, 2.1), q = P(cx + 0.8, cy + 0.9, 2.1); return <line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="#8a97ab" stroke-width="1.4" />; })()}
+      {poly(A.pad, P(cx - 1.5, cy - 1.5), P(cx + 1.5, cy - 1.5), P(cx + 1.5, cy + 1.5), P(cx - 1.5, cy + 1.5))}
+      {box(cx - 0.3, cy - 0.3, 1.3, 1.1, 1.1, A.box)}
+      {[-0.6, -0.3, 0].map((o) => <g key={o}>{cyl(cx + o - 0.1, cy - 0.5, 0.08, 1.7, A.bush, 1.1)}</g>)}
+      {[[0.8, -0.9], [0.8, 0.9]].map(([a, b]) => { const p = P(cx + a!, cy + b!, 0), q = P(cx + a!, cy + b!, 2.2); return <line key={b} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={A.metal} stroke-width="1.6" />; })}
+      {(() => { const p = P(cx + 0.8, cy - 0.9, 2.1), q = P(cx + 0.8, cy + 0.9, 2.1); return <line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={A.metal} stroke-width="1.4" />; })()}
     </g>
   );
 
@@ -286,7 +286,7 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
       const q = horiz
         ? [P(Math.min(ax, bx) - w, ay - w), P(Math.max(ax, bx) + w, ay - w), P(Math.max(ax, bx) + w, ay + w), P(Math.min(ax, bx) - w, ay + w)]
         : [P(ax - w, Math.min(ay, by) - w), P(ax + w, Math.min(ay, by) - w), P(ax + w, Math.max(ay, by) + w), P(ax - w, Math.max(ay, by) + w)];
-      return <polygon key={`${k}-${j}`} points={pts(...q)} fill="#111926" />;
+      return <polygon key={`${k}-${j}`} points={pts(...q)} fill={A.road} />;
     };
     return <g key={k}>{seg(l[0]!, l[1]!, 0)}{seg(l[1]!, l[2]!, 1)}</g>;
   };
@@ -305,7 +305,7 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
     const [gx, gy] = toGrid([a, b]);
     const [hx, hy] = P(gx, gy);
     if (hx < F.u || hx > F.w - F.u || hy < 2 * F.u || hy > F.h) return; // only houses that sit inside the frame
-    add(gx + gy, <g key={`h${k}`} class="house">{box(gx, gy, 1.5, 1.3, 0.75 + (k % 3) * 0.25, k % 2 ? '#2a3344' : '#30394b')}{windows(gx, gy, 1.5, 1.3, 0, 1, 2, 2, '#e9b45a', k + 2, '#161d29')}</g>);
+    add(gx + gy, <g key={`h${k}`} class="house">{box(gx, gy, 1.5, 1.3, 0.75 + (k % 3) * 0.25, k % 2 ? A.house[0] : A.house[1])}{windows(gx, gy, 1.5, 1.3, 0, 1, 2, 2, A.houseLit, k + 2, A.houseOff)}</g>);
   });
   places.forEach((id, i) => {
     const [gx, gy] = G[i]!;
@@ -329,14 +329,14 @@ export function Scene({ layout, places, hl, next }: { layout: Layout; places: Pl
       <defs>
         <radialGradient id="mp-fade" cx="50%" cy="48%" r="75%"><stop offset="0" stop-color="#fff" /><stop offset=".8" stop-color="#fff" /><stop offset="1" stop-color="#000" /></radialGradient>
         <mask id="mp-vig"><rect width={F.w} height={F.h} fill="url(#mp-fade)" /></mask>
-        <radialGradient id="mp-halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9" /><stop offset="1" stop-color="#ffd27a" stop-opacity="0" /></radialGradient>
-        <radialGradient id="mp-pool"><stop offset="0" stop-color="#f4b740" stop-opacity=".22" /><stop offset="1" stop-color="#f4b740" stop-opacity="0" /></radialGradient>
-        <radialGradient id="mp-sky" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#14233a" /><stop offset="1" stop-color="#0a1019" /></radialGradient>
+        <radialGradient id="mp-halo"><stop offset="0" stop-color={A.lit} stop-opacity=".9" /><stop offset="1" stop-color={A.lit} stop-opacity="0" /></radialGradient>
+        <radialGradient id="mp-pool"><stop offset="0" stop-color={A.amber} stop-opacity=".22" /><stop offset="1" stop-color={A.amber} stop-opacity="0" /></radialGradient>
+        <radialGradient id="mp-sky" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color={A.sky1} /><stop offset="1" stop-color={A.sky2} /></radialGradient>
         <filter id="mp-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
       </defs>
       <rect class="map-bg" width={F.w} height={F.h} fill="url(#mp-sky)" />
       <g mask="url(#mp-vig)">
-        <g class="grid-lines" stroke="#1b2738" stroke-width="1" opacity=".7">{gl}</g>
+        <g class="grid-lines" stroke={A.grid} stroke-width="1" opacity=".7">{gl}</g>
         {legs.map(road)}
         {G.map(([gx, gy], i) => <g key={`pl${i}`}>{plot(gx, gy, PLOT[layout], places[i] === hl)}</g>)}
         <g class="cables" filter="url(#mp-glow)">

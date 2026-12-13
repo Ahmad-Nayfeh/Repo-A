@@ -2,18 +2,19 @@ import { useEffect, useState } from 'preact/hooks';
 import { t, lang, fmt, store, noun } from '../i18n/i18n';
 import { Icon, LAB_ICON } from '../ui/icons';
 import { bidi } from '../lab/kit/bidi';
-import { LABS, ORDER, labOpen, type LabId } from '../lab/registry';
-import { ModePicker } from '../lab/ModePicker';
+import { labOpen, type LabId } from '../lab/registry';
 import { reviewCount } from '../review/live';
 import { getEvidence } from '../lab/kit/evidence';
 import { profile, certsOf, CERTS } from '../career/store';
 import { CODEX } from '../career/codex';
-import { visiblePlaces, progress, placeSkills, LAB_SKILLS, PROFICIENT, type PlaceCtx, type PlaceId, type Place } from './places';
+import { visiblePlaces, progress, placeSkills, PROFICIENT, type PlaceCtx, type PlaceId, type Place } from './places';
 import { reviewable } from '../review/schedule';
-import { nextStep, type Mode } from './next';
+import { pathState, stationHref } from '../path/path';
+import { livePathCtx } from '../path/live';
+import { stationTitle, placeOfStation } from '../path/titles';
+import { P } from '../path/strings';
 import { PLACE_TEXT, M } from './strings';
 import { Scene, pinAt, frame, type Layout } from './Art';
-import { isNativeApp, SITE_PAGE } from '../native';
 import './map.css';
 
 const tx = (s: { ar: string; en: string }, p: Record<string, string> = {}) => {
@@ -21,11 +22,6 @@ const tx = (s: { ar: string; en: string }, p: Record<string, string> = {}) => {
   for (const [k, v] of Object.entries(p)) r = r.split(`{${k}}`).join(v);
   return r;
 };
-
-function readMode(): Mode | null {
-  const m = store.get('gs.mode');
-  return m === 'student' || m === 'newDist' || m === 'engineer' ? m : null;
-}
 
 /** Context from this device's storage (evidence, career profile, developer flag). */
 export function liveCtx(): PlaceCtx {
@@ -82,38 +78,34 @@ const pinHalf = (label: string, text: boolean) => (text ? Math.ceil(label.length
  */
 export function MapPage() {
   void lang.value;
-  const [mode, setMode] = useState<Mode | null>(readMode());
   const [hl, setHl] = useState<PlaceId | null>(null);
   const wide = useMin(600), desk = useMin(900);
   const layout: Layout = wide ? 'wide' : 'tall';
   const ctx = liveCtx();
   const places = visiblePlaces(ctx);
   const ids = places.map((p) => p.id);
-  const tutorialDone = store.get('gs.tutorial') === '1' || profile.value.done.includes('lesson1');
-  const nx = nextStep({ mode, order: ORDER[mode ?? 'newDist'], labs: LABS.map((l) => l.id as string), ctx, tutorialDone });
-  const nxPlace: PlaceId = nx.kind === 'lab' ? nx.place : 'control';
-  const shown = (id: PlaceId) => ids.includes(id);
-  const pick = (m: Mode) => { store.set('gs.mode', m); setMode(m); };
+  // the next step is the path's (D-095): one next step in the whole app
+  const ps = pathState(livePathCtx());
+  const nx = ps.next;
+  const nxPlace: PlaceId = nx ? placeOfStation(nx) : 'control';
   const F = frame(layout, ids.length);
 
   // skip test (D-067): offered while a skill with seeded items in the place's open labs is below proficient
   const skips = places.filter((p) => p.measure === 'skills' && [...reviewable((l) => p.labs.includes(l) && ctx.open(l)).keys()].some((k) => ctx.streak(k) < PROFICIENT));
-  const goHref = nx.kind === 'lab' ? `#/lab/${nx.lab}` : nx.what === 'tutorial' ? '#/tutorial' : '#/daily';
-  const goTitle = nx.kind === 'lab' ? t(`lab_${nx.lab}`) : tx(nx.what === 'tutorial' ? M.tutorial : M.daily);
+  const goHref = nx ? stationHref(nx) : '#/daily';
+  const goTitle = nx ? stationTitle(nx) : tx(M.daily);
   // the whole district's skills, for the progress block beside the map (premium 9: effort counts)
   const lab = places.find((p) => p.id === 'lab');
   const all = lab ? { done: progress(lab, ctx).done, tried: tried(lab, ctx), total: progress(lab, ctx).total } : null;
   const due = reviewCount();
-  // after the next step: the following labs in the start point's order that are open and not yet proficient
-  const then = ORDER[mode ?? 'newDist'].filter((l) => ctx.open(l) && !(nx.kind === 'lab' && nx.lab === l) && (LAB_SKILLS[l] ?? []).some((k) => ctx.streak(k) < PROFICIENT)).slice(0, 3);
+  // after the next step: the following labs on the path that are not yet done
+  const then = ps.flat.filter((s) => s.kind === 'lab' && s.id !== nx?.id && !ps.done.has(s.id)).map((s) => s.ref).slice(0, 3);
   const nextCard = (
     <section class="ds-card mp-next" aria-labelledby="mp-next-h" data-test="map-next">
       <div class="mp-next-txt">
         <p class="ds-kicker" id="mp-next-h"><Icon name="flag" size={16} /> {tx(M.next)}</p>
         <h2>{bidi(goTitle)}</h2>
-        <p class="muted">{bidi(nx.kind === 'lab'
-          ? `${shown(nx.place) ? `${tx(M.in, { p: tx(PLACE_TEXT[nx.place].name) })} · ` : ''}${tx(M[`why_${nx.why}`], { n: fmt(nx.left), u: noun(nx.left, 'skill') })}`
-          : tx(nx.what === 'tutorial' ? M.why_tutorial : M.why_daily, { len: t('lesson1_len') }))}</p>
+        <p class="muted">{bidi(nx ? `${tx(P.kinds[nx.kind])} · ${tx(P.unitN, { n: fmt(ps.unit), t: fmt(ps.units.length) })}` : tx(M.why_daily, { len: t('lesson1_len') }))}</p>
       </div>
       <a class="ds-btn primary mp-go" href={goHref} data-test="map-next-go"><span>{tx(M.go)}<span class="sr-only">: {goTitle}</span></span><Icon name="chev" size={18} class="flip-rtl" /></a>
       {desk && all && (
@@ -135,9 +127,8 @@ export function MapPage() {
   return (
     <div class={`map-page ds-page screen ${layout}${desk ? ' desk' : ''}`}>
       <header class="ds-head home-head">
-        <h1>{t('title')}</h1>
+        <h1>{t('nav_explore')}</h1>
         <p class="ds-sub">{bidi(t('home_promise'))}</p>
-        <a class="home-video" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'} data-test="home-video"><Icon name="play-c" size={20} /> {t('watchExplainer')}</a>
       </header>
       <div class="home-hero">
         <figure class="mp-stage" style={{ aspectRatio: `${F.w} / ${F.h}` }}>
@@ -191,7 +182,6 @@ export function MapPage() {
           })}
         </ul>
       </section>
-      <ModePicker mode={mode} onPick={pick} test={(m) => `map-mode-${m}`} />
       {skips.length > 0 && (
         <section class="ds-section mp-skips" aria-labelledby="mp-skip-h">
           <div class="ds-head-txt">

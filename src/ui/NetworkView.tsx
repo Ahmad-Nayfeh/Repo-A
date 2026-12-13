@@ -52,7 +52,7 @@ export function NetworkView({ s, selection, onSelect, ringFilter, vertical = fal
         <pattern id="hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.6" class="hatch" /></pattern>
         <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" class="gridline" /></pattern>
         <symbol id="house" viewBox="0 0 10 10"><path d="M1 5 5 1.4 9 5V9.2H1Z" style="fill: var(--hb); stroke: var(--hs); stroke-width: 0.5" /><rect x="2.3" y="5.3" width="2" height="1.9" style="fill: var(--wf)" /><rect x="5.7" y="5.3" width="2" height="1.9" style="fill: var(--wf)" /></symbol>
-        <symbol id="truck" viewBox="0 0 12 7"><path d="M0.5 1h6.5v4.2H0.5zM7 2.4h2.4l2 1.8v1H7z" style="fill: #f2f4f8; stroke: #8794a8; stroke-width: 0.2" /><circle cx="2.8" cy="5.6" r="1" style="fill: #20283a" /><circle cx="9" cy="5.6" r="1" style="fill: #20283a" /><rect x="3" y="0.2" width="1.4" height="0.8" style="fill: var(--beacon)" /></symbol>
+        <symbol id="truck" viewBox="0 0 12 7"><path d="M0.5 1h6.5v4.2H0.5zM7 2.4h2.4l2 1.8v1H7z" style="fill: var(--net-truck); stroke: var(--net-truck-line); stroke-width: 0.2" /><circle cx="2.8" cy="5.6" r="1" style="fill: #20283a" /><circle cx="9" cy="5.6" r="1" style="fill: #20283a" /><rect x="3" y="0.2" width="1.4" height="0.8" style="fill: var(--beacon)" /></symbol>
       </defs>
       <rect x={minX} y={minY} width={maxX - minX} height={maxY - minY} fill="url(#grid)" class="bg" />
       {rings.map((ring) => {

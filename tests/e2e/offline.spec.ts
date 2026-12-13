@@ -14,7 +14,8 @@ async function cached(page: Page): Promise<string[]> {
 
 /** What each route shows when it works (not the «loading» placeholder). */
 const ROUTES: [string, (p: Page) => Promise<void>][] = [
-  ['#/', async (p) => { await expect(p.locator('.map-svg')).toBeVisible(); }],
+  ['#/', async (p) => { await expect(p.locator('[data-test=path-hero]')).toBeVisible(); }],
+  ['#/explore', async (p) => { await expect(p.locator('.map-svg')).toBeVisible(); }],
   ['#/control', async (p) => { await expect(p.locator('main h1')).toBeVisible(); }],
   ['#/lab', async (p) => { await expect(p.locator('a[href="#/lab/idmt"]').first()).toBeVisible(); }],
   ['#/lab/idmt', async (p) => { await expect(p.locator('.lab')).toBeVisible(); }],

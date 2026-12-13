@@ -69,6 +69,8 @@ The rule behind this file: a learner or an engineer must be able to see where th
 - LV cable zero-sequence impedance (connection-point faults).
 - PV on LV: single-phase inverters, phase imbalance and the 16 A rule, broken neutral, harmonics and flicker, batteries, MV voltage rise from other feeders, protection settings (all named in the pv lab's «للمتقدمين» only).
 - Power-flow studies, transients and dynamics; accounts, servers, ads, AI, telemetry (out of scope by design).
+- Mobile (D-095): the game's network diagram keeps its in-diagram switch and breaker dots (20–26 px on a 360 px phone); they are shortcuts, and every action they offer is in the site panel with ≥ 44 px buttons (WCAG 2.5.8 equivalent exception). The 3D city's floating labels (`.c3-label`, 11–12 px) and SVG plot text are exempt from the 14 px phone rule. Gallery and field tables scroll sideways in their own box at 14 px instead of turning into stacked cards.
+- The path (D-095) is one order for everyone: the old start modes («طالب هندسة · جديد في التوزيع · مهندس») are gone from the screens; `gs.mode` is still read by nothing but kept in exports. A station is "done" by a derived rule (a lab once every objective has an attempt; a check once every objective of the unit is proficient), not by a separate completion record.
 - Real-learner testing: no think-aloud sessions have been run; the labs carry no claim of proven learning benefit.
 
 ## 4. Never claimed

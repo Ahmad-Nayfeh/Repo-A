@@ -12,6 +12,15 @@ Automated gates run with `node scripts/gates.mjs`; `scripts/deploy-site.sh` refu
 - [ ] 390 px phone width: no horizontal scroll, tab bar on one row, touch targets ≥ 44 px.
 - [ ] No old address in the build (deploy-site.sh also refuses).
 
+### Lighthouse after D-095 (2026-12-13: path home, section identities, mobile rules)
+Same method as below (Lighthouse 12.8.2, headless Chromium 1243, `vite preview`, mobile defaults, Arabic via `--lang=ar`), 3 runs each:
+
+| Route | AR mobile perf (runs) | EN mobile perf (runs) | Accessibility |
+|---|---|---|---|
+| home `#/` («المسار») | 99 (99/99/98) | 99 (99/99/99) | 100 |
+| `#/lab/idmt` | 96 (95/96/96) | 96 (96/95/96) | 100 |
+| `#/explore` (map) | 98 (96/98/98) | — | 100 |
+
 ### Last Lighthouse run (2026-12-11, after D-084 round 2)
 Lighthouse 12.8.2, headless Chromium 1243 in the build container (no GPU: WebGL is SwiftShader), `vite preview` of the production build, default settings: mobile = simulated Moto G Power, 4× CPU slowdown, slow 4G; desktop = `--preset=desktop`. Arabic: Chromium started with `--lang=ar`. 3 runs per cell, **median performance** (accessibility is 100 in every cell after; best practices 100). "Before" = 9b9b190 (before D-084).
 
