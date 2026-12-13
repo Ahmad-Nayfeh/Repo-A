@@ -815,6 +815,48 @@ Replaces the narrated video of D-020 on https://ahmadnayfeh.com/apps/grid-shift/
 - **Site:** the captions file is removed (nothing is spoken); the page note now says the video has no voice-over. The home link says «شاهد فيديو الشرح (3 دقائق)» (app 1.5.1).
 - Reversible: yes; re-record with `node video/silent/shots.cjs` and `node video/silent/compose.cjs` (usage in the header comments of both scripts; needs `npx vite build` first).
 
+## D-091 — `sc`: opening chain; a screen counts as answered once its items have had an attempt (roll-out step 4) (2026-12-13)
+
+`sc` gains «السلسلة», listed before its three reviewed screens. The screens keep their numbers, addresses (`?s=1…3`), items, keys and evidence. A «لماذا؟» shift case or a payload opens the same screen as before (screen 2 for an earth fault, otherwise screen 1).
+- **The chain (8 steps):** dividing by the cable alone grows without limit near the station → source impedance; R/X differ → complex sum; the current falls with distance, not in proportion → fault current against distance; operating values understate the switchgear duty → named maximum case; solid earthing brings the phase-to-earth fault close to the three-phase one → NER; the limited earth current is slow on the phase element → earth-fault element; two voltages and a percentage impedance → per-unit; the delta passes no earth current to the MV side → what the MV relay sees.
+- **Waiting:** step 1 has its own predict check and waits for nothing (it states no item's answer). Steps 2–4 wait for screen 1 (C1–C3), 5–6 for screen 2 (C5, C6), 7–8 for screen 3 (C8–C10).
+- **New: `screenOpen` from the items.** `sc` has no screen gates (its readouts are open by design). For the chain, screen n counts as answered once each of its items has had a first attempt, read from `gs.evItems` (`ScLab` `screenOpen`). No new storage key except `gs.labsc.chain`; players who already answered the screens find those steps open.
+- **Keys:** no digit; no MCQ key text; C9's key word «أكبر»/"larger" in no form; C4's "c cancels at the busbar" stays in «افهم». Q2 (`تحقّق`) is not stated: step 5 says the NER limits the current, not how it changes with distance.
+- **Unchanged:** the chain gates nothing and records no evidence.
+- **Own review pass:**
+  - keys absent at every reachable step with no screen open (C1, C2, C3, C5, C8, C9, C10 values);
+  - a MutationObserver over the walk; focus after each reveal;
+  - axe and no sideways scroll at 360 and 1280 px in both languages; Arabic run order.
+
+  One Minor fixed: the e2e walk waited a fixed 30 ms for focus after a reveal and flaked on the earth row (en, 1280 px) when the rows ran in sequence. It now polls for the focused step; the focus itself was correct.
+- **Tests:**
+  - `opening-chains` unit row `sc` (C5, C6, C9, C10, Q2 keys; word list; name after need) and e2e row (the awaited items set in `gs.evItems`);
+  - sc-lab.spec opens `?s=1`;
+  - layout route `/lab/sc`.
+- **Review r1** (research/REVIEW-chains-sc-tx-rel-r1.md): each break now has a consequence the learner can picture. Step 2: adding magnitudes understates the current. Step 3: one value is not enough for both switchgear and protection. Step 5: solid earthing means more damage and a higher voltage on earthed metalwork, which is why the NER is added. Step 6: the phase element may not start through fault resistance. Also «مقاومةً». Wiring and keys unchanged.
+
+## D-092 — `tx`: opening chain (roll-out step 5) (2026-12-13)
+
+`tx` gains «السلسلة», listed before its six reviewed screens. The screens keep their numbers, addresses (`?s=1…6`), items, keys and gates (`gs.labtx.open.N`); the lab takes no shift case or payload.
+- **The chain (8 steps):** customers' wiring cannot take the cable's voltage → turns ratio; the same power at a lower voltage → rated current per side; a terminal fault limited only by the unit → impedance voltage uk; the load current in that impedance changes the voltage → voltage drop; the core and windings lose power all their life → no-load and load losses; a long feeder brings the MV low → tap changer; an LV earth fault needs a way back → vector group (Dyn: earthed star on LV, delta on MV); two units on one busbar drive a current between them → parallel operation.
+- **Waiting:** step 1 has its own predict check and waits for nothing. Steps 2–3 wait for screen 1, then one step each for screens 2–6. The parallel step also waits for «تحقّق» Q6, whose answer its list of conditions gives by elimination (`afterItems`).
+- **Keys:** no digit; no MCQ key text; no tap direction or position (C10, Q4); not the delta's zero-sequence reason (C14, Q5); not C7's "equal losses, about a third", C6's rise with a leading load or C12's safety steps (the tap fix says only "set once for the site with the unit switched off", after screen 4).
+- **Unchanged:** the chain gates nothing and records no evidence. New storage key `gs.labtx.chain` only.
+- **Own review pass:** keys absent at every reachable step with no screen open (C2, C3, C5, C8, C9, C11, C14, C16, C18 values), MutationObserver, focus after each reveal, axe and no sideways scroll at 360 and 1280 px in both languages, Arabic run order. One Minor fixed in the test: the word «ثلث» (C7) matched inside «مثلث» (delta); the word list now names C7's phrase.
+- **Tests:** `opening-chains` unit and e2e rows `tx` (Q6 set as attempted for the full walk); tx-lab.spec opens `?s=1`; layout route `/lab/tx`.
+- **Review r1** (research/REVIEW-chains-sc-tx-rel-r1.md): the tap break no longer says the LV leaves its band at no load. Screen 4's 380 V is the edge of the band; the LV leaves it once the load adds the drop. The vector-group step is split so the delta arrives with its own break (M3), making 9 steps. `neutral` (earthed LV star, screen 5) comes first, then `group` (the balancing current circulates in the MV delta, so no MV earth current). The `group` step states C14's and Q5's key, so it also waits for «تحقّق» Q5 (`afterItems`), which supersedes «not the delta's zero-sequence reason» above. The parallel break now also covers the uk condition, without saying which unit takes more. Smaller fixes: consequences for the rated-current and uk breaks, the losses fix, «مبدّل الجهد بلا حمل» (T76).
+
+## D-093 — `rel`: opening chain (roll-out step 6) (2026-12-13)
+
+`rel` gains «السلسلة», listed before its three reviewed screens. The screens keep their numbers, addresses (`?s=1…3`), items, keys and gates (`gs.labrel.open.N`), and «افهم», «تحقّق» and «للمتقدمين» still open with them. A «لماذا؟» restoration case or a payload opens screen 1 as before. The note "customers and loads are illustrative" now shows under the screens only, since the chain names no customer or load.
+- **The chain (8 steps):** a radial feeder leaves everyone past the fault waiting for the repair → normally open point (open ring); the station breaker is the only device that breaks fault current, so the whole feeder goes off → isolating the faulted cable with RMU load-break switches; the crew drives and switches by hand → remote switching; each remote command still takes time → automatic FLISR; one fault says nothing about the year → SAIDI and SAIFI; every fault reaches the whole feeder → an extra protected breaker; the logic knows the breaker tripped, not which cable → fault passage indicators; closing the open point can overload the other feeder → checking its capacity.
+- **Waiting:** step 1 has its own predict check and waits for nothing (the open ring is the screens' given layout). Steps 2–4 wait for screen 1 (C1, C3), 5–6 for screen 2 (C4, C5), 7–8 for screen 3 (C7, C10).
+- **Keys:** no digit; no MCQ key text; no CAIDI (C6), no IEEE 1366 or Ofgem threshold (C3, Q2), and none of Q4's safe-work steps (proving dead, earthing, permit), enforced by the unit test's word list.
+- **Unchanged:** the chain gates nothing and records no evidence. New storage key `gs.labrel.chain` only.
+- **Own review pass:** keys absent at every reachable step with no screen open (C1 customers, C2, C5, C6, C9, C10 values), MutationObserver, focus after each reveal, axe and no sideways scroll at 360 and 1280 px in both languages, Arabic run order. One Minor fixed: with `/lab/rel` added to the layout routes, the English h1 «Reliability and restoration» left «restoration» alone on the last line at 360 and 390 px (`text-wrap: balance` could not help: «and restoration» does not fit after «Reliability»). The lab title now has a no-break space before «restoration», so the two words wrap together.
+- **Tests:** `opening-chains` unit and e2e rows `rel`; rel-lab.spec opens `?s=1`; layout route `/lab/rel`.
+- **Review r1** (research/REVIEW-chains-sc-tx-rel-r1.md): the automatic logic now comes right before the FPIs that tell it where the fault is. New order: NOP → isolating → remote → SAIDI/SAIFI → extra breaker → automatic FLISR (`needs: 3`) → FPI → capacity. The extra-breaker break is named as the one left from the isolating step (M3b). The isolating break now says why the open point cannot simply be closed. Glossary terms «مفتاح فصل الحمل» (T06) and FLISR spelled out (T85).
+
 ## D-094 — `ilock`: interlocking, all four kinds, as a "but… so…" lab (2026-12-13, owner request)
 
 The owner asked for the interlock concept, covering every meaning (mechanical, key/trapped-key, electrical, protection/logic interlocks such as blocking schemes), taught in the "but… so…" build-up. Built as a new concept lab `ilock` «التعشيق: من القفل الميكانيكي إلى منطق الحجب» on the `tprot` pattern (docs/labs/ilock.md).

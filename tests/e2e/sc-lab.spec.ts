@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 for (const lng of ['ar', 'en'] as const) {
   test(`sc lab (${lng})`, async ({ page }) => {
     await page.addInitScript((l) => { localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', l); localStorage.setItem('gs.mode', 'student'); }, lng);
-    await page.goto('./#/lab/sc');
+    await page.goto('./#/lab/sc?s=1'); // screen 1 (the opening chain is the default, D-091)
     await expect(page.locator('.lab-head h1')).toBeVisible();
     const leaks = async () => {
       const txt = await page.locator('.lab-body:not([hidden])').innerText();

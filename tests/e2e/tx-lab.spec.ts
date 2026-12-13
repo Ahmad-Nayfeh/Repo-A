@@ -24,7 +24,7 @@ const leaks = async (page: Page) => expect(await body(page).innerText()).not.toM
 for (const lng of ['ar', 'en'] as const) {
   test(`tx lab (${lng})`, async ({ page }) => {
     await init(page, lng);
-    await page.goto('./#/lab/tx');
+    await page.goto('./#/lab/tx?s=1'); // screen 1 (the opening chain is the default, D-092)
     await expect(page.locator('.lab-head h1')).toBeVisible();
     for (const scr of [0, 1, 2, 3, 4, 5]) {
       await screen(page, scr);
@@ -76,7 +76,7 @@ for (const lng of ['ar', 'en'] as const) {
 
 test('tx lab: no answer visible before its attempt (screens 1, 2, 3, 5, 6)', async ({ page }) => {
   await init(page, 'en');
-  await page.goto('./#/lab/tx');
+  await page.goto('./#/lab/tx?s=1'); // screen 1 (the opening chain is the default, D-092)
   // screen 1: C1 first; C2's answer (1443) and C3 not before
   await expect(body(page)).not.toContainText('1443');
   await expect(page.locator('[data-test=c2], [data-test=c3]')).toHaveCount(0);
@@ -138,7 +138,7 @@ test('tx lab: no answer visible before its attempt (screens 1, 2, 3, 5, 6)', asy
 test('tx lab at 360 px: no sideways scroll after answering (Arabic)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await init(page, 'ar');
-  await page.goto('./#/lab/tx');
+  await page.goto('./#/lab/tx?s=1'); // screen 1 (the opening chain is the default, D-092)
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   for (const scr of [0, 1, 2, 3, 4, 5]) {
     await screen(page, scr);

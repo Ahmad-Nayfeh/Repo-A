@@ -13,7 +13,8 @@ import { recordEvidence, itemSeed } from '../kit/evidence';
 import { FromShift, FromShiftNone, itemTried } from '../kit/FromShift';
 import { num } from '../kit/format';
 import F from './sc.texmap';
-import { S, S2, C5, C6, C9, C10, Q2 } from './strings';
+import { S, S2, C5, C6, C9, C10, Q2, CHS, CHAIN_SC } from './strings';
+import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import { fault, ik3, ik1, zParts, distanceFor, puChain, lvIec, type Calc, type Earthing } from './model';
 
 /**
@@ -281,9 +282,17 @@ export function q3(r: () => number) {
     solution: `|z_RMU| = 4183.7/${num(p.iRmu, 0)} = ${num(abs(p.zRmu), 4)} pu;  z_T = ${p.uk}% · 100/${kva / 1000} → ${num(abs(p.zT), 3)} pu;  |z| = ${num(abs(p.zLv), 4)};  I″k3 = 144337.6/${num(abs(p.zLv), 4)} = ${num(p.iLv / 1000, 2)} kA` };
 }
 
+/**
+ * The lab has no screen gates; for the opening chain (D-091) a screen counts as answered once each of its items has had
+ * its first attempt (gs.evItems), so a step that states a screen's key waits for those items.
+ */
+const SCREEN_ITEMS = [['c1', 'c2', 'c3'], ['c5', 'c6'], ['c9', 'c10', 'c8']];
+export const screenOpen = (n: number) => (SCREEN_ITEMS[n - 1] ?? []).every((i) => itemTried(`sc.${i}`));
+
 export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
-  const [scr, setScr] = useState(() => (screen === '2' ? 1 : screen === '3' ? 2 : 0));
+  // −1 = the opening chain (D-091), the default unless an address or a shift names a screen; 0…2 = the reviewed screens 1–3
+  const [scr, setScr] = useState(() => (screen === '2' ? 1 : screen === '3' ? 2 : screen || payload || shiftCase ? 0 : -1));
   // «لماذا؟» from an earth fault (D-081): with a NER the shift's earth-fault current is nearly C5's answer at any
   // distance, so the current waits for C5's first attempt
   const from = shiftCase?.kind === 'earth-fault' ? shiftCase : null;
@@ -292,7 +301,8 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
       {from && <FromShift c={from} reveal={() => itemTried('sc.c5')} />}
       {payload && !shiftCase && <FromShiftNone />}
       <div class="k-field"><span class="k-lbl"><Rx t={S.scrL} /></span>
-        <Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></div>
+        <Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></div>
+      {scr === -1 && <OpeningChain storeKey="gs.labsc.chain" texts={CHS} steps={CHAIN_SC} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} />}
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
       {scr === 2 && <Screen3 />}
