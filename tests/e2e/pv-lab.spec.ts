@@ -6,6 +6,8 @@ import AxeBuilder from '@axe-core/playwright';
 const init = (page: Page, lng: 'ar' | 'en') => page.addInitScript((l) => { localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', l); localStorage.setItem('gs.mode', 'engineer'); }, lng);
 const body = (page: Page) => page.locator('.lab-body:not([hidden])');
 const axeClean = async (page: Page) => {
+  // finite entry animations (screen fade, sheet slide) first: axe measures contrast through their opacity
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity), null, { timeout: 5000 }).catch(() => {});
   const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
   expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
 };

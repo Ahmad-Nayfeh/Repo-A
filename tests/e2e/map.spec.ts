@@ -18,6 +18,8 @@ for (const lang of ['ar', 'en'] as const) {
     const nav = page.getByRole('navigation', { name: lang === 'ar' ? 'التنقل الرئيسي' : 'Main navigation' });
     await expect(nav.getByRole('link', { name: lang === 'ar' ? 'استكشف' : 'Explore' })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link')).toHaveText(lang === 'ar' ? [/تيّار/, 'المسار', 'استكشف', 'الموسوعة', 'الإعدادات'] : [/Tayyar/, 'Path', 'Explore', 'Codex', 'Settings']);
+    // finite entry animations (screen fade, sheet slide) first: axe measures contrast through their opacity
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity), null, { timeout: 5000 }).catch(() => {});
     const r = await new AxeBuilder({ page } as never).analyze();
     expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 
