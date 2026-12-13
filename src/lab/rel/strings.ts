@@ -264,8 +264,8 @@ export const CHAIN_REL: ButSoStep[] = [
   },
   {
     id: 'isolate', needs: 1,
-    but: T('القاطع في المحطة هو الجهاز الوحيد على المغذّي الذي يقطع تيار العطل، فينقطع كل مشتركي المغذّي، لا ما بعد العطل وحده.', 'The breaker at the grid station is the only device on the feeder that breaks fault current, so every customer on the feeder goes off, not only those past the fault.'),
-    so: T('مفاتيح حمل في كل RMU على طرفي كل كابل، تُفتح بعد فصل القاطع فتعزل الكابل المعطوب وحده، فتعود التغذية على مراحل.', 'Load-break switches in every RMU at both ends of each cable, opened after the breaker trips to isolate the faulted cable alone, so supply returns in stages.'),
+    but: T('المغذّي بين قاطع المحطة ونقطة الفتح قطعة واحدة، والقاطع هو الجهاز الوحيد عليه الذي يقطع تيار العطل: فينقطع كل مشتركي المغذّي، لا ما بعد العطل وحده، وإغلاق نقطة الفتح يغذّي العطل من الطرف الآخر.', 'The feeder between the station breaker and the open point is one piece, and that breaker is the only device on it that breaks fault current: every customer on the feeder goes off, not only those past the fault, and closing the open point would feed the fault from the other end.'),
+    so: T('مفاتيحَ فصل الحمل في كل RMU على طرفي كل كابل، تُفتح بعد فصل القاطع فتعزل الكابل المعطوب وحده، فتعود التغذية على مراحل.', 'Load-break switches in every RMU at both ends of each cable, opened after the breaker trips to isolate the faulted cable alone, so supply returns in stages.'),
     name: T('عزل الكابل المعطوب', 'Isolating the faulted cable'),
     sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
   },
@@ -277,13 +277,6 @@ export const CHAIN_REL: ButSoStep[] = [
     sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
   },
   {
-    id: 'auto', needs: 1,
-    but: T('حتى عن بُعد يأخذ كل أمر وتحققه وقتًا، فيبقى المشتركون منقطعين مدة تُعدّ انقطاعًا مستمرًا.', 'Even remotely each command and its check take time, so customers stay off long enough to count as a sustained interruption.'),
-    so: T('منطقًا ينفّذ الخطوات نفسها خلال ثوانٍ، فيصير انقطاع من تتسع لهم التغذية قصيرًا يُعدّ لحظيًا.', 'Logic that carries out the same steps within seconds, so the outage of everyone the supply can reach becomes short enough to count as momentary.'),
-    name: T('FLISR الآلي', 'Automatic FLISR'),
-    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
-  },
-  {
     id: 'indices', needs: 2,
     but: T('عطل واحد لا يقول كيف تخدم الحلقة مشتركيها على مدى سنة، ولا أيّ تحسين أنفع.', 'One fault does not say how the ring serves its customers over a year, nor which improvement helps most.'),
     so: T('مؤشرات سنة كاملة مقسومة على كل المشتركين المخدومين: دقائق الانقطاع لكل مشترك، وعدد الانقطاعات لكل مشترك.', 'Yearly indices divided by every customer served: outage minutes per customer, and interruptions per customer.'),
@@ -291,11 +284,20 @@ export const CHAIN_REL: ButSoStep[] = [
     sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
   },
   {
+    // review r1: a break left from the isolating step, named as such (M3b)
     id: 'mb', needs: 2,
-    but: T('أي عطل في أي مكان من المغذّي يفصل القاطع في رأسه، فيصل الانقطاع إلى كل مشتركي المغذّي في كل مرة.', 'Any fault anywhere on the feeder trips the breaker at its head, so every time the interruption reaches every customer on the feeder.'),
+    but: T('المؤشرات تكشف الكسر الباقي من خطوة العزل: كل عطل، أينما كان، ما زال يقطع التيار عن كل مشتركي المغذّي، لأن المفاتيح لا تعمل إلا بعد أن يفصل قاطع المحطة، وهو وحده يقطع تيار العطل.', 'The indices show the break left from the isolating step: every fault, wherever it is, still interrupts every customer on the feeder, because the switches act only after the station breaker trips, and that breaker alone breaks fault current.'),
     so: T('قاطعًا محميًا في منتصف المغذّي: العطل بعده يفصله هو وحده، فيبقى ما قبله في الخدمة.', 'A protected breaker half-way along the feeder: a fault beyond it trips that breaker alone, so what lies before it stays in service.'),
     name: T('قاطع محمي إضافي', 'Extra protected breaker'),
     sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
+  },
+  {
+    // review r1: after the year view, and just before the FPIs that tell this logic where the fault is (needs screen 3)
+    id: 'auto', needs: 3,
+    but: T('حتى مع التحكم عن بُعد والقاطع الإضافي يأخذ كل أمر وتحققه دقائق، فيبقى كل من انقطع عنه التيار منقطعًا مدة تُعدّ انقطاعًا مستمرًا.', 'Even with remote switching and the extra breaker, each command and its check take minutes, so everyone who loses supply stays off long enough to count as a sustained interruption.'),
+    so: T('منطقًا ينفّذ الخطوات نفسها خلال ثوانٍ: تحديد موقع العطل وعزله واستعادة التغذية، فيصير انقطاع من تتسع لهم التغذية قصيرًا يُعدّ لحظيًا.', 'Logic that carries out the same steps within seconds: fault location, isolation and service restoration, so the outage of everyone the supply can reach becomes short enough to count as momentary.'),
+    name: T('FLISR الآلي', 'Automatic FLISR'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
   },
   {
     id: 'fpi', needs: 3,

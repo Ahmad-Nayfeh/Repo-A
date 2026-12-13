@@ -833,6 +833,7 @@ Replaces the narrated video of D-020 on https://ahmadnayfeh.com/apps/grid-shift/
   - `opening-chains` unit row `sc` (C5, C6, C9, C10, Q2 keys; word list; name after need) and e2e row (the awaited items set in `gs.evItems`);
   - sc-lab.spec opens `?s=1`;
   - layout route `/lab/sc`.
+- **Review r1** (research/REVIEW-chains-sc-tx-rel-r1.md): each break now has a consequence the learner can picture. Step 2: adding magnitudes understates the current. Step 3: one value is not enough for both switchgear and protection. Step 5: solid earthing means more damage and a higher voltage on earthed metalwork, which is why the NER is added. Step 6: the phase element may not start through fault resistance. Also «مقاومةً». Wiring and keys unchanged.
 
 ## D-092 — `tx`: opening chain (roll-out step 5) (2026-12-13)
 
@@ -843,6 +844,7 @@ Replaces the narrated video of D-020 on https://ahmadnayfeh.com/apps/grid-shift/
 - **Unchanged:** the chain gates nothing and records no evidence. New storage key `gs.labtx.chain` only.
 - **Own review pass:** keys absent at every reachable step with no screen open (C2, C3, C5, C8, C9, C11, C14, C16, C18 values), MutationObserver, focus after each reveal, axe and no sideways scroll at 360 and 1280 px in both languages, Arabic run order. One Minor fixed in the test: the word «ثلث» (C7) matched inside «مثلث» (delta); the word list now names C7's phrase.
 - **Tests:** `opening-chains` unit and e2e rows `tx` (Q6 set as attempted for the full walk); tx-lab.spec opens `?s=1`; layout route `/lab/tx`.
+- **Review r1** (research/REVIEW-chains-sc-tx-rel-r1.md): the tap break no longer says the LV leaves its band at no load. Screen 4's 380 V is the edge of the band; the LV leaves it once the load adds the drop. The vector-group step is split so the delta arrives with its own break (M3), making 9 steps. `neutral` (earthed LV star, screen 5) comes first, then `group` (the balancing current circulates in the MV delta, so no MV earth current). The `group` step states C14's and Q5's key, so it also waits for «تحقّق» Q5 (`afterItems`), which supersedes «not the delta's zero-sequence reason» above. The parallel break now also covers the uk condition, without saying which unit takes more. Smaller fixes: consequences for the rated-current and uk breaks, the losses fix, «مبدّل الجهد بلا حمل» (T76).
 
 ## D-093 — `rel`: opening chain (roll-out step 6) (2026-12-13)
 
@@ -853,3 +855,4 @@ Replaces the narrated video of D-020 on https://ahmadnayfeh.com/apps/grid-shift/
 - **Unchanged:** the chain gates nothing and records no evidence. New storage key `gs.labrel.chain` only.
 - **Own review pass:** keys absent at every reachable step with no screen open (C1 customers, C2, C5, C6, C9, C10 values), MutationObserver, focus after each reveal, axe and no sideways scroll at 360 and 1280 px in both languages, Arabic run order. One Minor fixed: with `/lab/rel` added to the layout routes, the English h1 «Reliability and restoration» left «restoration» alone on the last line at 360 and 390 px (`text-wrap: balance` could not help: «and restoration» does not fit after «Reliability»). The lab title now has a no-break space before «restoration», so the two words wrap together.
 - **Tests:** `opening-chains` unit and e2e rows `rel`; rel-lab.spec opens `?s=1`; layout route `/lab/rel`.
+- **Review r1** (research/REVIEW-chains-sc-tx-rel-r1.md): the automatic logic now comes right before the FPIs that tell it where the fault is. New order: NOP → isolating → remote → SAIDI/SAIFI → extra breaker → automatic FLISR (`needs: 3`) → FPI → capacity. The extra-breaker break is named as the one left from the isolating step (M3b). The isolating break now says why the open point cannot simply be closed. Glossary terms «مفتاح فصل الحمل» (T06) and FLISR spelled out (T85).

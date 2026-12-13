@@ -185,12 +185,13 @@ Goal: bring power from the MV network to LV customers, within the voltage band a
 | # | But… | So you add… | Name | Waits for |
 |---|---|---|---|---|
 | 1 | Customers' appliances and wiring cannot take the cable's voltage | two windings on one core, turns in the voltage ratio | turns ratio | — (predict check) |
-| 2 | The same power passes on both sides, so the LV current is far higher | the current of each side from power and voltage | rated current | screen 1 |
-| 3 | At the LV terminals only the unit limits the fault | an impedance set by the specification for each rating | impedance voltage uk | screen 1 |
+| 2 | The same power passes on both sides, so the LV current is far higher: a cable or fuse chosen for one side is wrong for the other | the current of each side from power and voltage | rated current | screen 1 |
+| 3 | At the LV terminals only the unit limits the fault, which would otherwise exceed what switchgear and windings withstand | an impedance set by the specification for each rating | impedance voltage uk | screen 1 |
 | 4 | The load current in that impedance changes the customers' voltage with load and power factor | the drop from r, x and the load angle | voltage drop | screen 2 |
-| 5 | The core and the windings lose power all their life | no-load and load losses, each with a maximum | no-load and load losses | screen 3 |
-| 6 | At the end of a long feeder the LV leaves its band even at no load | an MV-side changer, set once for the site with the unit off | tap changer | screen 4 |
-| 7 | An LV earth fault needs a way back to the unit | earthed star on LV, delta on MV | vector group (Dyn) | screen 5 |
-| 8 | Two units on one busbar drive a current between them | same ratio, same group, similar uk | parallel operation | screen 6 and «تحقّق» Q6 |
+| 5 | The core and the windings lose power all their life | a specification maximum for each of the no-load and load losses | no-load and load losses | screen 3 |
+| 6 | At the end of a long feeder the LV starts at the bottom of its band at no load and leaves it once the load adds the drop | an MV-side changer, set once for the site with the unit off | off-load tap changer | screen 4 |
+| 7 | An LV earth fault needs a way back to the unit | a star on LV with a brought-out, earthed neutral | star with an earthed neutral (yn) | screen 5 |
+| 8 | The LV earth-fault current needs a balancing current in the MV winding; a star there either cannot carry it (the fault current shrinks) or carries it as MV earth current (the feeder may trip) | a delta on MV, in which the balancing current circulates | vector group (Dyn) | screen 5 and «تحقّق» Q5 |
+| 9 | Two units on one busbar drive a current between them, and under load a uk difference splits the load out of proportion to the ratings | same ratio, same group, similar uk | parallel operation | screen 6 and «تحقّق» Q6 |
 
-No digit, no MCQ key text, no tap direction and not the delta's zero-sequence reason appear (unit test `opening-chains`, row `tx`).
+No digit, no MCQ key text and no tap direction appear (unit test `opening-chains`, row `tx`). Review r1 (research/REVIEW-chains-sc-tx-rel-r1.md) split the vector-group step so the delta arrives with its own break (step 8); that break is Q5's and C14's key, so the step waits for screen 5 and Q5.

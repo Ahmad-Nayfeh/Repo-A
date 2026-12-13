@@ -11,7 +11,7 @@ const LABS = [
   { lab: 'earth', steps: 6, screens: 4, keys: ['2785', '6130', '886.5', '666 V', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'ten times'], items: ['earth.q5', 'earth.q4'] },
   // sc has no screen gates: a screen counts as answered once its items have had an attempt (gs.evItems)
   { lab: 'sc', steps: 8, screens: 3, keys: ['7.84', '9.31', '3.88', '0.86', '855', '22.47', '36.95', '618'], items: ['sc.c1', 'sc.c2', 'sc.c3', 'sc.c5', 'sc.c6', 'sc.c9', 'sc.c10', 'sc.c8'] },
-  { lab: 'tx', steps: 8, screens: 6, keys: ['1443', '24.06', '3.990', '3.35', '349.6', '389.7', '33.47', '308.4', '450.1'], items: ['tx.q6'] },
+  { lab: 'tx', steps: 9, screens: 6, keys: ['1443', '24.06', '3.990', '3.35', '349.6', '389.7', '33.47', '308.4', '450.1'], items: ['tx.q5', 'tx.q6'] },
   { lab: 'rel', steps: 8, screens: 3, keys: ['21240', '143.9', '2.73', '1.73', '305', '245', '52.7', '320'], items: [] as string[] },
 ];
 const axeClean = async (page: Page) => {

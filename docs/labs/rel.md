@@ -133,12 +133,12 @@ Goal: after a permanent cable fault, bring supply back to as many customers as p
 | # | But… | So you add… | Name | Waits for |
 |---|---|---|---|---|
 | 1 | No other path reaches past the fault; its customers wait hours for the repair | a second feeder through a normally open switch | normally open point (NOP) | — (predict check) |
-| 2 | The station breaker is the only device that breaks fault current: the whole feeder goes off | RMU load-break switches that isolate the faulted cable alone; staged return | isolating the faulted cable | screen 1 |
+| 2 | The feeder is one piece and the station breaker is the only device that breaks fault current: the whole feeder goes off, and closing the open point would feed the fault | RMU load-break switches that isolate the faulted cable alone; staged return | isolating the faulted cable | screen 1 |
 | 3 | The crew drives and switches by hand, one RMU at a time | switching from the control centre, select-before-execute | remote switching | screen 1 |
-| 4 | Even remotely the outage counts as sustained | logic that runs the same steps in seconds, so the outage counts as momentary | automatic FLISR | screen 1 |
-| 5 | One fault says nothing about the year | yearly indices over every customer served | SAIDI and SAIFI | screen 2 |
-| 6 | Every fault reaches every customer on the feeder | a protected breaker half-way | extra protected breaker | screen 2 |
+| 4 | One fault says nothing about the year | yearly indices over every customer served | SAIDI and SAIFI | screen 2 |
+| 5 | The indices show the break left from step 2: every fault still reaches every customer on the feeder | a protected breaker half-way | extra protected breaker | screen 2 |
+| 6 | Even remotely, and with the extra breaker, the outage counts as sustained | logic that runs the same steps (location, isolation, restoration) in seconds, so the outage counts as momentary | automatic FLISR | screen 3 |
 | 7 | The logic knows the breaker tripped, not which cable | an FPI in every RMU: last flagged, first not flagged | fault passage indicators | screen 3 |
 | 8 | Closing the open point can overload the other feeder | a capacity check; what fits comes back | checking the other feeder's capacity | screen 3 |
 
-No digit, no MCQ key text, no CAIDI, no interruption thresholds and none of Q4's safe-work steps appear (unit test `opening-chains`, row `rel`).
+No digit, no MCQ key text, no CAIDI, no interruption thresholds and none of Q4's safe-work steps appear (unit test `opening-chains`, row `rel`). Review r1 (research/REVIEW-chains-sc-tx-rel-r1.md) moved the automatic logic next to the FPIs that tell it where the fault is (the year steps now come first) and named step 5 as a break left from step 2.

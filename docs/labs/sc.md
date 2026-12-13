@@ -297,12 +297,12 @@ Goal: know the fault current at any point, to choose switchgear that withstands 
 | # | But… | So you add… | Name | Waits for |
 |---|---|---|---|---|
 | 1 | Near the station the calculated current grows without limit | the network impedance behind the station, from its fault level | source impedance | — (predict check) |
-| 2 | Source is almost pure reactance, the cable has large resistance | a complex sum | complex sum | screen 1 |
-| 3 | The current falls with distance, but not in proportion | a plot against distance, read at each device | fault current against distance | screen 1 |
+| 2 | Source is almost pure reactance, the cable has large resistance; adding magnitudes understates the current | a complex sum | complex sum | screen 1 |
+| 3 | One value for the feeder is not enough: the current falls with distance, not in proportion; switchgear and protection need different values | a plot against distance, read at each device | fault current against distance | screen 1 |
 | 4 | Operating values can understate the switchgear duty | a named IEC maximum case (higher c, cold R), never mixed with the game call | maximum case | screen 1 |
-| 5 | With solid earthing the phase-to-earth fault comes close to the three-phase one | a resistor in the neutral, three times over in the return path | NER | screen 2 |
-| 6 | The limited earth current is slow on the phase element | an element measuring the residual current | earth-fault element | screen 2 |
+| 5 | With solid earthing the phase-to-earth fault comes close to the three-phase one: more damage, higher voltage on earthed metalwork | a resistor in the neutral, three times over in the return path | NER | screen 2 |
+| 6 | The limited earth current is slow on the phase element, or does not start it through fault resistance | an element measuring the residual current | earth-fault element | screen 2 |
 | 7 | Impedances on two voltages, the transformer's as a percentage | base power, base voltages, change of base | per-unit | screen 3 |
 | 8 | The delta passes no earth current to the MV side | what reaches each MV phase | what the MV relay sees | screen 3 |
 
-The lab has no screen gates, so for the chain screen n counts as answered once each of its items has had a first attempt (`gs.evItems`: 1 = C1, C2, C3; 2 = C5, C6; 3 = C9, C10, C8). No digit, no MCQ key text and not C9's key word appear (unit test `opening-chains`, row `sc`).
+The lab has no screen gates, so for the chain screen n counts as answered once each of its items has had a first attempt (`gs.evItems`: 1 = C1, C2, C3; 2 = C5, C6; 3 = C9, C10, C8). No digit, no MCQ key text and not C9's key word appear (unit test `opening-chains`, row `sc`). Review r1 (research/REVIEW-chains-sc-tx-rel-r1.md) gave steps 2, 3, 5 and 6 a consequence the learner can picture.

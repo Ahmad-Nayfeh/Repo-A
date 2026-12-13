@@ -31,7 +31,7 @@ const LABS: Row[] = [
     // zero-sequence reason (C14, Q5)
     keyWords: ['ثلث القدرة', 'نحو ثلث', 'third', 'تتساوى', 'equal', 'انعدام الجهد', 'proved dead', 'proving', 'تأريضه', 'سعوي', 'متقدم', 'leading', 'capacitive', 'لفّات أقل', 'fewer turns', 'الوضع', 'position', 'التتابع الصفري', 'zero-sequence', 'zero sequence', 'القدرة المقنّنة نفسها', 'same rated power'],
     core: { turns: ['نسبة التحويل', 'ratio'], rated: ['التيار المقنّن', 'rated current'], uk: ['جهد الممانعة', 'impedance voltage', 'uk'], reg: ['هبوط الجهد', 'voltage drop'],
-      loss: ['المفاقيد', 'losses'], tap: ['مبدّل', 'tap changer'], group: ['مجموعة التوصيل', 'vector group'], par: ['التشغيل المتوازي', 'parallel'] } },
+      loss: ['المفاقيد', 'losses'], tap: ['مبدّل', 'tap changer'], neutral: ['تعادل', 'neutral'], group: ['مجموعة التوصيل', 'vector group', 'مثلث', 'delta'], par: ['التشغيل المتوازي', 'parallel'] } },
   { lab: 'rel', steps: RE.CHAIN_REL, texts: RE.CHR, mcq: [RE.C1, RE.C3, RE.C4, RE.C6, RE.C7, RE.C8, RE.C10, RE.Q2, RE.Q4], screens: 3,
     // C6 (CAIDI rises), the IEEE 1366 / Ofgem thresholds (C3, Q2) and Q4's safe-work steps stay out of the chain
     keyWords: ['CAIDI', 'Ofgem', 'MAIFI', 'خمس دقائق', 'five minutes', 'ثلاث دقائق', 'three minutes', 'انعدام الجهد', 'proving dead', 'proved dead', 'تصريح', 'permit', 'تأريض', 'earthing'],
