@@ -901,7 +901,7 @@ button.wide { width: 100%; }
 .k-fb.ok { border-color: var(--ok); } .k-fb.no { border-color: var(--warn); }
 .k-fb p { margin: 0; }
 .k-input { min-height: 44px; width: 9em; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--panel2); color: var(--text); font: inherit; font-family: var(--mono); text-align: left; }
-.k-sol summary { cursor: pointer; min-height: 32px; }
+.k-sol summary { cursor: pointer; min-height: 44px; padding-block: 10px; box-sizing: border-box; } /* tap target (review ilock-r1 m-12) */
 .k-worked ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; }
 .k-lbl { font-size: var(--fs-2); color: var(--muted); }
 .k-two { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }

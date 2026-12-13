@@ -62,7 +62,7 @@ export type Why =
   | 'same' | 'no-place'
   | 'cb-closed' | 'through-open' | 'cover-needs-earth' | 'cover-open'
   | 'lv-key-out' | 'lv-closed-key' | 'earth-needs-L' | 'L-trapped' | 'S-not-earthed' | 'unearth-needs-S' | 'door-needs-S' | 'S-trapped' | 'key-not-here'
-  | 'e-cb-closed' | 'e-lv-closed' | 'e-earthed' | 'e-door' | 'e-access' | 'e-no-aux';
+  | 'e-cb-closed' | 'e-lv-closed' | 'e-earthed' | 'e-door' | 'e-access' | 'e-sync' | 'e-no-aux';
 
 /** what an allowed operation does to a person or the plant */
 export type Hazard =
@@ -72,6 +72,7 @@ export type Hazard =
   | 'cover-unearthed'  // opened it dead but not earthed
   | 'door-live'        // opened the transformer door while it is energised from either side
   | 'door-unearthed'   // opened it dead, but MV not earthed or the LV breaker not open
+  | 'close-unsync'     // joined the grid side and the generator-fed side without a synchronism check (review ilock-r1 I-1)
   | 'close-on-earth'   // energised the transformer (from either side) onto the applied earth: a bolted fault
   | 'energise-access'  // energised the transformer or cable while its door or cover is open
   | 'unearth-access';  // removed the earth while the door or cover is open
@@ -158,9 +159,21 @@ function elec(n: Lineup, o: Op, f: Fit): Why | null {
   if ((o.op === 'door' || o.op === 'cover') && !(n.ds === 'earthed' && (o.op === 'cover' || n.lv === 'open'))) return 'e-door';
   if ((o.op === 'lv' || o.op === 'cb') && (n.door === 'open' || n.cover === 'open')) return 'e-access';
   if (o.op === 'lv' && n.ds === 'earthed') return 'e-earthed';
+  if (joinsLive(n, o)) return 'e-sync';
   return null;
 }
 
+/**
+ * The operation would join the grid (busbar through CB and DS) to the generator side (LV breaker closed, generator
+ * running) without a synchronism check: closing the CB onto a transformer the generator backfeeds, or closing the LV
+ * breaker while both run. The generator sits behind a changeover: it picks up the LV board only when the board has lost
+ * the grid, so it never runs in parallel by itself (review ilock-r1 I-1).
+ */
+export function joinsLive(n: Lineup, o: Op): boolean {
+  if (o.op === 'cb' && o.to === 'closed') return n.ds === 'closed' && n.lv === 'closed' && n.gen;
+  if (o.op === 'lv' && o.to === 'closed') return n.gen && n.cb === 'closed' && n.ds === 'closed';
+  return false;
+}
 /** the hazard an allowed operation creates (judged on the state before and after) */
 export function hazardOf(n: Lineup, o: Op, m: Lineup): Hazard | null {
   if (o.op === 'ds') {
@@ -170,6 +183,7 @@ export function hazardOf(n: Lineup, o: Op, m: Lineup): Hazard | null {
   }
   if (o.op === 'cover' && o.to === 'open') return cableLive(n) ? 'cover-live' : n.ds !== 'earthed' ? 'cover-unearthed' : null;
   if (o.op === 'door' && o.to === 'open') return txLive(n) ? 'door-live' : !isolated(n) ? 'door-unearthed' : null;
+  if (joinsLive(n, o)) return 'close-unsync';
   if (m.ds === 'earthed' && txLive(m) && !txLive(n)) return 'close-on-earth';
   if (!txLive(n) && txLive(m) && (m.door === 'open' || m.cover === 'open')) return 'energise-access';
   return null;

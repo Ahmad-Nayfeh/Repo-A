@@ -89,7 +89,8 @@ function Screen1({ goScr, onChain }: { goScr: (n: number) => void; onChain: () =
 }
 
 // ── the line-up (screens 2 and 3) ────────────────────────────────────────────────────────────────────────────────
-interface LogRow { op: Op; r: Result }
+/** `proc`: refused by the procedure (screen 3: prove dead first), not by an interlock */
+interface LogRow { op: Op; r: Result; proc?: Text }
 function opLabel(o: Op): string {
   switch (o.op) {
     case 'cb': return tx(o.to === 'closed' ? S.ops.cbClose : S.ops.cbOpen);
@@ -104,6 +105,7 @@ function opLabel(o: Op): string {
 /** the result as one sentence, for the line-up's single live region */
 function say(row: LogRow): string {
   const { r } = row;
+  if (row.proc) return `${tx(S.proc)}. ${opLabel(row.op)}: ${tx(row.proc)}`;
   if (r.ok) return `${tx(r.hazard ? S.fb.hazard : S.fb.done)}. ${opLabel(row.op)}${r.hazard ? `: ${tx(S.haz[r.hazard])}` : ''}`;
   const f = r.refused[0]!;
   return `${tx(f.layer === 'state' ? S.fb.same : S.fb.by[f.layer])}. ${opLabel(row.op)}: ${tx(S.why[f.why])}`;
@@ -112,6 +114,12 @@ function say(row: LogRow): string {
 function Feedback({ row }: { row: LogRow | null }) {
   if (!row) return null;
   const { r } = row;
+  if (row.proc) return (
+    <div class="il-fb no" data-test="il-fb" data-kind="proc">
+      <b><Icon name="info" size={16} /> {bidi(tx(S.proc))}</b>
+      <p>{bidi(opLabel(row.op))}: {bidi(tx(row.proc))}</p>
+    </div>
+  );
   if (r.ok) return (
     <div class={`il-fb ${r.hazard ? 'haz' : 'ok'}`} data-test="il-fb" data-kind={r.hazard ? 'hazard' : 'ok'}>
       <b><Icon name={r.hazard ? 'x' : 'check'} size={16} /> {bidi(tx(r.hazard ? S.fb.hazard : S.fb.done))}</b>
@@ -183,7 +191,7 @@ function Log({ log }: { log: LogRow[] }) {
   return (
     <details class="il-log">
       <summary>{bidi(tx(S.logH))} <span dir="ltr">({log.length})</span></summary>
-      {log.length ? <ol data-test="il-log">{log.slice(-12).map((x, i) => <li key={i} class={x.r.ok ? (x.r.hazard ? 'haz' : 'ok') : 'no'}>{bidi(opLabel(x.op))} — {bidi(tx(x.r.ok ? (x.r.hazard ? S.haz[x.r.hazard] : S.fb.done) : x.r.refused[0]!.layer === 'state' ? S.fb.same : S.fb.by[x.r.refused[0]!.layer as 'mech'])) }</li>)}</ol>
+      {log.length ? <ol data-test="il-log">{log.slice(-12).map((x, i) => <li key={i} class={x.r.ok ? (x.r.hazard ? 'haz' : 'ok') : 'no'}>{bidi(opLabel(x.op))} — {bidi(tx(x.proc ? S.proc : x.r.ok ? (x.r.hazard ? S.haz[x.r.hazard] : S.fb.done) : x.r.refused[0]!.layer === 'state' ? S.fb.same : S.fb.by[x.r.refused[0]!.layer as 'mech'])) }</li>)}</ol>
         : <p class="k-note">{bidi(tx(S.logEmpty))}</p>}
     </details>
   );
@@ -217,7 +225,9 @@ function Screen2() {
   const onoff = (v: boolean) => (v ? 'yes' : 'no'); // not 'on': a radio's default value is "on", so Preact would leave the attribute unset
   const oo = [{ id: 'yes', label: tx(S.on) }, { id: 'no', label: tx(S.off) }];
   const last = log[log.length - 1] ?? null;
-  const all = (Object.keys(S.see) as SeeId[]).every((k) => seen.includes(k));
+  const keysOk = screenOpen(3);
+  const shown = (Object.keys(S.see) as SeeId[]).filter((k) => keysOk || k !== 'keyEarth');
+  const all = shown.every((k) => seen.includes(k));
   return (
     <>
       <p><Rx t={S.intro2} /></p>
@@ -225,7 +235,8 @@ function Screen2() {
       {!g.open ? <Locked /> : <div class="il-sim" data-test="s2-open">
         <fieldset class="il-fit"><legend><Rx t={S.fitL} /></legend>
           <Field label={S.layer.mech}><Choices name="fit-mech" value={onoff(fit.mech)} options={oo} onChange={(v) => set({ mech: v === 'yes' })} /></Field>
-          <Field label={S.layer.key}><Choices name="fit-key" value={onoff(fit.key)} options={oo} onChange={(v) => set({ key: v === 'yes' })} /></Field>
+          {/* the keys arrive after screen 3's predictions: their locks' refusals would answer C3 and C4 (review ilock-r1 I-2) */}
+          {keysOk && <Field label={S.layer.key}><Choices name="fit-key" value={onoff(fit.key)} options={oo} onChange={(v) => set({ key: v === 'yes' })} /></Field>}
           <Field label={S.layer.elec}><Choices name="fit-elec" value={onoff(fit.elec)} options={oo} onChange={(v) => set({ elec: v === 'yes' })} /></Field>
           {fit.elec && <>
             <Field label={S.auxL}><Choices name="aux" value={fit.aux} options={[{ id: 'ok', label: tx(S.auxOk) }, { id: 'lost', label: tx(S.auxLost) }]} onChange={(v) => set({ aux: v as Fit['aux'] })} /></Field>
@@ -236,7 +247,7 @@ function Screen2() {
         <LineView net={net} fit={fit} act={act} showKeys test="line2" last={last} />
         <button type="button" class="ghost" onClick={() => { setNet(NORMAL); setLog([]); }} data-test="il-reset"><Icon name="stepb" size={16} /> {bidi(tx(S.reset))}</button>
         <h3 class="k-h"><Rx t={S.seeH} /></h3>
-        <Lamps test="see2" rows={(Object.keys(S.see) as SeeId[]).map((k) => [S.see[k], seen.includes(k)])} />
+        <Lamps test="see2" rows={shown.map((k) => [S.see[k], seen.includes(k)])} />
         {all && <p class="k-fb ok" role="status" data-test="seen-all"><Rx t={S.seenAll} /></p>}
         <Log log={log} />
         <p class="k-note"><SourceChip c={IL.mandatory} /> <SourceChip c={IL.sec} /> <SourceChip c={IL.keyNote} /> <SourceChip c={IL.keyLocks} /> <SourceChip c={IL.aux} /> <SourceChip c={IL.override} /></p>
@@ -252,6 +263,9 @@ const C34: QuizItem[] = [
 ];
 const START3: Lineup = { ...NORMAL, gen: true };
 const PUZZLE_ITEM = `${LAB}.puzzle`;
+/** the electrical state a voltage test belongs to: a test stays valid while nothing that can energise the point changes */
+const elecKey = (n: Lineup) => `${n.cb}|${n.ds}|${n.lv}|${n.gen ? 1 : 0}`;
+type At = 'cable' | 'tx';
 function Screen3() {
   const g = useGate(3, ['c3', 'c4']);
   const [spare, setSpare] = useState(false);
@@ -260,37 +274,59 @@ function Screen3() {
   const [log, setLog] = useState<LogRow[]>([]);
   const [reached, setReached] = useState(false);
   const [restored, setRestored] = useState(false);
-  const refused = log.filter((x) => !x.r.ok && x.r.refused[0]!.layer !== 'state').length;
+  // proving dead is the operator's job, not the keys' (review ilock-r1 C-1): a dead reading, valid while the state holds
+  const [proved, setProved] = useState<Record<At, string | null>>({ cable: null, tx: null });
+  const [reading, setReading] = useState<{ at: At; live: boolean } | null>(null);
+  const [earthProved, setEarthProved] = useState(false);
+  const [hazAfter, setHazAfter] = useState(0);
+  const refused = log.filter((x) => x.proc || (!x.r.ok && x.r.refused[0]!.layer !== 'state')).length;
   const hazards = log.filter((x) => x.r.hazard).length;
+  const prove = (at: At) => {
+    const live = at === 'cable' ? cableLive(net) : txLive(net);
+    setReading({ at, live });
+    setProved({ ...proved, [at]: live ? null : elecKey(net) });
+  };
   const act = (o: Op) => {
-    const r = operate(net, o, fit);
-    const nl = [...log, { op: o, r }];
+    let r = operate(net, o, fit);
+    let proc: Text | undefined;
+    // the procedure on top of the keys: prove dead at the cable before earthing, at the transformer before the door
+    if (r.ok && o.op === 'ds' && o.to === 'earthed' && proved.cable !== elecKey(net)) proc = S.proveNeed.earth;
+    if (r.ok && o.op === 'door' && o.to === 'open' && proved.tx !== elecKey(net)) proc = S.proveNeed.door;
+    if (proc) r = { ok: false, net, refused: [], hazard: null };
+    const nl = [...log, { op: o, r, proc }];
     setLog(nl);
     if (!r.ok) return;
     setNet(r.net);
+    if (o.op === 'ds' && o.to === 'earthed') setEarthProved(true);
+    if (r.hazard && reached) setHazAfter((h) => h + 1);
     if (o.op === 'door' && o.to === 'open' && !r.hazard && !reached) {
       setReached(true);
-      recordEvidence('ilock.key', nl.filter((x) => !x.r.ok && x.r.refused[0]!.layer !== 'state').length <= 2 && !nl.some((x) => x.r.hazard), PUZZLE_ITEM);
+      recordEvidence('ilock.key', nl.filter((x) => x.proc || (!x.r.ok && x.r.refused[0]!.layer !== 'state')).length <= 2 && !nl.some((x) => x.r.hazard), PUZZLE_ITEM);
     }
     const n = r.net;
-    if (reached && n.cb === 'closed' && n.ds === 'closed' && n.lv === 'closed' && n.door === 'closed' && n.cover === 'closed' && n.keys.L === 'lv' && n.keys.S === 'earth') setRestored(true);
+    if (reached && !r.hazard && hazAfter === 0 && n.cb === 'closed' && n.ds === 'closed' && n.lv === 'closed' && n.door === 'closed' && n.cover === 'closed' && n.keys.L === 'lv' && n.keys.S === 'earth') setRestored(true);
   };
-  const isolatedOk = net.ds === 'earthed' && net.lv === 'open';
+  const reset = () => { setNet(START3); setLog([]); setRestored(false); setReached(false); setProved({ cable: null, tx: null }); setReading(null); setEarthProved(false); setHazAfter(0); };
   return (
     <>
       <p><Rx t={S.intro3} /></p>
       <Predict><Quiz items={C34} onAnswer={ans('ilock.key', g.mark)} /></Predict>
       {!g.open ? <Locked /> : <div class="il-sim" data-test="s3-open">
         <h3 class="k-h"><Rx t={S.goalsH} /></h3>
-        <Lamps test="goals3" rows={[[S.goals[0]!, isolatedOk || reached], [S.goals[1]!, reached], [S.goals[2]!, restored]]} />
+        <Lamps test="goals3" rows={[[S.goals[0]!, earthProved || reached], [S.goals[1]!, reached], [S.goals[2]!, restored]]} />
         <LineView net={net} fit={fit} act={act} showKeys test="line3" last={log[log.length - 1] ?? null} />
+        <div class="il-key" data-test="il-prove">
+          <span class="il-name"><Rx t={S.proveL} /></span>
+          <div class="il-ops">{(['cable', 'tx'] as At[]).map((at) => <button key={at} type="button" class="il-op" onClick={() => prove(at)} data-op={`prove:${at}`}>{bidi(tx(S.proveAt[at]))}</button>)}</div>
+          <p class="il-st" role="status" data-test="prove-read">{reading ? bidi(`${tx(S.proveAt[reading.at])}: ${tx(reading.live ? S.proveRead.live : S.proveRead.dead)}`) : ''}</p>
+        </div>
         <Readout test="read3" rows={[[S.readMoves, String(log.length)], [S.readRefused, String(refused)], [S.readHaz, String(hazards)]]} />
         {restored && <p class="k-fb ok" role="status" data-test="puzzle-done"><Rx t={S.puzzleDone} /></p>}
         <Field label={S.spareL}><Choices name="spare" value={spare ? 'yes' : 'no'} options={[{ id: 'no', label: tx(S.spareNo) }, { id: 'yes', label: tx(S.spareYes) }]} onChange={(v) => setSpare(v === 'yes')} /></Field>
         {spare && <p class="k-note" data-test="spare-note"><Rx t={S.spareNote} /></p>}
-        <button type="button" class="ghost" onClick={() => { setNet(START3); setLog([]); setRestored(false); }} data-test="il-reset3"><Icon name="stepb" size={16} /> {bidi(tx(S.reset))}</button>
+        <button type="button" class="ghost" onClick={reset} data-test="il-reset3"><Icon name="stepb" size={16} /> {bidi(tx(S.reset))}</button>
         <Log log={log} />
-        <p class="k-note"><SourceChip c={IL.keyNote} /> <SourceChip c={IL.keyLocks} /></p>
+        <p class="k-note"><SourceChip c={IL.keyNote} /> <SourceChip c={IL.keyLocks} /> <SourceChip c={IL.prove} /></p>
       </div>}
     </>
   );
@@ -342,7 +378,7 @@ function Screen4() {
           <p class="k-note" data-test="bar-desc">{bidi(tx(S.barDesc).replace('{a}', String(a)).replace('{t}', String(td)))}</p>
         </div>
         <Readout test="read4" rows={[[S.readArr, ms(a)], [S.readMin, ms(mn)], [S.readBus, ms(busClear(td, D.cb))], [S.readGraded, ms(busClear(D.graded, D.cb))]]} />
-        <Lamps test="lamps4" rows={[[S.lamp4.sel, healthy === 'selective' || healthy === 'no-margin'], [S.lamp4.margin, healthy === 'selective'], [S.lamp4.fast, td < D.graded]]} />
+        <Lamps test="lamps4" rows={[[S.lamp4.sel, healthy === 'selective' || healthy === 'no-margin'], [S.lamp4.margin, healthy === 'selective']]} />
         <Field label={S.failL} cls="il-c3"><Choices name="fail" value={fail} options={(['none', 'wire', 'cb'] as const).map((k) => ({ id: k, label: tx(S.fail[k]) }))} onChange={(v) => setFail(v as 'none' | 'wire' | 'cb')} /></Field>
         <p class={`il-fb ${oc === 'selective' ? 'ok' : oc === 'overtrip' ? 'haz' : 'no'}`} data-test="outcome" data-outcome={oc}>{bidi(tx(S.outcome[oc]))}</p>
         <p class="k-note"><Rx t={S.timesNote} /> <SourceChip c={IL.times} /> <SourceChip c={IL.race} /> <SourceChip c={IL.blocking} /> <SourceChip c={IL.lossOfBlock} /> {path === 'lan' && <SourceChip c={IL.lan} />}</p>
@@ -466,9 +502,12 @@ export default function IlockLab({ go, screen, ret }: LabProps) {
       <p><Rx t={S.adv.cbEarth} /> <SourceChip c={IL.mandatory} /></p>
       <p><Rx t={S.adv.bypass} /> <SourceChip c={IL.aux} /> <SourceChip c={IL.override} /></p>
       <p><Rx t={S.adv.sf6} /> <SourceChip c={IL.smart} /></p>
-      <p><Rx t={S.adv.perm} /> <SourceChip c={IL.race} /></p>
-      <p><Rx t={S.adv.lan} /> <SourceChip c={IL.lossOfBlock} /></p>
-      <p><Rx t={S.adv.backup} /> <SourceChip c={IL.blocking} /></p>
+      {/* these answer C6: they wait for screen 4, as «افهم» does (review ilock-r1 I-3) */}
+      {screenOpen(4) && <>
+        <p><Rx t={S.adv.perm} /> <SourceChip c={IL.race} /></p>
+        <p><Rx t={S.adv.lan} /> <SourceChip c={IL.lossOfBlock} /></p>
+        <p><Rx t={S.adv.backup} /> <SourceChip c={IL.blocking} /></p>
+      </>}
       <p class="k-note"><Rx t={S.adv.notModel} /></p>
     </>
   );

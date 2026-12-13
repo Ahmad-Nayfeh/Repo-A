@@ -38,7 +38,7 @@ export const CODEX: Card[] = [
   { id: 'earth-class', topic: 'safety', label: 'V', src: 'R15-01 §5.2.2; R15-11',
     title: { ar: 'مفتاح التأريض وقدرة الإغلاق على العطل', en: 'Earthing switch and fault-making' },
     body: { ar: 'فئة E0 بلا قدرة إغلاق على القصر، E1 تتحمل عمليتين، E2 خمس. SEC تشترط أن يغلق مفتاح التأريض على عطل بقدرة الملامسات الرئيسية نفسها.', en: 'Class E0 has no short-circuit making capability; E1 withstands 2 making operations; E2 five. SEC requires the earth switch to close onto a fault at the main contacts\' rating.' } },
-  { id: 'interlock-kinds', topic: 'safety', label: 'V', src: 'OP-45 (IEC 62271-200 §5.11); OP-43; PR-34', lab: 'ilock',
+  { id: 'interlock-kinds', topic: 'safety', label: 'S', src: 'OP-45 (IEC 62271-200 §5.11); OP-43; PR-34', lab: 'ilock',
     title: { ar: 'أنواع التعشيق', en: 'The kinds of interlock' },
     body: { ar: 'القفل الميكانيكي داخل اللوحة، والمفاتيح المحتجزة بين معدّات منفصلة، والتعشيق الكهربائي بملامسات مساعدة ومنطق المحطة، ومنطق الحماية مثل الحجب العكسي وفحص التزامن. التعشيق غير الميكانيكي يجب ألّا يسمح بوضع خطر إن فُقدت التغذية المساعدة.', en: 'The mechanical interlock inside the panel, trapped keys between separate equipment, the electrical interlock with auxiliary contacts and station logic, and protection logic such as reverse blocking and the synchronism check. A non-mechanical interlock must allow no dangerous state if its auxiliary supply is lost.' } },
   { id: 'vpis', topic: 'safety', label: 'V', src: 'R15-14 cl. 1; OP-08 §10.5.6',

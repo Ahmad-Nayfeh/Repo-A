@@ -19,8 +19,8 @@ References (written from the spec, not from the TypeScript):
         the LV breaker not closed onto the earth.
   L-02  the hazard of each allowed operation, restated from what is live before and after it.
   L-03  the reachable state sets recomputed by a Python breadth-first search and compared as sets.
-  L-04  safety property: all layers healthy (also mechanical + keys, and a fail-safe design on lost supply) reach no
-        hazard; mechanical only reaches earthing onto backfeed and the live door; a spare key reaches the live door.
+  L-04  safety property: all layers healthy (and a fail-safe design on lost supply) reach no hazard; mechanical + keys
+        reach only the unsynchronised close (keys guard access, not paralleling); mechanical only reaches earthing onto backfeed and the live door; a spare key reaches the live door.
   L-05  a refused operation leaves the state unchanged.
   B-01  blocking timing: arrival = start + out + path + input; shortest selective delay = arrival + margin; outcome
         selective / no-margin / overtrip / backup; busbar clearing = delay + breaker; longest path = delay − margin − rest.
@@ -74,6 +74,15 @@ def same(n, o):
     if o["op"] == "key":
         return n["keys"][o["key"]] == o["to"]
     return n[o["op"]] == o["to"]
+
+
+def joins_live(n, o):
+    # closing the grid side onto the generator side (the generator sits behind a changeover; review ilock-r1 I-1)
+    if o["op"] == "cb" and o.get("to") == "closed":
+        return n["ds"] == "closed" and n["lv"] == "closed" and n["gen"]
+    if o["op"] == "lv" and o.get("to") == "closed":
+        return n["gen"] and n["cb"] == "closed" and n["ds"] == "closed"
+    return False
 
 
 def mech(n, o):
@@ -138,6 +147,8 @@ def elec(n, o, f):
         return "e-access"
     if op == "lv" and n["ds"] == "earthed":
         return "e-earthed"
+    if joins_live(n, o):
+        return "e-sync"
     return None
 
 
@@ -158,6 +169,8 @@ def hazard(n, o, m):
         return "cover-live" if cable_live(n) else ("cover-unearthed" if n["ds"] != "earthed" else None)
     if op == "door" and to == "open":
         return "door-live" if tx_live(n) else ("door-unearthed" if not isolated(n) else None)
+    if joins_live(n, o):
+        return "close-unsync"
     if m["ds"] == "earthed" and tx_live(m) and not tx_live(n):
         return "close-on-earth"
     if not tx_live(n) and tx_live(m) and (m["door"] == "open" or m["cover"] == "open"):
@@ -230,8 +243,9 @@ def main():
         row(f"L-03 {name}", "reachable states", sorted(states), sorted(lu["states"]))
         row(f"L-03 {name}", "hazards met", sorted(haz), lu["hazards"])
     hz = {lu["name"]: set(lu["hazards"]) for lu in d["lineups"]}
-    for safe in ("all", "mech+key", "mech+elec lost permit", "all spare", "elec"):
+    for safe in ("all", "mech+elec lost permit", "all spare", "elec"):
         row("L-04 safety property", f"{safe} reaches no hazard", set(), hz[safe])
+    row("L-04 mechanical + keys", "only the unsynchronised close (no access hazard)", {"close-unsync"}, hz["mech+key"])
     row("L-04 mechanical only", "backfeed earthing and the live door", True, {"earth-live", "door-live", "close-on-earth"} <= hz["mech"] and not ({"ds-load", "cover-live"} & hz["mech"]))
     row("L-04 spare key", "reaches the live door", True, "door-live" in hz["mech+key spare"])
     row("L-04 lost supply, block design", "lets hazards through", True, "door-live" in hz["mech+elec lost block"])

@@ -7,7 +7,7 @@ import { CABLE_SPOTS, CABLE_VIEWS, type CablePartId, type CableViewId } from '..
 import type { CableScene } from '../three/cable/cableScene';
 import { CB3D } from '../data/cables';
 import { CABLE_PARTS, CABLE_SOURCES, CABLE_UI as UI, type Text } from './cableStrings';
-import { exhibitsShown, RMU_PLACES } from './places';
+import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { Tap3D } from './Tap3D';
 import './rmu.css';
@@ -151,7 +151,7 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
                 <p>{B(sel.body)}</p>
                 {sel.chips && <p class="cab-chips">{sel.chips.map((c) => <SourceChip c={c} />)}</p>}
                 <p class="small muted cab-labs-h">{B(UI.labs)}</p>
-                <div class="cab-labs">{sel.labs.map((l) => <a class="ds-btn" href={l.href}>{B(l.label)}</a>)}</div>
+                <div class="cab-labs">{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}>{B(l.label)}</a>)}</div>
               </div>
             )}
           </section>

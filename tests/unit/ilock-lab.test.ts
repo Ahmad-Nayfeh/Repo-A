@@ -9,6 +9,7 @@ import { SKILL } from '../../src/review/strings';
 import { splitmix32 } from '../../src/engine/rng';
 import { codexById } from '../../src/career/codex';
 import { LAB_ICON } from '../../src/ui/icons';
+import { openLabLinks } from '../../src/rmu/places';
 
 /** Interlocking lab (docs/labs/ilock.md, D-094): the line-up logic, the safety property, timing, the chain's rules. */
 const fit = (p: Partial<I.Fit>): I.Fit => ({ ...I.FIT_ALL, ...p });
@@ -61,7 +62,8 @@ describe('engine: the line-up', () => {
   });
   it('safety property: with all layers healthy no hazard is reachable; each weakened set reaches the hazards the lab teaches', () => {
     expect([...I.reach(I.NORMAL, I.FIT_ALL).hazards]).toEqual([]);
-    expect([...I.reach(I.NORMAL, fit({ elec: false })).hazards]).toEqual([]); // mechanical + keys
+    // mechanical + keys guard every access hazard; joining the grid to the generator side needs the electrical layer (review r1 I-1)
+    expect([...I.reach(I.NORMAL, fit({ elec: false })).hazards]).toEqual(['close-unsync']);
     expect([...I.reach(I.NORMAL, fit({ key: false, aux: 'lost' })).hazards]).toEqual([]); // fail-safe on lost supply
     const mech = I.reach(I.NORMAL, I.FIT_MECH).hazards;
     for (const h of ['earth-live', 'door-live', 'close-on-earth'] as const) expect(mech.has(h), h).toBe(true);
@@ -70,6 +72,15 @@ describe('engine: the line-up', () => {
     expect(keysOnly.has('ds-load') && !keysOnly.has('door-live')).toBe(true);
     expect(I.reach(I.NORMAL, fit({ key: false, aux: 'lost', design: 'block' })).hazards.has('door-live')).toBe(true);
     expect(I.reach(I.NORMAL, fit({ elec: false, spare: true })).hazards.has('door-live')).toBe(true);
+  });
+  it('I-1: closing the breaker onto a transformer the generator backfeeds is an unsynchronised close; the electrical layer refuses it', () => {
+    const backfed: I.Lineup = { ...I.NORMAL, cb: 'open', gen: true };
+    expect(I.txLive(backfed)).toBe(true);
+    const r = I.operate(backfed, { op: 'cb', to: 'closed' }, fit({ elec: false }));
+    expect(r.ok).toBe(true); expect(r.hazard).toBe('close-unsync');
+    expect(I.operate(backfed, { op: 'cb', to: 'closed' }, I.FIT_ALL).refused.map((x) => x.why)).toEqual(['e-sync']);
+    // the generator behind its changeover does not parallel by itself: starting it on a grid-fed board is no hazard
+    expect(I.operate(I.NORMAL, { op: 'gen', on: true }, I.FIT_MECH).hazard).toBeNull();
   });
   it('a refused operation never changes the state; every operation answers', () => {
     for (const f of [I.FIT_ALL, I.FIT_MECH]) for (const n of I.reach(I.NORMAL, f).states.slice(0, 40)) for (const o of I.ALL_OPS) {
@@ -153,9 +164,17 @@ describe('the chain (docs/METHOD-but-so.md)', () => {
     const early = CHAIN.slice(0, CHAIN.findIndex((s) => s.id === 'keys')).map((s) => [s.but.en, s.so.en].join(' ')).join(' ');
     expect(early).not.toMatch(/feeds? back|generator/i);
   });
-  it('the result names all four layers and the procedure', () => {
-    for (const w of ['القفل الميكانيكي', 'المفاتيح المحتجزة', 'التعشيق الكهربائي', 'منطق الحماية', 'الطرف البعيد']) expect(S.result.ar).toContain(w);
+  it('the result names all four layers, and proving dead stays above them (review r1 C-1)', () => {
+    for (const w of ['القفل الميكانيكي', 'المفاتيح المحتجزة', 'التعشيق الكهربائي', 'منطق الحماية', 'الطرف البعيد', 'التحقّق من غياب الجهد قبل التأريض وعند مكان العمل']) expect(S.result.ar).toContain(w);
+    expect(S.result.en).toMatch(/proving dead before earthing and at the point of work/);
+    expect(S.intro3.en).toMatch(/do not prove dead for you/);
     for (const o of QA.options) if (o.id !== QA.answer) expect(QA.wrong[o.id]).toBeDefined();
+  });
+  it('«مفتاح» means a switch and a key: up to the keys step, the chain says «جهاز الفصل» for a switch, never a bare «المفتاح/المفاتيح» (review r1 I-8)', () => {
+    const upto = CHAIN.slice(0, CHAIN.findIndex((s) => s.id === 'keys'));
+    const ar = upto.flatMap((s) => [s.but, s.so, s.check?.q, ...(s.check?.options ?? []), ...(s.check?.notes ?? []), s.check?.why].filter(Boolean).map((t) => t!.ar)).join(' ');
+    expect(ar).not.toMatch(/المفاتيح|المفتاح(?! الرئيسي)/);
+    expect(S.goal.ar + S.start.ar).not.toMatch(/المفاتيح/);
   });
   it('every refusal and hazard code has its text in both languages', () => {
     for (const t of [...Object.values(S.why), ...Object.values(S.haz)]) { expect(t.ar.length).toBeGreaterThan(5); expect(t.en.length).toBeGreaterThan(5); }
@@ -181,5 +200,10 @@ describe('items and registration', () => {
     for (const id of ['ilock.q1', 'ilock.q2', 'ilock.q3']) { const g = GENS.find((x) => x.id === id); expect(g?.lab).toBe('ilock'); expect(SKILL[g!.skill]).toBeDefined(); }
     expect(LAB_ICON.ilock).toBe('lab-ilock');
     expect(codexById.get('interlock-kinds')?.lab).toBe('ilock');
+    // exhibit part cards drop links to labs not yet released, unless the developer flag is set (review r1 I-6)
+    const links = [{ href: '#/lab/ilock' }, { href: '#/lab/tprot' }, { href: '#/gallery/rmu' }];
+    const ready = LABS.find((x) => x.id === 'ilock')!.ready;
+    expect(openLabLinks(links, false).map((l) => l.href)).toEqual([...(ready ? ['#/lab/ilock'] : []), '#/lab/tprot', '#/gallery/rmu']);
+    expect(openLabLinks(links, true)).toHaveLength(3);
   });
 });

@@ -285,8 +285,9 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
       await page.reload();
       await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
       await page.waitForTimeout(500);
-      if (s === 2) { await page.locator('input[name=fit-key][value=yes]').check({ force: true }); await page.locator('input[name=fit-elec][value=yes]').check({ force: true }); await page.locator('[data-test=line2] [data-op="ds:open"]').click(); }
-      if (s === 3) await page.locator('input[name=spare][value=yes]').check({ force: true });
+      const pick = (n: string, v: string) => page.locator('label.k-choice', { has: page.locator(`input[name=${n}][value=${v}]`) }).click();
+      if (s === 2) { await pick('fit-key', 'yes'); await pick('fit-elec', 'yes'); await page.locator('[data-test=line2] [data-op="ds:open"]').click(); }
+      if (s === 3) { await pick('spare', 'yes'); await page.locator('[data-test=il-prove] [data-op="prove:cable"]').click(); }
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
       if (sw > width) found.push(`${r}: page scrolls sideways (${sw} px)`);
       for (const c of await clipped(page)) found.push(`${r}: clipped ${c}`);

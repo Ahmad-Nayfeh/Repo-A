@@ -10,7 +10,9 @@ const axeClean = async (page: Page) => {
   const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
   expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 };
-const screen = (page: Page, n: number) => page.locator(`input[name=screen][value="${n}"]`).check({ force: true });
+// click the radio's label: a forced check on the visually hidden radio was flaky (review r1 I-10)
+const radio = (page: Page, name: string, v: string) => page.locator('label.k-choice', { has: page.locator(`input[name=${name}][value="${v}"]`) }).click();
+const screen = (page: Page, n: number) => radio(page, 'screen', String(n));
 const step = (page: Page, n: number) => page.locator('.lab-step').nth(n).click();
 const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const leaks = async (page: Page) => expect(await body(page).innerText()).not.toMatch(/\$<|<Rx|\{S\.|\{n\}|\{of\}|\{a\}|\{t\}|NaN|undefined|Infinity/);
@@ -46,7 +48,8 @@ const op = (page: Page, line: string, o: string) => page.locator(`[data-test=${l
 const fbKind = (page: Page) => page.locator('[data-test=il-fb]').getAttribute('data-kind');
 
 // keys of the «جرّب» items (screens 2–4) and their texts; none may show before its attempt
-const KEYS = ['65 ms', 'trapped in the earthing lock', 'محبوس في قفل التأريض'];
+const KEYS = ['65 ms', 'trapped in the earthing lock', 'محبوس في قفل التأريض', 'trapped while the LV breaker is closed', 'محبوس ما دام قاطع الجهد المنخفض مغلقًا',
+  'the signal arrived', 'الإشارة وصلت', 'leans to dependability', 'يميل إلى الاعتمادية', 'cannot see equipment outside the panel', 'لا يرى معدّات خارج اللوحة'];
 
 for (const lng of ['ar', 'en'] as const) {
   test(`ilock lab (${lng}): chain gate and waits, line-up layers, keys, blocking, synthesis, axe`, async ({ page }) => {
@@ -82,20 +85,16 @@ for (const lng of ['ar', 'en'] as const) {
     for (const o of ['gen:true', 'cb:open', 'ds:open', 'ds:earthed']) await op(page, 'line2', o);
     expect(await fbKind(page)).toBe('hazard');
     await expect(lamp(page, 'see2', 1)).toHaveAttribute('data-ok', '1');
-    // fit the keys: the same earthing is refused by the keys
+    // the keys layer is not offered before screen 3's predictions (review r1 I-2)
+    await expect(page.locator('input[name=fit-key]')).toHaveCount(0);
+    // electrical only, supply lost: a "permit" design refuses; a "block" design lets a mistake through
     await page.locator('[data-test=il-reset]').click();
-    await page.locator('input[name=fit-key][value=yes]').check({ force: true });
-    for (const o of ['gen:true', 'cb:open', 'ds:open', 'ds:earthed']) await op(page, 'line2', o);
-    expect(await fbKind(page)).toBe('key');
-    await expect(lamp(page, 'see2', 2)).toHaveAttribute('data-ok', '1');
-    // electrical only, supply lost: a "block" design lets a mistake through; a "permit" design refuses
-    await page.locator('[data-test=il-reset]').click();
-    for (const [n, v] of [['fit-key', 'no'], ['fit-mech', 'no'], ['fit-elec', 'yes']]) await page.locator(`input[name=${n}][value=${v}]`).check({ force: true });
-    await page.locator('input[name=aux][value=lost]').check({ force: true });
+    for (const [n, v] of [['fit-mech', 'no'], ['fit-elec', 'yes']]) await radio(page, n!, v!);
+    await radio(page, 'aux', 'lost');
     await op(page, 'line2', 'ds:open');
     expect(await fbKind(page)).toBe('elec');
-    await expect(lamp(page, 'see2', 4)).toHaveAttribute('data-ok', '1');
-    await page.locator('input[name=design][value=block]').check({ force: true });
+    await expect(lamp(page, 'see2', 3)).toHaveAttribute('data-ok', '1');
+    await radio(page, 'design', 'block');
     await op(page, 'line2', 'ds:open');
     expect(await fbKind(page)).toBe('hazard');
     await expect(page.locator('[data-test=seen-all]')).toBeVisible();
@@ -105,20 +104,39 @@ for (const lng of ['ar', 'en'] as const) {
     await screen(page, 0);
     expect(await chain(page)).toBe(-1);
     await page.locator('[data-test=bs-wait] button').click();
-    // screen 3: the key task
+    // screen 3: the key task, with proving dead on top of the keys (review r1 C-1)
     await quiz(page, 2);
     await expect(page.locator('[data-test=s3-open]')).toBeVisible();
+    const prove = (at: string) => page.locator(`[data-test=il-prove] [data-op="prove:${at}"]`).click();
     await op(page, 'line3', 'door:open');
     expect(await fbKind(page)).toBe('key');
-    for (const o of ['lv:open', 'key:L:hand', 'cb:open', 'ds:open', 'key:L:earth', 'ds:earthed', 'key:S:hand', 'key:S:door', 'door:open']) await op(page, 'line3', o);
+    for (const o of ['lv:open', 'key:L:hand', 'cb:open', 'ds:open', 'key:L:earth', 'ds:earthed']) await op(page, 'line3', o);
+    expect(await fbKind(page)).toBe('proc'); // the keys allow it; proving dead comes first
+    await prove('cable');
+    await expect(page.locator('[data-test=prove-read]')).toContainText(lng === 'ar' ? 'لا جهد' : 'no voltage');
+    for (const o of ['ds:earthed', 'key:S:hand', 'key:S:door', 'door:open']) await op(page, 'line3', o);
+    expect(await fbKind(page)).toBe('proc');
+    await prove('tx');
+    await op(page, 'line3', 'door:open');
     await expect(lamp(page, 'goals3', 1)).toHaveAttribute('data-ok', '1');
     await op(page, 'line3', 'lv:closed');
     expect(await fbKind(page)).toBe('key'); // L is trapped in the earthing lock
-    for (const o of ['door:closed', 'key:S:hand', 'key:S:earth', 'ds:open', 'key:L:hand', 'key:L:lv', 'lv:closed', 'ds:closed', 'cb:closed']) await op(page, 'line3', o);
-    await expect(page.locator('[data-test=puzzle-done]')).toBeVisible();
+    for (const o of ['door:closed', 'key:S:hand', 'key:S:earth', 'ds:open', 'key:L:hand', 'key:L:lv', 'ds:closed', 'cb:closed']) await op(page, 'line3', o);
+    // the generator behind its changeover is still on the LV board: closing the LV breaker now joins it to the grid (r1 I-1)
+    await op(page, 'line3', 'lv:closed');
+    expect(await fbKind(page)).toBe('hazard');
+    await expect(page.locator('[data-test=puzzle-done]')).toHaveCount(0);
+    await page.locator('[data-test=il-reset3]').click();
+    await expect(lamp(page, 'goals3', 1)).toHaveAttribute('data-ok', '0');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.ilock.key') || '{}').n)).toBe(3);
     await leaks(page);
     await axeClean(page);
+    // screen 2 now offers the keys: the backfeed earthing is refused by them
+    await screen(page, 1);
+    await radio(page, 'fit-key', 'yes');
+    for (const o of ['gen:true', 'cb:open', 'ds:open', 'ds:earthed']) await op(page, 'line2', o);
+    expect(await fbKind(page)).toBe('key');
+    await expect(lamp(page, 'see2', 2)).toHaveAttribute('data-ok', '1');
     // screen 4: C5 then C6; the timing lamps and outcomes
     await screen(page, 3);
     await expect(page.locator('[data-test=locked]')).toBeVisible();
@@ -128,9 +146,9 @@ for (const lng of ['ar', 'en'] as const) {
     await expect(page.locator('[data-test=s4-open]')).toBeVisible();
     await expect(page.locator('[data-test=read4]')).toContainText('85 ms');
     await expect(page.locator('[data-test=outcome]')).toHaveAttribute('data-outcome', 'selective');
-    await page.locator('input[name=fail][value=wire]').check({ force: true });
+    await radio(page, 'fail', 'wire');
     await expect(page.locator('[data-test=outcome]')).toHaveAttribute('data-outcome', 'overtrip');
-    await page.locator('input[name=fail][value=cb]').check({ force: true });
+    await radio(page, 'fail', 'cb');
     await expect(page.locator('[data-test=outcome]')).toHaveAttribute('data-outcome', 'backup');
     const td = page.locator('[data-test=b-td]'); await td.focus(); for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
     await expect(lamp(page, 'lamps4', 1)).toHaveAttribute('data-ok', '0'); // 80 ms < 85 ms: no full margin
@@ -180,7 +198,7 @@ for (const lng of ['ar', 'en'] as const) {
     for (const sheet of [0, 1]) {
       await page.locator('.lab-foot button.ghost').nth(sheet).click();
       const t = await page.locator('dialog.sheet').innerText();
-      for (const k of ['65 ms']) expect(t, k).not.toContain(k);
+      for (const k of KEYS) expect(t, k).not.toContain(k);
       await page.locator('dialog.sheet .sheet-head button').click();
     }
   });
@@ -196,7 +214,7 @@ for (const lng of ['ar', 'en'] as const) {
     await axeClean(page);
     for (const scr of [1, 2, 3, 4]) {
       await screen(page, scr);
-      if (scr === 1) await page.locator('input[name=fit-elec][value=yes]').check({ force: true });
+      if (scr === 1) await radio(page, 'fit-elec', 'yes');
       expect(await wide(page)).toBeLessThanOrEqual(0);
       await axeClean(page);
       // every operation button is at least 44 px tall
@@ -241,6 +259,24 @@ for (const lng of ['ar', 'en'] as const) {
     }
     await expect(page.locator('[data-test=bs-result]')).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __leaks: string[] }).__leaks)).toEqual([]);
+  });
+}
+
+// screen 3 done right: prove dead twice, stop the generator before closing the LV breaker, and the task completes
+for (const lng of ['en'] as const) {
+  test(`ilock key task (${lng}): a safe entry and restore completes the task`, async ({ page }) => {
+    await init(page, lng);
+    await page.addInitScript(() => { for (const n of [2, 3]) localStorage.setItem(`gs.labilock.open.${n}`, '1'); });
+    await page.goto('./#/lab/ilock?s=3');
+    await expect(page.locator('[data-test=s3-open]')).toBeVisible();
+    const prove = (at: string) => page.locator(`[data-test=il-prove] [data-op="prove:${at}"]`).click();
+    for (const o of ['lv:open', 'key:L:hand', 'cb:open', 'ds:open', 'key:L:earth']) await op(page, 'line3', o);
+    await prove('cable');
+    for (const o of ['ds:earthed', 'key:S:hand', 'key:S:door']) await op(page, 'line3', o);
+    await prove('tx');
+    for (const o of ['door:open', 'door:closed', 'key:S:hand', 'key:S:earth', 'ds:open', 'key:L:hand', 'key:L:lv', 'ds:closed', 'cb:closed', 'gen:false', 'lv:closed']) await op(page, 'line3', o);
+    await expect(page.locator('[data-test=puzzle-done]')).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.skills.ilock.key') || '{}').ok)).toBe(1);
   });
 }
 

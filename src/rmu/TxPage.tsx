@@ -6,7 +6,7 @@ import { PageHead } from '../ui/PageHead';
 import { INSIDE_K, SHOW_K, TX_SPOTS, TX_VIEWS, type TxPartId, type TxViewId } from '../three/tx/model';
 import type { TxScene } from '../three/tx/txScene';
 import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
-import { exhibitsShown, RMU_PLACES } from './places';
+import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { Tap3D } from './Tap3D';
 import './rmu.css';
@@ -146,7 +146,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
               <div class="rmu-card" data-test="part-card">
                 <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>
                 <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
-                <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{sel.labs.map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>
+                <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>
               </div>
             )}
           </section>

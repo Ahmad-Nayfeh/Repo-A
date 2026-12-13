@@ -295,14 +295,16 @@ export const TP = {
  */
 export const IL = {
   mandatory: k('IL.mandatory', 'disconnector only with the CB open; CB only with the disconnector in a definite position; interlock-controlled compartment only dead and earthed; padlock provisions', '',
-    'OP-45 (IS/IEC 62271-200:2003 cl. 5.11, 5.102.3, 6.102.2, read 2026-12-13; same file as research/15 R15-09)', 'V', 'IEC 62271-200 §5.11', 'IEC 62271-200 §5.11'),
+    'OP-45 (IS/IEC 62271-200:2003 cl. 5.11, 5.102.3, 6.102.2, read 2026-12-13; same file as research/15 R15-09)', 'V', 'IEC 62271-200:2003 §5.11', 'IEC 62271-200:2003 §5.11'),
   sec: k('IL.sec', 'no direct ON↔Earth; cable box only when earthed; no switching ON with the cover open', '', 'KSA-08 (SEC 32-SDMS-01 Rev.03 §5.5; research/15 R15-01)', 'V', 'SEC 32-SDMS-01 §5.5', 'SEC 32-SDMS-01 §5.5'),
   aux: k('IL.aux', 'non-mechanical interlocks: no improper situation on lack of auxiliary supply; emergency manual means identified, with procedures', '',
-    'OP-45 (IS/IEC 62271-200:2003 cl. 5.11, last paragraph)', 'V', 'IEC 62271-200: فقد التغذية المساعدة', 'IEC 62271-200: loss of auxiliary supply'),
+    'OP-45 (IS/IEC 62271-200:2003 cl. 5.11, last paragraph)', 'V', 'IEC 62271-200:2003: فقد التغذية المساعدة', 'IEC 62271-200:2003: loss of auxiliary supply'),
   keyNote: k('IL.key_note', 'a key is freed only when its device is in the safe state and trapped while the next one is unsafe; key exchange for several points of entry', '',
     'OP-43 (Castell transformer interlocking application note CSI-EI-TI-EN-001-E, read 2026-12-13); OP-15 (snippet)', 'Vs', 'مثال مصنّع منشور', 'a maker\'s published example'),
   keyLocks: k('IL.key_locks', 'key L in the LV breaker lock; the earthing lock takes L and frees S; the door opens with S', '', 'lab assumption (one public key-transfer pattern; real schemes differ by site)', 'A',
     'افتراض المختبر: أقفال المفاتيح', 'lab assumption: the key locks'),
+  prove: k('IL.prove', 'prove dead with a tested detector before earthing and at the point of work, whatever interlocks are fitted; VPIS is an indication, not proof', '',
+    'OP-08 §10.5 (SSEN operational safety manual); OP-13 (EN 50110-1 five rules, secondary)', 'V', 'قواعد السلامة: التحقّق من غياب الجهد', 'safety rules: proving dead'),
   override: k('IL.override', 'interlocks shall not be overridden; overrides by a separate approved procedure', '', 'OP-08 §10.2 (SSEN operational safety manual)', 'V', 'دليل سلامة تشغيلي منشور', 'a published operational safety manual'),
   smart: k('IL.smart', 'smart RMU: low SF6 blocks closing, red zone blocks all electrical operation; Local blocks remote commands', '', 'SEC 32-SDMS-13 §4.1.6, §4.4.2, §4.6.11 (research/15 R15-03)', 'V', 'SEC 32-SDMS-13', 'SEC 32-SDMS-13'),
   blocking: k('IL.blocking', 'reverse interlocking: the incomer trips with a short delay unless a feeder that picks up blocks it; the incomer\'s time-graded stage stays as backup', '',

@@ -4,6 +4,8 @@
  * Pure data, safe for the entry chunk. `ready: false` until the independent review rounds converge (safety wording,
  * as for the labs: D-045…D-049); the routes work by direct link and with the developer flag `gs.dev.labs`.
  */
+import { labOpen, type LabId } from '../lab/registry';
+
 export const RMU_PLACES = {
   gallery: { ready: true, href: '#/gallery/rmu' },
   /** «المعرض»: the distribution-transformer cutaway (EXPANSION item 4, D-072) */
@@ -17,6 +19,14 @@ export const RMU_PLACES = {
 
 /** Skill evidence ids recorded by the field procedures (src/lab/kit/evidence.ts; first attempt per step). */
 export const FIELD_SKILLS = ['field.isolate', 'field.restore'] as const;
+
+/**
+ * The lab links of an exhibit part, without the labs not yet released (unless the developer flag is set): a part may
+ * name a lab still in its review rounds (review ilock-r1 I-6).
+ */
+export function openLabLinks<T extends { href: string }>(links: readonly T[] | undefined, devAll: boolean): T[] {
+  return (links ?? []).filter((l) => { const id = /^#\/lab\/([^/?]+)/.exec(l.href)?.[1]; return !id || labOpen(id as LabId, devAll); });
+}
 
 /** Routes handled by src/rmu/route.tsx. */
 export const isRmuPath = (p: string) => p === '/gallery' || p.startsWith('/gallery/') || p === '/field' || p.startsWith('/field/');

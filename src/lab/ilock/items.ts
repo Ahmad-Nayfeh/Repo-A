@@ -21,7 +21,7 @@ export const Q1_CASES = [20, 30, 40, 50].flatMap((start) => [3, 5, 10].flatMap((
 export function q1(r: () => number): Made {
   const c = pickOf(r, Q1_CASES), a = arrival(c), key = minDelay(c, c.margin);
   return { prompt: S.q1(c.start, c.out, c.path, c.input, c.margin), answer: key, skill: 'ilock.block', unit: 'ms', tol: 0.005,
-    wrong: [{ value: a, why: S.q1w }, { value: key - c.start, why: S.c5w.noStart }],
+    wrong: [{ value: a, why: S.q1w }, ...(c.start !== c.margin ? [{ value: key - c.start, why: S.c5w.noStart }] : [])], // equal values would repeat (review r1 m-13)
     solution: `t = ${c.start} + ${c.out} + ${c.path} + ${c.input} = ${a} ms; T = ${a} + ${c.margin} = ${key} ms` };
 }
 

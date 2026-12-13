@@ -12,7 +12,7 @@ import { act, fieldKey, pending, rulesDone, PROCS, type FieldOp, type FieldState
 import { viewOf, type SceneView } from '../three/rmu/pose';
 import type { RmuScene, SpotDef, ViewId } from '../three/rmu/scene';
 import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
-import { exhibitsShown, RMU_PLACES } from './places';
+import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { labOpen } from '../lab/registry';
 import { Tap3D } from './Tap3D';
@@ -308,7 +308,7 @@ function Gallery(_p: { go: (h: string) => void }) {
               <div class="rmu-card" data-test="part-card">
                 <h3 tabIndex={-1} ref={cardRef}>{B(sel.title)}</h3>
                 <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
-                {sel.labs && <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{sel.labs.map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>}
+                {openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').length > 0 && <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>}
               </div>
             )}
           </section>
