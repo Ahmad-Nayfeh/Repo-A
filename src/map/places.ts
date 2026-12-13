@@ -34,8 +34,9 @@ export const LAB_SKILLS: Record<string, string[]> = {
   pv: ['pv.rise', 'pv.host', 'pv.duck', 'pv.q', 'pv.prot'],
   earth: ['earth.why', 'earth.epr', 'earth.profile', 'earth.rod', 'earth.safe'],
   tprot: ['tprot.chain', 'tprot.fuse', 'tprot.relay', 'tprot.ct'],
+  ilock: ['ilock.chain', 'ilock.seq', 'ilock.key', 'ilock.block', 'ilock.pick'],
 };
-export const ALL_LABS = ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv', 'earth', 'tprot'];
+export const ALL_LABS = ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv', 'earth', 'tprot', 'ilock'];
 export const PROFICIENT = 3;
 
 export interface Place {
@@ -56,7 +57,7 @@ const firstOpen = (c: PlaceCtx, labs: string[]) => labs.find((l) => c.open(l));
 
 export const PLACES: Place[] = [
   { id: 'control', labs: [], measure: 'certs', ready: () => true, href: () => '#/control' },
-  { id: 'lab', labs: ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv', 'earth', 'tprot'], measure: 'skills', ready: (c) => ALL_LABS.some((l) => c.open(l)), href: () => '#/lab' },
+  { id: 'lab', labs: ['idmt', 'sc', '3ph', 'power', 'tx', 'rel', 'load', 'cable', 'pv', 'earth', 'tprot', 'ilock'], measure: 'skills', ready: (c) => ALL_LABS.some((l) => c.open(l)), href: () => '#/lab' },
   { id: 'yard', labs: ['tx', 'load', 'power'], chips: true, measure: 'skills', ready: (c) => !!firstOpen(c, ['tx', 'load', 'power']), href: (c) => `#/lab/${firstOpen(c, ['tx', 'load', 'power']) ?? 'tx'}` },
   { id: 'auto', labs: ['rel'], measure: 'skills', ready: (c) => c.open('rel'), href: () => '#/lab/rel' },
   { id: 'codex', labs: [], measure: 'cards', ready: () => true, href: () => '#/codex' },

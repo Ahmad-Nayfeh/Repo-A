@@ -65,4 +65,5 @@ export const SKILL: Record<string, L> = {
   'tprot.fuse': { ar: 'نقطة اندفاع المحوّل', en: 'a transformer\'s inrush point' },
   'tprot.relay': { ar: 'زمن مرحّل التفرّع عند عطل الجهد المنخفض', en: 'tee-off relay time at the LV fault' },
   'tprot.ct': { ar: 'حدّ دقة محوّل التيار مع حِمله الحقيقي', en: 'a CT\'s accuracy limit with its real burden' },
+  'ilock.block': { ar: 'زمن الحجب العكسي: التأخير والهامش', en: 'reverse-blocking timing: delay and margin' },
 };

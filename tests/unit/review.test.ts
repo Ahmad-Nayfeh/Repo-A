@@ -189,7 +189,7 @@ describe('bank and generators', () => {
       expect(make(12345)).toEqual(make(12345));
     }
     lang.value = 'ar';
-  });
+  }, 30_000); // loads every lab's generator module cold; 5 s was too tight once the gates run the whole suite in parallel (D-094)
   it('the review strings fill their placeholders', () => {
     for (const s of Object.values(R)) expect((s.ar.match(/\{\w+\}/g) ?? []).sort()).toEqual((s.en.match(/\{\w+\}/g) ?? []).sort());
   });

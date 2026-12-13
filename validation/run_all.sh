@@ -75,5 +75,12 @@ node "$tmp/dump_tprot.mjs" validation/out
 python3 validation/check_tprot.py validation/out/tprot.json || fail=1
 
 echo
+echo "== interlocking (validation/dump_ilock.ts, validation/check_ilock.py)"
+npx --no-install esbuild validation/dump_ilock.ts --bundle --platform=node --format=esm --log-level=warning \
+  --outfile="$tmp/dump_ilock.mjs"
+node "$tmp/dump_ilock.mjs" validation/out
+python3 validation/check_ilock.py validation/out/ilock.json || fail=1
+
+echo
 if [ "$fail" -ne 0 ]; then echo "CROSS-CHECK FAILED"; exit 1; fi
 echo "CROSS-CHECK PASSED"

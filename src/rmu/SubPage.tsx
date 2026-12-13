@@ -7,7 +7,7 @@ import { FLOW_STEPS, SUB_SPOTS, SUB_VIEWS, type SubPartId, type SubViewId } from
 import type { SubScene } from '../three/sub/subScene';
 import { SUB } from '../data/substation';
 import { FLOW_TEXT, SUB_PARTS, SUB_SOURCES, SUB_UI as UI, type Text } from './subStrings';
-import { exhibitsShown, RMU_PLACES } from './places';
+import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { Tap3D } from './Tap3D';
 import './rmu.css';
@@ -162,7 +162,7 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
                 <p>{B(sel.body)}</p>
                 <p class="cab-chips">{sel.chips.map((c) => <SourceChip c={c} />)}</p>
                 <p class="small muted cab-labs-h">{B(UI.labs)}</p>
-                <div class="cab-labs">{sel.labs.map((l) => <a class="ds-btn" href={l.href}>{B(l.label)}</a>)}</div>
+                <div class="cab-labs">{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}>{B(l.label)}</a>)}</div>
               </div>
             )}
           </section>
