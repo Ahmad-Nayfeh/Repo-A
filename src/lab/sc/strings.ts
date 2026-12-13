@@ -1,4 +1,5 @@
 import type { Text, QuizItem } from '../kit/teach';
+import type { ButSoStep } from '../kit/ButSoChain';
 
 /** Short-circuit lab text (docs/labs/sc.md; terms docs/terms.md). Western digits, Latin units, kA as the main unit. */
 const T = (ar: string, en: string): Text => ({ ar, en });
@@ -140,3 +141,79 @@ export const S2 = {
   slgNote: T('مع التأريض المباشر يقترب عطل طور–أرض من الثلاثي قرب المحطة.', 'With solid earthing the phase-to-earth fault approaches the three-phase value near the station.'),
   rmuIk: T('تيار القصر عند RMU', 'Fault current at the RMU'),
 };
+
+// ── the opening "but… so…" chain (D-091; docs/METHOD-but-so.md) ──────────────────────────────────────────────────
+// No digit anywhere. Every step whose break or fix is a «جرّب» key waits for that screen (`needs`); the lab has no
+// screen gates, so a screen counts as answered once its items have had their first attempt (ScLab `screenOpen`).
+// C9's key word («أكبر», "larger") never appears. Continues the idmt and cable chains (both need the fault current).
+export const CHS = {
+  name: T('السلسلة: من قانون أوم إلى تيار القصر في كل نقطة', 'The chain: from Ohm\'s law to the fault current at every point'),
+  intro: T('كل خطوة كسر واحد وإصلاح واحد. أغلب الكسور تتوقّعها أنت في شاشات المختبر الثلاث: تنتظر السلسلة حتى تجيب هناك، ثم تكمل.', 'Each step is one break and one fix. You predict most breaks yourself on the lab\'s three screens: the chain waits until you have answered there, then goes on.'),
+  goal: T('اعرف تيار القصر في أي نقطة من الشبكة، لتُختار مهمات تتحمّله وتُضبط حماية تراه.', 'Know the fault current at any point of the network, so that switchgear can be chosen to withstand it and protection set to see it.'),
+  start: T('قسّم جهد الطور على ممانعة الكابل من المحطة إلى مكان العطل، كأن الكابل وحده يحدّ التيار.', 'Divide the phase voltage by the cable impedance from the station to the fault, as if the cable alone limited the current.'),
+  result: T('ممانعة المصدر من مستوى القصر، تُجمع مع ممانعة الكابل جمعًا مركّبًا عند كل نقطة، وحالة قصوى مسمّاة للمهمات؛ ولعطل طور–أرض مسار عودة فيه NER يراه العنصر الأرضي؛ وخلف المحوّل الوحدة النسبية، مع ما يصل منه إلى كل طور على الجهد المتوسط.', 'The source impedance from the fault level, added to the cable impedance as a complex sum at every point, with a named maximum case for the switchgear; for a phase-to-earth fault, a return path with the NER that the earth element sees; and behind the transformer, per-unit, with what reaches each MV phase.'),
+  done: T('اكتملت السلسلة: الشاشات الثلاث تحسب كل كسر بالأرقام.', 'The chain is complete: the three screens work out each break in numbers.'),
+};
+const och = (a: string, e: string) => T(a, e);
+export const CHAIN_SC: ButSoStep[] = [
+  {
+    id: 'source',
+    check: { q: T('عطل عند قضيب المحطة نفسه، فطول الكابل إلى العطل صفر. ماذا يعطي هذا الحساب؟', 'A fault right at the station busbar, so the cable length to the fault is zero. What does this calculation give?'),
+      options: [och('تيار الحمل المعتاد على المغذّي، لا أكثر', 'The usual load current on the feeder, no more'), och('تيارًا بلا حدّ، لأن الممانعة في الحساب صفر', 'An unlimited current, since the impedance in the sum is zero'), och('تيارًا يساوي مقنّن القاطع في المحطة', 'A current equal to the station breaker\'s rating')],
+      answer: 1, why: T('الحساب يقسم على صفر، لكن التيار الحقيقي محدود: شيء قبل الكابل يحدّه.', 'The calculation divides by zero, but the real current is limited: something before the cable limits it.'),
+      notes: [T('تيار الحمل تحدّده الأحمال؛ القصر يتجاوز الأحمال، فلا يبقى في الحساب إلا الكابل.', 'Load current is set by the loads; a short circuit bypasses them, so only the cable is left in the sum.'), null, T('مقنّن القاطع ما يتحمّله القاطع، لا ما يمرّ فعلًا؛ والحساب لا يعرفه.', 'The breaker rating is what the breaker withstands, not what actually flows; the calculation does not know it.')] },
+    but: T('قرب المحطة تقترب ممانعة الكابل من الصفر، فيكبر التيار في الحساب بلا حدّ، والتيار الحقيقي محدود.', 'Near the station the cable impedance approaches zero, so the calculated current grows without limit, while the real current is limited.'),
+    so: T('ممانعة الشبكة التي خلف المحطة، تُشتق من مستوى القصر فيها، وتوضع قبل الكابل في كل حساب.', 'The impedance of the network behind the station, derived from its fault level and placed before the cable in every calculation.'),
+    name: T('ممانعة الشبكة المغذّية', 'Source impedance'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'complex', needs: 1,
+    but: T('ممانعة المصدر تكاد تكون مفاعلة خالصة، وممانعة الكابل فيها مقاومة كبيرة؛ جمع مقداريهما كرقمين عاديين يخطئ.', 'The source impedance is almost pure reactance, while the cable\'s has a large resistance; adding their magnitudes as plain numbers is wrong.'),
+    so: T('جمعًا مركّبًا: المقاومة مع المقاومة، والمفاعلة مع المفاعلة، ثم مقدار المجموع.', 'A complex sum: resistance with resistance, reactance with reactance, then the magnitude of the total.'),
+    name: T('الجمع المركّب', 'Complex sum'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'distance', needs: 1,
+    but: T('تيار القصر ليس واحدًا على طول المغذّي: كلما ابتعد العطل زادت ممانعة الكابل وقلّ التيار، لكن ليس بنسبة المسافة، لأن ممانعة المصدر لا تتغيّر.', 'The fault current is not the same all along the feeder: the further the fault, the higher the cable impedance and the lower the current, but not in proportion to distance, because the source impedance does not change.'),
+    so: T('منحنى تيار القصر مقابل المسافة، يُقرأ عند مكان كل جهاز وكل مرحّل.', 'A plot of fault current against distance, read at the place of each device and each relay.'),
+    name: T('منحنى التيار مع المسافة', 'Fault current against distance'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'max', needs: 1,
+    but: T('جهد الشبكة لا يبقى عند قيمته الاسمية، والكابل البارد مقاومته أقل؛ فحساب واحد بقيم التشغيل قد يقلّل التيار الذي يجب أن تتحمّله المهمات.', 'The network voltage does not stay at its nominal value, and a cold cable has a lower resistance; so one calculation with operating values can understate the current the switchgear must withstand.'),
+    so: T('حالة قصوى مسمّاة على طريقة IEC: معامل جهد أعلى ومقاومة الكابل باردًا، تُذكر بجانب حساب اللعبة ولا تُخلط به.', 'A named maximum case in the IEC way: a higher voltage factor and the cold cable resistance, shown beside the game call and never mixed with it.'),
+    name: T('الحالة القصوى', 'Maximum case'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'ner', needs: 2,
+    but: T('عطل بين طور واحد والأرض يعود تياره إلى نقطة تعادل المصدر؛ ومع تأريض مباشر يقترب قرب المحطة من تيار العطل الثلاثي.', 'A fault between one phase and earth returns its current to the source neutral; with solid earthing it comes close to the three-phase current near the station.'),
+    so: T('مقاومة في نقطة التعادل تحدّ تيار العطل الأرضي، وتظهر في مسار العودة مضروبة في ثلاثة.', 'A resistor in the neutral that limits the earth-fault current, and appears three times over in the return path.'),
+    name: T('مقاومة تأريض التعادل (NER)', 'Neutral earthing resistor (NER)'),
+    sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
+  },
+  {
+    id: 'earthEl', needs: 2,
+    but: T('تيار العطل الأرضي المحدود صغير على عنصر الطور في مرحّل المغذّي، فيفصل ببطء.', 'The limited earth-fault current is small for the phase element of the feeder relay, so it trips slowly.'),
+    so: T('عنصرًا ثانيًا في المرحّل يقيس التيار المتبقّي، أي مجموع تيارات الأطوار الثلاثة، وله ضبطه الخاص.', 'A second element in the relay that measures the residual current, the sum of the three phase currents, with its own setting.'),
+    name: T('عنصر العطل الأرضي', 'Earth-fault element'),
+    sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
+  },
+  {
+    id: 'pu', needs: 3,
+    but: T('عطل على جهة الجهد المنخفض خلف المحوّل: الممانعات على جهدين مختلفين، وممانعة المحوّل معطاة نسبةً على قدرته، فلا تُجمع الأومات مباشرة.', 'A fault on the LV side behind the transformer: the impedances sit on two voltages, and the transformer\'s is given as a percentage on its own rating, so the ohms cannot be added directly.'),
+    so: T('قدرة أساس واحدة، وجهد أساس لكل جانب، وتحويل ممانعة المحوّل من قدرته إلى الأساس، ثم جمع الممانعات كلها.', 'One base power, a base voltage on each side, the transformer impedance converted from its own rating to the base, then all the impedances added.'),
+    name: T('الوحدة النسبية', 'Per-unit'),
+    sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
+  },
+  {
+    id: 'mvSees', needs: 3,
+    but: T('عطل طور–أرض على جهة الجهد المنخفض لا يصل إلى جهة الجهد المتوسط تيارًا أرضيًا: ملف الدلتا في المحوّل لا يمرّره، فالعنصر الأرضي هناك لا يراه.', 'A phase-to-earth fault on the LV side does not reach the MV side as earth current: the transformer\'s delta winding does not pass it, so the earth element there does not see it.'),
+    so: T('حسابًا لما يصل عبر المحوّل إلى كل طور على جهة الجهد المتوسط، يُقرأ به ما يراه عنصر الطور هناك.', 'A calculation of what reaches each MV phase through the transformer, read as what the phase element there sees.'),
+    name: T('ما يراه مرحّل الجهد المتوسط', 'What the MV relay sees'),
+    sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
+  },
+];

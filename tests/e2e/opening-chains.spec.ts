@@ -9,6 +9,8 @@ import AxeBuilder from '@axe-core/playwright';
 const LABS = [
   { lab: 'cable', steps: 7, screens: 4, keys: ['293', '234.5', '2.52', '64.4', '240 mm²', '278'], items: [] as string[] },
   { lab: 'earth', steps: 6, screens: 4, keys: ['2785', '6130', '886.5', '666 V', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'ten times'], items: ['earth.q5', 'earth.q4'] },
+  // sc has no screen gates: a screen counts as answered once its items have had an attempt (gs.evItems)
+  { lab: 'sc', steps: 8, screens: 3, keys: ['7.84', '9.31', '3.88', '0.86', '855', '22.47', '36.95', '618'], items: ['sc.c1', 'sc.c2', 'sc.c3', 'sc.c5', 'sc.c6', 'sc.c9', 'sc.c10', 'sc.c8'] },
 ];
 const axeClean = async (page: Page) => {
   const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
@@ -32,8 +34,8 @@ async function walk(page: Page, keys: string[]) {
     const opt = nx.locator('.k-opt').last();
     if (await opt.count()) { await opt.focus(); await page.keyboard.press('Enter'); }
     await page.locator('[data-test=bs-reveal]').focus(); await page.keyboard.press('Enter');
-    await page.waitForTimeout(30);
-    expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.getAttribute('data-bs'))).toBeTruthy();
+    // focus moves in an effect after the render; poll rather than wait a fixed 30 ms (flaked on earth, en, 1280 px)
+    await expect.poll(() => page.evaluate(() => (document.activeElement as HTMLElement | null)?.getAttribute('data-bs') ?? null)).toBeTruthy();
   }
 }
 const runOrder = (page: Page) => page.evaluate(() => {

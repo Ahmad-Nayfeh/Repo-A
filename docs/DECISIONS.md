@@ -814,3 +814,22 @@ Replaces the narrated video of D-020 on https://ahmadnayfeh.com/apps/grid-shift/
 - **No external assets:** everything drawn in code or recorded from the app; no music, no voice. The old pipeline is kept in `video/legacy/`.
 - **Site:** the captions file is removed (nothing is spoken); the page note now says the video has no voice-over. The home link says «شاهد فيديو الشرح (3 دقائق)» (app 1.5.1).
 - Reversible: yes; re-record with `node video/silent/shots.cjs` and `node video/silent/compose.cjs` (usage in the header comments of both scripts; needs `npx vite build` first).
+
+## D-091 — `sc`: opening chain; a screen counts as answered once its items have had an attempt (roll-out step 4) (2026-12-13)
+
+`sc` gains «السلسلة», listed before its three reviewed screens. The screens keep their numbers, addresses (`?s=1…3`), items, keys and evidence. A «لماذا؟» shift case or a payload opens the same screen as before (screen 2 for an earth fault, otherwise screen 1).
+- **The chain (8 steps):** dividing by the cable alone grows without limit near the station → source impedance; R/X differ → complex sum; the current falls with distance, not in proportion → fault current against distance; operating values understate the switchgear duty → named maximum case; solid earthing brings the phase-to-earth fault close to the three-phase one → NER; the limited earth current is slow on the phase element → earth-fault element; two voltages and a percentage impedance → per-unit; the delta passes no earth current to the MV side → what the MV relay sees.
+- **Waiting:** step 1 has its own predict check and waits for nothing (it states no item's answer). Steps 2–4 wait for screen 1 (C1–C3), 5–6 for screen 2 (C5, C6), 7–8 for screen 3 (C8–C10).
+- **New: `screenOpen` from the items.** `sc` has no screen gates (its readouts are open by design). For the chain, screen n counts as answered once each of its items has had a first attempt, read from `gs.evItems` (`ScLab` `screenOpen`). No new storage key except `gs.labsc.chain`; players who already answered the screens find those steps open.
+- **Keys:** no digit; no MCQ key text; C9's key word «أكبر»/"larger" in no form; C4's "c cancels at the busbar" stays in «افهم». Q2 (`تحقّق`) is not stated: step 5 says the NER limits the current, not how it changes with distance.
+- **Unchanged:** the chain gates nothing and records no evidence.
+- **Own review pass:**
+  - keys absent at every reachable step with no screen open (C1, C2, C3, C5, C8, C9, C10 values);
+  - a MutationObserver over the walk; focus after each reveal;
+  - axe and no sideways scroll at 360 and 1280 px in both languages; Arabic run order.
+
+  One Minor fixed: the e2e walk waited a fixed 30 ms for focus after a reveal and flaked on the earth row (en, 1280 px) when the rows ran in sequence. It now polls for the focused step; the focus itself was correct.
+- **Tests:**
+  - `opening-chains` unit row `sc` (C5, C6, C9, C10, Q2 keys; word list; name after need) and e2e row (the awaited items set in `gs.evItems`);
+  - sc-lab.spec opens `?s=1`;
+  - layout route `/lab/sc`.

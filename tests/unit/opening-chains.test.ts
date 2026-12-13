@@ -3,6 +3,7 @@ import type { ButSoStep } from '../../src/lab/kit/ButSoChain';
 import type { QuizItem } from '../../src/lab/kit/teach';
 import * as CA from '../../src/lab/cable/strings';
 import * as EA from '../../src/lab/earth/strings';
+import * as SC from '../../src/lab/sc/strings';
 
 /**
  * Opening "but… so…" chains of released labs (D-088 onwards; idmt has its own test): METHOD rules and no key of the lab's
@@ -18,6 +19,11 @@ const LABS: Row[] = [
     // C3, C7, C9, C10 word keys and no safety verdict (owner decision O-1)
     keyWords: ['about twice', 'نحو الضعف', 'ten times', 'عشرة أضعاف', 'more than half', 'more than a quarter', 'tolerable', 'safe ', 'آمن', 'مسموح', 'earth end first', 'الطرف الأرضي أولًا'],
     core: { earth: ['التأريض', 'earthing'], epr: ['EPR', 'ارتفاع جهد الأرض'], touch: ['جهد اللمس', 'touch voltage', 'اللمس والخطوة'], rods: ['شبكة القضبان', 'set of rods'], transfer: ['الجهد المنقول', 'transferred'], rules: ['قواعد العمل', 'working rules'] } },
+  { lab: 'sc', steps: SC.CHAIN_SC, texts: SC.CHS, mcq: [SC.C5, SC.C6, SC.C9, SC.C10, SC.Q2], screens: 3,
+    // C9's key word in any form («الأكبر», "larger"), and C4's busbar note (c cancels) stays in «افهم»
+    keyWords: ['أكبر', 'larger', 'bigger', 'cancels', 'يُلغى'],
+    core: { source: ['ممانعة الشبكة المغذّية', 'source impedance'], complex: ['الجمع المركّب', 'complex'], distance: ['منحنى', 'plot of'], max: ['الحالة القصوى', 'maximum case', 'معامل جهد', 'voltage factor'],
+      ner: ['NER', 'تأريض التعادل', 'earthing resistor'], earthEl: ['عنصر العطل الأرضي', 'earth-fault element', 'التيار المتبقّي', 'residual'], pu: ['الوحدة النسبية', 'per-unit'], mvSees: ['مرحّل الجهد المتوسط', 'MV relay'] } },
 ];
 const words = (s: ButSoStep) => [s.but, s.so, s.name, s.check?.q, ...(s.check?.options ?? []), ...(s.check?.notes ?? []), s.check?.why].filter(Boolean) as { ar: string; en: string }[];
 
