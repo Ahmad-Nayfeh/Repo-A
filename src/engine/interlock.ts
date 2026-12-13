@@ -4,8 +4,8 @@
  *
  * GENERIC TEACHING MODEL, not any maker's design. The line-up is one RMU tee-off (circuit-breaker CB in series with a
  * 3-position disconnector DS: closed / open / earthed, and a cable-compartment cover), the transformer it feeds (its
- * enclosure door), the LV main breaker, and an LV-side source that can feed back through the transformer (a standby
- * generator or an LV interconnection). Three interlock layers can be fitted, each with its own reach:
+ * enclosure door), the LV main breaker, and an LV-side source that can feed back through the transformer (a generator
+ * running in parallel with the grid, or an LV interconnection). Three interlock layers can be fitted, each with its own reach:
  * - mechanical (inside the RMU panel only): IEC 62271-200 cl. 5.11 (disconnector only with the CB open; cable
  *   compartment only when earthed), SEC 32-SDMS-01 §5.5 (no direct closed ↔ earthed; no closing with the cover open);
  * - trapped key (between separate equipment): key L is free only while the LV breaker is open; the earthing lock takes
@@ -166,8 +166,9 @@ function elec(n: Lineup, o: Op, f: Fit): Why | null {
 /**
  * The operation would join the grid (busbar through CB and DS) to the generator side (LV breaker closed, generator
  * running) without a synchronism check: closing the CB onto a transformer the generator backfeeds, or closing the LV
- * breaker while both run. The generator sits behind a changeover: it picks up the LV board only when the board has lost
- * the grid, so it never runs in parallel by itself (review ilock-r1 I-1).
+ * breaker while both run. The generator runs in parallel with the grid (it synchronises itself when it starts) and keeps
+ * feeding the LV board, and through a closed LV breaker the transformer, when the grid side opens (review ilock-r2 N-1);
+ * re-joining the two islands needs a synchronism check (reviews ilock-r1 I-1, r2 N-1).
  */
 export function joinsLive(n: Lineup, o: Op): boolean {
   if (o.op === 'cb' && o.to === 'closed') return n.ds === 'closed' && n.lv === 'closed' && n.gen;

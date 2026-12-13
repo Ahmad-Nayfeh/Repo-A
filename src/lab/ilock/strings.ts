@@ -41,8 +41,8 @@ export const S = {
   go: T('إلى الشاشة {n}', 'Go to screen {n}'),
 
   // ── screen 2: the line-up ─────────────────────────────────────────────────────────────────────────────────────
-  intro2: T('خط تغذية واحد: قاطع التفرّع في RMU ومعه مفتاح عزل ثلاثي الأوضاع وغطاء حجرة الكابل، ثم المحوّل وبابه، ثم قاطع الجهد المنخفض، ومولّد احتياطي يتصل بلوحة الجهد المنخفض عبر مبدّل تلقائي حين تفقد اللوحة تغذيتها. اختر طبقات التعشيق المركّبة، ثم جرّب العمليات الخطأ: من يمنعها، ولماذا؟', 'One feeder line-up: the RMU tee-off breaker with a 3-position disconnector and the cable compartment cover, then the transformer and its door, then the LV breaker, and a standby generator that an automatic changeover connects to the LV board when the board loses its supply. Choose the interlock layers fitted, then try the wrong operations: what stops them, and why?'),
-  c1: T('فيه أقفال ميكانيكية فقط. قاطع الجهد المنخفض مغلق والمولّد الاحتياطي يعمل. تفتح القاطع ومفتاح العزل في RMU، ثم تؤرّض جهة الكابل. ماذا يحدث؟', 'Only mechanical interlocks are fitted. The LV breaker is closed and the standby generator runs. You open the RMU breaker and disconnector, then earth the cable side. What happens?'),
+  intro2: T('خط تغذية واحد: قاطع التفرّع في RMU ومعه مفتاح عزل ثلاثي الأوضاع وغطاء حجرة الكابل، ثم المحوّل وبابه، ثم قاطع الجهد المنخفض، ومولّد على جهة الجهد المنخفض يعمل موازيًا للشبكة (يتزامن معها بنفسه حين يبدأ). اختر طبقات التعشيق المركّبة، ثم جرّب العمليات الخطأ: من يمنعها، ولماذا؟', 'One feeder line-up: the RMU tee-off breaker with a 3-position disconnector and the cable compartment cover, then the transformer and its door, then the LV breaker, and a generator on the LV side that runs in parallel with the grid (it synchronises itself when it starts). Choose the interlock layers fitted, then try the wrong operations: what stops them, and why?'),
+  c1: T('فيه أقفال ميكانيكية فقط. قاطع الجهد المنخفض مغلق، ومولّد جهة الجهد المنخفض يعمل موازيًا للشبكة. تفتح القاطع ومفتاح العزل في RMU، ثم تؤرّض جهة الكابل. ماذا يحدث؟', 'Only mechanical interlocks are fitted. The LV breaker is closed, and the LV-side generator runs in parallel with the grid. You open the RMU breaker and disconnector, then earth the cable side. What happens?'),
   c1o: { a: T('يمنعه القفل الميكانيكي، لأن الكابل حيّ', 'The mechanical interlock stops it: the cable is live'), b: T('تؤرّض كابلًا يغذّيه المولّد عكسيًا عبر المحوّل', 'You earth a cable the generator feeds back through the transformer'), c: T('لا شيء: المحوّل لا ينقل القدرة من الجهد المنخفض إلى المتوسط', 'Nothing: a transformer does not pass power from LV to MV') },
   c1w: {
     a: T('القفل الميكانيكي يعرف أوضاع أجهزة اللوحة فقط: القاطع مفتوح ومفتاح العزل مفتوح، فيسمح. لا يرى قاطع الجهد المنخفض ولا المولّد.', 'The mechanical interlock knows only the positions of the panel\'s own devices: breaker open, disconnector open, so it allows it. It cannot see the LV breaker or the generator.'),
@@ -62,9 +62,9 @@ export const S = {
   auxL: T('التغذية المساعدة للتعشيق الكهربائي', 'Auxiliary supply of the electrical interlock'), auxOk: T('سليمة', 'healthy'), auxLost: T('مفقودة', 'lost'),
   designL: T('تصميم التعشيق الكهربائي', 'Electrical interlock design'), designPermit: T('يسمح فقط وهو مُكهرَب', 'permits only when energised'), designBlock: T('يمنع وهو مُكهرَب', 'prevents when energised'),
   bypassL: T('تجاوز التعشيق الكهربائي', 'Electrical interlock bypass'), bypassOn: T('مُفعَّل (متروك)', 'in (left on)'), bypassOff: T('غير مُفعَّل', 'out'),
-  genL: T('المولّد الاحتياطي', 'Standby generator'), genOn: T('يعمل', 'running'), genOff: T('متوقّف', 'stopped'),
+  genL: T('مولّد جهة الجهد المنخفض', 'LV-side generator'), genOn: T('يعمل', 'running'), genOff: T('متوقّف', 'stopped'),
   lineH: T('خط التغذية', 'The line-up'),
-  dev: { cb: T('قاطع التفرّع (RMU)', 'Tee-off breaker (RMU)'), ds: T('مفتاح العزل ثلاثي الأوضاع', '3-position disconnector'), cover: T('غطاء حجرة الكابل', 'Cable compartment cover'), door: T('باب المحوّل', 'Transformer door'), lv: T('قاطع الجهد المنخفض', 'LV breaker'), gen: T('المولّد الاحتياطي (جهة الجهد المنخفض)', 'Standby generator (LV side)') },
+  dev: { cb: T('قاطع التفرّع (RMU)', 'Tee-off breaker (RMU)'), ds: T('مفتاح العزل ثلاثي الأوضاع', '3-position disconnector'), cover: T('غطاء حجرة الكابل', 'Cable compartment cover'), door: T('باب المحوّل', 'Transformer door'), lv: T('قاطع الجهد المنخفض', 'LV breaker'), gen: T('مولّد جهة الجهد المنخفض (موازٍ للشبكة)', 'LV-side generator (in parallel with the grid)') },
   st: { closed: T('مغلق', 'closed'), open: T('مفتوح', 'open'), earthed: T('مؤرَّض', 'earthed'), running: T('يعمل', 'running'), stopped: T('متوقّف', 'stopped') },
   live: T('حيّ', 'live'), dead: T('لا جهد', 'dead'), txLive: T('المحوّل', 'Transformer'), cableLive: T('كابل التفرّع', 'Tee-off cable'),
   ops: {
@@ -120,7 +120,7 @@ export const S = {
   } satisfies Record<Why, Text>,
   haz: {
     'ds-load': T('تحرّك مفتاح العزل والقاطع مغلق: قوس بين ملامسه، لأنه لا يقطع التيار ولا يصنعه بأمان.', 'The disconnector moved with the breaker closed: an arc across its contacts, as it neither breaks nor makes the current safely.'),
-    'earth-live': T('أرّضت كابلًا حيًّا: قصر عند مفتاح التأريض، ومن يشغّله أمامه. مفتاح التأريض مصمَّم ليصمد لذلك مرّات قليلة، لكنه عطل حقيقي، لا طريقة عمل.', 'You earthed a live cable: a short circuit at the earthing switch, with the operator in front of it. The earthing switch is built to survive that a few times, but it is a real fault, not a way of working.'),
+    'earth-live': T('أرّضت كابلًا حيًّا: قصر عند مفتاح التأريض، ومن يشغّله أمامه. مفتاح التأريض من فئة E1 أو E2 مصمَّم ليصمد لذلك مرّات قليلة، لكنه عطل حقيقي، لا طريقة عمل.', 'You earthed a live cable: a short circuit at the earthing switch, with the operator in front of it. A class E1 or E2 earthing switch is built to survive that a few times, but it is a real fault, not a way of working.'),
     'cover-live': T('فتحت حجرة الكابل والكابل حيّ.', 'You opened the cable compartment with the cable live.'),
     'cover-unearthed': T('فتحت حجرة الكابل قبل التأريض: الكابل بلا جهد الآن، لكن لا شيء يحميه إن عاد الجهد.', 'You opened the cable compartment before earthing: the cable is dead now, but nothing protects it if voltage returns.'),
     'door-live': T('فتحت باب المحوّل وهو حيّ.', 'You opened the transformer door while it is live.'),
@@ -132,16 +132,16 @@ export const S = {
   } satisfies Record<Hazard, Text>,
 
   // ── screen 3: the keys ────────────────────────────────────────────────────────────────────────────────────────
-  intro3: T('باب المحوّل مقفل بالمفاتيح المعدنية، والمولّد الاحتياطي جاهز خلف مبدّله التلقائي. أقفال RMU الميكانيكية مركّبة، والتعشيق الكهربائي غير مركّب. المهمة: ادخل المحوّل، ثم أعِد كل شيء إلى الخدمة. المفاتيح تمنع الترتيب الخطأ، لكنها لا تتحقّق من غياب الجهد عنك: افعل ذلك بكاشف مُختبَر قبل التأريض، وعند مكان العمل قبل أن تفتح الباب.', 'The transformer door is locked with metal keys, and the standby generator waits behind its automatic changeover. The RMU\'s mechanical interlocks are fitted; no electrical interlock. The task: get into the transformer, then put everything back into service. The keys refuse a wrong order, but they do not prove dead for you: do that with a tested detector before earthing, and at the point of work before you open the door.'),
+  intro3: T('باب المحوّل مقفل بالمفاتيح المعدنية، ومولّد جهة الجهد المنخفض يعمل موازيًا للشبكة. أقفال RMU الميكانيكية مركّبة، والتعشيق الكهربائي غير مركّب. المهمة: ادخل المحوّل، ثم أعِد كل شيء إلى الخدمة. المفاتيح تمنع الترتيب الخطأ، لكنها لا تتحقّق من غياب الجهد عنك: افعل ذلك بكاشف مُختبَر قبل التأريض، وعند مكان العمل قبل أن تفتح الباب.', 'The transformer door is locked with metal keys, and the LV-side generator runs in parallel with the grid. The RMU\'s mechanical interlocks are fitted; no electrical interlock. The task: get into the transformer, then put everything back into service. The keys refuse a wrong order, but they do not prove dead for you: do that with a tested detector before earthing, and at the point of work before you open the door.'),
   c3: T('من الوضع العادي (كل شيء مغلق، المفتاح L في قفل قاطع الجهد المنخفض، والمفتاح S في قفل التأريض)، ما أول خطوة تسمح بها المفاتيح نحو الباب؟', 'From normal service (everything closed, key L in the LV breaker lock, key S in the earthing lock), what is the first step the keys allow towards the door?'),
-  c3o: { a: T('أخرج المفتاح S من قفل التأريض', 'Take key S out of the earthing lock'), b: T('افتح قاطع الجهد المنخفض ليتحرّر المفتاح L', 'Open the LV breaker to free key L'), c: T('افتح الباب بالمفتاح L مباشرة', 'Open the door with key L straight away') },
+  c3o: { a: T('أخرج المفتاح S من قفل التأريض', 'Take key S out of the earthing lock'), b: T('افتح قاطع الجهد المنخفض أولًا', 'Open the LV breaker first'), c: T('افتح الباب بالمفتاح L مباشرة', 'Open the door with key L straight away') },
   c3w: {
     a: T('المفتاح S محبوس ما دام مفتاح العزل غير مؤرَّض.', 'Key S is trapped until the disconnector is earthed.'),
     c: T('قفل الباب يقبل المفتاح S وحده؛ L لا يفتحه.', 'The door lock takes key S only; L does not open it.'),
   },
   c3s: T('المفتاح L يحمل الشرط الأول: قاطع الجهد المنخفض مفتوح ومقفل. ثم: افتح قاطع RMU ومفتاح العزل، وضع L في قفل التأريض، وأرّض فيتحرّر S، ثم افتح الباب بـ S.', 'Key L carries the first condition: the LV breaker open and locked. Then: open the RMU breaker and disconnector, put L in the earthing lock, earth, which frees S, then open the door with S.'),
   c4: T('الباب مفتوح والمفتاح S في قفله. يريد أحدهم إغلاق قاطع الجهد المنخفض. ما الذي يمنعه؟', 'The door is open and key S is in its lock. Someone wants to close the LV breaker. What stops them?'),
-  c4o: { a: T('L محبوس في قفل التأريض، والتأريض لا يُرفع وS في الباب', 'L is trapped in the earthing lock, which stays on while S is in the door'), b: T('لا شيء: قاطع الجهد المنخفض ليس عليه أي قفل', 'Nothing: the LV breaker has no lock at all'), c: T('مرحّل حماية التفرّع يفصل القاطع فورًا', 'The tee-off protection relay trips it at once') },
+  c4o: { a: T('L محبوس في قفل التأريض، وS في الباب يُبقي التأريض', 'L is trapped in the earthing lock; S holds the earth on'), b: T('لا شيء: قاطع الجهد المنخفض ليس عليه أي قفل', 'Nothing: the LV breaker has no lock at all'), c: T('مرحّل حماية التفرّع يفصل القاطع فورًا', 'The tee-off protection relay trips it at once') },
   c4w: {
     b: T('قفل قاطع الجهد المنخفض لا يسمح بإغلاقه إلا والمفتاح L فيه.', 'The LV breaker lock lets it close only with key L in it.'),
     c: T('المرحّل لا يمنع إغلاقًا؛ يفصل عند العطل فقط، ولا عطل هنا بعد.', 'A relay prevents no closing; it trips on a fault, and there is no fault yet.'),
@@ -157,6 +157,7 @@ export const S = {
   proveAt: { cable: T('عند كابل التفرّع', 'at the tee-off cable'), tx: T('عند المحوّل', 'at the transformer') },
   proveRead: { live: T('يوجد جهد', 'voltage present'), dead: T('لا جهد', 'no voltage') },
   proveNeed: { earth: T('ليس بعد: تحقّق من غياب الجهد عند كابل التفرّع قبل التأريض. المفاتيح لا تفعل ذلك عنك.', 'Not yet: prove dead at the tee-off cable before earthing. The keys do not do that for you.'), door: T('ليس بعد: تحقّق من غياب الجهد عند المحوّل قبل أن تفتح بابه.', 'Not yet: prove dead at the transformer before you open its door.') },
+  hazRestore: T('حدث خطر أثناء الإعادة: ابدأ من الوضع العادي لتنجز المهمة.', 'A hazard happened during the restore: start again from normal service to complete the task.'),
   proc: T('الإجراء يمنع ذلك', 'The procedure stops it'),
 
   // ── screen 4: blocking ────────────────────────────────────────────────────────────────────────────────────────
@@ -174,14 +175,13 @@ export const S = {
   bStartL: T('بدء مرحّل المغذّي', 'Feeder relay start'), bOutL: T('ملامس الخرج', 'Output contact'), bInL: T('تعرّف الدخل في الوارد', 'Incomer input recognition'),
   bMarginL: T('الهامش', 'Margin'), bTdL: T('تأخير المرحّل الوارد', 'Incomer delay'),
   pathL: T('طريق الإشارة', 'Signal path'), path: { wire: T('سلك مباشر', 'direct wire'), aux: T('مرحّل مساعد', 'auxiliary relay'), lan: T('رسالة على شبكة المحطة', 'station network message') },
-  failL: T('عيب', 'Fault in the scheme'), fail: { none: T('لا عيب', 'none'), wire: T('سلك الحجب مقطوع', 'blocking wire cut'), cb: T('قاطع المغذّي لا يفتح', 'feeder breaker fails to open') },
+  failL: T('عيب', 'Fault in the scheme'), fail: { none: T('لا عيب', 'none'), wire: T('سلك حجب هذا المغذّي مقطوع', 'this feeder\'s blocking wire cut'), cb: T('قاطع المغذّي لا يفتح', 'feeder breaker fails to open') },
   barH: T('من لحظة العطل: الإشارة في الطريق والتأخير يعدّ', 'From fault inception: the signal on its way while the delay runs'),
   barDesc: T('الإشارة تصل عند {a} ms، والتأخير ينتهي عند {t} ms.', 'The signal arrives at {a} ms; the delay expires at {t} ms.'),
   readArr: T('وصول الإشارة', 'Signal arrives'), readMin: T('أقصر تأخير انتقائي', 'Shortest selective delay'), readBus: T('عطل القضبان يُفصل عند', 'Busbar fault cleared at'), readGraded: T('دون حجب (وارد منسَّق زمنيًا)', 'Without blocking (time-graded incomer)'),
   lamp4: {
     sel: T('عطل مغذٍّ: ينتظر الوارد ويفصل المغذّي وحده', 'Feeder fault: the incomer waits and only the feeder trips'),
     margin: T('الإشارة تصل قبل انتهاء التأخير بالهامش كله', 'The signal arrives the full margin before the delay expires'),
-    fast: T('عطل القضبان يُفصل أسرع من الوارد المنسَّق زمنيًا', 'A busbar fault clears faster than with a time-graded incomer'),
   },
   outcome: {
     selective: T('عطل على مغذٍّ: وصلت الإشارة بهامش، فانتظر الوارد وفصل المغذّي وحده.', 'Feeder fault: the signal arrived with margin, the incomer waited and only the feeder tripped.'),
@@ -198,7 +198,7 @@ export const S = {
   hz: [
     { id: 'h1', t: T('فتح مفتاح العزل والقاطع في اللوحة نفسها مغلق', 'Opening a disconnector while the breaker in the same panel is closed'), a: 'mech', also: ['elec'], w: T('الجهازان في الهيكل نفسه: ربط ميكانيكي مباشر لا يحتاج تغذية.', 'Both devices are in one structure: a direct mechanical link that needs no supply.') },
     { id: 'h2', t: T('فتح باب المحوّل وقاطع الجهد المنخفض قد يغذّيه عكسيًا', 'Opening the transformer door while the LV breaker could feed it back'), a: 'key', also: ['elec'], w: T('معدّات منفصلة في الموقع نفسه: مفتاح معدني يحمل الشرط من جهاز إلى آخر، دون تغذية.', 'Separate equipment on one site: a metal key carries the condition from one device to another, with no supply.') },
-    { id: 'h3', t: T('أمر إغلاق من مركز التحكم لمفتاح في محطة، والقسم مؤرَّض', 'A close command from the control centre to a switch in a substation, with the section earthed'), a: 'elec', also: [], w: T('لا يد تحمل مفتاحًا عن بُعد: الشرط في منطق المحطة ودائرة الإغلاق.', 'No hand carries a key remotely: the condition sits in the station logic and the closing circuit.') },
+    { id: 'h3', t: T('أمر إغلاق من مركز التحكم لجهاز فصل في محطة، والقسم مؤرَّض', 'A close command from the control centre to a switch in a substation, with the section earthed'), a: 'elec', also: [], w: T('لا يد تحمل مفتاحًا عن بُعد: الشرط في منطق المحطة ودائرة الإغلاق.', 'No hand carries a key remotely: the condition sits in the station logic and the closing circuit.') },
     { id: 'h4', t: T('عطل على قضبان اللوحة يُفصل ببطء لأن الوارد منسَّق مع المغذّيات', 'A busbar fault cleared slowly because the incomer is graded with the feeders'), a: 'prot', also: [], w: T('حجب عكسي: الوارد يفصل بسرعة ما لم يحجبه مغذٍّ يرى العطل.', 'Reverse blocking: the incomer trips fast unless a feeder that sees the fault blocks it.') },
     { id: 'h5', t: T('تأريض كابل حيّ من طرفه البعيد على بعد كيلومترات', 'Earthing a cable that is live from its far end, kilometres away'), a: 'proc', also: [], w: T('لا قفل يصل إلى الطرف الآخر: افتح الطرف البعيد وتحقّق من غياب الجهد بكاشف مُختبَر عند الطرفين، كما في «الميدان».', 'No lock reaches the other end: open the far end and prove dead with a tested detector at both ends, as in the field procedure.') },
     { id: 'h6', t: T('إعادة إغلاق تلقائي على عطل دائم في كابل أرضي', 'An automatic reclose onto a permanent fault in an underground cable'), a: 'prot', also: ['elec'], w: T('حجب إعادة الإغلاق على أقسام الكابل، في مرحّل الحماية أو في منطق الخلية.', 'Auto-reclose blocked on cable sections, in the protection relay or in the bay logic.') },
@@ -302,7 +302,7 @@ export const CHAIN: ButSoStep[] = [
   {
     id: 'keys',
     needs: 2,
-    but: T('الأقفال الميكانيكية تعمل داخل اللوحة الواحدة فقط. باب المحوّل وقاطع الجهد المنخفض معدّات منفصلة على بعد أمتار: يُفتح باب المحوّل وهو حيّ، أو يُؤرَّض الكابل وهو حيّ من جهة الجهد المنخفض، لأن مولّدًا احتياطيًا يغذّي عكسيًا عبر المحوّل.', 'Mechanical interlocks work inside one panel only. The transformer door and the LV breaker are separate equipment metres away: the door is opened while the transformer is live, or the cable is earthed while it is live from the LV side, because a standby generator feeds back through the transformer.'),
+    but: T('الأقفال الميكانيكية تعمل داخل اللوحة الواحدة فقط. باب المحوّل وقاطع الجهد المنخفض معدّات منفصلة على بعد أمتار: يُفتح باب المحوّل وهو حيّ، أو يُؤرَّض الكابل وهو حيّ من جهة الجهد المنخفض، لأن مولّدًا على جهة الجهد المنخفض يبقى يغذّي عكسيًا عبر المحوّل.', 'Mechanical interlocks work inside one panel only. The transformer door and the LV breaker are separate equipment metres away: the door is opened while the transformer is live, or the cable is earthed while it is live from the LV side, because a generator on the LV side keeps feeding back through the transformer.'),
     so: T('مفاتيح معدنية تنتقل باليد: كل مفتاح لا يخرج من قفله إلا وجهازه في الوضع الآمن، ويبقى محبوسًا في القفل التالي ما دام ذلك الجهاز في الوضع غير الآمن.', 'Metal keys carried by hand: each key leaves its lock only with its device in the safe state, and stays held in the next lock while that device is in the unsafe state.'),
     name: T('التعشيق بالمفاتيح المحتجزة', 'Trapped-key interlock'),
     sim: { n: 2, label: T('شاهد ذلك في الشاشة 2', 'See it on screen 2') },
@@ -369,7 +369,7 @@ export const CHAIN: ButSoStep[] = [
   {
     id: 'superv',
     needs: 4,
-    but: T('إن انقطع سلك الإشارة أو خرج مرحّل مغذٍّ من الخدمة فلا تصل الإشارة أبدًا: يفصل الوارد على كل عطل مغذٍّ. هذا المخطّط يفشل نحو الفصل الزائد، لا نحو ترك العطل.', 'If the signal wire is cut or a feeder relay is out of service, the signal never arrives: the incomer trips for every feeder fault. This scheme fails towards over-tripping, not towards leaving the fault.'),
+    but: T('إن انقطع سلك الحجب من مغذٍّ فلا تصل إشارته أبدًا: على أي عطل في ذلك المغذّي يفصل الوارد بعد تأخيره القصير، فتنطفئ اللوحة كلها؛ وإن انقطع السلك المشترك عند الوارد فعلى كل عطل مغذٍّ. العيب نائم حتى يقع العطل، وهذا المخطّط يفشل نحو الفصل الزائد، لا نحو ترك العطل.', 'If a feeder\'s blocking wire is cut, its signal never arrives: on any fault on that feeder the incomer trips after its short delay and the whole board goes dark; if the common wire at the incomer is cut, on every feeder fault. The defect sleeps until the fault comes, and this scheme fails towards over-tripping, not towards leaving the fault.'),
     so: T('مراقبة دائمة للقناة، سلكًا كانت أو رسائل على شبكة المحطة، تنذر فور انقطاعها ليُصلح العيب قبل أن يأتي عطل.', 'Continuous supervision of the channel, wire or station-network messages, raising an alarm as soon as it breaks, so the defect is repaired before a fault comes.'),
     name: T('مراقبة قناة الحجب', 'Blocking-channel supervision'),
     sim: { n: 4, label: T('اقطع السلك في الشاشة 4', 'Cut the wire on screen 4') },

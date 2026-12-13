@@ -122,7 +122,7 @@ for (const lng of ['ar', 'en'] as const) {
     await op(page, 'line3', 'lv:closed');
     expect(await fbKind(page)).toBe('key'); // L is trapped in the earthing lock
     for (const o of ['door:closed', 'key:S:hand', 'key:S:earth', 'ds:open', 'key:L:hand', 'key:L:lv', 'ds:closed', 'cb:closed']) await op(page, 'line3', o);
-    // the generator behind its changeover is still on the LV board: closing the LV breaker now joins it to the grid (r1 I-1)
+    // the LV generator still runs on the board as an island: closing the LV breaker now joins it to the grid (r1 I-1)
     await op(page, 'line3', 'lv:closed');
     expect(await fbKind(page)).toBe('hazard');
     await expect(page.locator('[data-test=puzzle-done]')).toHaveCount(0);

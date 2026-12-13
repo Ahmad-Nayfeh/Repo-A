@@ -314,14 +314,15 @@ function Screen3() {
       {!g.open ? <Locked /> : <div class="il-sim" data-test="s3-open">
         <h3 class="k-h"><Rx t={S.goalsH} /></h3>
         <Lamps test="goals3" rows={[[S.goals[0]!, earthProved || reached], [S.goals[1]!, reached], [S.goals[2]!, restored]]} />
-        <LineView net={net} fit={fit} act={act} showKeys test="line3" last={log[log.length - 1] ?? null} />
         <div class="il-key" data-test="il-prove">
           <span class="il-name"><Rx t={S.proveL} /></span>
           <div class="il-ops">{(['cable', 'tx'] as At[]).map((at) => <button key={at} type="button" class="il-op" onClick={() => prove(at)} data-op={`prove:${at}`}>{bidi(tx(S.proveAt[at]))}</button>)}</div>
           <p class="il-st" role="status" data-test="prove-read">{reading ? bidi(`${tx(S.proveAt[reading.at])}: ${tx(reading.live ? S.proveRead.live : S.proveRead.dead)}`) : ''}</p>
         </div>
+        <LineView net={net} fit={fit} act={act} showKeys test="line3" last={log[log.length - 1] ?? null} />
         <Readout test="read3" rows={[[S.readMoves, String(log.length)], [S.readRefused, String(refused)], [S.readHaz, String(hazards)]]} />
         {restored && <p class="k-fb ok" role="status" data-test="puzzle-done"><Rx t={S.puzzleDone} /></p>}
+        {hazAfter > 0 && !restored && <p class="k-note" data-test="haz-restore"><Rx t={S.hazRestore} /></p>}
         <Field label={S.spareL}><Choices name="spare" value={spare ? 'yes' : 'no'} options={[{ id: 'no', label: tx(S.spareNo) }, { id: 'yes', label: tx(S.spareYes) }]} onChange={(v) => setSpare(v === 'yes')} /></Field>
         {spare && <p class="k-note" data-test="spare-note"><Rx t={S.spareNote} /></p>}
         <button type="button" class="ghost" onClick={reset} data-test="il-reset3"><Icon name="stepb" size={16} /> {bidi(tx(S.reset))}</button>
