@@ -126,7 +126,7 @@ Every number above was computed by `src/engine/reliability.ts` (via `src/lab/rel
 
 ## Opening "but… so…" chain (D-093, docs/METHOD-but-so.md)
 
-«جرّب» opens on «السلسلة», listed before screens 1–3, which keep their numbers, addresses (`?s=1…3`), items, keys and gates. A «لماذا؟» restoration case or a payload opens screen 1 as before. The chain gates nothing and records no evidence; its progress is `gs.labrel.chain`.
+«جرّب» opens on «السلسلة», listed before screens 1–3, which keep their numbers, addresses (`?s=1…3`), items, keys and gates. A «لماذا؟» restoration case or a payload opens screen 1 as before. The chain gates nothing and records no evidence; its progress is `gs.labrel.chain2` (renamed after review r1 reordered the steps, so a count saved under the old order cannot open a step early).
 
 Goal: after a permanent cable fault, bring supply back to as many customers as possible, as fast as possible, without closing onto the fault. Simplest build: one radial feeder with a breaker at its head; repair, then reclose.
 

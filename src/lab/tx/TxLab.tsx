@@ -339,7 +339,7 @@ export default function TxLab({ go, screen }: LabProps) {
   const tryStep = (
     <>
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></Field>
-      {scr === -1 && <OpeningChain storeKey="gs.labtx.chain" texts={CHT} steps={CHAIN_TX} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} onCheck={() => setStep('check')} />}
+      {scr === -1 && <OpeningChain storeKey="gs.labtx.chain2" texts={CHT} steps={CHAIN_TX} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} onCheck={() => setStep('check')} />}
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
       {scr === 2 && <Screen3 />}

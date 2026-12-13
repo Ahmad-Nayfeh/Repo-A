@@ -350,7 +350,7 @@ export default function RelLab({ go, screen, payload, shiftCase, back }: LabProp
       {from && <FromShift c={from} reveal={() => true} />}
       {payload && !shiftCase && <FromShiftNone />}
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></Field>
-      {scr === -1 && <OpeningChain storeKey="gs.labrel.chain" texts={CHR} steps={CHAIN_REL} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} />}
+      {scr === -1 && <OpeningChain storeKey="gs.labrel.chain2" texts={CHR} steps={CHAIN_REL} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} />}
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
       {scr === 2 && <Screen3 />}

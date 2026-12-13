@@ -178,7 +178,7 @@ Every number above is computed by `src/engine/transformer.ts` and independently 
 
 ## Opening "but… so…" chain (D-092, docs/METHOD-but-so.md)
 
-«جرّب» opens on «السلسلة», listed before screens 1–6, which keep their numbers, addresses (`?s=1…6`), items, keys and gates. The chain gates nothing and records no evidence; its progress is `gs.labtx.chain`.
+«جرّب» opens on «السلسلة», listed before screens 1–6, which keep their numbers, addresses (`?s=1…6`), items, keys and gates. The chain gates nothing and records no evidence; its progress is `gs.labtx.chain2` (renamed after review r1 reordered the steps, so a count saved under the old order cannot open a step early).
 
 Goal: bring power from the MV network to LV customers, within the voltage band at every load, with the least loss, without an LV fault endangering the network. Simplest build: connect the customers straight to the MV cable.
 
