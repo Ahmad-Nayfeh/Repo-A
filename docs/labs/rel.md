@@ -123,3 +123,22 @@ Illustrative ring, loads and step times; one repair time (6 h); load scales by o
 ## Method
 
 Every number above was computed by `src/engine/reliability.ts` (via `src/lab/rel/model.ts`) and independently in plain Python (`validation/check_rel.py`, which restates the ring, the step timings, the FPI/isolation/capacity logic and the index formulas without importing the engine). `tests/unit/rel-lab.test.ts` pins the lab values; `tests/e2e/rel-lab.spec.ts` checks the gate, the no-leak order, axe and 360 px Arabic layout.
+
+## Opening "but… so…" chain (D-093, docs/METHOD-but-so.md)
+
+«جرّب» opens on «السلسلة», listed before screens 1–3, which keep their numbers, addresses (`?s=1…3`), items, keys and gates. A «لماذا؟» restoration case or a payload opens screen 1 as before. The chain gates nothing and records no evidence; its progress is `gs.labrel.chain2` (renamed after review r1 reordered the steps, so a count saved under the old order cannot open a step early).
+
+Goal: after a permanent cable fault, bring supply back to as many customers as possible, as fast as possible, without closing onto the fault. Simplest build: one radial feeder with a breaker at its head; repair, then reclose.
+
+| # | But… | So you add… | Name | Waits for |
+|---|---|---|---|---|
+| 1 | No other path reaches past the fault; its customers wait hours for the repair | a second feeder through a normally open switch | normally open point (NOP) | — (predict check) |
+| 2 | The feeder is one piece and the station breaker is the only device that breaks fault current: the whole feeder goes off, and closing the open point would feed the fault | RMU load-break switches that isolate the faulted cable alone; staged return | isolating the faulted cable | screen 1 |
+| 3 | The crew drives and switches by hand, one RMU at a time | switching from the control centre, select-before-execute | remote switching | screen 1 |
+| 4 | One fault says nothing about the year | yearly indices over every customer served | SAIDI and SAIFI | screen 2 |
+| 5 | The indices show the break left from step 2: every fault still reaches every customer on the feeder | a protected breaker half-way | extra protected breaker | screen 2 |
+| 6 | Even remotely, and with the extra breaker, the outage counts as sustained | logic that runs the same steps (location, isolation, restoration) in seconds, so the outage counts as momentary | automatic FLISR | screen 3 |
+| 7 | The logic knows the breaker tripped, not which cable | an FPI in every RMU: last flagged, first not flagged | fault passage indicators | screen 3 |
+| 8 | Closing the open point can overload the other feeder | a capacity check; what fits comes back | checking the other feeder's capacity | screen 3 |
+
+No digit, no MCQ key text, no CAIDI, no interruption thresholds and none of Q4's safe-work steps appear (unit test `opening-chains`, row `rel`). Review r1 (research/REVIEW-chains-sc-tx-rel-r1.md) moved the automatic logic next to the FPIs that tell it where the fault is (the year steps now come first) and named step 5 as a break left from step 2.

@@ -240,13 +240,13 @@ export const Q6 = mcq('q6', T('أيّ مما يلي ليس شرطًا لازمً
 
 // ── the opening "but… so…" chain (D-092; docs/METHOD-but-so.md) ──────────────────────────────────────────────────
 // No digit anywhere. Every step that states a «جرّب» key waits for that screen (`needs`); the parallel step also waits
-// for «تحقّق» Q6, which its list of conditions answers (`afterItems`). No tap direction, no C7 or C12 key words.
+// for «تحقّق» Q6, which its list of conditions answers, and the delta step for Q5 (`afterItems`; review r1). No tap direction, no C7 or C12 key words.
 export const CHT = {
   name: T('السلسلة: لماذا يبدو محوّل التوزيع كما هو', 'The chain: why a distribution transformer looks the way it does'),
   intro: T('كل خطوة كسر واحد وإصلاح واحد. أغلب الكسور تتوقّعها أنت في شاشات المختبر الست أو في «تحقّق»: تنتظر السلسلة حتى تجيب هناك، ثم تكمل.', 'Each step is one break and one fix. You predict most breaks yourself on the lab\'s six screens or in «تحقّق»: the chain waits until you have answered there, then goes on.'),
   goal: T('أوصل القدرة من شبكة الجهد المتوسط إلى مشتركي الجهد المنخفض، بجهد في حدوده عند كل حمل، وبأقل فقد، دون أن يصير العطل على الجهد المنخفض خطرًا على الشبكة.', 'Bring power from the MV network to LV customers, with the voltage within its band at every load, with the least loss, and without an LV fault becoming a danger to the network.'),
   start: T('وصّل المشتركين بكابل الجهد المتوسط مباشرة.', 'Connect the customers straight to the MV cable.'),
-  result: T('ملفّان على قلب واحد بنسبة لفّات تعطي الجهد المنخفض، وتيار مقنّن محسوب لكل جهة، وجهد ممانعة يحدّ القصر ويُحسب به الهبوط، ومفاقيد لها حدود، ومبدّل جهد يُضبط للموقع، ومجموعة توصيل تعطي تعادلًا مؤرّضًا، وشروط إذا وُصل محوّلان معًا.', 'Two windings on one core with a turns ratio that gives the LV voltage, a rated current worked out for each side, an impedance voltage that limits the fault and sets the drop, losses with limits, a tap changer set for the site, a vector group that gives an earthed neutral, and conditions when two units are connected together.'),
+  result: T('ملفّان على قلب واحد بنسبة لفّات تعطي الجهد المنخفض، وتيار مقنّن محسوب لكل جهة، وجهد ممانعة يحدّ القصر ويُحسب به الهبوط، ومفاقيد لها حدود، ومبدّل جهد يُضبط للموقع، ومجموعة توصيل: نجمة بتعادل مؤرّض على الجهد المنخفض ومثلث على الجهد المتوسط، وشروط إذا وُصل محوّلان معًا.', 'Two windings on one core with a turns ratio that gives the LV voltage, a rated current worked out for each side, an impedance voltage that limits the fault and sets the drop, losses with limits, a tap changer set for the site, a vector group with an earthed star on the LV side and a delta on the MV side, and conditions when two units are connected together.'),
   done: T('اكتملت السلسلة: الشاشات الست تحسب كل كسر بالأرقام.', 'The chain is complete: the six screens work out each break in numbers.'),
 };
 const och = (a: string, e: string) => T(a, e);
@@ -264,15 +264,15 @@ export const CHAIN_TX: ButSoStep[] = [
   },
   {
     id: 'rated', needs: 1,
-    but: T('القدرة نفسها تمرّ في الجهتين، فعلى جهة الجهد المنخفض يمرّ تيار أعلى بكثير منه على جهة الجهد المتوسط.', 'The same power passes on both sides, so a far higher current flows on the LV side than on the MV side.'),
+    but: T('القدرة نفسها تمرّ في الجهتين، فعلى جهة الجهد المنخفض يمرّ تيار أعلى بكثير منه على جهة الجهد المتوسط: كابل أو مصهر يُختار بتيار جهة لا يصلح للجهة الأخرى.', 'The same power passes on both sides, so a far higher current flows on the LV side than on the MV side: a cable or fuse chosen for one side\'s current is wrong for the other.'),
     so: T('حسابًا للتيار على كل جهة من القدرة والجهد، بدل افتراض تيار واحد للمحوّل.', 'A calculation of the current on each side from the power and the voltage, instead of assuming one current for the transformer.'),
     name: T('التيار المقنّن', 'Rated current'),
     sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
   },
   {
     id: 'uk', needs: 1,
-    but: T('قصر على أطراف الجهد المنخفض والمصدر قوي جدًا: لا يحدّ التيار إلا المحوّل نفسه.', 'A short circuit at the LV terminals with a very strong source: only the transformer itself limits the current.'),
-    so: T('ممانعة في المحوّل تحدّدها المواصفة لكل قدرة، تُعطى نسبةً من الجهد المقنّن، فيبقى تيار القصر محدودًا.', 'An impedance in the transformer that the specification sets for each rating, given as a share of rated voltage, so the fault current stays limited.'),
+    but: T('قصر على أطراف الجهد المنخفض والمصدر قوي جدًا: لا يحدّ التيار إلا المحوّل نفسه، فلو صغرت ممانعته جدًا لبلغ التيار حدًا لا تتحمّله المهمات ولا ملفات المحوّل.', 'A short circuit at the LV terminals with a very strong source: only the transformer itself limits the current, and if its impedance were very small the current would reach a level neither the switchgear nor the windings could withstand.'),
+    so: T('ممانعةً في المحوّل تحدّدها المواصفة لكل قدرة، تُعطى نسبةً من الجهد المقنّن، فيبقى تيار القصر محدودًا.', 'An impedance in the transformer that the specification sets for each rating, given as a share of rated voltage, so the fault current stays limited.'),
     name: T('جهد الممانعة uk', 'Impedance voltage uk'),
     sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
   },
@@ -286,27 +286,35 @@ export const CHAIN_TX: ButSoStep[] = [
   {
     id: 'loss', needs: 3,
     but: T('المحوّل موصول ليلًا ونهارًا: قلبه يفقد قدرة ما دام الجهد موجودًا، وملفاته تفقد أكثر كلما زاد الحمل، طوال عمره.', 'The transformer is energised day and night: its core loses power whenever voltage is present, and its windings lose more as the load grows, for its whole life.'),
-    so: T('فصلًا بين مفاقيد اللاحمل ومفاقيد الحمل، لكلٍّ منهما حدّ أقصى في المواصفة.', 'A split between no-load and load losses, each with a maximum in the specification.'),
+    so: T('حدًّا أقصى في المواصفة لكلٍّ من مفاقيد اللاحمل ومفاقيد الحمل، فيُصمَّم القلب والملفات لإبقاء كلٍّ منهما منخفضًا.', 'A maximum in the specification for each of the no-load and the load losses, so the core and the windings are designed to keep each low.'),
     name: T('مفاقيد اللاحمل والحمل', 'No-load and load losses'),
     sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
   },
   {
     id: 'tap', needs: 4,
-    but: T('في آخر مغذٍّ طويل يصل الجهد المتوسط أقل من قيمته الاسمية، فيخرج الجهد المنخفض عن حدوده ولو بلا حمل.', 'At the end of a long feeder the MV voltage arrives below its nominal value, so the LV voltage leaves its band even at no load.'),
+    but: T('في آخر مغذٍّ طويل يصل الجهد المتوسط أقل من قيمته الاسمية، فيبدأ الجهد المنخفض بلا حمل عند أسفل حدوده، ويخرج منها حين يضيف الحمل هبوط المحوّل.', 'At the end of a long feeder the MV voltage arrives below its nominal value, so the LV voltage starts at the bottom of its band at no load, and leaves it once the load adds the transformer\'s drop.'),
     so: T('مبدّلًا على جهة الجهد المتوسط يغيّر عدد اللفّات قليلًا، يُضبط مرة للموقع والمحوّل مفصول.', 'A changer on the MV side that alters the number of turns slightly, set once for the site with the unit switched off.'),
-    name: T('مبدّل الجهد', 'Tap changer'),
+    name: T('مبدّل الجهد بلا حمل', 'Off-load tap changer'),
     sim: { n: 4, label: T('الشاشة 4', 'Screen 4') },
   },
   {
-    id: 'group', needs: 5,
+    id: 'neutral', needs: 5,
     but: T('عطل أرضي على جهة الجهد المنخفض يحتاج طريقًا يعود به التيار إلى المحوّل، وإلا لا تراه الحماية ولا تفصله.', 'An earth fault on the LV side needs a path for its current back to the transformer, or the protection neither sees nor clears it.'),
-    so: T('ملف نجمة على الجهد المنخفض بتعادل مُخرَج ومؤرّض يعود إليه التيار، وملف مثلث على الجهد المتوسط.', 'A star winding on the LV side with a brought-out, earthed neutral for the current to return to, and a delta winding on the MV side.'),
+    so: T('ملفَّ نجمة على الجهد المنخفض بتعادل مُخرَج ومؤرّض يعود إليه التيار.', 'A star winding on the LV side with a brought-out, earthed neutral for the current to return to.'),
+    name: T('نجمة بتعادل مؤرّض (yn)', 'Star with an earthed neutral (yn)'),
+    sim: { n: 5, label: T('الشاشة 5', 'Screen 5') },
+  },
+  {
+    // review r1 (I-2): the delta now arrives with its own break; that break is Q5's key, so the step also waits for Q5
+    id: 'group', needs: 5, afterItems: ['tx.q5'],
+    but: T('تيار العطل الأرضي في نجمة الجهد المنخفض يحتاج تيارًا يوازنه في ملف الجهد المتوسط؛ فإن كان ذلك الملف نجمة أيضًا، فإما لا يجد التيار الموازن طريقًا فيصغر تيار العطل، وإما يجده فيظهر العطل تيارًا أرضيًا على مغذّي الجهد المتوسط فقد تفصل حمايته المغذّي كله.', 'The earth-fault current in the LV star needs a balancing current in the MV winding; if that winding is a star too, either the balancing current finds no path and the fault current shrinks, or it finds one and the fault shows as earth current on the MV feeder, whose protection may trip the whole feeder.'),
+    so: T('ملفَّ مثلث على الجهد المتوسط: يدور فيه التيار الموازن داخل حلقته، فيبقى تيار العطل على الجهد المنخفض كبيرًا تراه الحماية، ولا يخرج إلى خطوط الجهد المتوسط تيارًا أرضيًا.', 'A delta winding on the MV side: the balancing current circulates inside its loop, so the LV fault current stays high enough for the protection to see, and no earth current leaves on the MV lines.'),
     name: T('مجموعة التوصيل (Dyn)', 'Vector group (Dyn)'),
     sim: { n: 5, label: T('الشاشة 5', 'Screen 5') },
   },
   {
     id: 'par', needs: 6, afterItems: ['tx.q6'],
-    but: T('محوّلان على قضيب جهد منخفض واحد: أي فرق بين جهديهما بلا حمل يدفع تيارًا من أحدهما إلى الآخر.', 'Two units on one LV busbar: any difference between their no-load voltages drives a current from one into the other.'),
+    but: T('محوّلان على قضيب جهد منخفض واحد: أي فرق بين جهديهما بلا حمل يدفع تيارًا من أحدهما إلى الآخر، وتحت الحمل يقسم فرقُ جهدي الممانعة الحملَ بينهما على غير نسبة قدرتيهما.', 'Two units on one LV busbar: any difference between their no-load voltages drives a current from one into the other, and under load a difference in their impedance voltages splits the load out of proportion to their ratings.'),
     so: T('شروطًا قبل توصيلهما معًا: النسبة نفسها، ومجموعة التوصيل نفسها، وجهد ممانعة متقارب.', 'Conditions before connecting them together: the same ratio, the same vector group, and a similar impedance voltage.'),
     name: T('التشغيل المتوازي', 'Parallel operation'),
     sim: { n: 6, label: T('الشاشة 6', 'Screen 6') },
