@@ -288,3 +288,34 @@ export const TP = {
     'افتراض: المنحنى ثابت فوق 20 ضعف الضبط (اصطلاح مصنّعين)', 'assumption: curve flat above 20× the setting (maker convention)'),
   earthEx: k('TP.earth_ex', 20, 'A earth fault through a resistance (example)', 'lab assumption', 'A', 'مثال افتراضي', 'example value'),
 } as const;
+
+/**
+ * Interlocking (the `ilock` lab, docs/labs/ilock.md §0; D-094). The lab's logic is src/engine/interlock.ts; these
+ * entries carry its sources. Public sources only (research/sources/03-pr.md PR-32…PR-38, 07-op.md OP-43…OP-45).
+ */
+export const IL = {
+  mandatory: k('IL.mandatory', 'disconnector only with the CB open; CB only with the disconnector in a definite position; interlock-controlled compartment only dead and earthed; padlock provisions', '',
+    'OP-45 (IS/IEC 62271-200:2003 cl. 5.11, 5.102.3, 6.102.2, read 2026-12-13; same file as research/15 R15-09)', 'V', 'IEC 62271-200 §5.11', 'IEC 62271-200 §5.11'),
+  sec: k('IL.sec', 'no direct ON↔Earth; cable box only when earthed; no switching ON with the cover open', '', 'KSA-08 (SEC 32-SDMS-01 Rev.03 §5.5; research/15 R15-01)', 'V', 'SEC 32-SDMS-01 §5.5', 'SEC 32-SDMS-01 §5.5'),
+  aux: k('IL.aux', 'non-mechanical interlocks: no improper situation on lack of auxiliary supply; emergency manual means identified, with procedures', '',
+    'OP-45 (IS/IEC 62271-200:2003 cl. 5.11, last paragraph)', 'V', 'IEC 62271-200: فقد التغذية المساعدة', 'IEC 62271-200: loss of auxiliary supply'),
+  keyNote: k('IL.key_note', 'a key is freed only when its device is in the safe state and trapped while the next one is unsafe; key exchange for several points of entry', '',
+    'OP-43 (Castell transformer interlocking application note CSI-EI-TI-EN-001-E, read 2026-12-13); OP-15 (snippet)', 'Vs', 'مثال مصنّع منشور', 'a maker\'s published example'),
+  keyLocks: k('IL.key_locks', 'key L in the LV breaker lock; the earthing lock takes L and frees S; the door opens with S', '', 'lab assumption (one public key-transfer pattern; real schemes differ by site)', 'A',
+    'افتراض المختبر: أقفال المفاتيح', 'lab assumption: the key locks'),
+  override: k('IL.override', 'interlocks shall not be overridden; overrides by a separate approved procedure', '', 'OP-08 §10.2 (SSEN operational safety manual)', 'V', 'دليل سلامة تشغيلي منشور', 'a published operational safety manual'),
+  smart: k('IL.smart', 'smart RMU: low SF6 blocks closing, red zone blocks all electrical operation; Local blocks remote commands', '', 'SEC 32-SDMS-13 §4.1.6, §4.4.2, §4.6.11 (research/15 R15-03)', 'V', 'SEC 32-SDMS-13', 'SEC 32-SDMS-13'),
+  blocking: k('IL.blocking', 'reverse interlocking: the incomer trips with a short delay unless a feeder that picks up blocks it; the incomer\'s time-graded stage stays as backup', '',
+    'PR-33 (Siemens 7SK80 manual, reverse interlocking); PR-34 (SEL fast bus tripping paper, read 2026-12-13)', 'Vs', 'أدلة مصنّعين وورقة تقنية', 'maker manuals and a technical paper'),
+  race: k('IL.race', 'the short delay must exceed the block arrival (start, output contact, channel, input recognition) plus a margin; blocking leans to dependability, permissive to security', '',
+    'PR-35 (Pond, Lu, Mack: DCB timer components, read 2026-12-13); PR-32 (ABB REX 521 manual: blocking time components)', 'Vs', 'ورقة تقنية ودليل مصنّع', 'a technical paper and a maker manual'),
+  lossOfBlock: k('IL.loss_of_block', 'a lost block signal makes the bus relay trip on its fast element; revert to backup on missing data, monitor the channel', '', 'PR-34 (SEL fast bus tripping paper, §B Limitations and application guidelines)', 'Vs',
+    'ورقة تقنية منشورة', 'a published technical paper'),
+  times: k('IL.times', 'start 40 ms, output 5 ms, auxiliary relay 10 ms, input 10 ms, margin 20 ms, CB 60 ms, graded incomer 500 ms', '', 'lab assumption, shaped on PR-32 (start 40 ms, input 10 ms, margin 20 ms; about 100 ms minimum operate time)', 'A',
+    'قيم توضيحية', 'illustrative values'),
+  lan: k('IL.lan', 4, 'ms for a block message on the station network', 'lab assumption (illustrative)', 'A', 'قيمة توضيحية', 'illustrative value'),
+  intertrip: k('IL.intertrip', 'intertripping trips the remote breaker when the protection that sees the fault cannot', '', 'PR-37 (NPAG, snippet)', 'S', 'دليل حماية منشور', 'a published protection guide'),
+  reclose: k('IL.reclose', 'auto-reclose not applied on cables: cable faults are permanent', '', 'PR-19, PR-20 (snippet); PR-18 (OH faults mostly momentary)', 'S', 'أوراق تقنية', 'technical papers'),
+  sync: k('IL.sync', 'synchronism check: live line and live bus, voltage difference, slip, phase angle, held for a time', '', 'PR-38 (ABB REC650 manual, snippet)', 'S', 'دليل مصنّع', 'maker manual'),
+  deadBus: k('IL.dead_bus', 'a relay cannot tell a failed VT supply from a true dead bus', '', 'PR-36 (Calero, Danninger, Manson, SEL / IEEE PCIC 2023, read 2026-12-13)', 'V', 'ورقة IEEE منشورة', 'a published IEEE paper'),
+} as const;

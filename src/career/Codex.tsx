@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
 import { CODEX } from './codex';
 import { profile } from './store';
-import { lang, t, fmt, noun } from '../i18n/i18n';
+import { lang, t, fmt, noun, store } from '../i18n/i18n';
+import { labOpen, type LabId } from '../lab/registry';
 import { PageHead } from '../ui/PageHead';
-import { Icon } from '../ui/icons';
+import { Icon, LAB_ICON } from '../ui/icons';
 import { bidi } from '../lab/kit/bidi';
 import { STAGES } from '../workshop/bigpicture';
 
@@ -53,6 +54,7 @@ export function CodexPage(_: { go: (h: string) => void }) {
                 <h3>{bidi(L(cur.title))}</h3>
                 <p>{bidi(L(cur.body))}</p>
                 <p class="src">{t('ws_source')}: <bdi dir="ltr">{cur.src}</bdi> · {t(`ws_lbl${cur.label}`)}</p>
+                {cur.lab && labOpen(cur.lab as LabId, store.get('gs.dev.labs') === '1') && <a class="ds-btn" href={`#/lab/${cur.lab}`} data-test={`cx-lab-${cur.lab}`}><Icon name={LAB_ICON[cur.lab] ?? 'flask'} size={16} /> {bidi(t(`lab_${cur.lab}`))}</a>}
               </div>
             )}
             {locked > 0 && (

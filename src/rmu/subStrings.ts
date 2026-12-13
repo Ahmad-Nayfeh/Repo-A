@@ -62,6 +62,7 @@ export const FLOW_TEXT: Record<FlowStep, Text> = {
 export type LabLink = { href: string; label: Text };
 const LAB = {
   rmuEx: { href: '#/gallery/rmu', label: T('المعرض: وحدة الحلقة الرئيسية وأقفالها', 'Gallery: the ring main unit and its interlocks') },
+  ilock: { href: '#/lab/ilock', label: T('مختبر التعشيق: الأقفال والمفاتيح ومنطق الحجب', 'Interlocking lab: locks, keys and blocking logic') },
   txEx: { href: '#/gallery/tx', label: T('المعرض: محوّل التوزيع بمقطع', 'Gallery: the distribution transformer cutaway') },
   cableEx: { href: '#/gallery/cable', label: T('المعرض: كابل الجهد المتوسط', 'Gallery: the medium-voltage cable') },
   field: { href: '#/field/isolate', label: T('الميدان: العزل والتأريض خطوةً خطوة', 'Field: isolation and earthing, step by step') },
@@ -98,7 +99,7 @@ export const SUB_PARTS: SubPart[] = [
     size: T('غطاء حجرة الكابل لا يُفتح إلا والمفتاح مؤرَّض (SEC)؛ قفل الباب الخارجي في تصاميم كثيرة', 'cable box opens only with its switch earthed (SEC); the outer door is keyed on many designs'),
     body: T('الأقفال الميكانيكية تمنع التشغيل الخاطئ. مواصفة SEC لوحدة الحلقة تجعل فتح صندوق نهايات الكابل مستحيلًا ما لم يكن مفتاح الحلقة أو التفرّع المرتبط به في وضع التأريض، وتمنع الإغلاق والغطاء مفتوح، وتمنع الانتقال مباشرة بين «مغلق» و«تأريض» في الاتجاهين. وفي تصاميم كثيرة للمحطات المدمجة يُربط باب الجهد المتوسط الخارجي أيضًا بمفتاح التأريض، فلا يُفتح إلا بعد تأريض الدائرة؛ أما وثائق SEC التي قرأناها فتطلب أبوابًا تُقفل وحلقة لقفل خارجي فقط، فيعدّ هذا النموذج قفل الباب ممارسة شائعة لا قاعدة. القفل الميكانيكي حاجز أخير، لا إذن بالعمل: العمل يبقى وفق برنامج التبديل، بالعزل والتحقّق من غياب الجهد والتأريض، من شخص مخوَّل.',
       'Interlocks stop wrong operations. SEC\'s RMU specification makes it impossible to open a cable termination box unless the associated ring switch or tee-off is in the Earth position, blocks switching ON with that cover open, and blocks going directly between ON and Earth, either way. Many package-substation designs also key the outer MV door to the earthing switch, so the door opens only once the circuit is earthed; the SEC documents read here ask only for lockable doors and a padlock hasp, so this model treats the door interlock as common practice, not a rule. An interlock is a last barrier, not a permission to work: work still follows the switching schedule, with isolation, proving dead and earthing, by an authorised person.'),
-    labs: [LAB.field, LAB.rmuEx], chips: [SUB.boxInterlock, SUB.doorInterlock] },
+    labs: [LAB.field, LAB.rmuEx, LAB.ilock], chips: [SUB.boxInterlock, SUB.doorInterlock] },
   { id: 'teeOff', title: T('كابل التفرّع وصندوق كابل المحوّل', 'Tee-off cable and the transformer\'s MV cable box'),
     size: T('من تفرّع وحدة الحلقة إلى عوازل الجهد المتوسط في صندوق على جانب الخزان', 'from the RMU\'s tee-off to the MV bushings in a box on the side of the tank'),
     body: T('التفرّع يغذّي المحوّل: كابل جهد متوسط قصير ينزل من وحدة القاطع في وحدة الحلقة إلى الخندق، ثم يصعد إلى صندوق كابل على جانب المحوّل حيث يُنهى على عوازل الجهد المتوسط. في المحطة الموحّدة عند SEC تقع هذه العوازل في صندوق نهايات على أحد جانبي المحوّل، بدرجة حماية IP-54، وفي أسفله منفذ لغازات القوس الداخلي. قاطع التفرّع يزيل أعطال المحوّل وكابله دون أن يمسّ الحلقة. كان التفرّع في وحدة الحلقة للمحطة المدمجة في معيار 2004 مفتاحًا بمصهر، وتستعمل مواصفة وحدة الحلقة 2022 قاطعًا.',

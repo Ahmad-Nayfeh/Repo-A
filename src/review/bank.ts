@@ -36,4 +36,7 @@ export const GENS: readonly Gen[] = [
   { id: 'tprot.q1', lab: 'tprot', skill: 'tprot.fuse' },
   { id: 'tprot.q2', lab: 'tprot', skill: 'tprot.relay' },
   { id: 'tprot.q3', lab: 'tprot', skill: 'tprot.ct' },
+  { id: 'ilock.q1', lab: 'ilock', skill: 'ilock.block' },
+  { id: 'ilock.q2', lab: 'ilock', skill: 'ilock.block' },
+  { id: 'ilock.q3', lab: 'ilock', skill: 'ilock.block' },
 ];

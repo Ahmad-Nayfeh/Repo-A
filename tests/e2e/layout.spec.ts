@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 // clipped or spilling text (outside intended scrollers), no two tap targets on top of each other, axe serious/critical
 // clean. The owner's main concern with the redesign was text placement; this keeps it from regressing.
 const ROUTES = [
-  '/', '/control', '/lab', '/lab/idmt', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/lab/earth', '/codex', '/settings', '/notes', '/glossary', '/about',
+  '/', '/control', '/lab', '/lab/idmt', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/lab/earth', '/lab/ilock', '/codex', '/settings', '/notes', '/glossary', '/about',
   '/review?c=c1', '/inspect?s=R1-1', '/recall', '/gallery/rmu', '/gallery/tx', '/gallery/cable', '/gallery/substation', '/field/isolate',
 ];
 const WIDTHS = [360, 390, 1280] as const;
@@ -256,6 +256,44 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
       for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
       for (const o of await orphans(page)) found.push(`${r}: orphan last word in ${o}`);
       for (const g of await ragged(page)) found.push(`${r}: ragged grid ${g}`);
+      const axe = await new AxeBuilder({ page } as never).analyze();
+      for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
+    }
+    await ctx.close();
+    expect(found).toEqual([]);
+    expect(errs).toEqual([]);
+  });
+}
+
+// The interlocking lab (D-094): the chain open with its summary table, and each simulator screen open (screen 2 with
+// every layer and option shown, screen 4, the synthesis), at 360, 390 and 1280 px, both languages.
+for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
+  test(`layout (${lang}, ${width} px): ilock chain and simulator screens`, async ({ browser }) => {
+    test.setTimeout(200_000);
+    const ctx = await browser.newContext({ viewport: { width, height: width > 1000 ? 900 : 800 } });
+    await ctx.addInitScript((l) => {
+      localStorage.setItem('gs.lang', l); localStorage.setItem('gs.mode', 'newDist'); localStorage.setItem('gs.dev.labs', '1');
+      localStorage.setItem('gs.labilock.chain', '15'); for (const n of [2, 3, 4, 5]) localStorage.setItem(`gs.labilock.open.${n}`, '1');
+    }, lang);
+    const page = await ctx.newPage();
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    const found: string[] = [];
+    for (const s of [1, 2, 3, 4, 5]) {
+      const r = `/lab/ilock?s=${s}`;
+      await page.goto(`/#${r}`);
+      await page.reload();
+      await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(500);
+      if (s === 2) { await page.locator('input[name=fit-key][value=yes]').check({ force: true }); await page.locator('input[name=fit-elec][value=yes]').check({ force: true }); await page.locator('[data-test=line2] [data-op="ds:open"]').click(); }
+      if (s === 3) await page.locator('input[name=spare][value=yes]').check({ force: true });
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (sw > width) found.push(`${r}: page scrolls sideways (${sw} px)`);
+      for (const c of await clipped(page)) found.push(`${r}: clipped ${c}`);
+      for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
+      for (const o of await orphans(page)) found.push(`${r}: orphan last word in ${o}`);
+      for (const g of await ragged(page)) found.push(`${r}: ragged grid ${g}`);
+      if (lang === 'ar') for (const b of await bidiOrder(page)) found.push(`${r}: ${b}`);
       const axe = await new AxeBuilder({ page } as never).analyze();
       for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
     }

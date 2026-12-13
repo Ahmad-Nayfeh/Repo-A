@@ -20,7 +20,8 @@ import { s1, flisr, MODES } from '../../src/lab/rel/model';
 import { lang } from '../../src/i18n/i18n';
 import * as RV from '../../src/review/strings';
 import * as TPS from '../../src/lab/tprot/strings';
-import { TP } from '../../src/data/constants';
+import { TP, IL } from '../../src/data/constants';
+import * as ILS from '../../src/lab/ilock/strings';
 
 /** The rel lab builds its step lines and switch names at run time: collect them in Arabic. */
 function relRuntime(): { ar: string }[] {
@@ -53,6 +54,8 @@ describe('bidi runs cover every Arabic lab string', () => {
     ...arabic(EAS), ...arabic(EA), ...arabic(EAS.S.q1(500, 3)), ...arabic(EAS.S.q2(100, 800, '3.18', 10)), ...arabic(EAS.S.q3(300, '3.6')), EAS.S.later.ar.replace('{n}', '2'), EAS.S.eprShare.ar.replace('{s}', '100'),
     ...arabic(TPS), ...arabic(TP), ...arabic(TPS.S.q1(1000)), ...arabic(TPS.S.q2(1000, 6, 65, 0.15, '672.4')), ...arabic(TPS.S.q3(100, '0.5', '0.116')), TPS.S.smallest.ar.replace('{r}', '63'), TPS.S.lbl.progress.ar.replace('{n}', '3').replace('{of}', '14'),
     TPS.S.fromRelay.ar.replace('{is}', '65').replace('{hs}', '900 A').replace('{ie}', '20'), TPS.S.fromRelay.ar.replace('{hs}', TPS.S.hsOffWord.ar),
+    ...arabic(ILS), ...arabic(IL), ...arabic(ILS.S.q1(40, 5, 10, 10, 20)), ...arabic(ILS.S.q2(100, 500)), ...arabic(ILS.S.q3(120, 30, 5, 10, 20)), ILS.S.wait.ar.replace('{n}', '2'), ILS.S.go.ar.replace('{n}', '3'),
+    ILS.S.barDesc.ar.replace('{a}', '65').replace('{t}', '100'), ILS.S.pickScore.ar.replace('{n}', '6').replace('{of}', '7'), ILS.S.lbl.progress.ar.replace('{n}', '3').replace('{of}', '15'),
     ...arabic(RV), RV.R.meta.ar.replace('{n}', '4').replace('{m}', '8'), RV.R.prog.ar.replace('{n}', '2').replace('{of}', '5')];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('keeps ≈, ≤, ≥, ≠, ±, ×, · and ÷ inside a run', () => {

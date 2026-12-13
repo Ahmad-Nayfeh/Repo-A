@@ -23,6 +23,7 @@ const SHORT: Record<string, { ar: string; en: string }> = {
   pv: { ar: 'ارتفاع الجهد ظهرًا، والسعة الاستيعابية، ومنحنى البطة.', en: 'Voltage rise at noon, hosting capacity and the duck curve.' },
   tx: { ar: 'النسبة و uk، والمفاقيد، ومبدّل الجهد، والتشغيل المتوازي.', en: 'Ratio and uk, losses, the tap changer and parallel operation.' },
   tprot: { ar: 'لماذا يحتاج المحوّل مصهرًا، ثم قاطعًا ومرحّلًا ومحوّل تيار.', en: 'Why a transformer needs a fuse, then a breaker, relay and CT.' },
+  ilock: { ar: 'أربعة أنواع من التعشيق: الميكانيكي والمفاتيح والكهربائي ومنطق الحجب.', en: 'Four kinds of interlock: mechanical, keys, electrical and blocking logic.' },
 };
 
 /** Skills of a lab at the proficient streak (src/lab/kit/evidence.ts), for the card's progress line. */

@@ -292,6 +292,25 @@ Proposed with the `tprot` lab (D-083). **Pending owner sign-off**; the lab uses 
 | T183 | **محوّل تيار حلقي** | core-balance CT | CBCT | «محوّل تيار التوازن» | [P] | owner sign-off pending |
 | T184 | **التوصيل المتبقي** | residual connection | 3I₀ | «الجمع المتبقي» | [P] | owner sign-off pending |
 
+### B16. Interlocking (`ilock` lab)
+
+Proposed with the `ilock` lab (D-094). **Pending owner sign-off**; the lab uses these terms meanwhile. T173 «القفل الميكانيكي» is reused for a mechanical interlock. «مفتاح» means both a switch and a key in Arabic, so a key is always «مفتاح معدني», «المفتاح L/S» or «المفاتيح المحتجزة». Owner questions: is «التعشيق» the word Saudi engineers use for interlocking in general (the game already uses it), or «الإنترلوك» / «القفل البيني»? Is «الفصل البيني» right for intertripping (or «الفصل عن بُعد» / «الفصل المنقول»)? «الحجب العكسي» for reverse blocking?
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T185 | **التعشيق** (عامّ) | interlocking (general) | — | «الإنترلوك» (spoken loan); «الإقفال المتبادل» (long); «القفل البيني» (rare) | [game] `blk_interlock`, `blk_permitBlock`, codex «التعشيق يمنع…» | owner sign-off pending |
+| T186 | **التعشيق بالمفاتيح المحتجزة**؛ **المفتاح المعدني** | trapped-key interlock; (metal) key | — | «قفل المفتاح» (ambiguous: switch lock) | [P]; avoids «مفتاح» = switch | owner sign-off pending |
+| T187 | **تبادل المفاتيح** (قفل/صندوق تبادل) | key exchange (unit/box) | — | «تحويل المفاتيح» | [P] | owner sign-off pending |
+| T188 | **التعشيق الكهربائي**؛ **ملامس مساعد** | electrical interlock; auxiliary contact | 52a/52b | «تعشيق برمجي» (only part of it) | [P] | owner sign-off pending |
+| T189 | **تصميم يفشل إلى المنع** | fail-safe design (of an interlock) | — | «آمن عند الفشل» (calque, accepted synonym) | [P]; IEC 62271-200 §5.11 (lack of auxiliary supply) | owner sign-off pending |
+| T190 | **الحجب العكسي**؛ **إشارة الحجب** | reverse blocking (reverse interlocking); blocking signal | — | «الإعاقة» | [P] | owner sign-off pending |
+| T191 | **مراقبة قناة الحجب** | blocking-channel supervision | — | «فحص الخط» | [P] | owner sign-off pending |
+| T192 | **الفصل البيني** | intertripping (transfer trip) | — | «الفصل المنقول» (calque of *transfer trip*) | [P] | owner sign-off pending |
+| T193 | **حجب إعادة الإغلاق** | auto-reclose blocking | — | «إلغاء الإعادة» | [P] | owner sign-off pending |
+| T194 | **فحص التزامن** | synchronism check | 25 | «التزامن» alone (that is synchronising) | [P]; IEEE C37.2 device 25 | owner sign-off pending |
+| T195 | **الإشراف على الإغلاق على قضبان ميتة** | dead-bus close supervision | — | «إغلاق القضبان الميتة» (says the act, not the check) | [P] | owner sign-off pending |
+| T196 | **حجرة محكومة بالتعشيق** / **حجرة محكومة بالإجراء** | interlock-controlled / procedure-based accessible compartment | — | — | [P]; IEC 62271-200 3.107 | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

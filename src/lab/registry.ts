@@ -4,7 +4,7 @@ import type { ComponentType } from 'preact';
  * The lab catalogue (PLAN §3.1, D-036). A lab appears in the catalogue only when `ready` (ship rule: every gate
  * passed and its links work). Each lab is its own lazy chunk, loaded on #/lab/<id>.
  */
-export type LabId = 'idmt' | 'sc' | '3ph' | 'power' | 'tx' | 'rel' | 'load' | 'cable' | 'pv' | 'earth' | 'tprot';
+export type LabId = 'idmt' | 'sc' | '3ph' | 'power' | 'tx' | 'rel' | 'load' | 'cable' | 'pv' | 'earth' | 'tprot' | 'ilock';
 export type StartMode = 'student' | 'newDist' | 'engineer';
 
 import type { WhyTripCase, WhyShiftCase } from '../why/payload';
@@ -36,13 +36,15 @@ export const LABS: LabMeta[] = [
   { id: 'earth', type: 'concept', ready: true, load: () => import('./earth/EarthLab') },
   // pilot of the "but… so…" method (D-083); released after review rounds 1–2 (D-085, D-086)
   { id: 'tprot', type: 'concept', ready: true, load: () => import('./tprot/TprotLab') },
+  // interlocking, all four kinds, as a "but… so…" chain (D-094)
+  { id: 'ilock', type: 'concept', ready: false, load: () => import('./ilock/IlockLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */
 export const ORDER: Record<StartMode, LabId[]> = {
-  student: ['power', '3ph', 'tx', 'load', 'sc', 'idmt', 'tprot', 'cable', 'pv', 'earth', 'rel'],
-  newDist: ['sc', 'idmt', 'tprot', 'earth', 'cable', 'rel', 'tx', 'load', 'pv', '3ph', 'power'],
-  engineer: ['idmt', 'tprot', 'sc', 'earth', 'cable', 'rel', 'tx', 'load', 'pv', '3ph', 'power'],
+  student: ['power', '3ph', 'tx', 'load', 'sc', 'idmt', 'tprot', 'ilock', 'cable', 'pv', 'earth', 'rel'],
+  newDist: ['sc', 'idmt', 'tprot', 'ilock', 'earth', 'cable', 'rel', 'tx', 'load', 'pv', '3ph', 'power'],
+  engineer: ['idmt', 'tprot', 'ilock', 'sc', 'earth', 'cable', 'rel', 'tx', 'load', 'pv', '3ph', 'power'],
 };
 
 /** Labs shown: ready ones, plus all when the developer flag `gs.dev.labs` is set (never in a release check). */

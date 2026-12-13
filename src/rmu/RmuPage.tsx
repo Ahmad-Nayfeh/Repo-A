@@ -14,6 +14,7 @@ import type { RmuScene, SpotDef, ViewId } from '../three/rmu/scene';
 import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
 import { exhibitsShown, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
+import { labOpen } from '../lab/registry';
 import { Tap3D } from './Tap3D';
 import './rmu.css';
 
@@ -84,7 +85,8 @@ function Stage3D({ host, state, label, onStart }: { host: { current: HTMLDivElem
 
 // --------------------------------------------------------------------------------------------- shared bits
 
-type Feedback = { kind: 'ok' | 'interlock' | 'safety' | 'state' | 'procedure'; text: string } | null;
+/** `lab`: the refusal is an interlock (or a danger an interlock cannot see), so the box links to the interlocking lab (D-094) */
+type Feedback = { kind: 'ok' | 'interlock' | 'safety' | 'state' | 'procedure'; text: string; lab?: boolean } | null;
 
 function FeedbackBox({ fb }: { fb: Feedback }) {
   if (!fb) return null;
@@ -93,6 +95,7 @@ function FeedbackBox({ fb }: { fb: Feedback }) {
     <div class={`rmu-fb rmu-fb-${fb.kind}`} data-test="rmu-feedback">
       <b><Icon name={fb.kind === 'ok' ? 'check' : 'x'} size={16} /> {B(head)}</b>
       <p>{bidi(fb.text)}</p>
+      {fb.lab && labOpen('ilock', store.get('gs.dev.labs') === '1') && <a class="ds-btn rmu-link" href="#/lab/ilock?s=2" data-test="rmu-ilock"><Icon name="flask" size={16} /> {B(UI.whyInterlock)}</a>}
     </div>
   );
 }
@@ -165,7 +168,7 @@ function Sources() {
 function refusalText(r: Refusal | { code: ProcCode; kind: 'procedure' }): Feedback {
   if (r.kind === 'procedure') return { kind: 'procedure', text: tx(PROC_REFUSAL[r.code as ProcCode]) };
   const c = r.code as keyof typeof REFUSAL;
-  return { kind: REFUSAL_KIND[c], text: tx(REFUSAL[c]) };
+  return { kind: REFUSAL_KIND[c], text: tx(REFUSAL[c]), lab: REFUSAL_KIND[c] === 'interlock' || c === 'earth-live' || c === 'close-on-earth' };
 }
 function shaftOf(net: Net, o: FieldOp): 'main' | 'earth' {
   if (o.op === 'set') { const f = getFn(net, o.port); return f ? shaftFor(f.sw, o.to) : 'main'; }

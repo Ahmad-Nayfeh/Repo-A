@@ -1,0 +1,59 @@
+/* Interlocking lab (src/lab/ilock/IlockLab.tsx). Lives in the lab's lazy chunk. Design system tokens, logical
+   properties only (RTL by the document), tap targets ≥ 44 px, no fixed widths that could scroll a 360 px phone. */
+.il-safety { display: flex; gap: var(--sp-2); align-items: flex-start; }
+.il-safety svg { flex: none; margin-block-start: .2em; }
+.il-sim { display: grid; gap: var(--sp-3); }
+.il-fit { display: grid; gap: var(--sp-2); border: 1px solid var(--card-line); border-radius: var(--card-r); padding: var(--sp-2) var(--sp-3) var(--sp-3); margin: 0; min-width: 0; }
+.il-fit legend { padding: 0 var(--sp-1); font-weight: 700; }
+.il-fit .k-choices, .il-c3 .k-choices, .il-scr .k-choices { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.il-fit .k-choice, .il-c3 .k-choice, .il-scr .k-choice { flex: 1 1 8rem; min-height: 44px; display: flex; align-items: center; }
+.il-line-wrap { display: grid; gap: var(--sp-2); }
+.il-live { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
+.il-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 2px var(--sp-3); border-radius: 999px; font-size: var(--fs-2); font-weight: 600;
+  border: 1px solid var(--line2); background: var(--panel2); color: var(--muted); }
+.il-chip.live { color: var(--off); border-color: color-mix(in srgb, var(--off) 60%, var(--line2)); background: color-mix(in srgb, var(--off) 8%, var(--card-bg)); }
+.il-chip.earth { color: var(--text); border-style: dashed; }
+.il-line { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.il-dev, .il-key { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--card-line); border-radius: var(--btn-r); background: var(--card-bg); min-width: 0; }
+.il-name { font-weight: 700; display: inline-flex; gap: var(--sp-1); align-items: center; }
+.il-st { color: var(--muted); font-size: var(--fs-2); }
+.il-ops { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-block-start: var(--sp-1); }
+.il-op { flex: 1 1 7.5rem; min-height: 44px; padding: 4px var(--sp-2); font-size: var(--fs-2); line-height: 1.3; }
+.il-op[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.il-keys { display: grid; gap: var(--sp-2); }
+.il-fb { padding: var(--sp-2) var(--sp-3); border-radius: var(--btn-r); border: 1.5px solid var(--card-line); background: var(--card-bg); margin: 0; }
+.il-fb b { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.il-fb p { margin: var(--sp-1) 0 0; }
+.il-fb.ok { border-color: color-mix(in srgb, var(--ok) 60%, var(--card-line)); }
+.il-fb.no { border-color: color-mix(in srgb, var(--accent) 55%, var(--card-line)); }
+.il-fb.haz { border-color: var(--off); background: color-mix(in srgb, var(--off) 8%, var(--card-bg)); }
+.il-fb.haz b { color: var(--off); }
+.il-log summary { min-height: 44px; display: flex; align-items: center; gap: var(--sp-1); cursor: pointer; }
+.il-log ol { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 4px; font-size: var(--fs-2); }
+.il-log li.haz { color: var(--off); }
+.il-bar-wrap { display: grid; gap: var(--sp-2); }
+.il-bar-wrap p { margin: 0; }
+.il-bar { position: relative; display: flex; block-size: 28px; border: 1px solid var(--line2); border-radius: 6px; overflow: hidden; background: var(--panel2); }
+.il-bar .seg, .il-legend .seg { display: block; block-size: 100%; }
+.il-legend .seg { inline-size: 14px; block-size: 14px; border-radius: 3px; flex: none; }
+.seg.s { background: color-mix(in srgb, var(--accent) 75%, transparent); }
+.seg.o { background: color-mix(in srgb, var(--accent) 50%, transparent); }
+.seg.p { background: color-mix(in srgb, var(--live) 60%, transparent); }
+.seg.i { background: color-mix(in srgb, var(--live) 35%, transparent); }
+.seg.m { background: repeating-linear-gradient(135deg, var(--line2) 0 4px, transparent 4px 8px); }
+.seg.tdk { background: var(--off); inline-size: 4px !important; }
+.il-bar .td { position: absolute; inset-block: 0; inline-size: 3px; background: var(--off); }
+.il-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-2); }
+.il-legend li { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.il-formula { font-size: var(--fs-3); overflow-wrap: anywhere; }
+.il-pick { margin: 0; padding-inline-start: 1.4em; display: grid; gap: var(--sp-3); }
+.il-pick li { display: grid; gap: var(--sp-1); }
+.il-pick li.ok label { color: var(--text); }
+.il-pick li.ok select { border-color: var(--ok); }
+.il-pick li.no select { border-color: var(--off); }
+.il-pick select { min-height: 44px; max-inline-size: 100%; font: inherit; padding: 4px var(--sp-2); border-radius: var(--btn-r); border: 1px solid var(--line2); background: var(--panel2); color: var(--text); }
+.il-pick p { margin: 0; }
+.il-layers th[scope='row'] { font-weight: 700; color: var(--text); }
+@media (max-width: 600px) {
+  .il-layers th[scope='row'] { display: block; border: 0; padding: var(--sp-1) 0; }
+}
