@@ -143,7 +143,7 @@ export const en = {
   measuredVsActual: 'What the relay saw: {element} element, {ia} A phase, {i0} A residual. Earth-only indicators cannot see a fault with no residual current.',
   opsUnit: 'switching ops', minUnit: 'min', measuredVsActualShort: 'What the relay saw: {element} element, {ia} A phase, {i0} A residual.',
   cmlRuleNote: 'Counted per customer once an interruption lasts 3 minutes (Ofgem convention); the IEEE 1366 figure is in the shift report.',
-  soundLabel: 'Sound', trDesc0: 'breakers & switches', trDesc1: 'crews read indicators', trDesc2: 'delays, earthing, permits',
+  soundLabel: 'Sound', trDesc0: 'Breakers and switches', trDesc1: 'Crews read indicators', trDesc2: 'Delays, earthing, permits',
   task_readFpi: 'reading indicators', task_earth: 'applying earth', task_proveDead: 'voltage test', task_attendDamage: 'making the damage site safe', task_operate: 'switching', task_travel: 'travelling', task_clear: 'standing clear',
   grading: 'Grading', gradingDesc: 'Protection coordination: set the incomer, feeder and RMU tee-off relays so the nearest one trips first, fast, and never on load or inrush.',
   grScore: 'Total relay operating time (MV faults)', grReset: 'Reset', grShowPar: 'Show reference grading', grHidePar: 'Hide reference',
@@ -347,7 +347,7 @@ export const en = {
  
  
   lab_gallery_h: 'Gallery and field',
-  nav_path: 'Path', nav_explore: 'Explore', nav_start: 'Home', nav_crumbs: 'Breadcrumb', home_promise: 'A whole district on a 13.8 kV grid: run it, understand it, fix its faults.', control_sub: 'The shift: lessons, work orders and today’s shift.', lab_prog: '{d} of {t} {u}', lab_prog0: 'Not started',
+  skipToContent: 'Skip to content', nav_path: 'Path', nav_explore: 'Explore', nav_start: 'Home', nav_crumbs: 'Breadcrumb', home_promise: 'A whole district on a 13.8 kV grid: run it, understand it, fix its faults.', control_sub: 'The shift: lessons, work orders and today’s shift.', lab_prog: '{d} of {t} {u}', lab_prog0: 'Not started',
   nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings', nav_shift: 'Shift', nav_map: 'Map',
   st_display: 'Language & display', st_digitsNote: 'Applies to Arabic text', st_sound: 'Sound', st_soundFx: 'Sound effects', st_voice: 'Lesson 1 narration (Arabic)',
   st_motion: 'Motion', st_motionNote: 'Cable flow, camera moves and transitions', motion_device: 'Follow device', motion_reduce: 'Reduced', motion_full: 'Full', st_map: 'Map', st_mapDefault: 'Default map view', mapCity: '3D city', mapDiagram: 'Diagram (2D)', st_q3d: '3D quality', q_auto: 'Automatic', q_low: 'Low', q_medium: 'Medium', q_high: 'High',

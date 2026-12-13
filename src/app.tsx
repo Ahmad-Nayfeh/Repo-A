@@ -59,6 +59,17 @@ export function sectionOf(path: string): string {
 const darkQ = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 export const resolveTheme = (t: string) => (t === 'light' || t === 'dark' ? t : darkQ?.matches ? 'dark' : 'light');
 
+/**
+ * One-time theme migration (review redesign-r1 I-1): before D-095 the app saved `gs.theme='dark'` on every visit,
+ * chosen or not. A saved 'dark' without the new `gs.themeSet` flag is that old default, so it becomes "follow the
+ * device"; any choice made in Settings from now on sets the flag and is kept. (A dark theme chosen before D-095 cannot
+ * be told apart and is reset once.)
+ */
+export function migrateTheme() {
+  if (store.get('gs.theme') === 'dark' && store.get('gs.themeSet') !== '1') { try { localStorage.removeItem('gs.theme'); } catch { /* storage unavailable */ } }
+}
+migrateTheme();
+
 function parseHash(): { path: string; q: URLSearchParams } {
   const h = location.hash.replace(/^#/, '') || '/';
   const [p, qs] = h.split('?');
@@ -104,6 +115,7 @@ export function App() {
   const nav = navTab(route.path) !== undefined;
   return (
     <main class={`app ${nav ? 'has-nav' : ''} ${inGame ? 'in-game' : ''}`}>
+      {nav && <a class="skip-link" href="#main-h1" onClick={(e) => { e.preventDefault(); const h = document.querySelector<HTMLElement>('main h1'); if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus(); } }}>{t('skipToContent')}</a>}
       {nav && <NavBar path={route.path} />}
       {inGame && <Lazy load={gameRoute} props={{ path: route.path, q: route.q, go }} />}
       {route.path === '/' && <Lazy key="path" load={pathHome} props={{}} />}
@@ -120,7 +132,7 @@ export function App() {
       {isRmuPath(route.path) && <RmuRoute path={route.path} go={go} />}
       {route.path === '/recall' && <ReviewRoute key={route.q.get('skip') ?? ''} q={route.q} go={go} />}
       {route.path.startsWith('/lab/') && <WhyLabRoute id={route.path.slice(5).split('/')[0]!} q={route.q} go={go} />}
-      {route.path === '/settings' && <Lazy key="settings" load={settings} props={{ theme, setTheme: setThemeS }} />}
+      {route.path === '/settings' && <Lazy key="settings" load={settings} props={{ theme, setTheme: (v: string) => { store.set('gs.themeSet', '1'); setThemeS(v); } }} />}
     </main>
   );
 }

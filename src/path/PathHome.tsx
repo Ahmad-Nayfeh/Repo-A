@@ -6,7 +6,9 @@ import { isNativeApp, SITE_PAGE } from '../native';
 import { reviewCount } from '../review/live';
 import { pathState, stationHref, skipHref, type Station, type Unit } from './path';
 import { livePathCtx } from './live';
-import { stationTitle, px } from './titles';
+import { stationTitle, px, nextLabel } from './titles';
+import { markSeen } from './live';
+import { useState } from 'preact/hooks';
 import { P } from './strings';
 import './path.css';
 
@@ -20,6 +22,8 @@ const icon = (s: Station) => (s.kind === 'lab' ? LAB_ICON[s.ref] ?? 'flask' : KI
  */
 export function PathHome() {
   void lang.value;
+  const [tick, setTick] = useState(0); // re-read storage after «تخطَّها»
+  void tick;
   const st = pathState(livePathCtx());
   const fresh = st.next?.id === 'lesson1' && st.done.size === 0;
   const due = reviewCount();
@@ -51,13 +55,14 @@ export function PathHome() {
       <section class="pt-hero ds-card" aria-labelledby="pt-hero-h" data-test="path-hero">
         <p class="ds-kicker"><span class="pt-led" aria-hidden="true" />{px(next ? (fresh ? P.startK : P.nextK) : P.doneK)}</p>
         <h2 id="pt-hero-h">{next ? bidi(stationTitle(next)) : px(P.doneK)}</h2>
-        <p class="pt-lead">{bidi(next ? (fresh ? px(P.lead1) : `${px(P.kinds[next.kind])} · ${px(P.unitN, { n: fmt(st.unit), t: fmt(st.units.length) })}`) : px(P.doneLead))}</p>
+        <p class="pt-lead">{bidi(next ? (fresh ? px(P.lead1) : `${px(P.kinds[next.kind])}${next.optional ? ` · ${px(P.optional)}` : ''} · ${px(P.unitN, { n: fmt(st.unit), t: fmt(st.units.length) })}`) : px(P.doneLead))}</p>
         <a class={`ds-btn primary pt-go k-${next?.kind ?? 'lesson'}`} href={next ? stationHref(next) : '#/daily'} data-test="path-go">
-          <span>{px(next ? (fresh ? P.start1 : next.kind === 'gallery' || next.kind === 'field' ? P.open : P.go) : P.daily)}{next && !fresh && <span class="sr-only">: {stationTitle(next)}</span>}</span>
+          <span>{next ? nextLabel(next, fresh) : px(P.daily)}{next && !fresh && <span class="sr-only">: {stationTitle(next)}</span>}</span>
           <Icon name="chev" size={20} class="flip-rtl" />
         </a>
         {fresh && <a class="pt-sub-link" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'} data-test="home-video"><Icon name="play-c" size={20} /> {px(P.video)}</a>}
         {skip && <a class="pt-sub-link" href={skip} data-test="path-skip">{px(P.skip)}</a>}
+        {next?.optional && <button type="button" class="link pt-sub-link" data-test="path-skip-optional" onClick={() => { markSeen(next.id); setTick(tick + 1); }}>{px(P.skipOptional)}</button>}
       </section>
 
       <div class="pt-prog" aria-hidden="true">
@@ -74,12 +79,13 @@ export function PathHome() {
 
       <ol class="pt-units">
         {st.units.map((u) => {
-          const d = u.stations.filter((s) => st.done.has(s.id)).length;
+          const req = u.stations.filter((s) => !s.optional);
+          const d = req.filter((s) => st.done.has(s.id)).length;
           const cur = u.n === st.unit && !!next;
           const head = (
             <span class="pt-uh">
               <span class="pt-un">{px(P.unitShort, { n: fmt(u.n) })} · {unitName(u)}</span>
-              <small>{d === u.stations.length ? px(P.done) : u.n > st.unit ? px(P.later) : px(P.unitDone, { d: fmt(d), t: fmt(u.stations.length) })}</small>
+              <small>{d === req.length ? px(P.done) : d === 0 && u.n > st.unit ? px(P.notStarted, { n: fmt(req.length) }) : px(P.unitDone, { d: fmt(d), t: fmt(req.length) })}</small>
             </span>
           );
           return (

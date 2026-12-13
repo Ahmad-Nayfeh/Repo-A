@@ -59,3 +59,19 @@ test('phone: the tab bar sits at the bottom with ≥ 44 px targets; old deep lin
   await expect(page.locator('.map-svg')).toBeVisible();
   await ctx.close();
 });
+
+test('theme: the old saved default (dark) follows the device once; a choice made in Settings is kept', async ({ browser }) => {
+  const ctx = await browser.newContext({ colorScheme: 'light' });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('gs.theme', 'dark'); sessionStorage.setItem('seeded', '1'); } });
+  await page.goto('/#/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  // choose dark in Settings: kept across reloads
+  await page.goto('/#/settings');
+  await page.getByRole('radiogroup', { name: /المظهر|Theme/ }).getByRole('radio', { name: /داكن|Dark/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('gs.themeSet'))).toBe('1');
+  await ctx.close();
+});

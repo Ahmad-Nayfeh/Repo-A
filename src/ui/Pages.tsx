@@ -1,33 +1,28 @@
-import { isNativeApp, SITE_PAGE } from '../native';
 import { useState } from 'preact/hooks';
 import { t, fmt } from '../i18n/i18n';
 import { dailyResult, todayUTC, dailyCondition } from './daily';
 import { ENGINE_VERSION } from '../engine/version';
 import type { Difficulty } from '../engine/scenario/district';
-import { store } from '../i18n/i18n';
 import { Icon, Stars } from './icons';
 import { Hub } from '../career/Hub';
 import { PageHead } from './PageHead';
-import { profile } from '../career/store';
 import { bidi } from '../lab/kit/bidi';
+import { pathState, stationHref } from '../path/path';
+import { livePathCtx } from '../path/live';
+import { stationTitle, nextLabel } from '../path/titles';
 
 /** #/control — the control room, one place on the district map (redesign prototype): lessons, work orders, modes. */
 export function ControlRoom({ go }: { go: (h: string) => void }) {
   const [diff, setDiff] = useState<Difficulty>('normal');
   const [seed, setSeed] = useState(() => String(1 + Math.floor(Math.random() * 99999)));
   const daily = dailyResult();
-  const trainingStars = [0, 1, 2].map((i) => Number(store.get(`gs.training.${i}`) ?? 0));
-  const tutDone = store.get('gs.tutorial') === '1' || profile.value.done.includes('lesson1');
-  const nextLesson = !tutDone ? 0 : trainingStars.findIndex((x) => x === 0) + 1; // 0 = lesson 1 (tutorial); -1+1 = all done
-  const lessonHref = (n: number) => (n === 0 ? '#/tutorial' : `#/training?t=${n - 1}`);
+  // one next step in the whole app (D-095, review I-2): the path's, as a link back to it; no competing primary here
+  const nx = pathState(livePathCtx()).next;
   return (
     <div class="home ds-page screen">
-      <PageHead title={t('nav_home')} sub={t('control_sub')} actions={<>
-        {nextLesson === 0 || nextLesson > 0
-          ? <button class="primary" onClick={() => go(lessonHref(Math.max(0, nextLesson)))}><Icon name="play" size={18} /> {nextLesson <= 0 ? t('startLesson1', { len: t('lesson1_len') }) : `${t('continueLearning')}: ${t('lessonN', { n: nextLesson + 1 })}`}</button>
-          : <button class="primary" onClick={() => go('#/daily')}><Icon name="play" size={18} /> {t('daily')}</button>}
-        <a class="ds-btn" href={isNativeApp() ? `${SITE_PAGE}#video` : '../#video'}><Icon name="eye" size={18} /> {t('watchExplainer')}</a>
-      </>} />
+      <PageHead title={t('nav_home')} sub={t('control_sub')} actions={
+        <a class="ds-btn" href={nx ? stationHref(nx) : '#/daily'} data-test="hub-next"><Icon name="flag" size={18} /> {nx ? bidi(`${nextLabel(nx, false)}: ${stationTitle(nx)}`) : t('daily')}</a>
+      } />
       <Hub go={go} />
       <section class="ds-section" aria-labelledby="modes-h">
         <h2 class="ds-section-h" id="modes-h">{t('moreModes')}</h2>

@@ -2,6 +2,7 @@ import type { ComponentChildren, Ref } from 'preact';
 import { t } from '../i18n/i18n';
 import { Icon } from './icons';
 import { bidi } from '../lab/kit/bidi';
+import { navTab } from './NavBar';
 
 /** Strings get the kit's bidi: Latin and number runs («13.8 kV», «R1-1 RMU») sit in LTR isolates inside Arabic. */
 const B = (x: ComponentChildren) => (typeof x === 'string' ? bidi(x) : x);
@@ -16,7 +17,11 @@ export function PageHead({ crumbs = [], kicker, title, sub, actions, children, t
   crumbs?: { href: string; label: string }[] | null; kicker?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren;
   actions?: ComponentChildren; children?: ComponentChildren; titleRef?: Ref<HTMLHeadingElement>;
 }) {
-  const all = crumbs ? [{ href: '#/', label: t('nav_path') }, ...crumbs] : [];
+  // the root step follows the active tab (D-095, review I-3): «استكشف» for the control room and the catalogue,
+  // «المسار» for the path's stations, which then show no intermediate place (a lab or an exhibit is a station)
+  const tab = navTab((location.hash.replace(/^#/, '') || '/').split('?')[0]!);
+  const root = tab === 'explore' ? { href: '#/explore', label: t('nav_explore') } : { href: '#/', label: t('nav_path') };
+  const all = crumbs ? [root, ...(tab === 'path' ? crumbs.filter((c) => c.href !== '#/lab' && c.href !== '#/control') : crumbs)] : [];
   return (
     <header class="ds-head">
       {all.length > 0 && (

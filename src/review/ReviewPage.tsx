@@ -126,7 +126,7 @@ export function ReviewPage({ q, go: _go }: { q: URLSearchParams; go: (h: string)
   };
 
   const title = place ? place.title : tx(R.title);
-  const backHref = place ? place.back : '#/control';
+  const backHref = place ? place.back : '#/';
   const ctx = liveReviewCtx(now);
   const soon = candidates(ctx).filter((c) => c.overdue < 0).map((c) => -c.overdue);
   const nextDays = soon.length ? Math.min(...soon) : null;

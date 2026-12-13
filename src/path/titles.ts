@@ -24,6 +24,11 @@ export function stationTitle(s: Station): string {
   }
 }
 
+/** The verb on the button that opens a station (M-6: one rule for the home hero, «استكشف» and the control room). */
+export function nextLabel(s: Station, fresh: boolean): string {
+  return px(fresh ? P.start1 : s.kind === 'gallery' || s.kind === 'field' ? P.open : P.go);
+}
+
 /** The map place a station belongs to (to light its pin on «استكشف»). */
 export function placeOfStation(s: Station): PlaceId {
   switch (s.kind) {

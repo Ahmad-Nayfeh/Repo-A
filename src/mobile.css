@@ -21,6 +21,13 @@ label.set-row:has(input.switch) { min-block-size: var(--tap); }
 a.btn { min-height: var(--tap); display: inline-flex; align-items: center; }
 .pk.DI, .pk.DP { color: color-mix(in srgb, var(--good) 72%, var(--text)); }
 
+/* skip link (review M-10): first in the tab order, shown on focus */
+.skip-link { position: absolute; z-index: 60; inset-inline-start: 8px; inset-block-start: -120px; display: inline-flex; align-items: center; min-block-size: var(--tap); padding: 0 var(--sp-4); border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.skip-link:focus { inset-block-start: max(8px, var(--safe-t)); }
+.set-foot a { display: inline-flex; align-items: center; min-block-size: var(--tap); }
+:root .rmu-plist button .n { font-size: max(var(--fs-1), .8rem); }
+@media (max-width: 720px) { .app-update { bottom: calc(76px + var(--safe-b)) !important; } }
+
 @media (max-width: 600px) {
   :root { --fs-1: .875rem; }                                  /* 14 — the smallest text on a phone */
   small, code, kbd, .mono { font-size: max(var(--fs-1), .85em); }
@@ -33,6 +40,12 @@ a.btn { min-height: var(--tap); display: inline-flex; align-items: center; }
   /* the gallery and field pages' smaller type (.8–.9rem) is 14 px on a phone */
   :root .rmu-cut, :root .rmu-seg button, :root .rmu-ops h3, :root .rmu-btns button, :root .rmu-plist button, :root .rmu-disclaimer p,
   :root .rmu-log ol, :root .rmu-table table, :root .rmu-src ul { font-size: var(--fs-1); }
+  /* the 3D exhibit first on a phone (review I-6): title, the stage, then the exhibit tabs and the safety card */
+  .rmu-page > .rmu-grid { order: 2; }
+  .rmu-page > .rmu-procs { order: 3; }
+  .rmu-page > .rmu-disclaimer { order: 4; }
+  .rmu-page > :not(.ds-head):not(.rmu-grid):not(.rmu-procs):not(.rmu-disclaimer) { order: 5; }
+  .rmu-main > .rmu-stage { inline-size: calc(100% + 2 * max(16px, var(--safe-l))); margin-inline: calc(-1 * max(16px, var(--safe-l))); border-radius: 0; border-inline: 0; aspect-ratio: 1 / 1; }
   :root .rmu-spot .n, :root .rmu-spot-unit .n { font-size: var(--fs-1); min-width: 26px; height: 26px; border-radius: 13px; }
 }
 

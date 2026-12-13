@@ -22,7 +22,7 @@ export const R = {
   score: { ar: 'صحيح من المحاولة الأولى: {n} من {of}.', en: 'Right on the first attempt: {n} of {of}.' },
   itemOk: { ar: 'صحيح من المحاولة الأولى', en: 'Right on the first attempt' },
   itemNo: { ar: 'تحتاج إلى مراجعة', en: 'Needs another look' },
-  back: { ar: 'إلى غرفة التحكم', en: 'To the control room' },
+  back: { ar: 'إلى المسار', en: 'Back to your path' },
   toMap: { ar: 'إلى الخريطة', en: 'To the map' },
   openLab: { ar: 'افتح المختبر', en: 'Open the lab' },
   loadErr: { ar: 'تعذّر تحميل السؤال. تحقّق من الاتصال ثم أعد المحاولة.', en: 'The question could not be loaded. Check the connection and try again.' },
