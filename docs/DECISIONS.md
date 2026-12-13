@@ -833,3 +833,13 @@ Replaces the narrated video of D-020 on https://ahmadnayfeh.com/apps/grid-shift/
   - `opening-chains` unit row `sc` (C5, C6, C9, C10, Q2 keys; word list; name after need) and e2e row (the awaited items set in `gs.evItems`);
   - sc-lab.spec opens `?s=1`;
   - layout route `/lab/sc`.
+
+## D-092 — `tx`: opening chain (roll-out step 5) (2026-12-13)
+
+`tx` gains «السلسلة», listed before its six reviewed screens. The screens keep their numbers, addresses (`?s=1…6`), items, keys and gates (`gs.labtx.open.N`); the lab takes no shift case or payload.
+- **The chain (8 steps):** customers' wiring cannot take the cable's voltage → turns ratio; the same power at a lower voltage → rated current per side; a terminal fault limited only by the unit → impedance voltage uk; the load current in that impedance changes the voltage → voltage drop; the core and windings lose power all their life → no-load and load losses; a long feeder brings the MV low → tap changer; an LV earth fault needs a way back → vector group (Dyn: earthed star on LV, delta on MV); two units on one busbar drive a current between them → parallel operation.
+- **Waiting:** step 1 has its own predict check and waits for nothing. Steps 2–3 wait for screen 1, then one step each for screens 2–6. The parallel step also waits for «تحقّق» Q6, whose answer its list of conditions gives by elimination (`afterItems`).
+- **Keys:** no digit; no MCQ key text; no tap direction or position (C10, Q4); not the delta's zero-sequence reason (C14, Q5); not C7's "equal losses, about a third", C6's rise with a leading load or C12's safety steps (the tap fix says only "set once for the site with the unit switched off", after screen 4).
+- **Unchanged:** the chain gates nothing and records no evidence. New storage key `gs.labtx.chain` only.
+- **Own review pass:** keys absent at every reachable step with no screen open (C2, C3, C5, C8, C9, C11, C14, C16, C18 values), MutationObserver, focus after each reveal, axe and no sideways scroll at 360 and 1280 px in both languages, Arabic run order. One Minor fixed in the test: the word «ثلث» (C7) matched inside «مثلث» (delta); the word list now names C7's phrase.
+- **Tests:** `opening-chains` unit and e2e rows `tx` (Q6 set as attempted for the full walk); tx-lab.spec opens `?s=1`; layout route `/lab/tx`.

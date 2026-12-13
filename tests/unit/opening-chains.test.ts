@@ -4,6 +4,7 @@ import type { QuizItem } from '../../src/lab/kit/teach';
 import * as CA from '../../src/lab/cable/strings';
 import * as EA from '../../src/lab/earth/strings';
 import * as SC from '../../src/lab/sc/strings';
+import * as TX from '../../src/lab/tx/strings';
 
 /**
  * Opening "but… so…" chains of released labs (D-088 onwards; idmt has its own test): METHOD rules and no key of the lab's
@@ -24,6 +25,12 @@ const LABS: Row[] = [
     keyWords: ['أكبر', 'larger', 'bigger', 'cancels', 'يُلغى'],
     core: { source: ['ممانعة الشبكة المغذّية', 'source impedance'], complex: ['الجمع المركّب', 'complex'], distance: ['منحنى', 'plot of'], max: ['الحالة القصوى', 'maximum case', 'معامل جهد', 'voltage factor'],
       ner: ['NER', 'تأريض التعادل', 'earthing resistor'], earthEl: ['عنصر العطل الأرضي', 'earth-fault element', 'التيار المتبقّي', 'residual'], pu: ['الوحدة النسبية', 'per-unit'], mvSees: ['مرحّل الجهد المتوسط', 'MV relay'] } },
+  { lab: 'tx', steps: TX.CHAIN_TX, texts: TX.CHT, mcq: [TX.C1, TX.C4, TX.C6, TX.C7, TX.C10, TX.C12, TX.C13, TX.C14, TX.C15, TX.C17, TX.Q4, TX.Q5, TX.Q6], screens: 6,
+    // C7's and C12's word keys, C6 (a leading load raises the voltage), the tap direction (C10, Q4) and the delta's
+    // zero-sequence reason (C14, Q5)
+    keyWords: ['ثلث القدرة', 'نحو ثلث', 'third', 'تتساوى', 'equal', 'انعدام الجهد', 'proved dead', 'proving', 'تأريضه', 'سعوي', 'متقدم', 'leading', 'capacitive', 'لفّات أقل', 'fewer turns', 'الوضع', 'position', 'التتابع الصفري', 'zero-sequence', 'zero sequence', 'القدرة المقنّنة نفسها', 'same rated power'],
+    core: { turns: ['نسبة التحويل', 'ratio'], rated: ['التيار المقنّن', 'rated current'], uk: ['جهد الممانعة', 'impedance voltage', 'uk'], reg: ['هبوط الجهد', 'voltage drop'],
+      loss: ['المفاقيد', 'losses'], tap: ['مبدّل', 'tap changer'], group: ['مجموعة التوصيل', 'vector group'], par: ['التشغيل المتوازي', 'parallel'] } },
 ];
 const words = (s: ButSoStep) => [s.but, s.so, s.name, s.check?.q, ...(s.check?.options ?? []), ...(s.check?.notes ?? []), s.check?.why].filter(Boolean) as { ar: string; en: string }[];
 

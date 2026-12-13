@@ -175,3 +175,22 @@ Balanced three-phase steady state at 60 Hz; equivalent star; magnetising branch 
 ## Method
 
 Every number above is computed by `src/engine/transformer.ts` and independently in Python (`validation/check_tx.py`: numpy restatements, pandapower power flows for the tap, U1-held and parallel cases, IEC 60076-8 printed examples, research/20 E4.1–E4.5 printed values). `tests/unit/tx-lab.test.ts` pins the lab values.
+
+## Opening "but… so…" chain (D-092, docs/METHOD-but-so.md)
+
+«جرّب» opens on «السلسلة», listed before screens 1–6, which keep their numbers, addresses (`?s=1…6`), items, keys and gates. The chain gates nothing and records no evidence; its progress is `gs.labtx.chain`.
+
+Goal: bring power from the MV network to LV customers, within the voltage band at every load, with the least loss, without an LV fault endangering the network. Simplest build: connect the customers straight to the MV cable.
+
+| # | But… | So you add… | Name | Waits for |
+|---|---|---|---|---|
+| 1 | Customers' appliances and wiring cannot take the cable's voltage | two windings on one core, turns in the voltage ratio | turns ratio | — (predict check) |
+| 2 | The same power passes on both sides, so the LV current is far higher | the current of each side from power and voltage | rated current | screen 1 |
+| 3 | At the LV terminals only the unit limits the fault | an impedance set by the specification for each rating | impedance voltage uk | screen 1 |
+| 4 | The load current in that impedance changes the customers' voltage with load and power factor | the drop from r, x and the load angle | voltage drop | screen 2 |
+| 5 | The core and the windings lose power all their life | no-load and load losses, each with a maximum | no-load and load losses | screen 3 |
+| 6 | At the end of a long feeder the LV leaves its band even at no load | an MV-side changer, set once for the site with the unit off | tap changer | screen 4 |
+| 7 | An LV earth fault needs a way back to the unit | earthed star on LV, delta on MV | vector group (Dyn) | screen 5 |
+| 8 | Two units on one busbar drive a current between them | same ratio, same group, similar uk | parallel operation | screen 6 and «تحقّق» Q6 |
+
+No digit, no MCQ key text, no tap direction and not the delta's zero-sequence reason appear (unit test `opening-chains`, row `tx`).

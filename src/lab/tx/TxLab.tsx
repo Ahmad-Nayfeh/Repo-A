@@ -15,6 +15,8 @@ import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
 import { TR } from '../../data/constants';
 import F from './tx.texmap';
+import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
+import { CHT, CHAIN_TX } from './strings';
 import { S, C1, C4, C6, C7, C10, C12, C13, C14 as C14Q, C15, C17 as C17Q, Q4, Q5, Q6 } from './strings';
 import { KVAS, td, ang, s1, s2, s3, s4, s5, s6, C2, C3, C5, C5W, C8, C9, C11, C11W, C14, C14W, C16, C16W, C18, share, U1_LOW, regSteps } from './model';
 
@@ -38,6 +40,7 @@ function Field({ label, children }: { label: Text; children: preact.ComponentChi
  * name an earlier answer; controls, plots and readouts open once every item has had one attempt. Opened screens and
  * attempts persist (gs.labtx.open.N, gs.labtx.done.N).
  */
+export const screenOpen = (n: number) => store.get(`gs.labtx.open.${n}`) === '1';
 function useGate(screen: number, ids: string[]) {
   const key = `gs.labtx.open.${screen}`;
   const [open, setOpen] = useState(() => store.get(key) === '1');
@@ -330,11 +333,13 @@ export function q3(r: () => number): Made {
 
 export default function TxLab({ go, screen }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
-  const [scr, setScr] = useState(() => (screen && /^[1-6]$/.test(screen) ? Number(screen) - 1 : 0));
+  // −1 = the opening chain (D-092), the default unless the address names a screen; 0…5 = the reviewed screens 1–6
+  const [scr, setScr] = useState(() => (screen && /^[1-6]$/.test(screen) ? Number(screen) - 1 : -1));
   const sh = share(1200);
   const tryStep = (
     <>
-      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
+      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></Field>
+      {scr === -1 && <OpeningChain storeKey="gs.labtx.chain" texts={CHT} steps={CHAIN_TX} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} onCheck={() => setStep('check')} />}
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
       {scr === 2 && <Screen3 />}
