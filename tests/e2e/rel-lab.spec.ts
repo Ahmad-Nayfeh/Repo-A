@@ -23,7 +23,7 @@ async function answerAll(page: Page) {
 for (const lng of ['ar', 'en'] as const) {
   test(`rel lab (${lng})`, async ({ page }) => {
     await init(page, lng);
-    await page.goto('./#/lab/rel');
+    await page.goto('./#/lab/rel?s=1'); // screen 1 (the opening chain is the default, D-093)
     await expect(page.locator('.lab-head h1')).toBeVisible();
     const leaks = async () => expect(await body(page).innerText()).not.toMatch(/\$<|<Rx|\{S\.|NaN|undefined|\[object|\d\.\d{9,}/);
     for (const scr of [0, 1, 2]) {
@@ -71,7 +71,7 @@ for (const lng of ['ar', 'en'] as const) {
 
 test('rel lab: no answer visible before its attempt (screens 1–2)', async ({ page }) => {
   await init(page, 'en');
-  await page.goto('./#/lab/rel');
+  await page.goto('./#/lab/rel?s=1'); // screen 1 (the opening chain is the default, D-093)
   // screen 1: C1 (who goes off) first; C2's stem lists the RMUs that went off and their times
   await expect(body(page)).not.toContainText('21240');
   await expect(body(page)).not.toContainText('77 min');
@@ -115,7 +115,7 @@ test('rel lab: no answer visible before its attempt (screens 1–2)', async ({ p
 test('rel lab at 360 px: no sideways scroll after answering, Arabic step lines read in order', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await init(page, 'ar');
-  await page.goto('./#/lab/rel');
+  await page.goto('./#/lab/rel?s=1'); // screen 1 (the opening chain is the default, D-093)
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   for (const scr of [0, 1, 2]) {
     await screen(page, scr);
@@ -159,7 +159,7 @@ test('rel lab at 360 px: no sideways scroll after answering, Arabic step lines r
 test('rel lab: FLISR year table waits for screen 3 (REL-I1); table axe-clean at 360 px English (REL-I2)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await init(page, 'en');
-  await page.goto('./#/lab/rel');
+  await page.goto('./#/lab/rel?s=1'); // screen 1 (the opening chain is the default, D-093)
   await screen(page, 1);
   await answerAll(page);
   await page.locator('input[name=mode2][value=auto]').check({ force: true });
@@ -180,7 +180,7 @@ test('rel lab: FLISR year table waits for screen 3 (REL-I1); table axe-clean at 
 // list's locate and reclose lines wait for screen 3; REL m-1: «افهم» parts wait for their screens.
 for (const lng of ['ar', 'en'] as const) test(`rel lab (${lng}): year rows wait for C10, step list and «افهم» wait for their screens`, async ({ page }) => {
   await init(page, lng);
-  await page.goto('./#/lab/rel');
+  await page.goto('./#/lab/rel?s=1'); // screen 1 (the opening chain is the default, D-093)
   await page.locator('.lab-step').nth(1).click();
   await expect(body(page).locator('[data-test=later-1]')).toBeVisible();
   expect(await body(page).innerText()).not.toMatch(lng === 'ar' ? /كل مشتركي المغذّي|SAIFI/ : /every customer on the feeder|SAIFI falls/);

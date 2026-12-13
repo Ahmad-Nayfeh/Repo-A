@@ -1,4 +1,5 @@
 import type { Text, QuizItem } from '../kit/teach';
+import type { ButSoStep } from '../kit/ButSoChain';
 
 /**
  * Reliability and FLISR lab text (docs/labs/rel.md; terms docs/terms.md §B6). Western digits, Latin units and site
@@ -9,7 +10,7 @@ const NB = ' ';
 const in_ = (u: string) => `بالـ${NB}${u}`;
 
 export const S = {
-  title: T('الموثوقية واستعادة التغذية', 'Reliability and restoration'),
+  title: T('الموثوقية واستعادة التغذية', 'Reliability and\u00a0restoration' /* no-break space: «and restoration» wraps together, no orphan (D-093) */),
   scrL: T('الشاشة', 'Screen'),
   scr: [T('عطل واحد: من ينقطع وكم', 'One fault: who is off, for how long'), T('سنة من الأعطال: SAIDI و SAIFI', 'A year of faults: SAIDI and SAIFI'), T('منطق FLISR على الحلقة', 'FLISR logic on the ring')],
   predict: T('توقّع أولًا: أجب عن الأسئلة التالية بما تعرفه، ثم تنفتح أدوات التجربة لتتحقق بنفسك.', 'Predict first: answer the questions below from what you know, then the controls open so you can check yourself.'),
@@ -236,3 +237,78 @@ export const Q4 = mcq('q4', T('بعد أن أعاد FLISR التغذية، سي�
   [T('FLISR فتح المفتاحين، فالكابل آمن', 'FLISR opened the two switches, so the cable is safe'), T('عزل مؤكد وقفل من الطرفين، والتحقق من انعدام الجهد، والتأريض، وتصريح عمل، حسب قواعد المشغّل', 'confirmed isolation and locking at both ends, proving dead, earthing and a permit to work, under the operator\'s rules'), T('مؤشرات مرور العطل عادت إلى وضعها، فالكابل بلا جهد', 'the FPIs have reset, so the cable is dead')], 1,
   { a: T('مفتاح فُتح عن بُعد عزلٌ فقط؛ قد يُغلق بأمر خاطئ، وقد يحمل الكابل شحنة أو جهدًا مستحثًّا.', 'A switch opened remotely is isolation only; it can be closed by a wrong command, and the cable can hold charge or induced voltage.'), c: T('المؤشر يدل على مرور تيار عطل، لا على انعدام الجهد.', 'An FPI shows that fault current passed, not that a conductor is dead.') },
   T('الأتمتة تسرّع الاستعادة ولا تغيّر قواعد العمل الآمن: عزل وقفل، وتحقق من انعدام الجهد، وتأريض، وتصريح. هذا المختبر لا يحل محل قواعد جهة عملك.', 'Automation speeds up restoration and changes none of the safe-work rules: isolate and lock, prove dead, earth, permit. This lab does not replace your employer\'s rules.'));
+
+// ── the opening "but… so…" chain (D-093; docs/METHOD-but-so.md) ──────────────────────────────────────────────────
+// No digit anywhere; every step that states a «جرّب» key waits for that screen (`needs`). No CAIDI (C6), no
+// IEEE/Ofgem thresholds (C3, Q2) and none of Q4's safe-work steps. Continues the idmt and sc chains (after the trip).
+export const CHR = {
+  name: T('السلسلة: من مغذٍّ شعاعي إلى FLISR', 'The chain: from a radial feeder to FLISR'),
+  intro: T('كل خطوة كسر واحد وإصلاح واحد. أغلب الكسور تتوقّعها أنت في شاشات المختبر الثلاث: تنتظر السلسلة حتى تجيب هناك، ثم تكمل.', 'Each step is one break and one fix. You predict most breaks yourself on the lab\'s three screens: the chain waits until you have answered there, then goes on.'),
+  goal: T('عند عطل دائم في كابل مغذٍّ، أعِد التغذية لأكثر المشتركين بأسرع ما يمكن، دون أن تُغلق على العطل.', 'When a feeder cable has a permanent fault, bring supply back to as many customers as possible, as fast as possible, without closing onto the fault.'),
+  start: T('مغذٍّ شعاعي واحد من المحطة، بقاطع في رأسه يفصل عند العطل، ثم يُصلح الكابل ويُعاد الإغلاق.', 'One radial feeder from the grid station, with a breaker at its head that trips on a fault; then the cable is repaired and the breaker reclosed.'),
+  result: T('حلقة مفتوحة بنقطة فتح، ومفاتيح تعزل الكابل المعطوب وحده، تُشغَّل عن بُعد أو بمنطق آلي يجد العطل بمؤشرات المرور، ويعيد ما قبل العطل وما بعده بقدر ما يتسع له المغذّي الآخر، وقاطع إضافي يقسم المغذّي، ومؤشرات سنة تقيس الأثر.', 'An open ring with an open point, switches that isolate the faulted cable alone, operated remotely or by automatic logic that finds the fault from the passage indicators and restores what lies before and after it as far as the other feeder can carry, an extra breaker that splits the feeder, and yearly indices that measure the effect.'),
+  done: T('اكتملت السلسلة: الشاشات الثلاث تحسب كل كسر بالأرقام.', 'The chain is complete: the three screens work out each break in numbers.'),
+};
+const och = (a: string, e: string) => T(a, e);
+export const CHAIN_REL: ButSoStep[] = [
+  {
+    id: 'nop',
+    check: { q: T('عطل دائم في منتصف مغذٍّ شعاعي، ولا طريق آخر إلى آخره. متى تعود التغذية لما بعد العطل؟', 'A permanent fault half-way along a radial feeder, with no other way to its far end. When does supply return past the fault?'),
+      options: [och('فور أن يعرف الفريق مكان العطل', 'As soon as the crew knows where the fault is'), och('بعد دقائق، حين يزول العطل وحده', 'After a few minutes, when the fault clears itself'), och('بعد أن يُصلح الكابل المعطوب', 'Only after the faulted cable is repaired')],
+      answer: 2, why: T('ما بعد العطل لا يصله التيار إلا عبر الكابل المعطوب، والإصلاح قد يستغرق ساعات.', 'Past the fault, current can only arrive through the faulted cable, and the repair can take hours.'),
+      notes: [T('معرفة المكان لا تصنع طريقًا جديدًا للتيار؛ ما بعد العطل لا يصله إلا الكابل المعطوب.', 'Knowing the place makes no new path for the current; past the fault only the faulted cable reaches.'), T('العطل الدائم لا يزول وحده؛ يبقى حتى يُصلح الكابل.', 'A permanent fault does not clear by itself; it stays until the cable is repaired.'), null] },
+    but: T('في مغذٍّ شعاعي لا يصل التيار إلى ما بعد العطل من أي طريق آخر، فينتظر مشتركوه إصلاح الكابل ساعات.', 'On a radial feeder no other path reaches past the fault, so its customers wait hours for the cable repair.'),
+    so: T('حلقة مفتوحة: مغذٍّ ثانٍ من محطة أخرى يصل إلى آخر المغذّي عبر مفتاح يبقى مفتوحًا، ويُغلق عند الحاجة.', 'An open ring: a second feeder from another station reaches the far end through a switch that stays open, and is closed when needed.'),
+    name: T('نقطة الفتح الطبيعية (NOP)', 'Normally open point (NOP)'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'isolate', needs: 1,
+    but: T('القاطع في المحطة هو الجهاز الوحيد على المغذّي الذي يقطع تيار العطل، فينقطع كل مشتركي المغذّي، لا ما بعد العطل وحده.', 'The breaker at the grid station is the only device on the feeder that breaks fault current, so every customer on the feeder goes off, not only those past the fault.'),
+    so: T('مفاتيح حمل في كل RMU على طرفي كل كابل، تُفتح بعد فصل القاطع فتعزل الكابل المعطوب وحده، فتعود التغذية على مراحل.', 'Load-break switches in every RMU at both ends of each cable, opened after the breaker trips to isolate the faulted cable alone, so supply returns in stages.'),
+    name: T('عزل الكابل المعطوب', 'Isolating the faulted cable'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'remote', needs: 1,
+    but: T('الفريق يتحرك من المركز ويشغّل المفاتيح بيده وحدةً وحدة، فيطول انقطاع أغلب المشتركين.', 'The crew drives out and operates the switches by hand, one RMU at a time, so most customers stay off a long time.'),
+    so: T('تشغيلًا للمفاتيح من مركز التحكم بأمر «اختر ثم نفّذ»، مع التحقق من كل خطوة: الخطوات نفسها بلا طريق.', 'Operating the switches from the control centre by select-before-execute, checking each step: the same steps, no driving.'),
+    name: T('التحكم عن بُعد', 'Remote switching'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'auto', needs: 1,
+    but: T('حتى عن بُعد يأخذ كل أمر وتحققه وقتًا، فيبقى المشتركون منقطعين مدة تُعدّ انقطاعًا مستمرًا.', 'Even remotely each command and its check take time, so customers stay off long enough to count as a sustained interruption.'),
+    so: T('منطقًا ينفّذ الخطوات نفسها خلال ثوانٍ، فيصير انقطاع من تتسع لهم التغذية قصيرًا يُعدّ لحظيًا.', 'Logic that carries out the same steps within seconds, so the outage of everyone the supply can reach becomes short enough to count as momentary.'),
+    name: T('FLISR الآلي', 'Automatic FLISR'),
+    sim: { n: 1, label: T('الشاشة 1', 'Screen 1') },
+  },
+  {
+    id: 'indices', needs: 2,
+    but: T('عطل واحد لا يقول كيف تخدم الحلقة مشتركيها على مدى سنة، ولا أيّ تحسين أنفع.', 'One fault does not say how the ring serves its customers over a year, nor which improvement helps most.'),
+    so: T('مؤشرات سنة كاملة مقسومة على كل المشتركين المخدومين: دقائق الانقطاع لكل مشترك، وعدد الانقطاعات لكل مشترك.', 'Yearly indices divided by every customer served: outage minutes per customer, and interruptions per customer.'),
+    name: T('SAIDI و SAIFI', 'SAIDI and SAIFI'),
+    sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
+  },
+  {
+    id: 'mb', needs: 2,
+    but: T('أي عطل في أي مكان من المغذّي يفصل القاطع في رأسه، فيصل الانقطاع إلى كل مشتركي المغذّي في كل مرة.', 'Any fault anywhere on the feeder trips the breaker at its head, so every time the interruption reaches every customer on the feeder.'),
+    so: T('قاطعًا محميًا في منتصف المغذّي: العطل بعده يفصله هو وحده، فيبقى ما قبله في الخدمة.', 'A protected breaker half-way along the feeder: a fault beyond it trips that breaker alone, so what lies before it stays in service.'),
+    name: T('قاطع محمي إضافي', 'Extra protected breaker'),
+    sim: { n: 2, label: T('الشاشة 2', 'Screen 2') },
+  },
+  {
+    id: 'fpi', needs: 3,
+    but: T('المنطق الآلي لا يرى العطل بعينه: يعرف أن القاطع فصل، ولا يعرف أيّ كابل يعزل.', 'The automatic logic does not see the fault itself: it knows the breaker tripped, not which cable to isolate.'),
+    so: T('مؤشر مرور عطل في كل RMU: العطل بين آخر مؤشر أشّر وأول مؤشر لم يؤشّر.', 'A fault passage indicator in every RMU: the fault lies between the last one that flagged and the first one that did not.'),
+    name: T('مؤشرات مرور العطل (FPI)', 'Fault passage indicators (FPI)'),
+    sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
+  },
+  {
+    id: 'cap', needs: 3,
+    but: T('إغلاق نقطة الفتح ينقل ما بعد العطل إلى المغذّي الآخر، وفي الذروة قد يتجاوز تياره حدّ كابله.', 'Closing the open point moves everything past the fault onto the other feeder, and at the peak its current can exceed its cable\'s rating.'),
+    so: T('فحصًا لسعة المغذّي الآخر قبل الإغلاق، فيعود ما يتسع له، ويبقى الباقي منقطعًا حتى الإصلاح.', 'A check of the other feeder\'s capacity before closing, so what it can carry comes back and the rest stays off until the repair.'),
+    name: T('فحص سعة المغذّي الآخر', 'Checking the other feeder\'s capacity'),
+    sim: { n: 3, label: T('الشاشة 3', 'Screen 3') },
+  },
+];

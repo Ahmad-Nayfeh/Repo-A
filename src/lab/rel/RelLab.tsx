@@ -13,7 +13,8 @@ import { num } from '../kit/format';
 import { lang, store } from '../../i18n/i18n';
 import { RL } from '../../data/constants';
 import F from './rel.texmap';
-import { S, C1, C3, C4, C6, C7, C8, C10, Q2, Q4 } from './strings';
+import { S, C1, C3, C4, C6, C7, C8, C10, Q2, Q4, CHR, CHAIN_REL } from './strings';
+import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import { RING, NIGHT, MODES, s1, year, flisr, ringState, S1_CABLE, YEAR, PF_LOAD, KV, type RingView } from './model';
 
 /**
@@ -340,18 +341,20 @@ export const C11 = indices([{ customers: 500, minutes: 1 }, { customers: 300, mi
 
 export default function RelLab({ go, screen, payload, shiftCase, back }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
-  const [scr, setScr] = useState(() => (screen && /^[1-3]$/.test(screen) ? Number(screen) - 1 : 0));
+  // −1 = the opening chain (D-093), the default unless an address or a shift names a screen; 0…2 = the reviewed screens 1–3
+  const [scr, setScr] = useState(() => (screen && /^[1-3]$/.test(screen) ? Number(screen) - 1 : payload || shiftCase ? 0 : -1));
   // «لماذا؟» from a finished shift (D-081): its own totals, which name no key of this lab (C2's numbers are given)
   const from = shiftCase?.kind === 'restoration' ? shiftCase : null;
   const tryStep = (
     <>
       {from && <FromShift c={from} reveal={() => true} />}
       {payload && !shiftCase && <FromShiftNone />}
-      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
+      <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></Field>
+      {scr === -1 && <OpeningChain storeKey="gs.labrel.chain" texts={CHR} steps={CHAIN_REL} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} />}
       {scr === 0 && <Screen1 />}
       {scr === 1 && <Screen2 />}
       {scr === 2 && <Screen3 />}
-      <p class="k-note"><Rx t={S.ringData} /></p>
+      {scr >= 0 && <p class="k-note"><Rx t={S.ringData} /></p>}
     </>
   );
   // «افهم», «تحقّق» and «للمتقدمين» parts open with the screen whose Try items they answer (review REL m-1)
