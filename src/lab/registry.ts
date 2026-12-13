@@ -36,8 +36,8 @@ export const LABS: LabMeta[] = [
   { id: 'earth', type: 'concept', ready: true, load: () => import('./earth/EarthLab') },
   // pilot of the "but… so…" method (D-083); released after review rounds 1–2 (D-085, D-086)
   { id: 'tprot', type: 'concept', ready: true, load: () => import('./tprot/TprotLab') },
-  // interlocking, all four kinds, as a "but… so…" chain (D-094)
-  { id: 'ilock', type: 'concept', ready: false, load: () => import('./ilock/IlockLab') },
+  // interlocking, all four kinds, as a "but… so…" chain (D-094); released after review rounds 1–3
+  { id: 'ilock', type: 'concept', ready: true, load: () => import('./ilock/IlockLab') },
 ];
 
 /** Recommended learner order per start mode (PLAN §2); build order is separate. */

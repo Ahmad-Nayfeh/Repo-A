@@ -79,7 +79,7 @@ describe('engine: the line-up', () => {
     const r = I.operate(backfed, { op: 'cb', to: 'closed' }, fit({ elec: false }));
     expect(r.ok).toBe(true); expect(r.hazard).toBe('close-unsync');
     expect(I.operate(backfed, { op: 'cb', to: 'closed' }, I.FIT_ALL).refused.map((x) => x.why)).toEqual(['e-sync']);
-    // the generator behind its changeover does not parallel by itself: starting it on a grid-fed board is no hazard
+    // the LV generator runs in parallel with the grid and synchronises itself when it starts: starting it is no hazard
     expect(I.operate(I.NORMAL, { op: 'gen', on: true }, I.FIT_MECH).hazard).toBeNull();
   });
   it('a refused operation never changes the state; every operation answers', () => {
@@ -193,7 +193,7 @@ describe('items and registration', () => {
     expect(Q2_CASES.length).toBe(25); expect(Q3_CASES.every((c) => I.maxPath(c.td, c, c.margin) >= 2)).toBe(true);
   });
   it('lab registered: skills, place, order, review generators, icon, codex card', () => {
-    expect(LABS.find((x) => x.id === 'ilock')).toBeDefined();
+    expect(LABS.find((x) => x.id === 'ilock')?.ready).toBe(true);
     expect(LAB_SKILLS.ilock).toEqual(['ilock.chain', 'ilock.seq', 'ilock.key', 'ilock.block', 'ilock.pick']);
     expect(placeOfLab('ilock')).toBe('lab');
     for (const m of ['student', 'newDist', 'engineer'] as const) expect(ORDER[m].indexOf('ilock')).toBe(ORDER[m].indexOf('tprot') + 1);

@@ -77,7 +77,7 @@ def same(n, o):
 
 
 def joins_live(n, o):
-    # closing the grid side onto the generator side (the generator sits behind a changeover; review ilock-r1 I-1)
+    # closing the grid side onto the generator side (the generator runs in parallel with the grid and synchronises itself when it starts; reviews ilock-r1 I-1, r2 N-1)
     if o["op"] == "cb" and o.get("to") == "closed":
         return n["ds"] == "closed" and n["lv"] == "closed" and n["gen"]
     if o["op"] == "lv" and o.get("to") == "closed":

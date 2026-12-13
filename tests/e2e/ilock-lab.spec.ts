@@ -48,7 +48,7 @@ const op = (page: Page, line: string, o: string) => page.locator(`[data-test=${l
 const fbKind = (page: Page) => page.locator('[data-test=il-fb]').getAttribute('data-kind');
 
 // keys of the «جرّب» items (screens 2–4) and their texts; none may show before its attempt
-const KEYS = ['65 ms', 'trapped in the earthing lock', 'محبوس في قفل التأريض', 'trapped while the LV breaker is closed', 'محبوس ما دام قاطع الجهد المنخفض مغلقًا',
+const KEYS = ['65 ms', 'A closed chain', 'سلسلة مغلقة', 'trapped while the LV breaker is closed', 'محبوس ما دام قاطع الجهد المنخفض مغلقًا',
   'the signal arrived', 'الإشارة وصلت', 'leans to dependability', 'يميل إلى الاعتمادية', 'cannot see equipment outside the panel', 'لا يرى معدّات خارج اللوحة'];
 
 for (const lng of ['ar', 'en'] as const) {
