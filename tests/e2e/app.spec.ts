@@ -15,6 +15,7 @@ for (const lang of ['en', 'ar'] as const) {
     await page.addInitScript((l) => localStorage.setItem('gs.lang', l), lang);
     await page.goto('/#/');
     await expect(page.locator('h1')).toBeVisible();
+    await page.waitForTimeout(500); // the screen's entry fade (axe measures contrast through the opacity)
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     const axe = await new AxeBuilder({ page } as never).analyze();
     const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

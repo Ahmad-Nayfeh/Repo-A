@@ -17,9 +17,11 @@ Same method as below (Lighthouse 12.8.2, headless Chromium 1243, `vite preview`,
 
 | Route | AR mobile perf (runs) | EN mobile perf (runs) | Accessibility |
 |---|---|---|---|
-| home `#/` («المسار») | 99 (99/99/98) | 99 (99/99/99) | 100 |
-| `#/lab/idmt` | 96 (95/96/96) | 96 (96/95/96) | 100 |
+| home `#/` («المسار») | 98 (98/98/99) | 98 (98/98/99) | 100 |
+| `#/lab/idmt` | 95 (95/95/96) | 95 (95/95/94) | 100 |
 | `#/explore` (map) | 98 (96/98/98) | — | 100 |
+
+(Re-measured after review round 1 fixes, including the skip link; `#/explore` from the first build of D-095.)
 
 ### Last Lighthouse run (2026-12-11, after D-084 round 2)
 Lighthouse 12.8.2, headless Chromium 1243 in the build container (no GPU: WebGL is SwiftShader), `vite preview` of the production build, default settings: mobile = simulated Moto G Power, 4× CPU slowdown, slow 4G; desktop = `--preset=desktop`. Arabic: Chromium started with `--lang=ar`. 3 runs per cell, **median performance** (accessibility is 100 in every cell after; best practices 100). "Before" = 9b9b190 (before D-084).

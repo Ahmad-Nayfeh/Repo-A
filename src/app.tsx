@@ -115,7 +115,7 @@ export function App() {
   const nav = navTab(route.path) !== undefined;
   return (
     <main class={`app ${nav ? 'has-nav' : ''} ${inGame ? 'in-game' : ''}`}>
-      {nav && <a class="skip-link" href="#main-h1" onClick={(e) => { e.preventDefault(); const h = document.querySelector<HTMLElement>('main h1'); if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus(); } }}>{t('skipToContent')}</a>}
+      {nav && <button type="button" class="skip-link" onClick={() => { const h = document.querySelector<HTMLElement>('main h1'); if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus(); } }}>{t('skipToContent')}</button>}
       {nav && <NavBar path={route.path} />}
       {inGame && <Lazy load={gameRoute} props={{ path: route.path, q: route.q, go }} />}
       {route.path === '/' && <Lazy key="path" load={pathHome} props={{}} />}

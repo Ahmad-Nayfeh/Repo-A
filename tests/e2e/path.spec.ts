@@ -19,6 +19,7 @@ for (const lang of ['ar', 'en'] as const) {
     const nav = page.getByRole('navigation', { name: lang === 'ar' ? 'التنقل الرئيسي' : 'Main navigation' });
     await expect(nav.getByRole('link')).toHaveText(lang === 'ar' ? [/تيّار/, 'المسار', 'استكشف', 'الموسوعة', 'الإعدادات'] : [/Tayyar/, 'Path', 'Explore', 'Codex', 'Settings']);
     await expect(nav.getByRole('link', { name: lang === 'ar' ? 'المسار' : 'Path' })).toHaveAttribute('aria-current', 'page');
+    await page.waitForTimeout(500); // the screen's entry fade (axe measures contrast through the opacity)
     expect(await axe(page)).toEqual([]);
     // a folded unit opens on a tap: nothing is locked
     await page.locator('[data-test=unit-3] summary').click();
