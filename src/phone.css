@@ -189,6 +189,9 @@
     padding-block-end: var(--safe-b);
   }
   :root dialog.sheet::backdrop { background: rgb(0 0 0 / .32); }
+  /* it slides up without fading, so its text is never half-transparent (axe reads it mid-animation otherwise) */
+  :root dialog.sheet { animation: d098-sheet .25s var(--ease); }
+  :root[data-motion='reduce'] dialog.sheet { animation: none; }
   :root .sheet-grab { display: block; inline-size: 32px; block-size: 4px; border-radius: 2px; margin: var(--sp-4) auto var(--sp-1); background: color-mix(in srgb, var(--text) 40%, transparent); }
   :root .sheet-head { background: var(--el-1); border-bottom: 0; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--gutter); padding-inline: var(--gutter) var(--sp-2); }
   :root .sheet-head h2 { font-size: var(--fs-4); }
@@ -225,3 +228,4 @@
   :root[data-motion='reduce'] .ds-page, :root[data-motion='reduce'] .screen { animation: none; }
 }
 @keyframes d098-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes d098-sheet { from { transform: translateY(64px); } }
