@@ -8,7 +8,7 @@ import type { TxScene } from '../three/tx/txScene';
 import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
-import { PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
+import { PhoneIntro, PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
 import { TX_MAIN, TX_TOUR } from './tours';
 import './rmu.css';
 
@@ -111,6 +111,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="tx-nogl">{tx(UI.noGl)}</p>}
           </StageBox>
+          <PhoneIntro>{B(UI.intro)}</PhoneIntro>
           <div class="rmu-tools">
             <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
               {TX_VIEWS.map((v) => (
@@ -147,7 +148,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
               ))}
             </ol>
             {sel && (
-              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)}>
+              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)} back={`[data-test=part-${part}]`}>
                 {!phone && <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>}
                 <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
                 <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>

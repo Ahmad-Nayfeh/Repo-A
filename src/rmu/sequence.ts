@@ -30,8 +30,8 @@ const T = (ar: string, en: string): Text => ({ ar, en });
 
 /** The proving-dead step, worded as in the field procedure (rule 3 before rule 4) and the ilock lab's result. */
 const PROVE_RMU = T(
-  'قبل التأريض في الميدان: يُفتح الطرف البعيد للكابل ويُقفل، ثم يُتحقَّق من غياب الجهد بكاشف جهد مُختبَر عند الطرفين. انطفاء مصابيح VPIS وحده لا يكفي، والقفل الميكانيكي لا يرى الطرف البعيد: هذا إجراء، ولا يحلّ محلّه أي قفل.',
-  'Before earthing, in the field: the far end of the cable is opened and locked, then the absence of voltage is verified with a tested voltage detector at both ends. Dark VPIS lamps alone are not enough, and the mechanical interlock cannot see the far end: this is a procedure, and no interlock replaces it.');
+  'قبل التأريض في الميدان: يُفتح الطرف البعيد للكابل أيضًا ويُقفل، ثم يُتحقَّق من غياب الجهد بكاشف جهد مُختبَر عند الطرفين. انطفاء مصابيح VPIS وحده لا يكفي، والقفل الميكانيكي لا يرى الطرف البعيد: هذا إجراء، ولا يحلّ محلّه أي قفل.',
+  'Before earthing, in the field: the far end of the cable is opened and locked too, then the absence of voltage is verified with a tested voltage detector at both ends. Dark VPIS lamps alone are not enough, and the mechanical interlock cannot see the far end: this is a procedure, and no interlock replaces it.');
 
 export const RMU_SEQ: Sequence = {
   id: 'rmu', port: 'A.r2', tee: 'fuse',
@@ -42,11 +42,15 @@ export const RMU_SEQ: Sequence = {
       caption: T('خطوة خاطئة عمدًا: التأريض مباشرة من «مغلق». فتحة ذراع التأريض مغطّاة بمصراعها الأصفر، فلا يدخلها الذراع.', 'A wrong step, on purpose: earthing straight from closed. The earthing socket is covered by its yellow shutter, so the lever cannot go in.') },
     { id: 'open', op: { op: 'set', port: 'A.r2', to: 'open' }, expect: 'ok', cam: { dir: [0.2, 0.12, 0.97], d: 1.25, at: [0.36, 0.95, 0.4] }, cut: 0,
       caption: T('افتح المفتاح: يدور الذراع فيدور العمود من «مغلق» إلى «مفتوح» (انظر مؤشّر الوضع على المخطّط)، وتنطفئ مصابيح VPIS لأن لا مصدر آخر في هذا المجسّم. في الشبكة قد يبقى الكابل حيًّا من طرفه البعيد.', 'Open the switch: the lever turns the shaft from closed to open (watch the position indicator on the mimic), and the VPIS lamps go dark because this model has no other source. On the network the cable can still be live from its far end.') },
+    { id: 'lock', op: { op: 'lock', port: 'A.r2', shaft: 'main', on: true }, expect: 'ok', cam: { dir: [0.2, 0.12, 0.97], d: 1.25, at: [0.36, 0.95, 0.4] }, cut: 0,
+      caption: T('أمّن ضد إعادة التوصيل (القاعدة 2): اقفل ذراع المفتاح المفتوح وعلّق بطاقة «لا تشغّل». القفل يُبقي المفتاح مفتوحًا، ولا يُزال إلا ضمن الإجراء ومن الشخص المسؤول.', 'Secure against reconnection (rule 2): padlock the open switch shaft and hang a "do not operate" tag. The lock keeps the switch open; it comes off only within the procedure, by the person responsible.') },
     { id: 'wrong-cover', op: { op: 'cover', port: 'A.r2', to: 'open' }, expect: 'cover-needs-earth', cam: { dir: [0.35, 0.18, 0.92], d: 1.7, at: [0.35, 0.45, 0.42] }, cut: 0,
       caption: T('خطوة خاطئة عمدًا: فتح غطاء حجرة الكابل والمفتاح غير مؤرَّض. القفل يمنعه.', 'A wrong step, on purpose: opening the cable compartment cover while the switch is not earthed. The interlock stops it.') },
     { id: 'prove', op: null, expect: 'ok', cam: { dir: [0.2, 0.12, 0.97], d: 1.25, at: [0.36, 0.95, 0.4] }, cut: 0, caption: PROVE_RMU },
     { id: 'earth', op: { op: 'set', port: 'A.r2', to: 'earthed' }, expect: 'ok', cam: { dir: [0.2, 0.12, 0.97], d: 1.25, at: [0.36, 0.95, 0.4] }, cut: 0,
       caption: T('أرّض: يدخل الذراع فتحة التأريض، ويدور العمود من «مفتوح» إلى «مؤرَّض». صار المصراع الأصفر يغطّي فتحة المفتاح الرئيسي.', 'Earth: the lever goes into the earthing socket and the shaft turns from open to earthed. The yellow shutter now covers the main switch socket.') },
+    { id: 'lock-earth', op: { op: 'lock', port: 'A.r2', shaft: 'earth', on: true }, expect: 'ok', cam: { dir: [0.2, 0.12, 0.97], d: 1.25, at: [0.36, 0.95, 0.4] }, cut: 0,
+      caption: T('اقفل ذراع التأريض ليبقى التأريض مركّبًا (كما في إجراء الميدان).', 'Padlock the earthing shaft so the earth stays on (as in the field procedure).') },
     { id: 'cover', op: { op: 'cover', port: 'A.r2', to: 'open' }, expect: 'ok', cam: { dir: [0.35, 0.18, 0.92], d: 1.7, at: [0.35, 0.45, 0.42] }, cut: 0,
       caption: T('الآن يُفتح غطاء حجرة الكابل لأن المفتاح مؤرَّض. في الميدان يُفتح تحت تصريح العمل، بعد العزل والتأريض عند الطرفين.', 'Now the cable compartment cover opens, because the switch is earthed. In the field it is opened under the permit to work, after isolation and earthing at both ends.') },
     { id: 'wrong-close', op: { op: 'set', port: 'A.r2', to: 'closed' }, expect: 'through-open', cam: { dir: [0.2, 0.12, 0.97], d: 1.25, at: [0.36, 0.95, 0.4] }, cut: 0,
@@ -67,6 +71,8 @@ export const SUB_SEQ: Sequence = {
       caption: T('افتح القاطع: ينقطع تيار المحوّل، ويتغيّر علم القاطع على اللوحة إلى «مفتوح».', 'Open the breaker: the transformer current stops, and the breaker flag on the panel turns to open.') },
     { id: 'open', op: { op: 'set', port: 'A.t', to: 'open' }, expect: 'ok', cam: { dir: [0.18, 0.12, 0.98], d: 1.5, at: [-1.02, 1.18, 0.33] },
       caption: T('افتح المفتاح: يدور العمود من «مغلق» إلى «مفتوح».', 'Open the switch: the shaft turns from closed to open.') },
+    { id: 'lock', op: { op: 'lock', port: 'A.t', shaft: 'main', on: true }, expect: 'ok', cam: { dir: [0.18, 0.12, 0.98], d: 1.5, at: [-1.02, 1.18, 0.33] },
+      caption: T('أمّن ضد إعادة التوصيل (القاعدة 2): اقفل ذراع المفتاح المفتوح وعلّق بطاقة «لا تشغّل». القفل يُبقي المفتاح مفتوحًا، ولا يُزال إلا ضمن الإجراء ومن الشخص المسؤول.', 'Secure against reconnection (rule 2): padlock the open switch shaft and hang a "do not operate" tag. The lock keeps the switch open; it comes off only within the procedure, by the person responsible.') },
     { id: 'wrong-cover', op: { op: 'cover', port: 'A.t', to: 'open' }, expect: 'cover-needs-earth', cam: { dir: [0.3, 0.15, 0.94], d: 1.9, at: [-1.02, 0.75, 0.35] },
       caption: T('خطوة خاطئة عمدًا: فتح غطاء حجرة الكابل قبل التأريض. مواصفة الشركة السعودية للكهرباء تطلب هذا القفل.', 'A wrong step, on purpose: opening the cable compartment cover before earthing. SEC\'s RMU specification asks for this interlock.') },
     { id: 'prove', op: null, expect: 'ok', cam: { dir: [0.18, 0.12, 0.98], d: 1.5, at: [-1.02, 1.18, 0.33] },
@@ -74,6 +80,8 @@ export const SUB_SEQ: Sequence = {
         'Before earthing, in the field: the LV side is isolated and locked too, because the transformer can be fed from the LV board (a mobile generator or rooftop PV), then the absence of voltage is verified with a tested detector. The mechanical interlock cannot see that: this is a procedure, and no interlock replaces it.') },
     { id: 'earth', op: { op: 'set', port: 'A.t', to: 'earthed' }, expect: 'ok', cam: { dir: [0.18, 0.12, 0.98], d: 1.5, at: [-1.02, 1.18, 0.33] },
       caption: T('أرّض: يدور العمود من «مفتوح» إلى «مؤرَّض».', 'Earth: the shaft turns from open to earthed.') },
+    { id: 'lock-earth', op: { op: 'lock', port: 'A.t', shaft: 'earth', on: true }, expect: 'ok', cam: { dir: [0.18, 0.12, 0.98], d: 1.5, at: [-1.02, 1.18, 0.33] },
+      caption: T('اقفل ذراع التأريض ليبقى التأريض مركّبًا (كما في إجراء الميدان).', 'Padlock the earthing shaft so the earth stays on (as in the field procedure).') },
     { id: 'cover', op: { op: 'cover', port: 'A.t', to: 'open' }, expect: 'ok', cam: { dir: [0.3, 0.15, 0.94], d: 1.9, at: [-1.02, 0.75, 0.35] },
       caption: T('الآن يُفتح غطاء حجرة الكابل لأن المخرج مؤرَّض. في الميدان يُفتح تحت تصريح العمل.', 'Now the cable compartment cover opens, because the tee-off is earthed. In the field it is opened under the permit to work.') },
   ],

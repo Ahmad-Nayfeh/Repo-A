@@ -3,7 +3,8 @@ import { bidi } from '../lab/kit/teach';
 import { Icon } from '../ui/icons';
 import { labOpen } from '../lab/registry';
 import { REFUSAL, UI } from './strings';
-import { fmtN } from './Stage3D';
+import { useEffect, useRef } from 'preact/hooks';
+import { fmtN, underStage, usePhone } from './Stage3D';
 import type { SeqRun, Sequence } from './sequence';
 import type { Text } from './tour';
 
@@ -23,14 +24,18 @@ export const SEQ_UI = {
   next: T('التالية', 'Next'),
   again: T('من البداية', 'From the start'),
   end: T('إنهاء', 'Finish'),
+  why: T('السبب', 'Why'),
 };
 
 export function SeqPanel({ seq, run, onAct }: { seq: Sequence; run: SeqRun | null; onAct: (a: 'start' | 'next' | 'prev' | 'end') => void }) {
   const n = seq.steps.length;
   const step = run ? seq.steps[run.i]! : null;
   const last = run?.last ?? null;
+  const phone = usePhone();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => { if (run) underStage(ref.current); }, [run?.i, !!run]);
   return (
-    <section class="card rmu-seqp" aria-labelledby={`seq-h-${seq.id}`} data-test="seq">
+    <section class="card rmu-seqp" ref={ref} aria-labelledby={`seq-h-${seq.id}`} data-test="seq">
       <h2 id={`seq-h-${seq.id}`}><Icon name="play" size={16} /> {bidi(tx(SEQ_UI.title))}</h2>
       {!run || !step ? (
         <>
@@ -44,7 +49,8 @@ export function SeqPanel({ seq, run, onAct }: { seq: Sequence; run: SeqRun | nul
           {last && !last.ok && (
             <div class={`rmu-fb rmu-fb-${last.kind === 'safety' ? 'safety' : 'interlock'}`} data-test="seq-refusal" data-code={last.code}>
               <b><Icon name="x" size={16} /> {bidi(tx(last.kind === 'safety' ? UI.refusedSafety : UI.refusedInterlock))}</b>
-              <p>{bidi(tx(REFUSAL[last.code]))}</p>
+              {/* on a phone the reason folds, so the caption and Back / Next fit under the stuck stage (review 3d-r1 I-4) */}
+              {phone ? <details class="rmu-seq-why"><summary>{tx(SEQ_UI.why)}</summary><p>{bidi(tx(REFUSAL[last.code]))}</p></details> : <p>{bidi(tx(REFUSAL[last.code]))}</p>}
               {labOpen('ilock', store.get('gs.dev.labs') === '1') && <a class="ds-btn rmu-link" href="#/lab/ilock?s=2" data-test="seq-ilock"><Icon name="flask" size={16} /> {bidi(tx(UI.whyInterlock))}</a>}
             </div>
           )}

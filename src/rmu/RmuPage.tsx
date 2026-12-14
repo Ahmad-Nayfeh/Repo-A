@@ -16,7 +16,7 @@ import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { labOpen } from '../lab/registry';
-import { PartCard, StageBox, useExhibit, usePhone, type Exhibit3D } from './Stage3D';
+import { PhoneIntro, PartCard, StageBox, useExhibit, usePhone, type Exhibit3D } from './Stage3D';
 import { SeqPanel } from './SeqPanel';
 import { leverFor, runSeq, RMU_SEQ, type SeqRun } from './sequence';
 import { RMU_MAIN, RMU_TOUR } from './tours';
@@ -233,6 +233,8 @@ function Gallery(_p: { go: (h: string) => void }) {
   const say = (msg: string) => { if (scene) scene.announce(msg); else if (liveRef.current) liveRef.current.textContent = msg; };
   const liveRef = useRef<HTMLParagraphElement>(null);
   const operate = (o: Op) => {
+    // a manual operation ends a running sequence (review 3d-r1 M-4)
+    if (seq) { setSeq(null); scene?.lever(null); scene?.slow(false); }
     if (o.op === 'cb' && o.to === 'closed' && f.tripped) {
       // a relay trip is not reset by reclosing (review m-3): find the cause first, on control's instruction
       const t: Feedback = { kind: 'safety', text: tx(UI.reclose) };
@@ -257,7 +259,8 @@ function Gallery(_p: { go: (h: string) => void }) {
   const reset = (k: 'fuse' | 'cb') => { setTee(k); setNet(singleNet(k)); setFb(null); setPart(null); setSeq(null); scene?.lever(null); scene?.slow(false); };
   /** «التشغيل خطوةً خطوة» (D-096 B2): every step goes through the engine; the scene shows the lever, the motion and the block. */
   const seqAct = (a: 'start' | 'next' | 'prev' | 'end') => {
-    if (a === 'end') { setSeq(null); scene?.lever(null); scene?.slow(false); return; }
+    // «إنهاء» returns the unit to service on both exhibits (review 3d-r1 M-5)
+    if (a === 'end') { setSeq(null); scene?.lever(null); scene?.slow(false); setNet(singleNet(tee)); setFb(null); setCut(0); return; }
     const i = a === 'start' ? 0 : a === 'next' ? (seq?.i ?? -1) + 1 : Math.max(0, (seq?.i ?? 0) - 1);
     const before = i > 0 ? runSeq(RMU_SEQ, i - 1, tee).net : singleNet(tee);
     const run = runSeq(RMU_SEQ, i, tee), step = RMU_SEQ.steps[run.i]!;
@@ -270,7 +273,8 @@ function Gallery(_p: { go: (h: string) => void }) {
     if (step.cam) scene?.tourTo({ id: `seq-${step.id}`, cam: step.cam, caption: step.caption });
     else if (step.view) pv(step.view as ViewId);
     const last = run.last;
-    if (last && !last.ok && a !== 'prev') scene?.blocked(RMU_SEQ.port, last.shaft, last.cover);
+    // Back onto a refused step shows the block again, so the model matches the panel (review 3d-r1 M-3)
+    if (last && !last.ok) scene?.blocked(RMU_SEQ.port, last.shaft, last.cover, last.code !== 'cb-closed');
     say(`${tx(step.caption)}${last && !last.ok ? ` ${tx(UI.refusedInterlock)}: ${tx(REFUSAL[last.code])}` : ''}`);
   };
   const pv = (v: ViewId) => { setView(v); scene?.view(v); };
@@ -294,6 +298,7 @@ function Gallery(_p: { go: (h: string) => void }) {
         <div class="rmu-main">
           <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} scene={ex} tour={RMU_TOUR} all={all} onAll={setAll} busy={!!seq}
             after={<SeqPanel seq={RMU_SEQ} run={seq} onAct={seqAct} />} />
+          <PhoneIntro>{B(UI.galleryIntro)}</PhoneIntro>
           <div class="rmu-tools">
             <Seg label={tx(UI.views)} value={view} test="view" items={(['front', 'cut', 'panel', 'cable'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'front']) }))} onPick={(v) => { pv(v); if (v === 'cut' && cut < 0.5) setCut(0.75); }} />
             <label class="rmu-cut">
@@ -341,7 +346,7 @@ function Gallery(_p: { go: (h: string) => void }) {
                 </button></li>
               ))}
             </ol>
-            {sel && <PartCard phone={phone} title={tx(sel.title)} onClose={() => setPart(null)}>{cardBody}</PartCard>}
+            {sel && <PartCard phone={phone} title={`${plist.indexOf(sel) + 1}. ${tx(sel.title)}`} onClose={() => setPart(null)} back={`[data-test=part-${part}]`}>{cardBody}</PartCard>}
           </section>
           <p><a class="ds-btn rmu-link" href={RMU_PLACES.field.href}>{B(UI.open3d)} <Icon name="chev" size={16} class="flip-rtl" /></a></p>
           <Sources />
@@ -439,6 +444,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
         <div class="rmu-main">
           {/* the stage first: on a phone the model is near the top, the step card right under it (D-096) */}
           <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} scene={fex} />
+          <PhoneIntro>{B(UI.fieldIntro)}</PhoneIntro>
           <section class="card rmu-step" aria-labelledby="rmu-goal">
             {step ? (
               <>

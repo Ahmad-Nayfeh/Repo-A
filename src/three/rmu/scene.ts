@@ -124,7 +124,7 @@ export class RmuScene {
     // rim light and, on medium/high, a faint floor reflection
     this.stage.roomEnv(this.scene, 0.8);
     const two = opts.layout === 'two';
-    museumLights(this.stage, this.scene, { center: [0, 0.6, 0], radius: two ? 1.9 : 0.95, key: two ? [1.6, 4.4, 3.6] : [1.2, 3.6, 2.9], rim: [-3, 2.2, -2.6], keyIntensity: 2.2, rimIntensity: 1.05 });
+    museumLights(this.stage, this.scene, { center: [0, 0.6, 0], radius: two ? 1.9 : 0.95, key: two ? [1.6, 4.4, 3.6] : [1.2, 3.6, 2.9], rim: [-3, 2.2, -2.6], keyIntensity: 2.2, rimIntensity: 1.05, reflect: !two });
 
     this.M = makeMats(tier, BG);
     this.offsets = opts.layout === 'two' ? [-0.85, 0.85] : [0];
@@ -158,7 +158,7 @@ export class RmuScene {
     this.renderer.shadowMap.needsUpdate = true;
     if (this.stage.probe() === 'low') this.renderer.shadowMap.enabled = false; // a slow GPU drops one tier (one-way)
     this.stage.invalidate();
-    this.rig.idleSpin();
+    if (!two) this.rig.idleSpin(); // the gallery only: the field page is about the procedure (review 3d-r1 M-9)
   }
 
   private home(): ViewId { return this.opts.layout === 'two' ? 'both' : 'front'; }
@@ -168,7 +168,8 @@ export class RmuScene {
   private setupClipping() {
     const clipped = new Set<THREE.Material>();
     const inner = new Set<THREE.Material>([this.M.copper, this.M.silver, this.M.epoxy, this.M.porcelain, this.M.rubber, this.M.cable, this.M.earth, this.M.floor, this.M.shadow, this.M.shadowCatcher]);
-    for (const r of this.rmus) r.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !inner.has(m)) clipped.add(m); });
+    // the operating lever (D-096) stands in front of the panel, where the cut plane is even when closed: never clipped (review 3d-r1 I-1)
+    for (const r of this.rmus) r.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !inner.has(m) && !o.userData.noClip) clipped.add(m); });
     for (const m of [this.M.lampOn, this.M.lampOff, this.M.fuseOk, this.M.fuseRed]) clipped.add(m); // swapped in by apply()
     for (const m of clipped) { m.clippingPlanes = [this.plane]; m.clipShadows = true; }
     const capped = this.rmus.flatMap((r) => r.housing);
@@ -221,9 +222,9 @@ export class RmuScene {
     this.stage.wake();
   }
   /** The interlock blocks a move (switching sequences, D-096 B2): the lever is held off the shutter, which glows. */
-  blocked(port: string, shaft: 'main' | 'earth', cover: boolean) {
+  blocked(port: string, shaft: 'main' | 'earth', cover: boolean, lever = true) {
     const [rid, fn] = port.split('.') as [string, FnId];
-    this.rigs[this.opts.ids.indexOf(rid)]?.blocked(fn, shaft, cover, this.stage.reduced);
+    this.rigs[this.opts.ids.indexOf(rid)]?.blocked(fn, shaft, cover, this.stage.reduced, lever);
     this.stage.wake();
   }
   /** The operating lever in a socket (sequences), or none. */

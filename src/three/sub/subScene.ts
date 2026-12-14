@@ -418,7 +418,7 @@ export class SubScene {
   }
   /** The RMU's state (switching sequence): shafts, flags, lamps and covers ease toward it. */
   applyRmu(rv: RmuView) { this.rmuRig.apply(rv, this.R); this.renderer.shadowMap.needsUpdate = true; this.stage.wake(); }
-  blocked(fn: FnId, shaft: 'main' | 'earth', cover: boolean) { this.rmuRig.blocked(fn, shaft, cover, this.stage.reduced); this.stage.wake(); }
+  blocked(fn: FnId, shaft: 'main' | 'earth', cover: boolean, lever = true) { this.rmuRig.blocked(fn, shaft, cover, this.stage.reduced, lever); this.stage.wake(); }
   lever(fn: FnId | null, shaft: 'main' | 'earth' = 'main') { this.rmuRig.setLever(fn, shaft); this.stage.wake(); }
   slow(on: boolean) { this.rmuRig.rate = on ? 3 : 7; }
   /** A tour stop (D-096 B3): camera (widened on narrow stages like the views), doors and pinned part. */

@@ -60,6 +60,13 @@ test.describe('3D stage on phones (D-096)', () => {
 
   test('the stage is full width near the top on every exhibit and the field; its buttons are ≥ 44 px', async ({ context, page }) => {
     for (const route of ['/gallery/rmu', '/gallery/tx', '/gallery/cable', '/gallery/substation', '/field/isolate']) {
+      // 360 × 740 (review 3d-r1 I-6): the stage starts high enough that the first row of its buttons is above the tab bar
+      await phone(context, page, route, { w: 360, h: 740 });
+      const s360 = (await page.locator('.rmu-stage').boundingBox())!;
+      const bar = (await page.locator('[data-test=stagebar] button').first().boundingBox())!;
+      const tabs = (await page.locator('.tb-items').boundingBox())!;
+      expect(s360.y, `${route}: stage top at 360 × 740`).toBeLessThan(290);
+      expect(bar.y + bar.height, `${route}: stage buttons above the tab bar`).toBeLessThanOrEqual(tabs.y + 1);
       await phone(context, page, route);
       const r = await page.locator('.rmu-stage').boundingBox();
       expect(r, route).not.toBeNull();
@@ -83,7 +90,7 @@ test.describe('3D stage on phones (D-096)', () => {
 
   test('no scroll trap: a finger on the model scrolls the page until «تدوير» is on; then it turns the model', async ({ context, page }) => {
     const k = await phone(context, page, '/gallery/rmu');
-    await expect(page.locator('.rmu-host canvas')).toHaveCSS('touch-action', 'pan-y');
+    await expect(page.locator('.rmu-host canvas')).toHaveCSS('touch-action', 'pan-y pinch-zoom');
     const r = (await page.locator('.rmu-stage').boundingBox())!;
     void r;
     const p0 = await canvasPoint(page);
@@ -106,7 +113,7 @@ test.describe('3D stage on phones (D-096)', () => {
     expect(await cam(page, k), 'the model turned').not.toEqual(c0);
     // and off again
     await page.locator('[data-test=stage-rotate]').click();
-    await expect(page.locator('.rmu-host canvas')).toHaveCSS('touch-action', 'pan-y');
+    await expect(page.locator('.rmu-host canvas')).toHaveCSS('touch-action', 'pan-y pinch-zoom');
   });
 
   test('zoom and first-view buttons move the camera; «كل الأجزاء» shows every part; a part opens in a bottom sheet', async ({ context, page }) => {
@@ -185,13 +192,20 @@ test.describe('switching sequences and tours (D-096)', () => {
     await idle(page, k);
     expect(await page.evaluate((k) => (window as unknown as W)[k]!.frames, k)).toBeGreaterThan(f0 + 2);
     expect(await pos()).toContain('مفتوح');
-    // step 4: the cover is refused until earthed; 5: proving dead is a procedure; 6: earth; 7: the cover opens
+    // the lever is drawn at the panel, never cut by the cutaway plane (review 3d-r1 I-1)
+    const lever = await page.evaluate((k) => { const sc = (window as unknown as Record<string, { scene: { getObjectByName(n: string): { visible: boolean; children: { material: { clippingPlanes: unknown[] | null } }[] } | undefined } }>)[k]!.scene; const l = sc.getObjectByName('lever')!; return { visible: l.visible, clipped: l.children.some((m) => (m.material.clippingPlanes?.length ?? 0) > 0) }; }, k);
+    expect(lever).toEqual({ visible: true, clipped: false });
+    // step 4: rule 2, the open switch is padlocked; 5: the cover is refused until earthed; 6: proving dead is a procedure;
+    // 7: earth; 8: the earth is padlocked; 9: the cover opens
+    await page.locator('[data-test=seq-next]').click();
+    await expect(page.locator('[data-test=seq-caption]')).toContainText('القاعدة 2');
     await page.locator('[data-test=seq-next]').click();
     await expect(ref).toHaveAttribute('data-code', 'cover-needs-earth');
     await page.locator('[data-test=seq-next]').click();
     await expect(page.locator('[data-test=seq-caption]')).toContainText('هذا إجراء');
     await page.locator('[data-test=seq-next]').click();
     expect(await pos()).toContain('مؤرَّض');
+    await page.locator('[data-test=seq-next]').click();
     await page.locator('[data-test=seq-next]').click();
     await expect(page.locator('.rmu-table tbody tr').nth(2).locator('td').nth(2)).toContainText('مفتوح');
     // Back goes one step back (the cover closes again)
@@ -216,8 +230,8 @@ test.describe('switching sequences and tours (D-096)', () => {
     await page.locator('[data-test=seq-next]').click();
     await expect(page.locator('[data-test=seq-refusal]')).toHaveAttribute('data-code', 'cb-closed');
     await expect(page.locator('[data-test=seq-refusal]')).toContainText('The interlock prevents it');
-    for (let i = 0; i < 6; i++) await page.locator('[data-test=seq-next]').click();
-    await expect(page.locator('[data-test=seq-count]')).toContainText('9 of 9');
+    for (let i = 0; i < 8; i++) await page.locator('[data-test=seq-next]').click();
+    await expect(page.locator('[data-test=seq-count]')).toContainText('11 of 11');
     await expect(page.locator('[data-test=seq-caption]')).toContainText('cable compartment cover opens');
     await idle(page, k);
   });

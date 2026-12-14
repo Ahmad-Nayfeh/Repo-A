@@ -9,7 +9,7 @@ import { CB3D } from '../data/cables';
 import { CABLE_PARTS, CABLE_SOURCES, CABLE_UI as UI, type Text } from './cableStrings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
-import { PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
+import { PhoneIntro, PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
 import { CABLE_MAIN, CABLE_TOUR } from './tours';
 import './rmu.css';
 
@@ -112,6 +112,7 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="cable-nogl">{tx(UI.noGl)}</p>}
           </StageBox>
+          <PhoneIntro>{B(UI.intro)}</PhoneIntro>
           <div class="rmu-tools">
             <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
               {CABLE_VIEWS.map((v) => (
@@ -149,7 +150,7 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
               ))}
             </ol>
             {sel && (
-              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)}>
+              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)} back={`[data-test=part-${part}]`}>
                 {!phone && <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>}
                 <p class="cab-size small">{B(sel.size)}</p>
                 <p>{B(sel.body)}</p>

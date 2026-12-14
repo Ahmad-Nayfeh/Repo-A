@@ -179,3 +179,11 @@
 }
 /* rotation on: a finger on a pin does not scroll the page either */
 .rmu-host[data-rotate='1'] .rmu-spot { touch-action: none; }
+/* phones: the page intro sits under the stage, not above it (review 3d-r1 I-6); the plaque rule under the title goes */
+.rmu-intro-phone { display: none; margin: 0; }
+@media (max-width: 600px) {
+  .rmu-page > .ds-head .ds-sub { display: none; }
+  .rmu-intro-phone { display: block; }
+  :root .rmu-page > .ds-head::after { display: none; }
+}
+.rmu-seq-why summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 600; }

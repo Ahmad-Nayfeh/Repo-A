@@ -13,7 +13,7 @@ export interface TourStop {
   id: string;
   cam: TourCam;
   caption: Text;
-  /** the part the stop is about: its pin is shown and its number named, even in the main-parts view */
+  /** the part the stop is about: its pin is shown (and kept clear of others), even in the main-parts view */
   part?: string;
   /** exhibit state the stop needs: cutaway (RMU, transformer), explode (cable), doors (substation) */
   cut?: number;

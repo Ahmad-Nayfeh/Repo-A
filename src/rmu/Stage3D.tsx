@@ -30,8 +30,8 @@ export const STAGE_UI = {
   allOff: T('تظهر الآن الأجزاء الرئيسية فقط.', 'Only the main parts show now.'),
   tour: T('جولة إرشادية', 'Guided tour'),
   tourStop: T('المحطة {n} من {of}', 'Stop {n} of {of}'),
-  prev: T('السابق', 'Back'),
-  next: T('التالي', 'Next'),
+  prev: T('السابقة', 'Back'),
+  next: T('التالية', 'Next'),
   finish: T('إنهاء الجولة', 'End the tour'),
   end: T('أغلق الجولة', 'Close the tour'),
   tools: T('أدوات المجسّم', 'Model controls'),
@@ -102,6 +102,9 @@ export function StageBox({ host, state, label, onStart, scene, tour, all, onAll,
     scene?.tourTo(stop);
     if (stop) scene?.announce(`${fmtN(tx(STAGE_UI.tourStop), next.i + 1, n)}. ${tx(stop.caption)}`);
   };
+  // phones: the stage sticks at the top; bring the caption card right under it on every stop (review 3d-r1 I-4)
+  const tourRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (ts.on) underStage(tourRef.current); }, [ts.on, ts.i]);
   const toggleRotate = () => { const on = !rotate; setRotate(on); scene?.setTouchRotate(on); scene?.announce(tx(on ? STAGE_UI.rotateOn : STAGE_UI.rotateOff)); };
   const stop = ts.on && tour ? tour.stops[ts.i] : null;
   return (
@@ -113,7 +116,7 @@ export function StageBox({ host, state, label, onStart, scene, tour, all, onAll,
         {children}
       </div>
       {scene && (
-        <div class="rmu-stagebar" role="toolbar" aria-label={tx(STAGE_UI.tools)} data-test="stagebar">
+        <div class="rmu-stagebar" role="group" aria-label={tx(STAGE_UI.tools)} data-test="stagebar">
           <button type="button" class={`rmu-sb-rotate${rotate ? ' on' : ''}`} aria-pressed={rotate} onClick={toggleRotate} data-test="stage-rotate">{I.rotate}<span>{tx(STAGE_UI.rotate)}</span></button>
           <button type="button" class="rmu-sb-icon" onClick={() => scene.zoom(0.8)} aria-label={tx(STAGE_UI.zoomIn)} title={tx(STAGE_UI.zoomIn)} data-test="stage-zoomin">{I.plus}</button>
           <button type="button" class="rmu-sb-icon" onClick={() => scene.zoom(1.25)} aria-label={tx(STAGE_UI.zoomOut)} title={tx(STAGE_UI.zoomOut)} data-test="stage-zoomout">{I.minus}</button>
@@ -123,7 +126,7 @@ export function StageBox({ host, state, label, onStart, scene, tour, all, onAll,
         </div>
       )}
       {stop && (
-        <section class="rmu-tour" aria-label={tx(STAGE_UI.tour)} data-test="tour">
+        <section class="rmu-tour" ref={tourRef} aria-label={tx(STAGE_UI.tour)} data-test="tour">
           <p class="eyebrow" data-test="tour-count">{fmtN(tx(STAGE_UI.tourStop), ts.i + 1, n)}</p>
           <p class="rmu-tour-cap" data-test="tour-caption">{bidi(tx(stop.caption))}</p>
           <div class="rmu-tour-btns">
@@ -136,6 +139,24 @@ export function StageBox({ host, state, label, onStart, scene, tour, all, onAll,
       {after}
     </div>
   );
+}
+
+/** Phones, guided mode: scroll a panel so it starts right under the stuck stage (no-op on wider screens). */
+export function underStage(el: HTMLElement | null) {
+  if (!el || typeof matchMedia !== 'function' || !matchMedia('(max-width: 720px)').matches) return;
+  const stage = el.closest('.rmu-stagebox')?.querySelector<HTMLElement>('.rmu-stage');
+  if (!stage) return;
+  const top = el.getBoundingClientRect().top + scrollY - stage.offsetHeight - 8;
+  const reduce = document.documentElement.dataset.motion === 'reduce';
+  scrollTo({ top: Math.max(0, top), behavior: reduce ? 'instant' : 'smooth' });
+}
+
+/**
+ * Phones (≤ 600 px): the page intro moves under the stage (review 3d-r1 I-6), so the model and the first row of its
+ * buttons are in the first screen. The head's copy is hidden there (display: none, so a screen reader meets one copy).
+ */
+export function PhoneIntro({ children }: { children: ComponentChildren }) {
+  return <p class="ds-sub rmu-intro-phone" data-test="intro-phone">{children}</p>;
 }
 
 /** Phones (≤ 720 px): part cards open in a bottom sheet. */
@@ -153,20 +174,31 @@ export function usePhone(): boolean {
 
 /** Bottom sheet on phones (the lab kit's modal sheet, its classes and behaviour; Escape and the button close it, and the
  * browser returns focus to the control that opened it). */
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
+function Sheet({ title, onClose, back, children }: { title: string; onClose: () => void; back?: string; children: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // the control that opened the sheet (a pin or a parts-list button) gets the focus back when it closes (review 3d-r1 I-5)
+  const opener = useRef<HTMLElement | null>(typeof document !== 'undefined' ? document.activeElement as HTMLElement | null : null);
   useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal?.(); }, []);
+  const close = () => {
+    const o = opener.current;
+    onClose();
+    requestAnimationFrame(() => {
+      const shown = o && o.isConnected && o !== document.body && getComputedStyle(o).visibility !== 'hidden';
+      const el = shown ? o : back ? document.querySelector<HTMLElement>(back) : null;
+      el?.focus();
+    });
+  };
   return (
-    <dialog ref={ref} class="sheet rmu-sheet" onClose={onClose} onCancel={onClose} aria-label={title} data-test="part-sheet">
+    <dialog ref={ref} class="sheet rmu-sheet" onClose={close} onCancel={(e) => { e.preventDefault(); close(); }} aria-label={title} data-test="part-sheet">
       <span class="sheet-grab" aria-hidden="true" />
-      <div class="sheet-head"><h2>{title}</h2><button class="ghost" onClick={onClose} aria-label={t('close')} data-test="sheet-close"><Icon name="x" size={18} /></button></div>
+      <div class="sheet-head"><h2>{title}</h2><button class="ghost" onClick={close} aria-label={t('close')} data-test="sheet-close"><Icon name="x" size={18} /></button></div>
       <div class="sheet-body">{children}</div>
     </dialog>
   );
 }
 
 /** A part's card: inline in the side column on wide screens, a bottom sheet on phones. */
-export function PartCard({ phone, title, onClose, children, cls = '' }: { phone: boolean; title: string; onClose: () => void; children: ComponentChildren; cls?: string }) {
-  if (phone) return <Sheet title={title} onClose={onClose}><div class={`rmu-card rmu-card-sheet ${cls}`} data-test="part-card">{children}</div></Sheet>;
+export function PartCard({ phone, title, onClose, back, children, cls = '' }: { phone: boolean; title: string; onClose: () => void; back?: string; children: ComponentChildren; cls?: string }) {
+  if (phone) return <Sheet title={title} onClose={onClose} back={back}><div class={`rmu-card rmu-card-sheet ${cls}`} data-test="part-card">{children}</div></Sheet>;
   return <div class={`rmu-card ${cls}`} data-test="part-card">{children}</div>;
 }

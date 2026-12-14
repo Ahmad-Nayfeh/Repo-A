@@ -50,6 +50,16 @@ describe('switching sequences', () => {
       expect(c.ar).toContain('إجراء'); expect(c.ar).toContain('مُختبَر'); expect(c.ar).toContain('لا يرى');
       expect(c.en).toMatch(/procedure, and no interlock replaces it/); expect(c.en).toMatch(/tested .*detector/);
     });
+    it(`${seq.id}: rule 2 as in the field procedure: the opened switch is padlocked before proving dead and earthing, and the earth after earthing (review 3d-r1 I-3)`, () => {
+      const at = (id: string) => seq.steps.findIndex((s) => s.id === id);
+      expect(at('lock')).toBeGreaterThan(at('open'));
+      expect(at('lock')).toBeLessThan(at('prove'));
+      expect(at('lock-earth')).toBeGreaterThan(at('earth'));
+      const f = getFn(runSeq(seq, at('prove')).net, seq.port)!;
+      expect(f.lock.main).toBe(true);
+      expect(getFn(runSeq(seq, seq.steps.length - 1).net, seq.port)!.lock.earth).toBe(true);
+      expect(seq.steps[at('lock')]!.caption.ar).toContain('القاعدة 2');
+    });
     it(`${seq.id}: both languages, and refused steps reuse the gallery's refusal wording`, () => {
       for (const s of seq.steps) { expect(s.caption.ar, s.id).toMatch(/[؀-ۿ]/); expect(s.caption.en.length, s.id).toBeGreaterThan(20); }
       expect(UI.refusedInterlock.ar).toBe('القفل الميكانيكي يمنع ذلك');

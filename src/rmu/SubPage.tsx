@@ -10,7 +10,7 @@ import { SUB } from '../data/substation';
 import { FLOW_TEXT, SUB_PARTS, SUB_SOURCES, SUB_UI as UI, type Text } from './subStrings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
-import { PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
+import { PhoneIntro, PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
 import { SeqPanel } from './SeqPanel';
 import { leverFor, runSeq, SUB_SEQ, type SeqRun } from './sequence';
 import { REFUSAL, UI as RMU_UI } from './strings';
@@ -99,7 +99,8 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
   /** «التشغيل خطوةً خطوة» (D-096 B2): the tee-off of the RMU inside, through the engine; the doors swing open at step 2. */
   const seqAct = (a: 'start' | 'next' | 'prev' | 'end') => {
     const fn = SUB_SEQ.port.split('.')[1] as FnId;
-    if (a === 'end') { setSeq(null); scene?.lever(null); scene?.slow(false); scene?.applyRmu(viewOf(singleNet('cb')).rmus[0]!); return; }
+    // «إنهاء» returns the unit to service, doors shut (review 3d-r1 M-5)
+    if (a === 'end') { setSeq(null); scene?.lever(null); scene?.slow(false); scene?.applyRmu(viewOf(singleNet('cb')).rmus[0]!); setDoors(false); return; }
     const i = a === 'start' ? 0 : a === 'next' ? (seq?.i ?? -1) + 1 : Math.max(0, (seq?.i ?? 0) - 1);
     const before = i > 0 ? runSeq(SUB_SEQ, i - 1).net : singleNet('cb');
     const run = runSeq(SUB_SEQ, i), step = SUB_SEQ.steps[run.i]!;
@@ -112,7 +113,7 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
     if (step.cam) scene?.tourTo({ id: `seq-${step.id}`, cam: step.cam, caption: step.caption });
     else if (step.view) { setView(step.view as SubViewId); scene?.view(step.view as SubViewId); }
     const last = run.last;
-    if (last && !last.ok && a !== 'prev') scene?.blocked(fn, last.shaft, last.cover);
+    if (last && !last.ok) scene?.blocked(fn, last.shaft, last.cover, last.code !== 'cb-closed'); // the breaker blocks it, no lever (M-2, M-3)
     say(`${tx(step.caption)}${last && !last.ok ? ` ${tx(RMU_UI.refusedInterlock)}: ${tx(REFUSAL[last.code])}` : ''}`);
   };
 
@@ -146,6 +147,7 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="sub-nogl">{tx(UI.noGl)}</p>}
           </StageBox>
+          <PhoneIntro>{B(UI.intro)}</PhoneIntro>
           <div class="rmu-tools">
             <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
               {SUB_VIEWS.map((v) => (
@@ -186,7 +188,7 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
               ))}
             </ol>
             {sel && (
-              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)}>
+              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)} back={`[data-test=part-${part}]`}>
                 {!phone && <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>}
                 <p class="cab-size small">{B(sel.size)}</p>
                 <p>{B(sel.body)}</p>

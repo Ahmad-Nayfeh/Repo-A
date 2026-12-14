@@ -53,7 +53,7 @@ export class CameraRig {
   setTouchRotate(on: boolean) {
     this.touchRotate = on;
     // OrbitControls sets touch-action: none on connect; pan-y hands vertical drags back to the page
-    this.stage.canvas.style.touchAction = on ? 'none' : 'pan-y';
+    this.stage.canvas.style.touchAction = on ? 'none' : 'pan-y pinch-zoom'; // the page can still be zoomed (review 3d-r1 M-10)
     this.stage.host.dataset.rotate = on ? '1' : '0';
   }
   private onPointer = (e: PointerEvent) => {

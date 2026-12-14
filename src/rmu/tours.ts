@@ -16,7 +16,7 @@ const T = (ar: string, en: string) => ({ ar, en });
 export const RMU_MAIN = ['tank', 'switch', 'gauge', 'mimic', 'shafts', 'vpis', 'cable'];
 export const TX_MAIN = ['tank', 'conservator', 'hv', 'tap', 'plate', 'core', 'hvWinding'];
 export const CABLE_MAIN = ['sheath', 'fillers', 'screen', 'xlpe', 'conductor'];
-export const SUB_MAIN = ['enclosure', 'ringIn', 'rmu', 'transformer', 'lvIncomer', 'earthing'];
+export const SUB_MAIN = ['enclosure', 'ringIn', 'louvres', 'rmu', 'transformer', 'lvIncomer', 'earthing'];
 
 export const RMU_TOUR: Tour = {
   stops: [

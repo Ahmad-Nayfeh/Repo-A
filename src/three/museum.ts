@@ -24,6 +24,8 @@ export interface MuseumOpts {
   rimIntensity?: number;
   /** floor height (the reflector sits a hair above it) */
   floorY?: number;
+  /** a floor reflection on medium/high (default true) */
+  reflect?: boolean;
 }
 
 const WARM = 0xffd7a8, COOL = 0x9fc4ff;
@@ -90,7 +92,7 @@ export function museumLights(stage: Stage, scene: THREE.Scene, o: MuseumOpts): {
   scene.add(rim, rim.target);
 
   let reflector: Reflector | null = null;
-  if (!low) {
+  if (!low && o.reflect !== false) {
     const { w, h } = stage.size(), k = tier === 'high' ? 0.75 : 0.5;
     reflector = new Reflector(new THREE.CircleGeometry(R * 2.4, 48), {
       textureWidth: Math.max(256, Math.round(w * k)), textureHeight: Math.max(256, Math.round(h * k)),

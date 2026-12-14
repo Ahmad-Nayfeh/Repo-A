@@ -40,6 +40,8 @@ export class RmuRig {
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.014, 0.01).translate(0.08, 0, 0.062), black);
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.055, 12).rotateX(Math.PI / 2).translate(0.155, 0, 0.09), red);
     this.lever.add(stub, arm, grip);
+    for (const m of [stub, arm, grip]) m.userData.noClip = true;
+    this.lever.userData.noClip = true;
     this.lever.visible = false;
     this.lever.name = 'lever';
     r.root.add(this.lever);
@@ -84,11 +86,16 @@ export class RmuRig {
   }
 
   /** The interlock blocks a move: lever held off the shuttered socket, the shutter glows, one nudge (not under reduced motion). */
-  blocked(fn: FnId, shaft: 'main' | 'earth', cover: boolean, reduced: boolean, now = performance.now()) {
+  blocked(fn: FnId, shaft: 'main' | 'earth', cover: boolean, reduced: boolean, lever = true, now = performance.now()) {
     const j = FNS.indexOf(fn), P = this.r.fns[fn]; if (!P) return;
     this.refuse(fn, cover ? 'earth' : shaft, now);
     const sh = (shaft === 'earth' ? P.shutEarth : P.shutMain) as THREE.Mesh;
-    if (!cover && sh.visible) { this.glows.push({ m: sh, mat: sh.material, until: now + GLOW_MS }); sh.material = this.glow; }
+    if (!cover && sh.visible) {
+      // a second block within the glow keeps the first entry (and its own material) and only extends it (review 3d-r1 M-1)
+      const g = this.glows.find((x) => x.m === sh);
+      if (g) g.until = now + GLOW_MS; else { this.glows.push({ m: sh, mat: sh.material, until: now + GLOW_MS }); sh.material = this.glow; }
+    }
+    if (!lever) { this.setLever(null); this.bump = null; return; } // the breaker blocks it, not a shutter (review 3d-r1 M-2)
     if (!cover) {
       this.lever.position.copy(SOCKET(fn, shaft)).add(new THREE.Vector3(0, 0, 0.03)); // cannot go in
       this.lever.rotation.set(0, 0, 0); this.lever.visible = true;
