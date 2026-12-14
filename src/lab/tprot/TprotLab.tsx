@@ -14,8 +14,8 @@ import { Slider, Choices } from '../kit/controls';
 import { LogLog, logspace, type Series, type Marker, type Band, type Dot } from '../kit/LogLog';
 import { LinPlot } from '../kit/LinPlot';
 import { ButSoChain, ButSoTable, useChain } from '../kit/ButSoChain';
-import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, Rx, bidi, svgText } from '../kit/teach';
-import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
+import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, Rx, RxS, bidi, svgText } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num, sig } from '../kit/format';
@@ -25,7 +25,7 @@ import { maxFault } from '../idmt/model';
 import F from './tprot.texmap';
 import { S, CHAIN, QA } from './strings';
 import { q1, q2, q3, SK_MVA, type Made } from './items';
-import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED, VARIANTS } from './teach';
 
 /**
  * Transformer protection, built up as a "but… so…" chain (docs/labs/tprot.md, docs/METHOD-but-so.md; D-083).
@@ -282,7 +282,7 @@ function e1Steps(): NStep[] {
   const inA = ratedA(1000), itf = throughFaultA(1000, 6, SK_MVA);
   return [
     { label: S.e1[0]!, sym: 'I_n = S_r/(√3·U_r)', formula: '1000/(√3 × 13.8)', value: inA, unit: 'A', frac: 2 },
-    { label: S.e1[1]!, sym: 'I_tf = I_n/(u_k + S_r/S″k)', formula: `${num(inA, 2)}/(0.06 + 1/${SK_MVA})`, value: itf, unit: 'A', frac: 1 },
+    { label: S.e1[1]!, sym: 'I_tf = I_n/(u_k + S_r/S″k)', formula: `${num(inA, 2)}/(0.06 + 1 MVA/${SK_MVA} MVA)`, value: itf, unit: 'A', frac: 1 },
     { label: S.e1[2]!, sym: 'I_inr = k_inr·I_n', formula: `12 × ${num(inA, 2)}`, value: inrushA(1000), unit: 'A', frac: 1, limit: true },
     { label: S.e1[3]!, sym: 't_w = t_k·((I_n/u_k)/I_tf)²', formula: `2 × (${num(inA / 0.06, 1)}/${num(itf, 1)})²`, value: damageTime(itf, 1000, 6), unit: 's', frac: 3, limit: true },
   ];
@@ -307,7 +307,7 @@ const IN_E3: WInput[] = [
   { sym: 'ALF', value: '10', unit: '', src: 'nameplate', note: { ar: '(5P10)', en: '(5P10)' } }, { sym: 'S_ct', value: '2.5', unit: 'VA', src: 'nameplate' },
   { sym: 'I_sn', value: '1', unit: 'A', src: 'nameplate' }, { sym: 'I_pn', value: '100', unit: 'A', src: 'nameplate' },
   { sym: 'R_CT', value: '0.5', unit: 'Ω', src: 'test' }, { sym: 'S_rel', value: '0.1', unit: 'VA', src: 'manual' },
-  { sym: 'R_w', value: '0.016', unit: 'Ω', src: 'lab' }, { sym: 'I_s', value: '65', unit: 'A', src: 'settings' },
+  { sym: 'R_w', value: '0.016', unit: 'Ω', src: 'assumption', note: { ar: '(حلقة 3 m، 4 mm²، 75 °C)', en: '(3 m loop, 4 mm², 75 °C)' } }, { sym: 'I_s', value: '65', unit: 'A', src: 'settings' },
   { sym: 'I>>', value: '900', unit: 'A', src: 'settings' }, { sym: 'm_1, m_2', value: '2, 20', unit: '', src: 'manual' },
 ];
 function e3Steps(): NStep[] {
@@ -363,26 +363,29 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
       <TopicList topics={(['limits', 'relay', 'ct', 'chain'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
       <Topic id="limits" n={1} title={TOPICS.limits.title}>
         <CaseCard {...TOPICS.limits.case} test="case-limits" />
-        <p><Rx t={S.u[0]!} /> <SourceChip c={TP.withstand} /> <SourceChip c={TP.inrush} /></p>
+        {/* the topic's prose waits for its screen like the worked example (review r2: it states what the screen asks) */}
+        {op[1] && <p data-test="u-limits"><RxS t={S.u[0]!} /> <SourceChip c={TP.withstand} /> <SourceChip c={TP.inrush} /></p>}
         {sf('in')}{sf('itf')}{sf('inr')}{sf('dmg')}
-        <Note kind="assume"><p><Rx t={NOTES.damage} /> <SourceChip c={TP.damageShape} /></p><p><Rx t={NOTES.inrush} /> <SourceChip c={TP.inrush} /></p></Note>
-        <Note kind="note"><p><Rx t={NOTES.source} /> <SourceChip c={TP.withstand} /></p></Note>
+        <Note kind="assume"><p><RxS t={NOTES.damage} /> <SourceChip c={TP.damageShape} /></p><p><RxS t={NOTES.inrush} /> <SourceChip c={TP.inrush} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.source} /> <SourceChip c={TP.withstand} /></p></Note>
         {op[1] ? <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1Steps()} blank={[3]} onDone={(ok) => recordEvidence('tprot.fuse', ok, `${LAB}.e1`)} /> : lu(2)}
       </Topic>
       <Topic id="relay" n={2} title={TOPICS.relay.title} bridge={TOPICS.relay.bridge}>
         <CaseCard {...TOPICS.relay.case} test="case-relay" />
-        <p><Rx t={S.u[1]!} /> <SourceChip c={TP.hsReach} /></p>
-        {sf('t')}{sf('hs')}
-        <Note kind="assume"><p><Rx t={NOTES.cap} /> <SourceChip c={TP.cap} /></p></Note>
-        <Note kind="note"><p><Rx t={NOTES.grading} /> <SourceChip c={PR.cti} /></p></Note>
+        {op[2] && <p data-test="u-relay"><RxS t={S.u[1]!} /> <SourceChip c={TP.hsReach} /></p>}
+        {sf('t')}
+        <VariantTable {...VARIANTS} test="variants-t" />
+        {sf('hs')}
+        <Note kind="assume"><p><RxS t={NOTES.cap} /> <SourceChip c={TP.cap} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.grading} /> <SourceChip c={PR.cti} /></p></Note>
         {op[2] ? <WorkedExample title={S.E2} intro={WORKED.e2} inputs={inE2()} steps={e2Steps()} blank={[2, 3]} onDone={(ok) => recordEvidence('tprot.relay', ok, `${LAB}.e2`)} /> : lu(3)}
       </Topic>
       <Topic id="ct" n={3} title={TOPICS.ct.title} bridge={TOPICS.ct.bridge}>
         <CaseCard {...TOPICS.ct.case} test="case-ct" />
-        <p><Rx t={S.u[2]!} /> <SourceChip c={TP.alf} /></p>
+        {op[3] && <p data-test="u-ct"><RxS t={S.u[2]!} /> <SourceChip c={TP.alf} /></p>}
         {sf('rn')}{sf('rb')}{sf('alf')}{sf('acc')}{sf('req')}
-        <Note kind="assume"><p><Rx t={NOTES.ctData} /> <SourceChip c={TP.ctIllus} /></p><p><Rx t={NOTES.rule} /> <SourceChip c={TP.reqRule} /></p></Note>
-        <Note kind="note"><p><Rx t={NOTES.thermal} /></p></Note>
+        <Note kind="assume"><p><RxS t={NOTES.ctData} /> <SourceChip c={TP.ctIllus} /></p><p><RxS t={NOTES.rule} /> <SourceChip c={TP.reqRule} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.thermal} /></p></Note>
         {op[3] ? <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3Steps()} blank={[2, 3, 4]} onDone={(ok) => recordEvidence('tprot.ct', ok, `${LAB}.e3`)} /> : lu(4)}
       </Topic>
       <Topic id="chain" n={4} title={TOPICS.chain.title} bridge={TOPICS.chain.bridge}>

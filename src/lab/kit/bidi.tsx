@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { lang } from '../../i18n/i18n';
 
 /** Latin/number runs inside Arabic prose, isolated LTR so "SI 400 A, TMS 0.1" keeps its order (D-034). */
@@ -10,13 +11,15 @@ export const nb = (text: string) => text.replace(UNIT, '$1\u202F');
  *  read as one LTR run put 500 first for an Arabic reader). Equations keep their «·» as a product («z = uk · S»). */
 const split = (run: string) => (/[=≈]/.test(run) ? [run] : run.split(/( · )/));
 
-export function bidi(text: string) {
-  if (lang.value !== 'ar') return nb(text);
+/** `map` turns a Latin run into nodes (the lab template prints symbols such as «I_tf» as I with a subscript, D-097). */
+export function bidi(text: string, map?: (run: string) => ComponentChildren) {
+  const m = map ?? ((r: string) => r);
+  if (lang.value !== 'ar') return map ? <>{m(nb(text))}</> : nb(text);
   const parts = text.split(RUN);
   // short runs never break ("400 V"); a long equation may wrap at its spaces so a 360 px screen does not scroll (review N-I1)
   if (parts.length === 1) return text;
   // one inline wrapper: inside a flex button or link the runs stay one text, not separate flex items with gaps between
   return <span class="bd">{parts.flatMap((x, i) => (i % 2
-    ? split(x).map((y, j) => (j % 2 ? y : <bdi key={`${i}.${j}`} dir="ltr" class={y.length > 22 ? 'k-long' : undefined}>{nb(y)}</bdi>))
+    ? split(x).map((y, j) => (j % 2 ? y : <bdi key={`${i}.${j}`} dir="ltr" class={y.length > 22 ? 'k-long' : undefined}>{m(nb(y))}</bdi>))
     : [x]))}</span>;
 }

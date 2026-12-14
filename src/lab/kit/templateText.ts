@@ -9,7 +9,7 @@ const T = (ar: string, en: string): Text => ({ ar, en });
 /** How a value is obtained (rule 1). */
 export type How = 'given' | 'measured' | 'calculated' | 'chosen' | 'constant' | 'assumed';
 /** The usual source document of a value (rule 5). */
-export type Doc = 'sld' | 'nameplate' | 'datasheet' | 'manual' | 'test' | 'settings' | 'study' | 'standard' | 'assumption' | 'lab';
+export type Doc = 'sld' | 'nameplate' | 'datasheet' | 'manual' | 'test' | 'settings' | 'study' | 'standard' | 'assumption' | 'lab' | 'choice';
 
 export const HOW: Record<How, Text> = {
   given: T('معطى', 'Given'),
@@ -31,6 +31,7 @@ export const DOC: Record<Doc, Text> = {
   standard: T('المعيار (IEC)', 'The standard (IEC)'),
   assumption: T('افتراض في هذا المختبر', 'An assumption of this lab'),
   lab: T('يُحسب في هذا المختبر', 'Calculated in this lab'),
+  choice: T('اختيار من يُجري الحساب', 'The choice of whoever does the calculation'),
 };
 
 export const TPL = {
@@ -66,4 +67,6 @@ export const TPL = {
   steps: T('الحساب خطوة بخطوة', 'The calculation, step by step'),
   limit: T('حدّ مبني', 'Built limit'),
   now: T('الخطوة الحالية', 'Current step'),
+  // variants of one general formula (rule 2)
+  variant: T('الحالة', 'Variant'),
 };

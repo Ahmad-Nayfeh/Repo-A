@@ -7,6 +7,11 @@
 .k-overview { margin-block-end: var(--sp-3); border-inline-start: 4px solid var(--accent); }
 .k-ov-syms summary, .k-sf-syms summary { min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; font-weight: 600; color: var(--text); }
 .k-ov-syms[open] summary, .k-sf-syms[open] summary { margin-block-end: var(--sp-2); }
+/* a disclosure arrow (review r2: display:flex drops the browser's marker); points to the reading direction, down when open */
+.k-ov-syms summary::before, .k-sf-syms summary::before { content: ''; flex: none; inline-size: 7px; block-size: 7px; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(-45deg); }
+:root[dir='rtl'] .k-ov-syms summary::before, :root[dir='rtl'] .k-sf-syms summary::before { transform: rotate(45deg); }
+.k-ov-syms[open] > summary::before, .k-sf-syms[open] > summary::before { transform: rotate(45deg); }
+:root[dir='rtl'] .k-ov-syms[open] > summary::before, :root[dir='rtl'] .k-sf-syms[open] > summary::before { transform: rotate(-45deg); }
 .k-topics ol, .k-howto ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
 .k-topics button { inline-size: 100%; justify-content: flex-start; text-align: start; min-height: 44px; font-weight: 600; }
 .k-tn { display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; flex: none; border-radius: 50%; border: 1px solid var(--line2); font: 700 var(--fs-1) var(--mono); color: var(--muted); }
@@ -29,27 +34,29 @@
 .k-syms th, .k-syms td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; font-weight: 400; }
 .k-syms thead th { font-weight: 700; color: var(--muted); font-size: var(--fs-1); background: var(--panel2); }
 .k-syms tbody tr:last-child > * { border-bottom: 0; }
-.k-sym { font-family: var(--mono); font-weight: 700; color: var(--text); white-space: nowrap; }
+.k-sym { font-weight: 700; color: var(--text); white-space: nowrap; }
 .k-sym-from { display: block; color: var(--muted); }
 .k-syms tr.k-hl-row > * { background: color-mix(in srgb, var(--accent) 14%, var(--card-bg)); }
 .k-syms tr.k-hl-row th { box-shadow: inset 4px 0 0 var(--accent); }
 :root[dir='rtl'] .k-syms tr.k-hl-row th { box-shadow: inset -4px 0 0 var(--accent); }
+/* phones: a two-line card per symbol (review r2): the symbol and its meaning, then unit · how · source, all ≥ 14 px */
 @media (max-width: 600px) {
-  .k-syms, .k-syms tbody, .k-syms tr, .k-syms th, .k-syms td { display: block; }
+  .k-syms, .k-syms tbody, .k-syms caption { display: block; }
   .k-syms thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .k-syms caption { display: block; }
   .k-syms { border: 0; background: none; overflow: visible; }
   .k-syms tbody { display: grid; gap: var(--sp-2); }
-  .k-syms tr { border: 1px solid var(--card-line); border-radius: var(--btn-r); background: var(--card-bg); padding: var(--sp-2) var(--sp-3); }
-  .k-syms tr.k-hl-row { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card-bg)); }
-  .k-syms tr.k-hl-row > * { background: none; box-shadow: none; }
-  .k-syms th, .k-syms td { border: 0; padding: var(--sp-1) 0; }
-  .k-syms td[data-l]::before { content: attr(data-l) ": "; font-size: var(--fs-1); color: var(--muted); font-weight: 700; }
-  .k-syms td:nth-of-type(1)::before { content: none; }
-  .k-syms tbody tr:nth-child(n) > th, .k-syms tbody tr:nth-child(n) > td { background: none; }
-  .k-syms tr { display: grid; gap: 2px; }
-  .k-syms th[scope='row'] { padding-block-end: 0; }
-  .k-syms th[data-l] .k-sym { font-size: var(--fs-3); }
+  .k-syms tr { display: block; border: 1px solid var(--card-line); border-radius: var(--btn-r); background: var(--card-bg); padding: var(--sp-2) var(--sp-3); line-height: 1.6; }
+  .k-syms tr.k-hl-row { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card-bg)); box-shadow: inset 4px 0 0 var(--accent); }
+  :root[dir='rtl'] .k-syms tr.k-hl-row { box-shadow: inset -4px 0 0 var(--accent); }
+  .k-syms tr.k-hl-row > *, .k-syms tbody tr:nth-child(n) > *, :root[dir] .k-syms tr.k-hl-row th { background: none; box-shadow: none; }
+  .k-syms th, .k-syms td { display: inline; border: 0; padding: 0; }
+  .k-syms th[scope='row'] { margin-inline-end: var(--sp-2); }
+  .k-syms .k-c-u, .k-syms .k-c-h, .k-syms .k-c-s { color: var(--muted); }
+  .k-syms .k-c-u::before { content: '\A'; white-space: pre; }
+  .k-syms .k-c-h::before, .k-syms .k-c-s::before { content: ' · '; }
+  .k-syms .k-sym-from { display: inline; }
+  .k-syms .k-sym-from::before { content: ' ('; }
+  .k-syms .k-sym-from::after { content: ')'; }
 }
 
 /* step-by-step formula (focus aid): the term this step adds is highlighted, later terms are empty boxes */
@@ -82,3 +89,11 @@
 .k-remark .k-callout-k { color: var(--live); }
 
 .k-sf-syms[open] .k-syms caption { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* rule 2: the variants of one general formula */
+.k-var { inline-size: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--card-line); border-radius: var(--btn-r); overflow: hidden; font-size: var(--fs-2); background: var(--card-bg); }
+.k-var caption { text-align: start; font-weight: 700; padding-block-end: var(--sp-2); background: var(--bg); }
+.k-var th, .k-var td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); text-align: start; }
+.k-var tbody tr:last-child > * { border-bottom: 0; }
+.k-var thead th { color: var(--muted); background: var(--panel2); }
+.k-var td { font-family: var(--mono); }

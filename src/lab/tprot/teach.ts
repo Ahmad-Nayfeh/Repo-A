@@ -10,17 +10,17 @@ import type { Sym, FormulaDef } from '../kit/template';
 const T = (ar: string, en: string): Text => ({ ar, en });
 
 export const OVERVIEW = T(
-  'كيف يُحمى محوّل التوزيع على تفرّع وحدة الحلقة (RMU): نبدأ من حدود المحوّل نفسه (تياره المقنّن، واندفاعه عند التشغيل، وتيار العطل الذي يمرّ فيه، والزمن الذي يتحمّله)، ثم نختار ما يفصله بين هذه الحدود: مصهرًا أو قاطعًا ومرحّلًا، ثم محوّل التيار الذي يغذّي المرحّل. «جرّب» يبني السلسلة ويريك كل كسر على منحنى، و«افهم» يجمع المعادلات والأمثلة، و«تحقّق» يختبرك.',
-  'How a distribution transformer on a ring main unit (RMU) tee-off is protected: we start from the transformer\'s own limits (its rated current, its inrush at switch-on, the fault current through it and the time it withstands), then choose what disconnects it between those limits: a fuse, or a breaker and a relay, and then the current transformer (CT) that feeds the relay. «جرّب» builds the chain and shows each break on a curve, «افهم» gathers the formulas and worked examples, «تحقّق» tests you.',
+  'كيف يُحمى محوّل التوزيع على تفرّع وحدة الحلقة الرئيسية (RMU): نبدأ من حدود المحوّل نفسه (تياره المقنّن، واندفاعه عند التشغيل، وتيار العطل الذي يمرّ فيه، والزمن الذي يتحمّله)، ثم نختار ما يفصله بين هذه الحدود: مصهرًا أو قاطعًا ومرحّلًا، ثم محوّل التيار الذي يغذّي المرحّل. «جرّب» يبني السلسلة ويريك كل كسر على منحنى، و«افهم» يجمع المعادلات والأمثلة، و«تحقّق» يختبرك.',
+  'How a distribution transformer on a ring main unit (RMU) tee-off is protected: we start from the transformer\'s own limits (its rated current, its inrush at switch-on, the fault current through it and the time it withstands), then choose what disconnects it between those limits: a fuse, or a breaker and a relay, and then the current transformer (CT) that feeds the relay. «Try» builds the chain and shows each break on a curve, «Understand» gathers the formulas and worked examples, «Check» tests you.',
 );
 
 const sym = (id: string, tex: string, show: string, m: Text, unit: string, how: Sym['how'], src: Sym['src'], from?: Text): Sym => ({ id, tex, show, m, unit, how, src, from });
 
 export const SYMS: Sym[] = [
-  sym('Sr', 'S_r', 'S_r', T('القدرة المقنّنة للمحوّل', 'Transformer rated power'), 'kVA', 'given', ['nameplate', 'sld']),
+  sym('Sr', 'S_r', 'S_r', T('القدرة المقنّنة للمحوّل', 'Transformer rated power'), 'kVA', 'given', ['nameplate', 'sld'], T('بالـ kVA في معادلة I_n، وبالـ MVA في معادلة I_tf لأنها تُقسم هناك على S″k', 'in kVA in the I_n formula; in MVA in the I_tf formula, where it is divided by S″k')),
   sym('Ur', 'U_r', 'U_r', T('الجهد المقنّن لجهة 13.8 kV (جهد الخط)', 'Rated voltage of the 13.8 kV side (line to line)'), 'kV', 'given', ['nameplate', 'sld']),
   sym('In', 'I_n', 'I_n', T('التيار المقنّن للمحوّل على جهة 13.8 kV', 'Transformer rated current on the 13.8 kV side'), 'A', 'calculated', ['lab'], T('من معادلة التيار المقنّن', 'from the rated-current formula')),
-  sym('uk', 'u_k', 'u_k', T('جهد القصر النسبي للمحوّل (الممانعة النسبية)، يُكتب كنسبة في المعادلة', 'Transformer short-circuit voltage (per-unit impedance), written as a fraction in the formula'), '%', 'given', ['nameplate', 'test']),
+  sym('uk', 'u_k', 'u_k', T('جهد الممانعة للمحوّل، نسبة مئوية من جهده المقنّن؛ يُكتب في المعادلة كسرًا عشريًا', 'Transformer impedance (short-circuit) voltage, a percentage of its rated voltage; written as a decimal fraction in the formula'), '%', 'given', ['nameplate', 'test']),
   sym('Sk', "S''_k", 'S″k', T('مستوى القصر على قضيب 13.8 kV في محطة التحويل', 'Fault level at the 13.8 kV busbar of the grid station'), 'MVA', 'given', ['study']),
   sym('Itf', 'I_{tf}', 'I_tf', T('تيار عطل على أطراف الجهد المنخفض كما يُرى على جهة 13.8 kV', 'Fault current at the LV terminals as seen on the 13.8 kV side'), 'A', 'calculated', ['lab'], T('من معادلة تيار العطل المارّ', 'from the through-fault formula')),
   sym('kinr', 'k_{inr}', 'k_inr', T('مضاعف تيار الاندفاع عند نقطة الاختيار (مرّات I_n)', 'Inrush multiple at the selection point (times I_n)'), '', 'given', ['manual'], T('دليل اختيار المصاهر لدى المصنّع؛ يُقرأ مع زمنه t_inr', 'the fuse maker\'s selection guide; read with its time t_inr')),
@@ -33,6 +33,7 @@ export const SYMS: Sym[] = [
   sym('TMS', '\\mathrm{TMS}', 'TMS', T('مضاعف ضبط الزمن: يزيح المنحنى كله إلى الأعلى أو الأسفل', 'Time multiplier setting: slides the whole curve up or down'), '', 'chosen', ['settings']),
   sym('k', 'k', 'k', T('ثابت منحنى IEC (يحدّد بطء المنحنى)', 'IEC curve constant (sets how slow the curve is)'), 's', 'constant', ['standard'], T('IEC 60255-151، حسب نوع المنحنى (SI أو VI أو EI)', 'IEC 60255-151, by curve type (SI, VI or EI)')),
   sym('alpha', '\\alpha', 'α', T('أسّ منحنى IEC (يحدّد انحناءه)', 'IEC curve exponent (sets its shape)'), '', 'constant', ['standard'], T('IEC 60255-151، حسب نوع المنحنى', 'IEC 60255-151, by curve type')),
+  sym('M', 'M', 'M', T('مضاعف الضبط: كم مرة يزيد التيار I على تيار الضبط', 'Multiple of setting: how many times the current I exceeds the setting'), '', 'calculated', ['lab'], T('M = I/I_s', 'M = I/I_s')),
   sym('Is', 'I_s', 'I_s', T('تيار الضبط للمرحلة المنخفضة (I>)', 'Setting current of the low stage (I>)'), 'A', 'chosen', ['settings']),
   sym('Ihs', 'I_{>>}', 'I>>', T('تيار الضبط العالي اللحظي', 'Instantaneous high-set current'), 'A', 'chosen', ['settings']),
   sym('mhs', 'm_{hs}', 'm_hs', T('هامش الضبط العالي فوق عطل الجهد المنخفض', 'High-set margin above the LV fault'), '', 'given', ['manual'], T('دليل تطبيق المرحّل لدى المصنّع', 'the relay maker\'s application guide')),
@@ -43,7 +44,7 @@ export const SYMS: Sym[] = [
   sym('Isn', 'I_{sn}', 'I_sn', T('التيار الثانوي المقنّن لمحوّل التيار', 'CT rated secondary current'), 'A', 'given', ['nameplate']),
   sym('Rn', 'R_n', 'R_n', T('الحِمل المقنّن مكتوبًا كمقاومة', 'Rated burden written as a resistance'), 'Ω', 'calculated', ['lab']),
   sym('Srel', 'S_{rel}', 'S_rel', T('حِمل دخل المرحّل عند التيار الثانوي المقنّن', 'Relay input burden at the rated secondary current'), 'VA', 'given', ['manual', 'datasheet']),
-  sym('Rw', 'R_w', 'R_w', T('مقاومة حلقة أسلاك الثانوي (الطول الكلي ذهابًا وإيابًا)', 'Resistance of the secondary wiring loop (the whole length, there and back)'), 'Ω', 'calculated', ['lab'], T('من طول الحلقة ومقطع السلك في مخطط التوصيل، عند حرارة التشغيل', 'from the loop length and the wire section in the wiring drawing, at operating temperature')),
+  sym('Rw', 'R_w', 'R_w', T('مقاومة حلقة أسلاك الثانوي (الطول الكلي ذهابًا وإيابًا)', 'Resistance of the secondary wiring loop (the whole length, there and back)'), 'Ω', 'calculated', ['assumption'], T('من طول الحلقة ومقطع السلك في مخطط التوصيل، عند حرارة التشغيل؛ هنا حلقة نحاس 3 m بمقطع 4 mm² عند 75 °C (افتراض)', 'from the loop length and the wire section in the wiring drawing, at operating temperature; here a 3 m loop of 4 mm² copper at 75 °C (an assumption)')),
   sym('Rb', 'R_b', 'R_b', T('الحِمل الموصول فعلًا (المرحّل والأسلاك)', 'Burden actually connected (relay and wires)'), 'Ω', 'calculated', ['lab']),
   sym('Ipn', 'I_{pn}', 'I_pn', T('التيار الأولي المقنّن لمحوّل التيار (أول رقم في النسبة)', 'CT rated primary current (the first number of the ratio)'), 'A', 'given', ['nameplate', 'sld']),
   sym('Iacc', 'I_{acc}', 'I_acc', T('أعلى تيار أولي ينسخه محوّل التيار بدقة', 'Highest primary current the CT copies accurately'), 'A', 'calculated', ['lab']),
@@ -63,8 +64,8 @@ export const FORMULAS: Record<string, FormulaDef> = {
     st('Itf', 'ما نحسبه: تيار عطل على أطراف الجهد المنخفض، مقيسًا على جهة 13.8 kV.', 'What we compute: a fault at the LV terminals, measured on the 13.8 kV side.'),
     st('In', 'نبدأ من التيار المقنّن ونقسمه على الممانعة الكلية بالنسبة.', 'We start from the rated current and divide by the total impedance in per unit.'),
     st('uk', 'أولًا ممانعة المحوّل نفسه، من لوحة بياناته.', 'First the transformer\'s own impedance, from its nameplate.'),
-    st('Sr', 'ثم ممانعة الشبكة المغذّية على قدرة المحوّل: نسبة قدرة المحوّل…', 'Then the source impedance on the transformer rating: the transformer rating…'),
-    st('Sk', '…إلى مستوى القصر في المحطة. شبكة أقوى (S″k أكبر) تعطي عطلًا أكبر.', '…over the fault level at the station. A stronger network (larger S″k) gives a larger fault.'),
+    st('Sr', 'ثم ممانعة الشبكة المغذّية على قدرة المحوّل: نسبة قدرة المحوّل، بالـ MVA…', 'Then the source impedance on the transformer rating: the transformer rating, in MVA…'),
+    st('Sk', '…إلى مستوى القصر في المحطة، بالـ MVA أيضًا (الوحدة نفسها في البسط والمقام). شبكة أقوى (S″k أكبر) تعطي عطلًا أكبر.', '…over the fault level at the station, also in MVA (the same unit above and below). A stronger network (larger S″k) gives a larger fault.'),
   ] },
   inr: { id: 'inr', name: T('نقطة الاندفاع', 'Inrush point'), syms: ['Iinr', 'kinr', 'In'], steps: [
     st('Iinr', 'ما نحسبه: التيار الذي يجب ألا يفصل عنده الجهاز خلال الزمن t_inr.', 'What we compute: the current the device must not trip at within the time t_inr.'),
@@ -138,9 +139,9 @@ export const TOPICS = {
     bridge: T('عرفنا حدود المحوّل: التيار المقنّن، ونقطة الاندفاع، وعطل الجهد المنخفض، وحدّ التحمّل. الآن نضبط المرحّل ليمرّ بينها.', 'We know the transformer\'s limits: rated current, inrush point, LV fault and withstand. Now we set the relay to pass between them.'),
     case: {
       title: T('حالة: ضبط مرحّل التفرّع', 'Case: setting the tee-off relay'),
-      scenario: T('قاطع فراغ (VCB) ومرحّل زمن عكسي (IDMT) يحميان المحوّل نفسه، ومرحّل المغذّي في المحطة فوقهما، وقاطع الجهد المنخفض بعدهما.', 'A vacuum circuit breaker (VCB) and an inverse-time (IDMT) relay protect the same transformer, with the feeder relay at the station above them and the LV breaker after them.'),
+      scenario: T('قاطع فراغ (VCB) ومرحّل زيادة تيار بزمن عكسي (IDMT) يحميان المحوّل نفسه، ومرحّل المغذّي في المحطة فوقهما، وقاطع الجهد المنخفض بعدهما.', 'A vacuum circuit breaker (VCB) and an inverse-time (IDMT) relay protect the same transformer, with the feeder relay at the station above them and the LV breaker after them.'),
       involved: T('نوع المنحنى وثوابته من المعيار، وتيار الضبط و TMS والضبط العالي من جدول الضبط، وهامش الضبط العالي من دليل المصنّع، وحدود المحوّل من الموضوع 1.', 'The curve type and its constants from the standard; the setting current, TMS and high-set from the setting sheet; the high-set margin from the maker\'s guide; the transformer\'s limits from topic 1.'),
-      decides: T('زمن الفصل عند كل تيار، وهل يترك المرحّل الاندفاع، ويبقى أبطأ من قاطع الجهد المنخفض وأسرع من مرحّل المغذّي، وأدنى ضبط عالٍ لا يرى عطل الجهد المنخفض.', 'The trip time at each current, whether the relay rides through inrush, stays slower than the LV breaker and faster than the feeder relay, and the lowest high-set that does not see the LV fault.'),
+      decides: T('زمن تشغيل المرحّل عند كل تيار، وهل يترك المرحّل الاندفاع، ويبقى أبطأ من قاطع الجهد المنخفض وأسرع من مرحّل المغذّي، وأدنى ضبط عالٍ لا يرى عطل الجهد المنخفض.', 'The trip time at each current, whether the relay rides through inrush, stays slower than the LV breaker and faster than the feeder relay, and the lowest high-set that does not see the LV fault.'),
     },
   },
   ct: {
@@ -148,7 +149,7 @@ export const TOPICS = {
     bridge: T('المرحّل يقرّر بما يصله من محوّل التيار. السؤال التالي: هل تصله نسخة صادقة من التيار حتى أعلى تيار يحتاجه؟', 'The relay decides on what reaches it from the CT. Next question: does it get a true copy of the current up to the highest current it needs?'),
     case: {
       title: T('حالة: اختيار نسبة محوّل التيار', 'Case: choosing the CT ratio'),
-      scenario: T('محوّل تيار في التفرّع نفسه يغذّي مرحّلًا رقميًا عبر أسلاك قصيرة.', 'A CT in the same tee-off feeds a numerical relay over short wires.'),
+      scenario: T('محوّل تيار في التفرّع نفسه يغذّي مرحّلًا رقميًا عبر حلقة أسلاك نحاس طولها 3 m بمقطع 4 mm² (افتراض هذا المختبر).', 'A CT in the same tee-off feeds a numerical relay over a 3 m loop of 4 mm² copper wire (an assumption of this lab).'),
       involved: T('ALF والحِمل المقنّن والنسبة من لوحة البيانات، ومقاومة الملف من تقرير الاختبار، وحِمل المرحّل من دليله، والأسلاك من طولها ومقطعها، وضبطا المرحّل من الموضوع 2.', 'ALF, rated burden and ratio from the nameplate; the winding resistance from the test report; the relay burden from its manual; the wires from their length and section; the two relay settings from topic 2.'),
       decides: T('حتى أي تيار تبقى النسخة دقيقة، وهل يكفي ذلك لأعلى ضبط في المرحّل.', 'Up to which current the copy stays accurate, and whether that is enough for the relay\'s highest setting.'),
     },
@@ -159,12 +160,23 @@ export const TOPICS = {
   },
 };
 
+/** Rule 2: the IEC inverse-time curves are one formula; each curve is a variant with its own k and α (IEC 60255-151). */
+export const VARIANTS = {
+  caption: T('منحنيات IEC 60255-151: المعادلة نفسها، ويتغيّر k (بالثواني) و α فقط', 'IEC 60255-151 curves: the same formula, only k (in s) and α change'),
+  head: ['k', 'α'],
+  rows: [
+    { name: T('عكسي قياسي (SI)', 'Standard inverse (SI)'), v: ['0.14', '0.02'] },
+    { name: T('عكسي جدًا (VI)', 'Very inverse (VI)'), v: ['13.5', '1'] },
+    { name: T('عكسي للغاية (EI)', 'Extremely inverse (EI)'), v: ['80', '2'] },
+  ],
+};
+
 export const NOTES = {
   damage: T('شكل منحنى التحمّل تحت أكبر عطل ممكن مبسّط في هذا المختبر: حرارة I²t ثابتة، مرسومًا من ضعفي I_n.', 'The shape of the withstand curve below the largest fault is simplified in this lab: constant I²t heat, drawn from twice I_n.'),
-  source: T('المعيار يهمل ممانعة المصدر في هذه القدرات؛ لذلك يزيد t_w عند I_tf قليلًا على t_k.', 'The standard neglects the source impedance at these ratings, so t_w at I_tf is a little over t_k.'),
+  source: T('المعيار يهمل ممانعة المصدر في هذه القدرات؛ لذلك يزيد t_w عند I_tf على t_k بمربّع المعامل 1 + S_r/(u_k·S″k).', 'The standard neglects the source impedance at these ratings, so t_w at I_tf exceeds t_k by the square of the factor 1 + S_r/(u_k·S″k).'),
   inrush: T('مضاعف الاندفاع وزمنه قيمتان من أدلة المصنّعين (المعتاد 8 إلى 12 مرة I_n خلال 0.1 s)؛ استعمل قيمة المصنّع الفعلي.', 'The inrush multiple and its time are values from makers\' guides (typically 8 to 12 times I_n for 0.1 s); use the actual maker\'s value.'),
   cap: T('فوق 20 ضعف تيار الضبط يرسم المختبر المنحنى ثابتًا، كما يفعل كثير من المرحّلات؛ هذا اصطلاح مصنّعين وليس جزءًا من معادلة IEC.', 'Above 20 times the setting the lab draws the curve flat, as many relays do; this is a maker convention, not part of the IEC formula.'),
-  grading: T('فحص أشدّ اختياري: يُتحقّق من هامش التدرّج مع مرحّل المغذّي على كل تيار بين أصغر عطل وأكبره، لا عند أكبر عطل فقط (الشاشة 3 تفعل ذلك).', 'A stricter, optional check: the grading margin with the feeder relay is checked at every current between the smallest and largest fault, not only at the largest (screen 3 does this).'),
+  grading: T('فحص أشدّ اختياري: يُتحقّق من هامش التنسيق مع مرحّل المغذّي على كل تيار بين أصغر عطل وأكبره، لا عند أكبر عطل فقط (الشاشة 3 تفعل ذلك).', 'A stricter, optional check: the grading margin with the feeder relay is checked at every current between the smallest and largest fault, not only at the largest (screen 3 does this).'),
   ctData: T('بيانات محوّل التيار في المثال توضيحية؛ الفحص الحقيقي يستعمل تقرير الاختبار.', 'The CT data in the example are illustrative; a real check uses the routine test report.'),
   rule: T('القاعدة max(m_1·I>>، m_2·I_s) قاعدة شائعة؛ لكل مصنّع مرحّل قاعدته في دليله.', 'The rule max(m_1·I>>, m_2·I_s) is a common one; each relay maker states its own in its manual.'),
   thermal: T('لم يُحسب هنا: التحمّل الحراري لمحوّل التيار نفسه أثناء العطل، والتيار المتبقّي الكاذب أثناء الاندفاع.', 'Not computed here: the CT\'s own thermal duty during the fault, and the false residual current during inrush.'),

@@ -30,6 +30,46 @@ export function svgText(text: string): string {
 /** Render a bilingual text with bidi isolation of Latin runs. */
 export function Rx({ t: s }: { t: Text }) { return <>{bidi(tx(s))}</>; }
 
+/**
+ * Symbols printed like the formulas (teaching rules 1 and 6, review r2): «I_tf» is an italic I with the subscript tf,
+ * «S″_k» an italic S″ with k, «M^α» M with α raised; a name of several letters (ALF, TMS, max) stays upright. Never an
+ * underscore on screen. `symSay` is the same symbol for a screen reader's live region («I tf»).
+ */
+const TOK = /([A-Za-zα-ωΑ-Ωℓ]+)([″′']*)(?:_(\{[^}]*\}|[A-Za-z0-9]+)|(?<=[″′'])([a-z0-9]+))?(?:\^(\{[^}]*\}|[A-Za-z0-9α-ω]+|²))?/g;
+const unbrace = (x: string) => x.replace(/^\{|\}$/g, '');
+function symTokens(s: string, all: boolean): ComponentChildren[] {
+  const out: ComponentChildren[] = [];
+  let at = 0, k = 0;
+  for (const m of s.matchAll(TOK)) {
+    const [w, name, pr0, sub0, sub1, sup] = m as unknown as [string, string, string, string | undefined, string | undefined, string | undefined];
+    const pr = pr0.replace(/'/g, '′'), sub = sub0 ?? sub1;
+    const i = m.index!;
+    // in prose only clear symbols change (a subscript, a prime): words, units and single letters stay as written
+    const sym = sub !== undefined || pr !== '' || sup !== undefined;
+    if (!all && !sym) continue;
+    // a unit or word right after a digit («2.5 VA», «13.8 kV») is not a symbol
+    if (all && /[0-9.]$/.test(s.slice(0, i)) && sub === undefined) continue;
+    if (i > at) out.push(s.slice(at, i));
+    const one = [...name].length === 1;
+    out.push(<span class="k-mi" key={k++}>
+      {one ? <var>{name}{pr}</var> : <span class="k-up">{name}{pr}</span>}
+      {sub !== undefined && <sub>{unbrace(sub)}</sub>}
+      {sup !== undefined && sup !== '²' && <sup>{unbrace(sup)}</sup>}{sup === '²' && '²'}
+    </span>);
+    at = i + w.length;
+  }
+  if (at < s.length) out.push(s.slice(at));
+  return out;
+}
+/** A symbol or a symbolic step («I_n = S_r/(√3·U_r)»), always an LTR island. */
+export function SymText({ s, class: c }: { s: string; class?: string }) {
+  return <bdi dir="ltr" class={`k-symt${c ? ` ${c}` : ''}`}>{symTokens(s, true)}</bdi>;
+}
+/** The same symbol as plain words for a screen reader («I_tf» → «I tf», «S″_k» → «S″ k»). */
+export const symSay = (s: string) => s.replace(/[{}]/g, '').replace(/_/g, ' ').replace(/\^/g, ' ');
+/** Prose with its symbols printed like the formulas (step captions, template notes). */
+export function RxS({ t: s }: { t: Text }) { return <>{bidi(tx(s), (r) => symTokens(r, false))}</>; }
+
 /** Source chip next to a value; status S/A values are always marked as unconfirmed or assumed. */
 export function SourceChip({ c }: { c: Canon<unknown> }) {
   const text = lang.value === 'ar' ? c.chip.ar : c.chip.en;
@@ -209,14 +249,14 @@ export function FadedSteps({ title, steps, blank, tol = 0.02, onDone, inputs, in
       {/* rule 4: every input first, in one format, with its usual source (D-097) */}
       {inputs && <div class="k-inputs" data-test="inputs">
         <p class="k-inputs-h"><b><Rx t={TPL.inputs} /></b> <span class="k-note"><Rx t={TPL.inputsNote} /></span></p>
-        <ul>{inputs.map((x, i) => <li key={i}><bdi dir="ltr" class="k-in-v">{x.sym} = {x.value}{x.unit ? `\u202F${x.unit}` : ''}</bdi><span class="k-in-src"> · {tx(DOC[x.src])}</span>{x.note && <span class="k-in-note"> <Rx t={x.note} /></span>}</li>)}</ul>
+        <ul>{inputs.map((x, i) => <li key={i}><bdi dir="ltr" class="k-in-v"><SymText s={x.sym} /> = {x.value}{x.unit ? `\u202F${x.unit}` : ''}</bdi><span class="k-in-src"> · {tx(DOC[x.src])}</span>{x.note && <span class="k-in-note"> <Rx t={x.note} /></span>}</li>)}</ul>
       </div>}
       {inputs && <p class="k-inputs-h"><b><Rx t={TPL.steps} /></b></p>}
       <ol>
         {steps.map((s, i) => (
           <li key={i} class={i === k ? 'k-cur' : undefined} aria-current={i === k ? 'step' : undefined}>
             <b><Rx t={s.label} /></b>{s.limit && <span class="k-limit"><Rx t={TPL.limit} /></span>}
-            {s.sym && (i <= k) && <div><span class="k-ltr k-symline">{s.sym}</span></div>}
+            {s.sym && (i <= k) && <div><SymText s={s.sym} class="k-symline k-long" /></div>}
             {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> <Rx t={s.note} /></small>}</div>
               : i === k && full ? <button class="ghost" onClick={() => setShown(k + 1)}>{t('fade_next')}</button>
               : i === k ? (

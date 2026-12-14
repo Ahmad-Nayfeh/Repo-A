@@ -1457,10 +1457,19 @@ button[aria-pressed='true'] .pos-sym { border-color: var(--accent); color: var(-
 .k-inputs { display: grid; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border: 1px dashed var(--line2); border-radius: var(--btn-r); background: var(--panel2); }
 .k-inputs ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
 .k-inputs-h { margin: 0; }
-.k-in-v { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+.k-in-v { font-family: var(--mono); font-weight: 700; }
 .k-in-src, .k-in-note { color: var(--muted); }
 .k-worked li.k-cur { border-inline-start: 3px solid var(--accent); padding-inline-start: var(--sp-2); margin-inline-start: calc(-1 * var(--sp-2) - 3px); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 4px; }
 .k-symline { color: var(--muted); }
 .k-limit { display: inline-block; margin-inline-start: var(--sp-2); padding: 0 var(--sp-2); border-radius: 999px; border: 1px solid var(--accent); color: var(--text); font-size: var(--fs-1); font-weight: 700; }
 /* focus aid: the value a slider is changing is highlighted while it has focus */
 .k-slider:focus-within output { background: color-mix(in srgb, var(--accent) 16%, transparent); outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; padding-inline: 4px; }
+/* symbols printed like the formulas (review r2): italic single letters, upright names, real subscripts, never an
+   underscore; subscripts stay ≥ 14 px on phones */
+.k-symt { unicode-bidi: isolate; white-space: nowrap; }
+.k-symt.k-symline { white-space: normal; overflow-wrap: anywhere; color: var(--muted); }
+.k-mi var { font-family: math, 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif; font-style: italic; font-size: 1.12em; }
+.k-mi .k-up { font-family: math, 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif; font-size: 1.05em; }
+.k-mi sub, .k-mi sup { font-family: math, 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif; font-style: italic; font-size: max(14px, .78em); line-height: 0; }
+.k-mi sub { vertical-align: -0.3em; }
+.k-mi sup { vertical-align: 0.6em; }

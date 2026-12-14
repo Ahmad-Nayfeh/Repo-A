@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lang } from '../../i18n/i18n';
 import { Formula } from './Formula';
-import { FadedSteps, Rx, tx, type NStep, type Text, type WInput } from './teach';
+import { FadedSteps, Rx, RxS, SymText, symSay, tx, type NStep, type Text, type WInput } from './teach';
 import { DOC, HOW, TPL, type Doc, type How } from './templateText';
 import './template.css';
 
@@ -36,22 +36,26 @@ export interface FormulaDef { id: string; name: Text; syms: string[]; steps: { s
 const fill = (s: Text, v: Record<string, string | number>) => tx(s).replace(/\{(\w+)\}/g, (_m, k: string) => String(v[k] ?? ''));
 const docs = (src: Doc[]) => src.map((d) => tx(DOC[d])).join(lang.value === 'ar' ? '، ' : ', ');
 
-/** Symbol · meaning · unit · how obtained · usual source. A table on wide screens, one card per symbol on phones. */
+/**
+ * Symbol · meaning · unit · how obtained · usual source. A table on wide screens; on phones a two-line card per symbol
+ * (symbol and meaning, then unit · how · source; review r2). The roles are explicit so a screen reader keeps the table
+ * when the phone layout changes its display.
+ */
 export function SymbolTable({ syms, ids, hl, caption = TPL.symCap, test }: { syms: Sym[]; ids?: string[]; hl?: string; caption?: Text; test?: string }) {
   const rows = ids ? ids.map((i) => syms.find((s) => s.id === i)).filter((s): s is Sym => !!s) : syms;
   const c = TPL.symCols;
   return (
-    <table class="k-syms" data-test={test}>
+    <table class="k-syms" role="table" data-test={test}>
       <caption><Rx t={caption} /></caption>
-      <thead><tr>{c.map((h, i) => <th key={i} scope="col"><Rx t={h} /></th>)}</tr></thead>
-      <tbody>
+      <thead role="rowgroup"><tr role="row">{c.map((h, i) => <th key={i} scope="col" role="columnheader"><Rx t={h} /></th>)}</tr></thead>
+      <tbody role="rowgroup">
         {rows.map((s) => (
-          <tr key={s.id} class={s.id === hl ? 'k-hl-row' : undefined} aria-current={s.id === hl ? 'true' : undefined} data-sym={s.id}>
-            <th scope="row" data-l={tx(c[0])}><bdi dir="ltr" class="k-sym">{s.show}</bdi></th>
-            <td data-l={tx(c[1])}><Rx t={s.m} /></td>
-            <td data-l={tx(c[2])}>{s.unit ? <bdi dir="ltr">{s.unit}</bdi> : <Rx t={TPL.noUnit} />}</td>
-            <td data-l={tx(c[3])}><Rx t={HOW[s.how]} />{s.from && <span class="k-sym-from"><Rx t={s.from} /></span>}</td>
-            <td data-l={tx(c[4])}>{docs(s.src)}</td>
+          <tr key={s.id} role="row" class={s.id === hl ? 'k-hl-row' : undefined} aria-current={s.id === hl ? 'true' : undefined} data-sym={s.id}>
+            <th scope="row" role="rowheader"><SymText s={s.show} class="k-sym" /></th>
+            <td role="cell" class="k-c-m"><RxS t={s.m} /></td>
+            <td role="cell" class="k-c-u">{s.unit ? <bdi dir="ltr">{s.unit}</bdi> : <Rx t={TPL.noUnit} />}</td>
+            <td role="cell" class="k-c-h"><Rx t={HOW[s.how]} />{s.from && <span class="k-sym-from"><RxS t={s.from} /></span>}</td>
+            <td role="cell" class="k-c-s">{docs(s.src)}</td>
           </tr>
         ))}
       </tbody>
@@ -83,10 +87,10 @@ export function StepFormula({ f, math, syms }: { f: FormulaDef; math: Record<str
       <figcaption class="k-sf-h"><Rx t={f.name} /></figcaption>
       <Formula mathml={(k > 0 ? math[`${f.id}.${k}`] : math[f.id]) ?? ''} label={tx(f.name)} />
       {/* one live region, always mounted, so the first step is announced too; the visible caption is not live */}
-      <span class="sr-only" aria-live="polite">{k > 0 && st ? `${fill(TPL.stepOf, { n: k, of: n })}. ${tx(TPL.adds)} ${sym?.show ?? ''}: ${tx(st.say)}` : ''}</span>
+      <span class="sr-only" aria-live="polite">{k > 0 && st ? `${fill(TPL.stepOf, { n: k, of: n })}. ${tx(TPL.adds)} ${symSay(sym?.show ?? '')}: ${symSay(tx(st.say))}` : ''}</span>
       {k > 0 && st && (
         <p class="k-sf-say" data-test="sf-say">
-          <b>{fill(TPL.stepOf, { n: k, of: n })}</b>{' · '}{tx(TPL.adds)} {sym && <bdi dir="ltr" class="k-sym">{sym.show}</bdi>}: <Rx t={st.say} />
+          <b>{fill(TPL.stepOf, { n: k, of: n })}</b>{' · '}{tx(TPL.adds)} {sym && <SymText s={sym.show} class="k-sym" />}: <RxS t={st.say} />
         </p>
       )}
       <div class="k-sf-ctl">
@@ -121,9 +125,9 @@ export function CaseCard({ title, scenario, involved, decides, test }: { title: 
     <section class="k-case" data-test={test} aria-label={tx(title)}>
       <p class="k-case-h"><b><Rx t={title} /></b></p>
       <dl>
-        <div><dt><Rx t={TPL.scenario} /></dt><dd><Rx t={scenario} /></dd></div>
-        <div><dt><Rx t={TPL.involved} /></dt><dd><Rx t={involved} /></dd></div>
-        <div><dt><Rx t={TPL.decides} /></dt><dd><Rx t={decides} /></dd></div>
+        <div><dt><Rx t={TPL.scenario} /></dt><dd><RxS t={scenario} /></dd></div>
+        <div><dt><Rx t={TPL.involved} /></dt><dd><RxS t={involved} /></dd></div>
+        <div><dt><Rx t={TPL.decides} /></dt><dd><RxS t={decides} /></dd></div>
       </dl>
     </section>
   );
@@ -144,7 +148,7 @@ export function LabOverview({ what, syms }: { what: Text; syms: Sym[] }) {
   return (
     <section class="k-overview" data-test="overview" aria-label={tx(TPL.overview)}>
       <p class="k-ov-k"><Rx t={TPL.overview} /></p>
-      <p><Rx t={what} /></p>
+      <p><RxS t={what} /></p>
       <details class="k-ov-syms" data-test="overview-syms">
         <summary><Rx t={TPL.symOpen} /> <bdi dir="ltr">({syms.length})</bdi></summary>
         <SymbolTable syms={syms} test="lab-syms" />
@@ -168,16 +172,29 @@ export function Topic({ id, n, title, bridge, children }: { id: string; n: numbe
     <section class="k-topic" id={`tp-${id}`} aria-labelledby={`tph-${id}`} data-test={`topic-${id}`}>
       <p class="k-ov-k">{fill(TPL.topicN, { n })}</p>
       <h3 id={`tph-${id}`} tabIndex={-1}><Rx t={title} /></h3>
-      {bridge && <p class="k-bridge" data-test="bridge"><Rx t={bridge} /></p>}
+      {bridge && <p class="k-bridge" data-test="bridge"><RxS t={bridge} /></p>}
       {children}
     </section>
+  );
+}
+/**
+ * Rule 2: related cases as one general formula, each case a variant (the IEC curves SI, VI and EI share one formula and
+ * differ in k and α). One row per variant, one column per symbol that changes.
+ */
+export function VariantTable({ caption, head, rows, test }: { caption: Text; head: string[]; rows: { name: Text; v: string[] }[]; test?: string }) {
+  return (
+    <table class="k-var" data-test={test}>
+      <caption><Rx t={caption} /></caption>
+      <thead><tr><th scope="col"><Rx t={TPL.variant} /></th>{head.map((h) => <th key={h} scope="col"><SymText s={h} /></th>)}</tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i}><th scope="row"><Rx t={r.name} /></th>{r.v.map((x, j) => <td key={j}><bdi dir="ltr">{x}</bdi></td>)}</tr>)}</tbody>
+    </table>
   );
 }
 export function HowTo({ items }: { items: Text[] }) {
   return (
     <section class="k-howto" data-test="howto" aria-labelledby="k-howto-h">
       <h3 id="k-howto-h"><Rx t={TPL.howTo} /></h3>
-      <ol>{items.map((s, i) => <li key={i}><Rx t={s} /></li>)}</ol>
+      <ol>{items.map((s, i) => <li key={i}><RxS t={s} /></li>)}</ol>
     </section>
   );
 }

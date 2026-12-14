@@ -53,6 +53,9 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
     const rows = ov.locator('[data-test=lab-syms] tbody tr');
     expect(await rows.count()).toBeGreaterThan(10);
     for (const cell of await rows.first().locator('th, td').all()) expect((await cell.innerText()).trim().length, 'every column filled').toBeGreaterThan(0);
+    // symbols print like the formulas: a real subscript, never an underscore (review r2)
+    expect(await ov.locator('[data-test=lab-syms] tbody').innerText()).not.toContain('_');
+    expect(await ov.locator('[data-test=lab-syms] tbody sub').count()).toBeGreaterThan(5);
     // «افهم»: topic list first, topics with case cards, how-to-use last
     await page.locator('.lab-step').nth(1).click();
     const b = body(page);
@@ -76,6 +79,7 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
     expect(steps).toBeGreaterThan(1);
     for (let k = 1; k <= steps; k++) {
       await expect(f.locator('[data-test=sf-say]')).toContainText(lng === 'ar' ? `الخطوة ${k} من ${steps}` : `Step ${k} of ${steps}`);
+      expect(await f.locator('[data-test=sf-say]').innerText()).not.toContain('_');
       expect(await f.locator('.formula .k-hl').count()).toBeGreaterThan(0);
       await expect(f.locator('.k-syms tr.k-hl-row')).toHaveCount(1);
       if (k < steps) expect(await f.locator('.formula .k-todo').count()).toBeGreaterThan(0);
@@ -93,10 +97,13 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
       const li = x.locator('[data-test=inputs] li');
       expect(await li.count()).toBeGreaterThan(3);
       for (const t of await li.allInnerTexts()) expect(t).toMatch(/=.*·/);
+      expect(await x.locator('[data-test=inputs]').innerText(), 'no raw underscore in the inputs').not.toContain('_');
       expect(await x.evaluate((e) => { const i = e.querySelector('[data-test=inputs]')!, o = e.querySelector('ol')!; return !!(i.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
       await expect(x.locator('li.k-cur'), 'the current step is highlighted').toHaveCount(1);
     }
     if (lab === 'tprot') expect(await b.locator('.k-limit').count(), 'limits shown as built').toBeGreaterThan(3);
+    // rule 2: the IEC curves are variants of one formula, with their k and α
+    if (lab === 'tprot') await expect(b.locator('[data-test=variants-t] tbody tr')).toHaveCount(3);
     expect(await b.innerText()).not.toMatch(/[–—]|\$<|NaN|undefined|\{n\}|\{of\}/);
     await axeClean(page);
     expect(errs).toEqual([]);
@@ -112,6 +119,8 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
     // screens not answered: formulas and cases show, worked examples wait (one locked card)
     await expect(body(page).locator('.k-worked.k-tpl')).toHaveCount(0);
     await expect(body(page).locator('[data-test=locked-card]')).toHaveCount(1);
+    // the topics' prose waits too: it states what the screens ask (review r2, C9 and C10 of sc)
+    await expect(body(page).locator('[data-test^=u-]')).toHaveCount(0);
     await body(page).locator('.k-sf [data-test=sf-start]').first().click();
     for (const d of await body(page).locator('.k-sf-syms').all()) await d.locator('summary').click();
     expect(await wide(page)).toBeLessThanOrEqual(0);

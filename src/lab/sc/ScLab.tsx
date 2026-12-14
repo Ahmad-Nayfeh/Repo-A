@@ -7,7 +7,7 @@ import { SOURCE, CABLE_3x300AL, TRAFOS } from '../../data/params';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
-import { Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, type WInput, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, type WInput, Rx, RxS, bidi } from '../kit/teach';
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
@@ -35,10 +35,10 @@ const XS = Array.from({ length: 61 }, (_, i) => i * 0.125);
 function s1Steps(km: number): NStep[] {
   const z = zParts(km);
   return [
-    { label: S.ZQ, sym: '|Z_Q| = c·U²/S″k', formula: `|Z_Q| = 13.8² / 450 → ${zs(z.ZQ)}`, value: abs(z.ZQ), unit: 'Ω', frac: 4 },
-    { label: S.ZL, sym: "Z_L = z'_L·ℓ", formula: `Z_L = (0.130 + j0.108) · ${km} = ${zs(z.ZL)}`, value: abs(z.ZL), unit: 'Ω', frac: 4 },
-    { label: S.Zs, sym: '|Z| = |Z_Q + Z_L|', formula: `|Z| = |${zs(z.Z)}|`, value: abs(z.Z), unit: 'Ω', frac: 4 },
-    { label: S.Ik3, sym: 'I″k3 = c·U/(√3·|Z|)', formula: `13.8 kV / (√3 · ${num(abs(z.Z), 4)})`, value: z.I / 1000, unit: 'kA', frac: 2 },
+    { label: S.ZQ, sym: '|Z_Q| = c·U²/S″k → Z_Q = |Z_Q|·(R/X + j)/√(1 + (R/X)²)', formula: `1.0 × 13.8² / 450 → ${zs(z.ZQ)}`, value: abs(z.ZQ), unit: 'Ω', frac: 4 },
+    { label: S.ZL, sym: "Z_L = z'_L·ℓ", formula: `(0.130 + j0.108) · ${km} = ${zs(z.ZL)}`, value: abs(z.ZL), unit: 'Ω', frac: 4 },
+    { label: S.Zs, sym: '|Z_Q + Z_L|', formula: `|${zs(z.Z)}|`, value: abs(z.Z), unit: 'Ω', frac: 4 },
+    { label: S.Ik3, sym: 'I″k3 = c·U/(√3·|Z_Q + Z_L|)', formula: `1.0 × 13.8 kV / (√3 · ${num(abs(z.Z), 4)})`, value: z.I / 1000, unit: 'kA', frac: 2 },
   ];
 }
 /** Wrong methods W-01..W-04 for a 3PH hand calculation at `km` (screen 1, Q1). */
@@ -57,10 +57,10 @@ function s2Steps(km: number): NStep[] {
   const r = fault(km, 'SLG');
   const z2 = add(r.z1, r.z1), sum = add(z2, r.z0);
   return [
-    { label: S.Z1x2, sym: '2Z_1 = 2·(Z_Q + Z_L)', formula: `2Z1 = ${zs(z2)}`, value: abs(z2), unit: 'Ω', frac: 4 },
-    { label: S.Z0, sym: 'Z_0 = Z_0Q + Z_0L + 3R_N', formula: `Z0 = ${zs(r.z0, 3)}`, value: abs(r.z0), unit: 'Ω', frac: 3 },
+    { label: S.Z1x2, sym: '2Z_1 = 2·(Z_Q + Z_L)', formula: zs(z2), value: abs(z2), unit: 'Ω', frac: 4 },
+    { label: S.Z0, sym: 'Z_0 = (Z_0Q + 3R_N) ∥ C_0 + Z_0L', formula: zs(r.z0, 3), value: abs(r.z0), unit: 'Ω', frac: 3 },
     { label: S.Zsum, sym: '|2Z_1 + Z_0|', formula: `|${zs(sum, 3)}|`, value: abs(sum), unit: 'Ω', frac: 2 },
-    { label: S.Ik1, sym: 'I″k1 = √3·c·U/|2Z_1 + Z_0|', formula: `√3 · 13.8 kV / ${num(abs(sum), 2)}`, value: r.ikA / 1000, unit: 'kA', frac: 3 },
+    { label: S.Ik1, sym: 'I″k1 = √3·c·U/|2Z_1 + Z_0|', formula: `√3 · 1.0 × 13.8 kV / ${num(abs(sum), 2)}`, value: r.ikA / 1000, unit: 'kA', frac: 3 },
   ];
 }
 
@@ -69,15 +69,15 @@ function puSteps(kva: Kva, km: number): NStep[] {
   const p = puChain(kva, km);
   const sMVA = kva / 1000;
   return [
-    { label: S.pu.b, sym: 'I_b = S_b/(√3·U_b)', formula: 'I_base = 100 MVA / (√3 · 13.8 kV)', value: p.bMV.iA, unit: 'A', frac: 1 },
-    { label: S.pu.zq, sym: 'z_Q = Z_Q/(U_b²/S_b)', formula: `z_Q = ${zs(p.zQ, 6)}`, value: abs(p.zQ), unit: 'pu', frac: 6 },
-    { label: S.pu.zc, sym: 'z_C = Z_L/(U_b²/S_b)', formula: `z_C = ${zs(p.zC, 6)}`, value: abs(p.zC), unit: 'pu', frac: 6 },
-    { label: S.pu.sum1, sym: '|z_Q + z_C| → I = I_b/|z|', formula: `|${zs(p.zRmu, 6)}| → I = ${num(p.iRmu, 0)} A`, value: abs(p.zRmu), unit: 'pu', frac: 6 },
-    { label: S.pu.zt, sym: 'z_T on S_r: u_k, with u_R from P_k', formula: `z_T = ${zs(p.zTown, 6)}`, value: abs(p.zTown), unit: 'pu', frac: 4 },
-    { label: S.pu.cb, sym: 'z_T = u_k·S_b/S_r', formula: `z_T · 100 / ${sMVA} = ${zs(p.zT, 6)}`, value: abs(p.zT), unit: 'pu', frac: 4 },
-    { label: S.pu.lv, sym: 'I_b = S_b/(√3·U_b)', formula: 'I_base = 100 MVA / (√3 · 0.4 kV)', value: p.bLV.iA, unit: 'A', frac: 1 },
+    { label: S.pu.b, sym: 'I_b = S_b/(√3·U_b)', formula: '100 MVA / (√3 · 13.8 kV)', value: p.bMV.iA, unit: 'A', frac: 1 },
+    { label: S.pu.zq, sym: 'z_Q = Z_Q/(U_b²/S_b)', formula: zs(p.zQ, 6), value: abs(p.zQ), unit: 'pu', frac: 6 },
+    { label: S.pu.zc, sym: 'z_C = Z_L/(U_b²/S_b)', formula: zs(p.zC, 6), value: abs(p.zC), unit: 'pu', frac: 6 },
+    { label: S.pu.sum1, sym: 'I = I_b/|z_Q + z_C|', formula: `|${zs(p.zRmu, 6)}| → I = ${num(p.iRmu, 0)} A`, value: abs(p.zRmu), unit: 'pu', frac: 6 },
+    { label: S.pu.zt, sym: 'u_R = P_k/S_r; z_T(S_r) = u_R + j√(u_k² − u_R²)', formula: zs(p.zTown, 6), value: abs(p.zTown), unit: 'pu', frac: 4 },
+    { label: S.pu.cb, sym: 'z_T = u_k·S_b/S_r', formula: `(${zs(p.zTown, 6)}) · 100 / ${sMVA} = ${zs(p.zT, 6)}`, value: abs(p.zT), unit: 'pu', frac: 4 },
+    { label: S.pu.lv, sym: 'I_b = S_b/(√3·U_b)', formula: '100 MVA / (√3 · 0.4 kV)', value: p.bLV.iA, unit: 'A', frac: 1 },
     { label: S.pu.sum2, sym: '|z_Q + z_C + z_T|', formula: `|${zs(p.zLv, 6)}|`, value: abs(p.zLv), unit: 'pu', frac: 4 },
-    { label: S.pu.ik, sym: 'I″k3 = I_b/|z|', formula: `${num(p.bLV.iA, 1)} / ${num(abs(p.zLv), 4)}`, value: p.iLv / 1000, unit: 'kA', frac: 2 },
+    { label: S.pu.ik, sym: 'I″k3 = I_b/|z_Q + z_C + z_T|', formula: `${num(p.bLV.iA, 1)} / ${num(abs(p.zLv), 4)}`, value: p.iLv / 1000, unit: 'kA', frac: 2 },
   ];
 }
 /** Worked-example inputs (teaching rule 4/5, D-097): symbol = value unit · usual source, before the steps. */
@@ -87,13 +87,14 @@ const inMV = (km: number): WInput[] => [
   { sym: "z'_L", value: `${CABLE_3x300AL.rOp.toFixed(3)} + j${CABLE_3x300AL.x.toFixed(3)}`, unit: 'Ω/km', src: 'datasheet' }, { sym: 'ℓ', value: String(km), unit: 'km', src: 'sld' },
 ];
 const inSLG = (km: number): WInput[] => [
-  ...inMV(km).filter((x) => x.sym !== 'R/X'), { sym: 'I_N', value: String(SOURCE.nerCurrentA.value), unit: 'A', src: 'nameplate' },
-  { sym: "z'_0L", value: `${CABLE_3x300AL.r0.toFixed(2)} + j${CABLE_3x300AL.x0.toFixed(2)}`, unit: 'Ω/km', src: 'datasheet' }, { sym: 'Z_0Q/Z_1Q', value: String(SOURCE.z0OverZ1.value), unit: '', src: 'assumption' },
+  ...inMV(km), { sym: 'I_N', value: String(SOURCE.nerCurrentA.value), unit: 'A', src: 'nameplate' },
+  { sym: "z'_0L", value: `${CABLE_3x300AL.r0.toFixed(2)} + j${CABLE_3x300AL.x0.toFixed(2)}`, unit: 'Ω/km', src: 'datasheet' }, { sym: 'Z_0Q/Z_Q', value: String(SOURCE.z0OverZ1.value), unit: '', src: 'assumption' },
+  { sym: 'C_0', value: num(SOURCE.restC0nF.value / 1000, 2), unit: 'µF', src: 'assumption', note: { ar: '(بقية المغذّيات؛ والكابل 0.273 µF/km)', en: '(the other feeders; the cable adds 0.273 µF/km)' } },
 ];
 const inPU = (kva: Kva, km: number): WInput[] => {
   const tr = TRAFOS.find((t) => t.id === `T${kva}`)!;
   return [
-    { sym: 'S_b', value: '100', unit: 'MVA', src: 'lab' }, { sym: 'U_b', value: '13.8 / 0.4', unit: 'kV', src: 'sld' },
+    { sym: 'S_b', value: '100', unit: 'MVA', src: 'choice' }, { sym: 'U_b', value: '13.8 / 0.4', unit: 'kV', src: 'sld' },
     { sym: 'S″k', value: String(SOURCE.skMVA.value), unit: 'MVA', src: 'study' }, { sym: 'ℓ', value: String(km), unit: 'km', src: 'sld' },
     { sym: 'S_r', value: String(tr.sMVA), unit: 'MVA', src: 'nameplate' }, { sym: 'u_k', value: String(tr.zPct), unit: '%', src: 'nameplate' },
     { sym: 'P_k', value: String(tr.pkkW), unit: 'kW', src: 'test' },
@@ -340,25 +341,25 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
       <TopicList topics={(['three', 'earth', 'pu', 'max'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
       <Topic id="three" n={1} title={TOPICS.three.title}>
         <CaseCard {...TOPICS.three.case} test="case-three" />
-        <p><Rx t={S.u[0]!} /></p><p><Rx t={S.u[1]!} /></p>
+        {/* the topic's prose waits for its screen (review r2: S.u[4] states the keys of C9 and C10, S.u[2] points at C5) */}
+        {op[0] && <div data-test="u-three"><p><RxS t={S.u[0]!} /></p><p><RxS t={S.u[1]!} /></p></div>}
         {sf('zq')}{sf('zl')}{sf('ik3')}
-        <Note kind="assume"><p><Rx t={NOTES.rx} /></p></Note>
-        <Note kind="note"><p><Rx t={NOTES.temp} /></p></Note>
+        <Note kind="assume"><p><RxS t={NOTES.rx} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.temp} /></p></Note>
         {op[0] ? <WorkedExample title={S.E1} intro={WORKED.e1} inputs={inMV(2)} steps={s1Steps(2)} blank={[]} /> : lu(1)}
       </Topic>
       <Topic id="earth" n={2} title={TOPICS.earth.title} bridge={TOPICS.earth.bridge}>
         <CaseCard {...TOPICS.earth.case} test="case-earth" />
-        <p><Rx t={S.u[2]!} /></p>
+        {op[1] && <p data-test="u-earth"><RxS t={S.u[2]!} /></p>}
         {sf('rn')}{sf('z0')}{sf('ik1')}
-        <Note kind="assume"><p><Rx t={NOTES.ner} /></p></Note>
-        <Note kind="note"><p><Rx t={NOTES.cap} /></p></Note>
+        <Note kind="assume"><p><RxS t={NOTES.ner} /></p><p><RxS t={NOTES.cap} /></p></Note>
         {op[1] ? <WorkedExample title={S.E1b} intro={WORKED.e1} inputs={inSLG(2)} steps={s2Steps(2)} blank={[]} /> : lu(2)}
       </Topic>
       <Topic id="pu" n={3} title={TOPICS.pu.title} bridge={TOPICS.pu.bridge}>
         <CaseCard {...TOPICS.pu.case} test="case-pu" />
-        <p><Rx t={S.u[3]!} /></p><p><Rx t={S.u[4]!} /></p>
+        {op[2] && <div data-test="u-pu"><p><RxS t={S.u[3]!} /></p><p><RxS t={S.u[4]!} /></p></div>}
         {sf('ib')}{sf('zt')}{sf('ikpu')}
-        <Note kind="note"><p><Rx t={NOTES.terminals} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.terminals} /></p></Note>
         {op[2] ? <WorkedExample title={S.E1c} intro={WORKED.e1} inputs={inPU(1500, 2)} steps={puSteps(1500, 2)} blank={[]} /> : lu(3)}
       </Topic>
       <Topic id="max" n={4} title={TOPICS.max.title} bridge={TOPICS.max.bridge}>
@@ -366,7 +367,7 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
         {sf('kt')}
         <C4 />
         <C11 />
-        <Note kind="note"><p><Rx t={NOTES.minCase} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.minCase} /></p></Note>
       </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
       <HowTo items={HOWTO} />
