@@ -95,6 +95,7 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
   useEffect(() => { scene?.showAll(all); }, [scene, all]);
   useEffect(() => { scene?.select(part); }, [scene, part]);
   useEffect(() => { setSeq(null); }, [scene]);
+  useEffect(() => { scene?.showPins(!seq); }, [scene, !!seq]);
   const ex = useExhibit(scene, (s) => { if (s?.doors !== undefined) setDoors(s.doors); });
   /** «التشغيل خطوةً خطوة» (D-096 B2): the tee-off of the RMU inside, through the engine; the doors swing open at step 2. */
   const seqAct = (a: 'start' | 'next' | 'prev' | 'end') => {

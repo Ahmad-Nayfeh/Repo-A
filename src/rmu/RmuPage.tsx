@@ -226,6 +226,7 @@ function Gallery(_p: { go: (h: string) => void }) {
   useEffect(() => { scene?.select(part); }, [scene, part]);
   // a rebuilt scene (tee, language) starts the sequence over
   useEffect(() => { setSeq(null); }, [scene]);
+  useEffect(() => { scene?.showPins(!seq); }, [scene, !!seq]);
   const ex = useExhibit(scene, (s) => { if (s?.cut !== undefined) setCut(s.cut); if (s) { setSeq(null); scene?.lever(null); } });
 
   const port = `A.${fn}`;

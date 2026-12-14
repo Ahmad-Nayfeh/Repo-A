@@ -32,11 +32,13 @@ export function SeqPanel({ seq, run, onAct }: { seq: Sequence; run: SeqRun | nul
   const step = run ? seq.steps[run.i]! : null;
   const last = run?.last ?? null;
   const phone = usePhone();
+  const ilock = labOpen('ilock', store.get('gs.dev.labs') === '1') && <a class="ds-btn rmu-link" href="#/lab/ilock?s=2" data-test="seq-ilock"><Icon name="flask" size={16} /> {bidi(tx(UI.whyInterlock))}</a>;
   const ref = useRef<HTMLElement>(null);
   useEffect(() => { if (run) underStage(ref.current); }, [run?.i, !!run]);
   return (
     <section class="card rmu-seqp" ref={ref} aria-labelledby={`seq-h-${seq.id}`} data-test="seq">
-      <h2 id={`seq-h-${seq.id}`}><Icon name="play" size={16} /> {bidi(tx(SEQ_UI.title))}</h2>
+      {/* on a phone, while the sequence runs, the heading is for screen readers only: the step and Back / Next fit (review 3d-r2 I-1) */}
+      <h2 id={`seq-h-${seq.id}`} class={phone && run ? 'sr-only' : undefined}><Icon name="play" size={16} /> {bidi(tx(SEQ_UI.title))}</h2>
       {!run || !step ? (
         <>
           <p class="small muted">{bidi(tx(SEQ_UI.intro))}</p>
@@ -50,8 +52,9 @@ export function SeqPanel({ seq, run, onAct }: { seq: Sequence; run: SeqRun | nul
             <div class={`rmu-fb rmu-fb-${last.kind === 'safety' ? 'safety' : 'interlock'}`} data-test="seq-refusal" data-code={last.code}>
               <b><Icon name="x" size={16} /> {bidi(tx(last.kind === 'safety' ? UI.refusedSafety : UI.refusedInterlock))}</b>
               {/* on a phone the reason folds, so the caption and Back / Next fit under the stuck stage (review 3d-r1 I-4) */}
-              {phone ? <details class="rmu-seq-why"><summary>{tx(SEQ_UI.why)}</summary><p>{bidi(tx(REFUSAL[last.code]))}</p></details> : <p>{bidi(tx(REFUSAL[last.code]))}</p>}
-              {labOpen('ilock', store.get('gs.dev.labs') === '1') && <a class="ds-btn rmu-link" href="#/lab/ilock?s=2" data-test="seq-ilock"><Icon name="flask" size={16} /> {bidi(tx(UI.whyInterlock))}</a>}
+              {phone
+                ? <details class="rmu-seq-why"><summary>{tx(SEQ_UI.why)}</summary><p>{bidi(tx(REFUSAL[last.code]))}</p>{ilock}</details>
+                : <><p>{bidi(tx(REFUSAL[last.code]))}</p>{ilock}</>}
             </div>
           )}
           {last && last.ok && <div class="rmu-fb rmu-fb-ok" data-test="seq-ok"><b><Icon name="check" size={16} /> {bidi(tx(UI.done))}</b></div>}

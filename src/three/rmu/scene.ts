@@ -281,6 +281,8 @@ export class RmuScene {
   reset() { this.view(this.home()); }
   setTouchRotate(on: boolean) { this.rig.setTouchRotate(on); }
   showAll(on: boolean) { this.layer.all = on; this.stage.invalidate(); }
+  /** Part pins off while a switching sequence runs (review 3d-r2 M-2). */
+  showPins(on: boolean) { this.layer.pins = on; this.stage.invalidate(); }
   select(id: string | null) { this.layer.selected = id; this.stage.invalidate(); }
 
   private onKey = (e: KeyboardEvent) => {

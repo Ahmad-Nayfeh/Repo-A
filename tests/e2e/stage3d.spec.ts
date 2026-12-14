@@ -288,6 +288,29 @@ test.describe('switching sequences and tours (D-096)', () => {
     expect(await page.evaluate(() => (window as unknown as W).__tx!.spinning)).toBe(false);
   });
 
+  test('360 × 740: on every sequence step the caption starts under the stuck stage and Back / Next sit above the tab bar (review 3d-r2 I-1)', async ({ context, page }) => {
+    for (const route of ['/gallery/rmu', '/gallery/substation']) {
+      const k = await phone(context, page, route, { w: 360, h: 740 });
+      await page.locator('[data-test=seq-start]').click();
+      for (let i = 0; ; i++) {
+        await page.waitForTimeout(700); // the smooth scroll under the stage
+        const m = await page.evaluate(() => {
+          const btn = document.querySelector('[data-test=seq-next], [data-test=seq-again]')!.getBoundingClientRect();
+          const cap = document.querySelector('[data-test=seq-caption]')!.getBoundingClientRect();
+          const stage = document.querySelector('.rmu-stage')!.getBoundingClientRect();
+          const tabs = document.querySelector('.tb-items')!.getBoundingClientRect();
+          return { btn: btn.bottom, tabs: tabs.top, cap: cap.top, stage: stage.bottom, pins: (window as unknown as Record<string, { visibleSpots(): string[] }>)[document.querySelector('[data-test=sub-gallery]') ? '__sub' : '__rmu']!.visibleSpots().filter((id) => !id.includes('.') && !id.startsWith('tag-')).length };
+        });
+        expect(m.btn, `${route} step ${i + 1}: Next above the tab bar`).toBeLessThanOrEqual(m.tabs + 1);
+        expect(m.cap, `${route} step ${i + 1}: caption under the stage`).toBeGreaterThanOrEqual(m.stage - 1);
+        expect(m.pins, `${route} step ${i + 1}: no part pins during the sequence`).toBe(0);
+        if (await page.locator('[data-test=seq-again]').count()) break;
+        await page.locator('[data-test=seq-next]').click();
+      }
+      await idle(page, k);
+    }
+  });
+
   test('no sideways scroll with the tour and the sequence open, at 360, 390 and 1280 px, Arabic and English', async ({ context, page }) => {
     for (const lng of ['ar', 'en'] as const) for (const w of [360, 390, 1280]) {
       await phone(context, page, '/gallery/rmu', { w, h: 800, lng });

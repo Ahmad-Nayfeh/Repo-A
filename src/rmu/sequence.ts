@@ -54,7 +54,7 @@ export const RMU_SEQ: Sequence = {
     { id: 'cover', op: { op: 'cover', port: 'A.r2', to: 'open' }, expect: 'ok', cam: { dir: [0.35, 0.18, 0.92], d: 1.7, at: [0.35, 0.45, 0.42] }, cut: 0,
       caption: T('الآن يُفتح غطاء حجرة الكابل لأن المفتاح مؤرَّض. في الميدان يُفتح تحت تصريح العمل، بعد العزل والتأريض عند الطرفين.', 'Now the cable compartment cover opens, because the switch is earthed. In the field it is opened under the permit to work, after isolation and earthing at both ends.') },
     { id: 'wrong-close', op: { op: 'set', port: 'A.r2', to: 'closed' }, expect: 'through-open', cam: { dir: [0.2, 0.12, 0.97], d: 1.25, at: [0.36, 0.95, 0.4] }, cut: 0,
-      caption: T('خطوة خاطئة عمدًا: الإغلاق مباشرة من «مؤرَّض» والغطاء مفتوح. القفل يمنعه: يُعاد الغطاء أولًا، ثم يمرّ المفتاح بـ«مفتوح».', 'A wrong step, on purpose: closing straight from earthed with the cover open. The interlock stops it: the cover goes back first, then the switch passes through open.') },
+      caption: T('خطوة خاطئة عمدًا: الإغلاق مباشرة من «مؤرَّض». القفل يمنعه. للإعادة يُعاد الغطاء، ويُلغى التصريح، ويرفع المسؤول التأريض والأقفال، ثم يمرّ المفتاح بـ«مفتوح».', 'A wrong step, on purpose: closing straight from earthed. The interlock stops it. To restore, the cover goes back, the permit is cancelled, the person responsible removes the earth and the padlocks, then the switch passes through open.') },
   ],
 };
 

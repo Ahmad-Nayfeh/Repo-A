@@ -16,6 +16,8 @@ export class SpotLayer {
   all = false;
   selected: string | null = null;
   tour: string | null = null;
+  /** false while a switching sequence runs: no pin covers the socket, padlock or lamps the step is about (review 3d-r2 M-2) */
+  pins = true;
   private ndc = new THREE.Vector3();
 
   constructor(private camera: THREE.Camera, private canvas: HTMLCanvasElement, private main: ReadonlySet<string> | null) {}
@@ -23,7 +25,7 @@ export class SpotLayer {
   /** Place the pins for this frame; `can` says whether the scene would draw a pin at all. */
   place<P extends Pinned>(items: readonly P[], can: (p: P) => boolean) {
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
-    const cand = items.map((p, i) => ({ p, i, ok: can(p) && (this.all || !this.main || this.main.has(p.id) || p.id === this.selected || p.id === this.tour) }));
+    const cand = items.map((p, i) => ({ p, i, ok: this.pins && can(p) && (this.all || !this.main || this.main.has(p.id) || p.id === this.selected || p.id === this.tour) }));
     const pins = cand.filter((c) => c.ok).map((c) => {
       const q = this.ndc.copy(c.p.world).project(this.camera);
       const pri = c.p.id === this.selected || c.p.id === this.tour ? 0 : this.main?.has(c.p.id) ? 1 : 2;
