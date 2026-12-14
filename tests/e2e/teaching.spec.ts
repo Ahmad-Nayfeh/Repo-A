@@ -1,0 +1,132 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+/**
+ * The lab template (docs/TEACHING-RULES.md, D-097) on its two pilot labs, tprot and sc: overview with the symbol table
+ * first; in «افهم» the topic list, one section per topic with a case card, step-by-step formulas (keyboard, focus kept,
+ * highlight, a caption per step), labelled assumptions and notes, worked examples with their inputs first, and «كيف
+ * تستخدم هذا» last. Axe clean, no sideways scroll, phone rules (text ≥ 14 px, targets ≥ 44 px) at 390 px, both languages.
+ */
+const init = (page: Page, lng: 'ar' | 'en', open: boolean) => page.addInitScript(([l, o]) => {
+  localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', l as string); localStorage.setItem('gs.mode', 'engineer');
+  if (o) { localStorage.setItem('gs.labtprot.chain', '15'); for (const n of [2, 3, 4]) localStorage.setItem(`gs.labtprot.open.${n}`, '1');
+    localStorage.setItem('gs.evItems', JSON.stringify(['c1', 'c2', 'c3', 'c5', 'c6', 'c8', 'c9', 'c10'].map((i) => `sc.${i}`))); }
+}, [lng, open] as const);
+const body = (page: Page) => page.locator('.lab-body:not([hidden])');
+const axeClean = async (page: Page) => {
+  const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
+  expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+};
+const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** text under 14 px and targets under 44 px inside the template's parts (the layout guard's phone rules, D-095) */
+const phone = (page: Page) => page.evaluate(() => {
+  const out: string[] = [];
+  const parts = document.querySelectorAll('.k-overview, .k-topics, .k-topic, .k-howto, .k-worked');
+  const hidden = (e: Element) => !!e.closest('svg, .sr-only, [hidden], details:not([open]) > :not(summary), math');
+  for (const root of parts) {
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) {
+      const e = tw.currentNode.parentElement; if (!e || !tw.currentNode.textContent!.trim() || hidden(e)) continue;
+      const r = e.getBoundingClientRect(); if (!r.width) continue;
+      const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 13.95) out.push(`text ${fs}px: ${e.className} «${e.textContent!.trim().slice(0, 20)}»`);
+    }
+    for (const e of root.querySelectorAll<HTMLElement>('button, summary, input, a[href]')) {
+      const b = (e.tagName === 'INPUT' && e.closest('label')) || e; // a radio or checkbox is measured by its label
+      if (hidden(b)) continue; const r = b.getBoundingClientRect(); if (!r.width) continue;
+      if (r.width < 43.5 || r.height < 43.5) out.push(`target ${Math.round(r.width)}×${Math.round(r.height)}: «${b.textContent!.trim().slice(0, 20)}»`);
+    }
+  }
+  return [...new Set(out)];
+});
+
+for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as const) {
+  test(`template on ${lab} (${lng}): overview, topics, step-by-step formula, worked example, how to use`, async ({ page }) => {
+    const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
+    await init(page, lng, true);
+    await page.goto(`./#/lab/${lab}${lab === 'sc' ? '?s=1' : ''}`);
+    await expect(page.locator('.lab-head h1')).toBeVisible();
+    // rule 10 + rule 1: the overview comes before the steps; its symbol table opens on request
+    const ov = page.locator('[data-test=overview]');
+    await expect(ov).toBeVisible();
+    expect(await page.evaluate(() => { const o = document.querySelector('[data-test=overview]')!, s = document.querySelector('.lab-steps')!; return !!(o.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
+    await ov.locator('summary').click();
+    const rows = ov.locator('[data-test=lab-syms] tbody tr');
+    expect(await rows.count()).toBeGreaterThan(10);
+    for (const cell of await rows.first().locator('th, td').all()) expect((await cell.innerText()).trim().length, 'every column filled').toBeGreaterThan(0);
+    // «افهم»: topic list first, topics with case cards, how-to-use last
+    await page.locator('.lab-step').nth(1).click();
+    const b = body(page);
+    await expect(b.locator('[data-test=topics] button')).toHaveCount(4);
+    await expect(b.locator('.k-topic')).toHaveCount(4);
+    expect(await b.locator('.k-case').count()).toBe(lab === 'tprot' ? 3 : 4);
+    expect(await b.evaluate((el) => { const kids = [...el.querySelectorAll('[data-test=topics], .k-topic, [data-test=howto]')]; return kids[0]!.matches('[data-test=topics]') && kids.at(-1)!.matches('[data-test=howto]'); })).toBe(true);
+    await expect(b.locator('[data-test=bridge]')).toHaveCount(3);
+    // rule 11: assumptions and notes labelled, visually distinct
+    expect(await b.locator('.k-assume').count()).toBeGreaterThan(0);
+    expect(await b.locator('.k-remark').count()).toBeGreaterThan(0);
+    const [ba, bn] = await Promise.all([b.locator('.k-assume').first().evaluate((e) => getComputedStyle(e).borderTopStyle), b.locator('.k-remark').first().evaluate((e) => getComputedStyle(e).borderTopStyle)]);
+    expect(ba).not.toBe(bn);
+    // step-by-step formula, by keyboard: focus moves to «الخطوة التالية» and stays there; each step highlights one term
+    // in the formula and its row in the formula's symbol table, and says what it added
+    const f = b.locator('.k-sf').nth(2);
+    await f.locator('[data-test=sf-start]').focus();
+    await page.keyboard.press('Enter');
+    await expect(f.locator('[data-test=sf-next]')).toBeFocused();
+    const steps = await f.locator('[data-test^=sf-syms] tbody tr').count();
+    expect(steps).toBeGreaterThan(1);
+    for (let k = 1; k <= steps; k++) {
+      await expect(f.locator('[data-test=sf-say]')).toContainText(lng === 'ar' ? `الخطوة ${k} من ${steps}` : `Step ${k} of ${steps}`);
+      expect(await f.locator('.formula .k-hl').count()).toBeGreaterThan(0);
+      await expect(f.locator('.k-syms tr.k-hl-row')).toHaveCount(1);
+      if (k < steps) expect(await f.locator('.formula .k-todo').count()).toBeGreaterThan(0);
+      await page.keyboard.press(' ');
+    }
+    await expect(f.locator('[data-test=sf-next]')).toBeFocused(); // aria-disabled at the end, focus not lost
+    await expect(f.locator('[data-test=sf-next]')).toHaveAttribute('aria-disabled', 'true');
+    await f.locator('[data-test=sf-full]').click();
+    await expect(f.locator('[data-test=sf-start]')).toBeFocused();
+    await expect(f.locator('.formula .k-hl')).toHaveCount(0);
+    // rule 4: each worked example lists its inputs, with a source each, before its first step
+    const w = b.locator('.k-worked.k-tpl');
+    expect(await w.count()).toBe(3);
+    for (const x of await w.all()) {
+      const li = x.locator('[data-test=inputs] li');
+      expect(await li.count()).toBeGreaterThan(3);
+      for (const t of await li.allInnerTexts()) expect(t).toMatch(/=.*·/);
+      expect(await x.evaluate((e) => { const i = e.querySelector('[data-test=inputs]')!, o = e.querySelector('ol')!; return !!(i.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
+      await expect(x.locator('li.k-cur'), 'the current step is highlighted').toHaveCount(1);
+    }
+    if (lab === 'tprot') expect(await b.locator('.k-limit').count(), 'limits shown as built').toBeGreaterThan(3);
+    expect(await b.innerText()).not.toMatch(/[–—]|\$<|NaN|undefined|\{n\}|\{of\}/);
+    await axeClean(page);
+    expect(errs).toEqual([]);
+  });
+
+  test(`template on ${lab} at 390 px (${lng}): phone rules, no sideways scroll, axe; worked examples wait for their screens`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await init(page, lng, false);
+    await page.goto(`./#/lab/${lab}${lab === 'sc' ? '?s=1' : ''}`);
+    await expect(page.locator('.lab-head h1')).toBeVisible();
+    await page.locator('[data-test=overview] summary').click();
+    await page.locator('.lab-step').nth(1).click();
+    // screens not answered: formulas and cases show, worked examples wait (one locked card)
+    await expect(body(page).locator('.k-worked.k-tpl')).toHaveCount(0);
+    await expect(body(page).locator('[data-test=locked-card]')).toHaveCount(1);
+    await body(page).locator('.k-sf [data-test=sf-start]').first().click();
+    for (const d of await body(page).locator('.k-sf-syms').all()) await d.locator('summary').click();
+    expect(await wide(page)).toBeLessThanOrEqual(0);
+    expect(await phone(page)).toEqual([]);
+    await axeClean(page);
+  });
+}
+
+test('step-by-step formula under reduced motion: no transition on the highlight', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await init(page, 'ar', true);
+  await page.goto('./#/lab/tprot');
+  await page.locator('.lab-step').nth(1).click();
+  const f = body(page).locator('.k-sf').first();
+  await f.locator('[data-test=sf-start]').click();
+  const tr = await f.locator('.formula .k-hl').first().evaluate((e) => getComputedStyle(e).transitionDuration);
+  expect(tr.split(',').every((x) => parseFloat(x) === 0)).toBe(true);
+});

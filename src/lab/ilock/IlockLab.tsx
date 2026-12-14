@@ -191,7 +191,7 @@ function Log({ log }: { log: LogRow[] }) {
   return (
     <details class="il-log">
       <summary>{bidi(tx(S.logH))} <span dir="ltr">({log.length})</span></summary>
-      {log.length ? <ol data-test="il-log">{log.slice(-12).map((x, i) => <li key={i} class={x.r.ok ? (x.r.hazard ? 'haz' : 'ok') : 'no'}>{bidi(opLabel(x.op))} — {bidi(tx(x.proc ? S.proc : x.r.ok ? (x.r.hazard ? S.haz[x.r.hazard] : S.fb.done) : x.r.refused[0]!.layer === 'state' ? S.fb.same : S.fb.by[x.r.refused[0]!.layer as 'mech'])) }</li>)}</ol>
+      {log.length ? <ol data-test="il-log">{log.slice(-12).map((x, i) => <li key={i} class={x.r.ok ? (x.r.hazard ? 'haz' : 'ok') : 'no'}>{bidi(opLabel(x.op))} - {bidi(tx(x.proc ? S.proc : x.r.ok ? (x.r.hazard ? S.haz[x.r.hazard] : S.fb.done) : x.r.refused[0]!.layer === 'state' ? S.fb.same : S.fb.by[x.r.refused[0]!.layer as 'mech'])) }</li>)}</ol>
         : <p class="k-note">{bidi(tx(S.logEmpty))}</p>}
     </details>
   );
@@ -408,7 +408,7 @@ function Screen5({ onDone }: { onDone: () => void }) {
           <li key={h.id} class={checked && pick[h.id] ? (ok(h) ? 'ok' : 'no') : ''} data-test={`pick-${h.id}`}>
             <label for={`il-${h.id}`}><Rx t={h.t} /></label>
             <select id={`il-${h.id}`} value={pick[h.id] ?? ''} onChange={(e) => setPick({ ...pick, [h.id]: (e.target as HTMLSelectElement).value as KindId })}>
-              <option value="" disabled>—</option>
+              <option value="" disabled>-</option>
               {KINDS.map((k) => <option key={k} value={k}>{tx(S.kinds[k])}</option>)}
             </select>
             {checked && pick[h.id] && <p class="small" data-test="pick-why"><b>{bidi(tx(S.kinds[h.a]))}</b>{h.also.length ? <> · {bidi(`${tx(S.pickAlso)} ${h.also.map((k) => tx(S.kinds[k])).join('، ')}`)}</> : null}. {bidi(tx(h.w))}</p>}

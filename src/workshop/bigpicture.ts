@@ -28,7 +28,7 @@ export const STAGES: Stage[] = [
     voltage: { ar: '380 · 230 · 132 · 115 · 110 kV', en: '380 · 230 · 132 · 115 · 110 kV' },
     title: { ar: 'شبكة النقل', en: 'Transmission grid' },
     what: { ar: 'خطوط وكابلات الجهد العالي التي تربط محطات التوليد بالمدن. كود الشبكة السعودي يسرد هذه الجهود القياسية.', en: 'High-voltage lines and cables linking power stations to cities. The Saudi Grid Code lists these standard voltages.' },
-    why: { ar: 'تحمل كميات ضخمة من الطاقة لمسافات طويلة، وتُحمى بقواطع ومرحّلات سريعة جدًا (80–120 ms).', en: 'It carries bulk power over long distances and is protected by very fast relays and breakers (80–120 ms).' },
+    why: { ar: 'تحمل كميات ضخمة من الطاقة لمسافات طويلة، وتُحمى بقواطع ومرحّلات سريعة جدًا (80-120 ms).', en: 'It carries bulk power over long distances and is protected by very fast relays and breakers (80-120 ms).' },
     game: null,
   },
   {

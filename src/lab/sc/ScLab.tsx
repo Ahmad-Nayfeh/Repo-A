@@ -3,12 +3,13 @@ import type { LabProps } from '../registry';
 import { elementTime, type ElementSetting } from '../../engine/protection';
 import { splitmix32 } from '../../engine/rng';
 import { abs, add, type C } from '../../engine/math/complex';
-import { SOURCE } from '../../data/params';
+import { SOURCE, CABLE_3x300AL, TRAFOS } from '../../data/params';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
-import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, type WInput, Rx, bidi } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { FromShift, FromShiftNone, itemTried } from '../kit/FromShift';
 import { num } from '../kit/format';
@@ -16,6 +17,7 @@ import F from './sc.texmap';
 import { S, S2, C5, C6, C9, C10, Q2, CHS, CHAIN_SC } from './strings';
 import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import { fault, ik3, ik1, zParts, distanceFor, puChain, lvIec, type Calc, type Earthing } from './model';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
 
 /**
  * Short-circuit lab, built from docs/labs/sc.md: three staged screens (3PH vs distance, SLG with the NER, per-unit
@@ -33,10 +35,10 @@ const XS = Array.from({ length: 61 }, (_, i) => i * 0.125);
 function s1Steps(km: number): NStep[] {
   const z = zParts(km);
   return [
-    { label: S.ZQ, formula: `|Z_Q| = 13.8² / 450 → ${zs(z.ZQ)}`, value: abs(z.ZQ), unit: 'Ω', frac: 4 },
-    { label: S.ZL, formula: `Z_L = (0.130 + j0.108) · ${km} = ${zs(z.ZL)}`, value: abs(z.ZL), unit: 'Ω', frac: 4 },
-    { label: S.Zs, formula: `|Z| = |${zs(z.Z)}|`, value: abs(z.Z), unit: 'Ω', frac: 4 },
-    { label: S.Ik3, formula: `13.8 kV / (√3 · ${num(abs(z.Z), 4)})`, value: z.I / 1000, unit: 'kA', frac: 2 },
+    { label: S.ZQ, sym: '|Z_Q| = c·U²/S″k', formula: `|Z_Q| = 13.8² / 450 → ${zs(z.ZQ)}`, value: abs(z.ZQ), unit: 'Ω', frac: 4 },
+    { label: S.ZL, sym: "Z_L = z'_L·ℓ", formula: `Z_L = (0.130 + j0.108) · ${km} = ${zs(z.ZL)}`, value: abs(z.ZL), unit: 'Ω', frac: 4 },
+    { label: S.Zs, sym: '|Z| = |Z_Q + Z_L|', formula: `|Z| = |${zs(z.Z)}|`, value: abs(z.Z), unit: 'Ω', frac: 4 },
+    { label: S.Ik3, sym: 'I″k3 = c·U/(√3·|Z|)', formula: `13.8 kV / (√3 · ${num(abs(z.Z), 4)})`, value: z.I / 1000, unit: 'kA', frac: 2 },
   ];
 }
 /** Wrong methods W-01..W-04 for a 3PH hand calculation at `km` (screen 1, Q1). */
@@ -55,10 +57,10 @@ function s2Steps(km: number): NStep[] {
   const r = fault(km, 'SLG');
   const z2 = add(r.z1, r.z1), sum = add(z2, r.z0);
   return [
-    { label: S.Z1x2, formula: `2Z1 = ${zs(z2)}`, value: abs(z2), unit: 'Ω', frac: 4 },
-    { label: S.Z0, formula: `Z0 = ${zs(r.z0, 3)}`, value: abs(r.z0), unit: 'Ω', frac: 3 },
-    { label: S.Zsum, formula: `|${zs(sum, 3)}|`, value: abs(sum), unit: 'Ω', frac: 2 },
-    { label: S.Ik1, formula: `√3 · 13.8 kV / ${num(abs(sum), 2)}`, value: r.ikA / 1000, unit: 'kA', frac: 3 },
+    { label: S.Z1x2, sym: '2Z_1 = 2·(Z_Q + Z_L)', formula: `2Z1 = ${zs(z2)}`, value: abs(z2), unit: 'Ω', frac: 4 },
+    { label: S.Z0, sym: 'Z_0 = Z_0Q + Z_0L + 3R_N', formula: `Z0 = ${zs(r.z0, 3)}`, value: abs(r.z0), unit: 'Ω', frac: 3 },
+    { label: S.Zsum, sym: '|2Z_1 + Z_0|', formula: `|${zs(sum, 3)}|`, value: abs(sum), unit: 'Ω', frac: 2 },
+    { label: S.Ik1, sym: 'I″k1 = √3·c·U/|2Z_1 + Z_0|', formula: `√3 · 13.8 kV / ${num(abs(sum), 2)}`, value: r.ikA / 1000, unit: 'kA', frac: 3 },
   ];
 }
 
@@ -67,17 +69,36 @@ function puSteps(kva: Kva, km: number): NStep[] {
   const p = puChain(kva, km);
   const sMVA = kva / 1000;
   return [
-    { label: S.pu.b, formula: 'I_base = 100 MVA / (√3 · 13.8 kV)', value: p.bMV.iA, unit: 'A', frac: 1 },
-    { label: S.pu.zq, formula: `z_Q = ${zs(p.zQ, 6)}`, value: abs(p.zQ), unit: 'pu', frac: 6 },
-    { label: S.pu.zc, formula: `z_C = ${zs(p.zC, 6)}`, value: abs(p.zC), unit: 'pu', frac: 6 },
-    { label: S.pu.sum1, formula: `|${zs(p.zRmu, 6)}| → I = ${num(p.iRmu, 0)} A`, value: abs(p.zRmu), unit: 'pu', frac: 6 },
-    { label: S.pu.zt, formula: `z_T = ${zs(p.zTown, 6)}`, value: abs(p.zTown), unit: 'pu', frac: 4 },
-    { label: S.pu.cb, formula: `z_T · 100 / ${sMVA} = ${zs(p.zT, 6)}`, value: abs(p.zT), unit: 'pu', frac: 4 },
-    { label: S.pu.lv, formula: 'I_base = 100 MVA / (√3 · 0.4 kV)', value: p.bLV.iA, unit: 'A', frac: 1 },
-    { label: S.pu.sum2, formula: `|${zs(p.zLv, 6)}|`, value: abs(p.zLv), unit: 'pu', frac: 4 },
-    { label: S.pu.ik, formula: `${num(p.bLV.iA, 1)} / ${num(abs(p.zLv), 4)}`, value: p.iLv / 1000, unit: 'kA', frac: 2 },
+    { label: S.pu.b, sym: 'I_b = S_b/(√3·U_b)', formula: 'I_base = 100 MVA / (√3 · 13.8 kV)', value: p.bMV.iA, unit: 'A', frac: 1 },
+    { label: S.pu.zq, sym: 'z_Q = Z_Q/(U_b²/S_b)', formula: `z_Q = ${zs(p.zQ, 6)}`, value: abs(p.zQ), unit: 'pu', frac: 6 },
+    { label: S.pu.zc, sym: 'z_C = Z_L/(U_b²/S_b)', formula: `z_C = ${zs(p.zC, 6)}`, value: abs(p.zC), unit: 'pu', frac: 6 },
+    { label: S.pu.sum1, sym: '|z_Q + z_C| → I = I_b/|z|', formula: `|${zs(p.zRmu, 6)}| → I = ${num(p.iRmu, 0)} A`, value: abs(p.zRmu), unit: 'pu', frac: 6 },
+    { label: S.pu.zt, sym: 'z_T on S_r: u_k, with u_R from P_k', formula: `z_T = ${zs(p.zTown, 6)}`, value: abs(p.zTown), unit: 'pu', frac: 4 },
+    { label: S.pu.cb, sym: 'z_T = u_k·S_b/S_r', formula: `z_T · 100 / ${sMVA} = ${zs(p.zT, 6)}`, value: abs(p.zT), unit: 'pu', frac: 4 },
+    { label: S.pu.lv, sym: 'I_b = S_b/(√3·U_b)', formula: 'I_base = 100 MVA / (√3 · 0.4 kV)', value: p.bLV.iA, unit: 'A', frac: 1 },
+    { label: S.pu.sum2, sym: '|z_Q + z_C + z_T|', formula: `|${zs(p.zLv, 6)}|`, value: abs(p.zLv), unit: 'pu', frac: 4 },
+    { label: S.pu.ik, sym: 'I″k3 = I_b/|z|', formula: `${num(p.bLV.iA, 1)} / ${num(abs(p.zLv), 4)}`, value: p.iLv / 1000, unit: 'kA', frac: 2 },
   ];
 }
+/** Worked-example inputs (teaching rule 4/5, D-097): symbol = value unit · usual source, before the steps. */
+const inMV = (km: number): WInput[] => [
+  { sym: 'U', value: '13.8', unit: 'kV', src: 'sld' }, { sym: 'c', value: '1.0', unit: '', src: 'assumption', note: { ar: '(حساب اللعبة؛ المعيار يحدّد قيم الحالة القصوى)', en: '(the game call; the standard sets the maximum-case values)' } },
+  { sym: 'S″k', value: String(SOURCE.skMVA.value), unit: 'MVA', src: 'study' }, { sym: 'R/X', value: String(SOURCE.rx.value), unit: '', src: 'assumption' },
+  { sym: "z'_L", value: `${CABLE_3x300AL.rOp.toFixed(3)} + j${CABLE_3x300AL.x.toFixed(3)}`, unit: 'Ω/km', src: 'datasheet' }, { sym: 'ℓ', value: String(km), unit: 'km', src: 'sld' },
+];
+const inSLG = (km: number): WInput[] => [
+  ...inMV(km).filter((x) => x.sym !== 'R/X'), { sym: 'I_N', value: String(SOURCE.nerCurrentA.value), unit: 'A', src: 'nameplate' },
+  { sym: "z'_0L", value: `${CABLE_3x300AL.r0.toFixed(2)} + j${CABLE_3x300AL.x0.toFixed(2)}`, unit: 'Ω/km', src: 'datasheet' }, { sym: 'Z_0Q/Z_1Q', value: String(SOURCE.z0OverZ1.value), unit: '', src: 'assumption' },
+];
+const inPU = (kva: Kva, km: number): WInput[] => {
+  const tr = TRAFOS.find((t) => t.id === `T${kva}`)!;
+  return [
+    { sym: 'S_b', value: '100', unit: 'MVA', src: 'lab' }, { sym: 'U_b', value: '13.8 / 0.4', unit: 'kV', src: 'sld' },
+    { sym: 'S″k', value: String(SOURCE.skMVA.value), unit: 'MVA', src: 'study' }, { sym: 'ℓ', value: String(km), unit: 'km', src: 'sld' },
+    { sym: 'S_r', value: String(tr.sMVA), unit: 'MVA', src: 'nameplate' }, { sym: 'u_k', value: String(tr.zPct), unit: '%', src: 'nameplate' },
+    { sym: 'P_k', value: String(tr.pkkW), unit: 'kW', src: 'test' },
+  ];
+};
 /** Wrong methods W-07..W-10 for the LV value (kA). */
 function puWrong(kva: Kva, km: number) {
   const p = puChain(kva, km);
@@ -134,8 +155,8 @@ function Screen1() {
         <Choices name="calc1" value={calc} options={[{ id: 'game', label: tx(S.calc.game) }, { id: 'max', label: tx(S.calc.max) }]} onChange={(v) => setCalc(v as Calc)} /></div>
       <Readout rows={[[S.ZQ, `${zs(z.ZQ)} Ω`], [S.ZL, `${zs(z.ZL)} Ω`], [S.Ik3, kAf(iNow)]]} />
       <p class="k-note"><Rx t={S.sqrt3} /></p>
-      <FadedSteps title={S.E1} steps={s1Steps(2)} blank={[]} />
-      <FadedSteps title={S.E2} steps={s1Steps(3).slice(0, 3)} blank={[]} />
+      <FadedSteps title={S.E1} inputs={inMV(2)} steps={s1Steps(2)} blank={[]} />
+      <FadedSteps title={S.E2} inputs={inMV(3)} steps={s1Steps(3).slice(0, 3)} blank={[]} />
       <Challenge prompt={<p><Rx t={S2.c2final} /></p>} answer={zParts(3).I / 1000} tol={0.03} unit="kA" skill="sc.ik3" item="sc.c2" test="c2"
         wrongMap={s1Wrong(3)} solution={<p class="k-ltr">13.8 kV / (√3 · {num(abs(zParts(3).Z), 4)} Ω) = {kAf(zParts(3).I)}</p>} />
       <C3 target={target} />
@@ -181,9 +202,9 @@ function Screen2() {
         <Choices name="earth" value={earth} options={[{ id: 'ner', label: tx(S.earthing.ner) }, { id: 'solid', label: tx(S.earthing.solid) }]} onChange={(v) => setEarth(v as Earthing)} /></div>
       <Readout rows={[[S.slg, kAf(i1)], [S.tph, kAf(i3)], [S2.earthT, Number.isFinite(te) ? `${num(te, 3)} s` : tx(S2.noTrip)]]} />
       {earth === 'solid' && <p class="k-note"><Rx t={S2.slgNote} /></p>}
-      <FadedSteps title={S.E1b} steps={s2Steps(2)} blank={[]} />
+      <FadedSteps title={S.E1b} inputs={inSLG(2)} steps={s2Steps(2)} blank={[]} />
       <p class="k-note"><Rx t={S.earthEl} /></p>
-      <FadedSteps title={S.E2b} steps={s2Steps(0)} blank={[3]} tol={0.03} onDone={(ok) => recordEvidence('sc.earth', ok, 'sc.e2b')} />
+      <FadedSteps title={S.E2b} inputs={inSLG(0)} steps={s2Steps(0)} blank={[3]} tol={0.03} onDone={(ok) => recordEvidence('sc.earth', ok, 'sc.e2b')} />
       <Quiz items={[C6]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
     </>
   );
@@ -208,9 +229,9 @@ function Screen3() {
       <Readout rows={[[S.iec, `I″k3 ${kAf(v.ik3)}`], [S.slg, `I″k1 ${kAf(v.ik1)}`]]} />
       <Readout rows={[[S.mvSees, `3PH ${num(v.mv3[0]!, 0)} A`], [S.slg, `${num(mv[0]!, 0)} / ${num(mv[1]!, 0)} / ${num(mv[2]!, 0)} A`], [S2.earthT, tx(S2.noTrip)]]} />
       <p class="k-note"><Rx t={S.atTerm} /></p>
-      <FadedSteps title={S.E1c} steps={puSteps(1500, 2)} blank={[]} />
+      <FadedSteps title={S.E1c} inputs={inPU(1500, 2)} steps={puSteps(1500, 2)} blank={[]} />
       <p class="k-note"><Rx t={S2.e2steps} /></p>
-      <FadedSteps title={S.E2c} steps={puSteps(1000, 3).slice(0, 8)} blank={[5, 7]} tol={0.03} />
+      <FadedSteps title={S.E2c} inputs={inPU(1000, 3)} steps={puSteps(1000, 3).slice(0, 8)} blank={[5, 7]} tol={0.03} />
       <Challenge prompt={<><p><Rx t={S.c8} /></p><p><Rx t={S2.c8final} /></p></>} answer={puChain(1000, 3).iLv / 1000} tol={0.03} unit="kA" skill="sc.pu" item="sc.c8" test="c8"
         wrongMap={puWrong(1000, 3)} solution={<p class="k-ltr">144 337.6 A / {num(abs(puChain(1000, 3).zLv), 4)} = {kAf(puChain(1000, 3).iLv)}</p>} />
     </>
@@ -308,14 +329,47 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
       {scr === 2 && <Screen3 />}
     </>
   );
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); };
+  const lu = mkLater();
+  const op = [1, 2, 3].map((n) => step !== 'try' && screenOpen(n));
+  // teaching template (rule 10, D-097): topics, one section each, then how to use. Each worked example waits for its
+  // screen's items (the phase-to-earth example prints C5's value; METHOD M8)
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => <p key={i}><Rx t={p} /></p>)}
-      <Formula mathml={F.ik3!} label={tx(S.f1)} />
-      <Formula mathml={F.ik1!} label={tx(S.f2)} />
-      <C4 />
-      <C11 />
+      <TopicList topics={(['three', 'earth', 'pu', 'max'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="three" n={1} title={TOPICS.three.title}>
+        <CaseCard {...TOPICS.three.case} test="case-three" />
+        <p><Rx t={S.u[0]!} /></p><p><Rx t={S.u[1]!} /></p>
+        {sf('zq')}{sf('zl')}{sf('ik3')}
+        <Note kind="assume"><p><Rx t={NOTES.rx} /></p></Note>
+        <Note kind="note"><p><Rx t={NOTES.temp} /></p></Note>
+        {op[0] ? <WorkedExample title={S.E1} intro={WORKED.e1} inputs={inMV(2)} steps={s1Steps(2)} blank={[]} /> : lu(1)}
+      </Topic>
+      <Topic id="earth" n={2} title={TOPICS.earth.title} bridge={TOPICS.earth.bridge}>
+        <CaseCard {...TOPICS.earth.case} test="case-earth" />
+        <p><Rx t={S.u[2]!} /></p>
+        {sf('rn')}{sf('z0')}{sf('ik1')}
+        <Note kind="assume"><p><Rx t={NOTES.ner} /></p></Note>
+        <Note kind="note"><p><Rx t={NOTES.cap} /></p></Note>
+        {op[1] ? <WorkedExample title={S.E1b} intro={WORKED.e1} inputs={inSLG(2)} steps={s2Steps(2)} blank={[]} /> : lu(2)}
+      </Topic>
+      <Topic id="pu" n={3} title={TOPICS.pu.title} bridge={TOPICS.pu.bridge}>
+        <CaseCard {...TOPICS.pu.case} test="case-pu" />
+        <p><Rx t={S.u[3]!} /></p><p><Rx t={S.u[4]!} /></p>
+        {sf('ib')}{sf('zt')}{sf('ikpu')}
+        <Note kind="note"><p><Rx t={NOTES.terminals} /></p></Note>
+        {op[2] ? <WorkedExample title={S.E1c} intro={WORKED.e1} inputs={inPU(1500, 2)} steps={puSteps(1500, 2)} blank={[]} /> : lu(3)}
+      </Topic>
+      <Topic id="max" n={4} title={TOPICS.max.title} bridge={TOPICS.max.bridge}>
+        <CaseCard {...TOPICS.max.case} test="case-max" />
+        {sf('kt')}
+        <C4 />
+        <C11 />
+        <Note kind="note"><p><Rx t={NOTES.minCase} /></p></Note>
+      </Topic>
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (<><SeededQ id="sc.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} /><SeededQ id="sc.q3" make={q3} /></>);
@@ -336,6 +390,6 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
       <p><Rx t={S.grid.g4} /></p>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }
 

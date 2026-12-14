@@ -35,7 +35,7 @@
 .bs-next .k-fb .primary { justify-self: start; }
 .bs-step { animation: bs-in .35s ease-out both; }
 @keyframes bs-in { from { transform: translateY(8px); } to { transform: none; } }
-:root[data-motion='reduced'] .bs-step { animation: none; }
+:root[data-motion='reduce'] .bs-step { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) .bs-step { animation: none; } }
 /* phones: the two boxes stack; the arrow points down; the number sits on the start edge of the break */
 @media (max-width: 600px) {

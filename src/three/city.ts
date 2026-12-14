@@ -402,7 +402,7 @@ export class CityView {
       const sws = site.kind === 'gs'
         ? this.sc.rings.map((r) => swText(sim.net.switches.find((x) => x.id === (id === 'GA' ? r.ringSwitches[0] : r.ringSwitches[r.ringSwitches.length - 1])), str.cb)).join(' ; ')
         : [swText(sw('L'), 'L'), swText(sw('R'), 'R')].filter(Boolean).join(' ; ');
-      rows.push([id, on ? str.on : str.off, sws, site.kind === 'gs' ? '—' : String(cust), crews ? String(crews) : '—']);
+      rows.push([id, on ? str.on : str.off, sws, site.kind === 'gs' ? '-' : String(cust), crews ? String(crews) : '-']);
       const was = this.supplied.get(id);
       if (was !== undefined && was !== on) news.push(`${id}: ${on ? str.restored : str.lost}`);
       this.supplied.set(id, on);

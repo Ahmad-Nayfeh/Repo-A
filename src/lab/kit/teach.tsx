@@ -4,6 +4,7 @@ import { lang, t } from '../../i18n/i18n';
 import type { Canon } from '../../data/constants';
 import { parseNum, num } from './format';
 import { recordEvidence } from './evidence';
+import { DOC, TPL, type Doc } from './templateText';
 
 /**
  * Teaching parts of the lab kit (PLAN §3.3–3.5, D-037): source chips, quiz with a wrong-answer map, numeric
@@ -171,8 +172,16 @@ export function WorkedExample({ title, steps, fadeFrom = Infinity }: { title: Te
  * Worked example with numeric fading (docs/labs/idmt.md §3): each step has a value; steps listed in `blank` are typed by
  * the learner (checked with tolerance); two wrong entries reveal the step and move on (no dead end).
  */
-export interface NStep { label: Text; formula: string; value: number; unit: string; frac?: number; note?: Text; tol?: number; absTol?: number }
-export function FadedSteps({ title, steps, blank, tol = 0.02, onDone }: { title: Text; steps: NStep[]; blank: number[]; tol?: number; onDone?: (firstTry: boolean) => void }) {
+export interface NStep {
+  label: Text; formula: string; value: number; unit: string; frac?: number; note?: Text; tol?: number; absTol?: number;
+  /** the step in symbols, shown before the numbers (teaching rule 3/4, D-097), e.g. 'In = Sr/(√3·Ur)' */
+  sym?: string;
+  /** a limit built from a base and a margin (rule 3): marked «حدّ مبني» */
+  limit?: boolean;
+}
+/** One input of a worked example (rule 4/5): «symbol = value unit · usual source». */
+export interface WInput { sym: string; value: string; unit: string; src: Doc; note?: Text }
+export function FadedSteps({ title, steps, blank, tol = 0.02, onDone, inputs, intro }: { title: Text; steps: NStep[]; blank: number[]; tol?: number; onDone?: (firstTry: boolean) => void; inputs?: WInput[]; intro?: Text }) {
   const [shown, setShown] = useState<number>(blank.length ? Math.min(...blank) : 1);
   const full = blank.length === 0;
   const [miss, setMiss] = useState<Record<number, number>>({});
@@ -194,12 +203,20 @@ export function FadedSteps({ title, steps, blank, tol = 0.02, onDone }: { title:
     } else { setMiss({ ...miss, [k]: (miss[k] ?? 0) + 1 }); setMsg(x === null ? t('chal_bad') : t('chal_no')); }
   };
   return (
-    <section class="k-worked">
+    <section class={`k-worked${inputs ? ' k-tpl' : ''}`}>
       <h3><Rx t={title} /></h3>
+      {intro && <p><Rx t={intro} /></p>}
+      {/* rule 4: every input first, in one format, with its usual source (D-097) */}
+      {inputs && <div class="k-inputs" data-test="inputs">
+        <p class="k-inputs-h"><b><Rx t={TPL.inputs} /></b> <span class="k-note"><Rx t={TPL.inputsNote} /></span></p>
+        <ul>{inputs.map((x, i) => <li key={i}><bdi dir="ltr" class="k-in-v">{x.sym} = {x.value}{x.unit ? `\u202F${x.unit}` : ''}</bdi><span class="k-in-src"> · {tx(DOC[x.src])}</span>{x.note && <span class="k-in-note"> <Rx t={x.note} /></span>}</li>)}</ul>
+      </div>}
+      {inputs && <p class="k-inputs-h"><b><Rx t={TPL.steps} /></b></p>}
       <ol>
         {steps.map((s, i) => (
-          <li key={i}>
-            <b><Rx t={s.label} /></b>
+          <li key={i} class={i === k ? 'k-cur' : undefined} aria-current={i === k ? 'step' : undefined}>
+            <b><Rx t={s.label} /></b>{s.limit && <span class="k-limit"><Rx t={TPL.limit} /></span>}
+            {s.sym && (i <= k) && <div><span class="k-ltr k-symline">{s.sym}</span></div>}
             {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> <Rx t={s.note} /></small>}</div>
               : i === k && full ? <button class="ghost" onClick={() => setShown(k + 1)}>{t('fade_next')}</button>
               : i === k ? (

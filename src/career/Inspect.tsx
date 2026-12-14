@@ -60,7 +60,7 @@ export function Inspect({ site, go }: { site: string; go: (h: string) => void })
           <div class="card-panel">
             <h3>{t('ins_plate')}</h3>
             <table class="points"><tbody>
-              <tr><th>{t('ins_type')}</th><td dir="ltr">LBS – CB – LBS (2L1T)</td></tr>
+              <tr><th>{t('ins_type')}</th><td dir="ltr">LBS - CB - LBS (2L1T)</td></tr>
               <tr><th>{t('ins_rating')}</th><td>{bidi('13.8 kV / 17.5 kV · 60 Hz · 21 kA 1 s')}</td></tr>
               <tr><th>{t('ins_currents')}</th><td>{bidi(t('ins_currentsV'))}</td></tr>
               <tr><th>{t('ins_tx')}</th><td>{bidi(`${st.kva} kVA · 13.8/0.4 kV · Dyn11`)}</td></tr>

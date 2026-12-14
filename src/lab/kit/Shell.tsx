@@ -13,11 +13,13 @@ import { FS } from './FromShift';
 export type StepId = 'try' | 'understand' | 'check';
 const STEPS: StepId[] = ['try', 'understand', 'check'];
 
-export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGrid, back = '#/lab', ret }: {
+export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGrid, back = '#/lab', ret, overview }: {
   title: string; fromGame: boolean; step: StepId; onStep: (s: StepId) => void; go: (h: string) => void;
   steps: Record<StepId, ComponentChildren>; advanced?: ComponentChildren; inGrid?: ComponentChildren; back?: string;
   /** opened by a «لماذا؟» link (D-081): the way back to the same shift, on every step */
   ret?: string;
+  /** teaching rule 10 (D-097): the lab's overview and symbol table, above the steps on every step (kit LabOverview) */
+  overview?: ComponentChildren;
 }) {
   const [sheet, setSheet] = useState<'adv' | 'grid' | null>(null);
   const i = STEPS.indexOf(step);
@@ -40,6 +42,7 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
             {fromGame && <span class="lab-tag"><Icon name="house" size={14} /> {t('lab_fromGame')}</span>}
           </> : undefined} />
       </div>
+      {overview}
       <ol class="lab-steps" aria-label={t('lab_steps')}>
         {STEPS.map((s, k) => (
           <li key={s}>

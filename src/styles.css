@@ -914,7 +914,7 @@ button.wide { width: 100%; }
 .k-slider label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .k-slider output { font-family: var(--mono); color: var(--text); unicode-bidi: isolate; }
 .k-choices { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-.k-choice { min-height: 40px; font-size: var(--fs-2); }
+.k-choice { min-height: 44px; font-size: var(--fs-2); } /* 44 px targets on every choice (D-097; the layout guard skips the hidden radio inside) */
 .k-ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--mono); }
 .k-note { color: var(--muted); }
 .k-h { margin: 4px 0 0; font-size: var(--fs-3); }
@@ -1451,3 +1451,16 @@ button[aria-pressed='true'] .pos-sym { border-color: var(--accent); color: var(-
 
 /* text for screen readers only (lab step names, D-084) */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- teaching template, shared by every lab's worked examples and controls (D-097, docs/TEACHING-RULES.md) ---------- */
+/* rule 4: inputs first, one format; the current step is highlighted; a built limit is marked */
+.k-inputs { display: grid; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border: 1px dashed var(--line2); border-radius: var(--btn-r); background: var(--panel2); }
+.k-inputs ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
+.k-inputs-h { margin: 0; }
+.k-in-v { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+.k-in-src, .k-in-note { color: var(--muted); }
+.k-worked li.k-cur { border-inline-start: 3px solid var(--accent); padding-inline-start: var(--sp-2); margin-inline-start: calc(-1 * var(--sp-2) - 3px); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 4px; }
+.k-symline { color: var(--muted); }
+.k-limit { display: inline-block; margin-inline-start: var(--sp-2); padding: 0 var(--sp-2); border-radius: 999px; border: 1px solid var(--accent); color: var(--text); font-size: var(--fs-1); font-weight: 700; }
+/* focus aid: the value a slider is changing is highlighted while it has focus */
+.k-slider:focus-within output { background: color-mix(in srgb, var(--accent) 16%, transparent); outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; padding-inline: 4px; }

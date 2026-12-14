@@ -46,7 +46,7 @@ export function ScadaPanel({ s, sel, onSelect }: { s: GameSession; sel: Selectio
               {pts.map((p, i) => (
                 <tr key={i} class={p.alarm ? 'al' : ''} title={p.note ? t(p.note) : undefined}>
                   <td><span class={`pk ${p.kind}`}>{kindLabel(p.kind)}</span></td>
-                  {ioa && <td class="mono">{p.ioa ?? '—'}</td>}
+                  {ioa && <td class="mono">{p.ioa ?? '-'}</td>}
                   <td>{t(p.key, { ...(p.params ?? {}), c: p.params?.c ? t(String(p.params.c)) : '' })}{p.note ? ' *' : ''}</td>
                   <td>{p.value.startsWith('rtu_') ? t(p.value) : <bdi>{p.value}</bdi>}</td>
                 </tr>

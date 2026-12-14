@@ -21,7 +21,7 @@ export function ModelNotes(_p: { go: (h: string) => void }) {
         const val = p.value;
         const pretty = typeof val === 'object' && val !== null && !Array.isArray(val)
           ? Object.entries(val as Record<string, unknown>).map(([a, b]) => `${a}: ${typeof b === 'object' ? JSON.stringify(b).replace(/[{}"]/g, '').replace(/,/g, ', ') : String(b)}`).join(' · ')
-          : Array.isArray(val) ? (val as unknown[]).join(' – ') : String(val);
+          : Array.isArray(val) ? (val as unknown[]).join(' - ') : String(val);
         rows.push({ name: `${group}.${k}`, value: pretty, label: p.label, src: p.src });
       }
     }
@@ -60,7 +60,7 @@ const GLOSSARY: { en: string; ar: string; def_en: string; def_ar: string }[] = [
   { en: 'Residual current (3I₀)', ar: 'التيار المتبقي (3I₀)', def_en: 'Sum of the three phase currents; non-zero when current returns through earth.', def_ar: 'مجموع تيارات الأطوار الثلاثة؛ لا يساوي صفرًا عندما يعود التيار عبر الأرض.' },
   { en: 'Neutral earthing resistor (NER)', ar: 'مقاومة تأريض التعادل (NER)', def_en: 'Resistor between the transformer star point and earth that limits earth-fault current.', def_ar: 'مقاومة بين نقطة نجمة المحول والأرض تحد من تيار العطل الأرضي.' },
   { en: 'Backfeed', ar: 'التغذية العكسية', def_en: 'Supplying a section from the other end of the ring, usually by closing the NOP. Check capacity and voltage first.', def_ar: 'تغذية جزء من الطرف الآخر للحلقة، غالبًا بغلق نقطة الفتح الطبيعية. تحقَّق من السعة والجهد أولًا.' },
-  { en: 'Trial close', ar: 'الإغلاق التجريبي', def_en: 'Re-energising a possibly faulted section to see whether the fault is there — a control-room decision with delays and safety checks.', def_ar: 'إعادة تغذية جزء قد يكون معطوبًا لمعرفة إن كان العطل فيه — قرار من غرفة التحكم مع مهلة وفحوص سلامة.' },
+  { en: 'Trial close', ar: 'الإغلاق التجريبي', def_en: 'Re-energising a possibly faulted section to see whether the fault is there - a control-room decision with delays and safety checks.', def_ar: 'إعادة تغذية جزء قد يكون معطوبًا لمعرفة إن كان العطل فيه - قرار من غرفة التحكم مع مهلة وفحوص سلامة.' },
   { en: 'Isolate, secure, prove dead, earth', ar: 'اعزل، أمِّن، تحقَّق من انعدام الجهد، أرِّض', def_en: 'The safe sequence before work: open all sources, lock & tag, verify absence of voltage with an approved device, then earth.', def_ar: 'التسلسل الآمن قبل العمل: افتح كل مصادر التغذية، اقفل وعلِّق بطاقة، تحقَّق من انعدام الجهد بجهاز معتمد، ثم أرِّض.' },
   { en: 'Interlock', ar: 'التعشيق', def_en: 'A means that makes a wrong operation impossible, or refuses it: mechanical inside a panel, trapped keys between equipment, electrical through auxiliary contacts and logic, and protection logic between relays (Interlocking lab).', def_ar: 'وسيلة تجعل التشغيل الخطأ مستحيلًا أو ترفضه: ميكانيكية داخل اللوحة، ومفاتيح محتجزة بين المعدّات، وكهربائية بملامسات مساعدة ومنطق، ومنطق حماية بين المرحّلات (مختبر التعشيق).' },
   { en: 'Reverse blocking', ar: 'الحجب العكسي', def_en: 'Busbar protection in which a feeder relay that sees a fault sends a blocking signal to the incomer relay; with no signal, the incomer trips after a short delay.', def_ar: 'حماية للقضبان يرسل فيها مرحّل المغذّي الذي يرى العطل إشارة حجب إلى المرحّل الوارد؛ إن لم تصله إشارة فصل بعد تأخير قصير.' },

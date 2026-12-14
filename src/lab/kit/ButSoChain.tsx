@@ -139,7 +139,7 @@ export function ButSoTable({ steps, caption, cols }: { steps: ButSoStep[]; capti
             <td class="bs-sum-n">{i + 1}</td>
             <td data-l={tx(cols[0])}><Rx t={s.but} /></td>
             <td data-l={tx(cols[1])}><Rx t={s.so} /></td>
-            <td data-l={tx(cols[2])}>{s.name ? <Rx t={s.name} /> : '—'}</td>
+            <td data-l={tx(cols[2])}>{s.name ? <Rx t={s.name} /> : '-'}</td>
           </tr>
         ))}
       </tbody>

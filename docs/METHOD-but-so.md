@@ -2,6 +2,8 @@
 
 _Teaching spec for Tayyar, 2026-12-11 (D-083). Pilot: the `tprot` lab (docs/labs/tprot.md). Owner's request: explain things the way short "how it's built" videos do, and the way his guide "RMU Protection Built Up" does._
 
+_Since D-097 the chain sits inside the lab template of docs/TEACHING-RULES.md (overview and symbols first, one section per topic, worked examples with their inputs first, a how-to-use summary): the chain stays the build-up in «جرّب»; the template is the frame around it._
+
 ## 1. What it is
 
 A chain of cause and effect that builds a design from its goal, the way a designer thinks:

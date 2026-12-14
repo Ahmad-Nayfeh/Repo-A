@@ -306,3 +306,7 @@ Goal: know the fault current at any point, to choose switchgear that withstands 
 | 8 | The delta passes no earth current to the MV side | what reaches each MV phase | what the MV relay sees | screen 3 |
 
 The lab has no screen gates, so for the chain screen n counts as answered once each of its items has had a first attempt (`gs.evItems`: 1 = C1, C2, C3; 2 = C5, C6; 3 = C9, C10, C8). No digit, no MCQ key text and not C9's key word appear (unit test `opening-chains`, row `sc`). Review r1 (research/REVIEW-chains-sc-tx-rel-r1.md) gave steps 2, 3, 5 and 6 a consequence the learner can picture.
+
+## Teaching template (D-097)
+
+This lab is a pilot of docs/TEACHING-RULES.md: overview and symbol table above the steps (src/lab/sc/teach.ts `SYMS`), «افهم» as topic list → one section per topic (case card, step-by-step formulas from src/lab/sc/sc.texmap with `\st{n}{…}`, assumptions and notes labelled, the worked example with its inputs first, waiting for its screen) → «كيف تستخدم هذا». Engine numbers, item keys, gates and evidence are unchanged. Tests: tests/unit/teaching-rules.test.ts, tests/e2e/teaching.spec.ts.

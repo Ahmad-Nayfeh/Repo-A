@@ -109,7 +109,7 @@ test('rel lab: no answer visible before its attempt (screens 1–2)', async ({ p
   // screen 3: nothing names the faulted cable (C7's key) before C7's attempt
   await screen(page, 2);
   const outsideQuiz = await body(page).evaluate((b) => { const c = b.cloneNode(true) as HTMLElement; c.querySelectorAll('.k-quiz').forEach((q) => q.remove()); return c.textContent ?? ''; });
-  expect(outsideQuiz).not.toMatch(/between A1 and A2|A1–A2/);
+  expect(outsideQuiz).not.toMatch(/between A1 and A2|A1[–-]A2/);
 });
 
 test('rel lab at 360 px: no sideways scroll after answering, Arabic step lines read in order', async ({ page }) => {

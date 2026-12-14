@@ -21,7 +21,7 @@ export const FS = {
   },
   cable: T('الكابل', 'Cable'), peak: T('أعلى تيار فوق السعة', 'Highest current above rating'), minutes: T('دقائق فوق السعة', 'Minutes above rating'),
   ground: T('حرارة التربة', 'Ground temperature'), rating: T('سعة الكابل في اللعبة', 'The game\'s cable rating'),
-  type: T('نوع العطل', 'Fault type'), slg: T('طور–أرض', 'phase-to-earth'), dlg: T('طوران–أرض', 'two-phase-to-earth'),
+  type: T('نوع العطل', 'Fault type'), slg: T('طور-أرض', 'phase-to-earth'), dlg: T('طوران-أرض', 'two-phase-to-earth'),
   km: T('البعد عن المحطة', 'Distance from the station'), earthing: T('تأريض التعادل', 'Neutral earthing'),
   ner: (ohm: number) => T(`مقاومة NER ${qty(ohm, 'Ω', 2)}`, `NER ${qty(ohm, 'Ω', 2)}`), solid: T('مباشر', 'solid'),
   ie: T('تيار العطل الأرضي', 'Earth-fault current'), i0: T('3I0 الذي قاسه المرحّل', '3I0 measured by the relay'),

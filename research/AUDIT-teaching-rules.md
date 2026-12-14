@@ -1,0 +1,167 @@
+# Audit: Tayyar against the teaching rules (D-097)
+
+_2026-12-14. Rules: docs/TEACHING-RULES.md (12 rules + focus aids). Phase 1 of the retrofit: the kit, the checks, this
+audit and the two pilot labs (`tprot`, `sc`). This file lists what is still to fix and when._
+
+## How it was measured
+
+- **Script** (repeatable, numbers below): every `*.texmap` (formulas, numbers left in them), every `<FadedSteps>` /
+  `<WorkedExample>` (inputs block or not), `<SourceChip>` counts, template parts (`LabOverview`, `CaseCard`,
+  `StepFormula`, `Note`, `HowTo`), a word list for vague wording (rule 6: «تقريبًا، قليلًا، نحو، بعض، عادةً، غالبًا»,
+  "about, roughly, a little, some, typically, usually") and assumptions written as prose ("افتراض/assum" outside a
+  labelled note). The word list is a heuristic: «نحو 10 أضعاف» next to a source is often correct; every hit needs a
+  reader's decision (keep with a stated tolerance, or replace with the value and its source).
+- **Reading**: each lab's «افهم» step and its spec in docs/labs/; the app pages named in the request.
+- **Automated from now on**: rule 12 (whole app) and rules 1/3 for labs on the template (tests/unit/teaching-rules.test.ts;
+  the `LATER` list there is this audit's list of labs still to retrofit and shrinks as each one is done).
+
+## Summary per lab
+
+| Lab | Formulas (stepped) | Numbers left in formulas (R3) | Worked examples without inputs block (R4) | Source chips (R5) | Overview / how-to / case cards (R10, R8) | Vague-word hits (R6) | Assumptions as prose (R11) | Phase |
+|---|---|---|---|---|---|---|---|---|
+| tprot | 11 (11) | 0 | 0 of 3 | 45 | yes / yes / 3 | 38 (mostly «نحو» with a source; review) | 2 | **done (pilot)** |
+| sc | 10 (10) | 0 (KT's two standard constants are allowed) | 0 of 9 | 0 | yes / yes / 4 | 8 | 0 | **done (pilot)**; chips in phase 2 |
+| idmt | 3 (0) | 3: `law` "M ≤ 20", `live` slots, `margin` "CTI = 0.3 s" | 2 | 5 | no / no / 0 | 13 | 1 | 2 |
+| cable | 5 (0) | 1: `dup` "100" (percent) | 3 | 17 | no / no / 0 | 10 | 3 | 2 |
+| tx | 8 (0) | 0 | 2 | 11 | no / no / 0 | 12 | 1 | 2 |
+| earth | 7 (0) | 1: `rod` "4" | 3 | 34 | no / no / 0 | 19 | 8 | 3 |
+| load | 4 (0) | 1: `v` "98", "6" (IEC 60076-7 constants written as numbers) | 2 | 15 | no / no / 0 | 17 | 2 | 3 |
+| pv | 6 (0) | 0 | 3 | 37 | no / no / 0 | 27 | 10 | 3 |
+| power | 4 (0) | 0 | 2 | 6 | no / no / 0 | 4 | 0 | 3 |
+| 3ph | 3 (0) | 0 | 0 (none in «افهم») | **0** | no / no / 0 | 1 | 0 | 3 |
+| rel | 4 (0) | 0 | 2 | 14 | no / no / 0 | 6 | 2 | 4 |
+| ilock | 0 | 0 | 1 | 15 | no / no / 0 | 17 | 2 | 4 |
+
+Rule 12 is closed for the whole app: 292 dashes in 265 user-facing strings across 41 files were replaced with "-"
+(`node scripts/dashes.mjs --fix`), and the unit test now fails on any new one. Rule 9 holds where the template is used;
+the 44 px rule now holds for every choice button in every lab (`.k-choice` 40 → 44 px, found by the pilot's phone check:
+the layout guard skips the hidden radio inside each label).
+
+## Findings per lab (rule × finding × planned fix)
+
+Line numbers are at commit time of this audit. "All labs except pilots" findings are listed once under **Every lab**.
+
+### Every lab not yet on the template (idmt, cable, tx, earth, load, pv, power, 3ph, rel, ilock)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 1 | No symbol table: symbols are introduced in prose («Is»، «TMS»، «Iz») or only in formulas; units and where a value comes from are scattered across chips. | `teach.ts` per lab with `SYMS` (meaning, unit, how obtained, usual source); `LabOverview` in `LabShell`; per-formula tables via `StepFormula`. Remove the lab from `LATER` in the test. |
+| 3 | Formulas without `\st` steps; some carry numbers (below). | Rewrite each texmap entry with `\st{n}{…}`, symbols only; numbers move to the worked example's inputs. |
+| 4 | `FadedSteps` without `inputs`: the numbers appear inside the step formulas only, with sources in a sentence above (e.g. «المصدر 450 MVA و uk = 6 % (SEC)»). | Add `inputs` (symbol = value unit · source) and `sym` per step; mark built limits (`limit: true`). |
+| 8 | No case cards; the scenario is a sentence in the screen intro. | One `CaseCard` per topic. |
+| 10 | «افهم» opens on «الفكرة» and paragraphs, then formulas, then examples; no topic list, no section per topic, no how-to-use summary. | `TopicList` → `Topic` (with a `bridge` line) → `HowTo`. |
+| 11 | Assumptions are chips (`st-A`) or prose; stricter checks are plain `k-note` paragraphs that look the same as explanations. | `Note kind="assume"` / `kind="note"`. Chips stay as the source marker. |
+| Focus | No step-by-step formula; worked examples had no current-step highlight. | Highlight is now in `FadedSteps` for every lab (kit fix); `StepFormula` per lab. |
+
+### idmt (phase 2: continues tprot)
+
+| Rule | Finding (file:line) | Fix |
+|---|---|---|
+| 3 | `src/lab/idmt/idmt.texmap:2` `law` writes "M ≤ 20" (the curve cap) inside the formula; `:4` `margin` writes "CTI = 0.3 s". | Symbols `M_cap`, `CTI` with sources (maker convention, IEEE 242 range); numbers to the examples. `live` (`:3`, slots) is a live readout, kept but labelled as the worked values. |
+| 4 | `src/lab/idmt/IdmtLab.tsx:224`, `:253` worked examples without inputs. | Inputs block (k, α from IEC 60255-151; Is, TMS from the setting sheet; I from the fault study). |
+| 5 | 5 chips for a lab whose every number is a setting or a standard constant. | Sources through the symbol table and the inputs. |
+| 6 | `src/lab/idmt/strings.ts:32` «يقصر كلما كبر التيار» fine; `:34`, `:35`, `:93` "about/نحو" values without tolerance. | State the value and its source, or the tolerance. |
+| 2 | SI, VI, EI as one formula with a constants table: already true; make the variants table explicit (rule 2 example). | Variant table under the formula. |
+
+### cable (phase 2)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 3 | `src/lab/cable/cable.texmap:4` `dup` multiplies by "100" (percent). | Write Δu in per unit, or define the percent as a unit; no bare number. `i2t` (`:5`) is two formulas in one (I²t = k²S² and S = I√t/k): split (rule 2: one general form, the section as a variant). |
+| 4 | `src/lab/cable/CableLab.tsx:383-385` three examples without inputs. | Inputs (I0 from the datasheet, k factors from the catalogue tables, I and t from the fault study). |
+| 6 | `src/lab/cable/strings.ts:27` «أبرد قليلًا» ("slightly cooler"); `:82`, `:84`, `:96`. | Quote the table value or drop the comparative. |
+| 11 | `src/lab/cable/strings.ts:111`, `:152`, `:156` assumptions in prose. | `Note kind="assume"`. |
+
+### tx (phase 2)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 1 | 8 formulas, symbols such as u_R, u_X, P0, Pk defined only in the step labels. | Symbol table (nameplate, test report). |
+| 4 | `src/lab/tx/TxLab.tsx:356-357` examples without inputs. | Inputs block. |
+| 6 | `src/lab/tx/strings.ts:20` option «بنحو 34.5 مرة» is a quiz option (keep: it is the ratio); `:52`, `:80`, `:164` review. | Per hit. |
+| 11 | `src/lab/tx/strings.ts:268` assumption in prose. | `Note kind="assume"`. |
+
+### earth (phase 3)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 3 | `src/lab/earth/earth.texmap:8` `rod` has "4" inside ln(4L/a) (a constant of the formula: allowed, but name the source). | Source in the symbol table. |
+| 4 | `src/lab/earth/EarthLab.tsx:447`, `:456`, `:462`. | Inputs (ρ from a soil survey, rod length from the drawing). |
+| 11 | 8 assumptions in prose (`src/lab/earth/strings.ts:72`, `:201`, `:202` …); the owner banner (no shock criterion, O-1) stays as is. | `Note kind="assume"`. |
+| 8 | The kiosk scenario is implicit. | Case cards: substation earth, kiosk touch voltage, transferred potential. |
+
+### load (phase 3)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 3 | `src/lab/load/load.texmap:3` `v` = 2^((θh − 98)/6): 98 °C and 6 K are IEC 60076-7 constants written as numbers. | Symbols θ_ref and Δθ_double with the standard as source. |
+| 4 | `src/lab/load/LoadLab.tsx:307-308`. | Inputs (R, x, y, τo from the transformer's test report or IEC 60076-7 Table 5). |
+| 6 | `src/lab/load/strings.ts:25`, `:47`, `:56`, `:70`. | Per hit. |
+
+### pv (phase 3)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 4 | `src/lab/pv/PvLab.tsx:454`, `:460`, `:469`. | Inputs. |
+| 6 | 27 hits (`src/lab/pv/strings.ts:7`, `:33`, `:42`, `:49` …), most "about" with a cited value. | Per hit. |
+| 11 | 10 assumptions in prose (`src/lab/pv/strings.ts:23`, `:166`, `:190` …). | `Note kind="assume"`. |
+
+### power (phase 3)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 4 | `src/lab/power/PowerLab.tsx:294-295`. | Inputs. |
+| 5 | 6 chips. | Symbol table sources (meter readings, nameplate PF). |
+
+### 3ph (phase 3)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 5 | **No source chip at all** (`src/lab/3ph/ThreePhLab.tsx`). | Symbol table with sources (most values are definitions: √3, 120°). |
+| 6 | `src/lab/3ph/strings.ts:95` «ثلاث مرات تقريبًا». | Exact factor. |
+
+### rel (phase 4)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 4 | `src/lab/rel/RelLab.tsx:378`, `:380`. | Inputs (failure rates, crew times: assumptions from research). |
+| 11 | `src/lab/rel/strings.ts:53`, `:200` assumptions in prose (crew times not public). | `Note kind="assume"`. |
+
+### ilock (phase 4)
+
+| Rule | Finding | Fix |
+|---|---|---|
+| 1 | No formulas; terms (trapped key, reverse blocking) are the "symbols": a term table instead of a symbol table. | `SymbolTable` used as a term table (unit "-"). |
+| 4 | `src/lab/ilock/IlockLab.tsx:485` the blocking-timing example without inputs. | Inputs. |
+| 11 | `src/lab/ilock/strings.ts:24`, `:192` (the assumed key sequence, pending NEEDS-AHMAD §12). | `Note kind="assume"`. |
+
+### Pilots: what remains (phase 2, small)
+
+| Lab | Rule | Finding | Fix |
+|---|---|---|---|
+| sc | 5 | No `SourceChip` in the lab; sources now travel with the inputs and the symbol table, but S″k, R/X and the NER rating have canonical entries in src/data/params.ts with source IDs that are not shown. | Chips next to the three inputs. |
+| sc | 2 | Three-phase, phase-to-phase and phase-to-earth faults share one sequence-network form, I = c·U·m/(√3·|Z_path|); the lab shows them as separate formulas. | One general formula with a variants table (m and Z_path per fault type), the current formulas as its rows. |
+| tprot, sc | 6 | Vague-word hits in the older strings (`src/lab/tprot/strings.ts:41`, `:72`, `:93`; `src/lab/sc/strings.ts:62`, `:70`, `:93`). | Per hit, in the phase 2 review round. |
+| tprot, sc | 10 | «جرّب» screens keep their own intro paragraphs; only «افهم» has the topic frame. | Accepted: the screens are the simulators; the chain is the build-up (D-095 keeps it). |
+
+## App pages
+
+| Page | Rule | Finding (file:line) | Fix | Phase |
+|---|---|---|---|---|
+| Path home «المسار» (src/path/) | 10 | Already overview-first (one next step, units). No symbols. | None beyond rule 12 (done). | - |
+| Control room / game help (src/ui/notes.ts, src/i18n) | 11 | Model notes mix assumptions and facts in one list (`src/ui/notes.ts:12` "Fault-type mix is an assumption…", `:13`, `:17`, `:18`). | Label each note «افتراض» or «ملاحظة» with the same kit wording. | 4 |
+| Control room grading help | 3, 5 | `src/i18n/en.ts:168` `grNote` writes the rules with numbers in one sentence ("inrush 12 × In for 100 ms (ABB); margin 0.3 s…"). | A rule table: rule · symbol · value · source; assumptions labelled. | 4 |
+| Gallery «المعرض» (src/rmu/*Strings.ts) | 6, 5 | 57 vague-word hits (`src/rmu/strings.ts:36`, `src/rmu/txStrings.ts:17`, `:37` …); part cards quote values with chips. | Per hit; keep chips. | 4 |
+| Field «الميدان» (src/rmu/RmuPage.tsx:37, src/engine/switching.ts texts) | 8, 10 | Procedures already list steps; no "what this decides" line per procedure. | A case card per procedure (scenario: isolate or restore; involved; decides). | 4 |
+| Encyclopedia «الموسوعة» (src/career/codex.ts) | 6, 11 | `src/career/codex.ts:52` «نحو 10 أضعاف… بعض المصنّعين يذكر حتى 12 ضعفًا» (two values, which one the app uses is said only at the end); `:55`, `:81`, `:85`. | Lead with the value the app uses and its source; the range as a «ملاحظة». | 4 |
+| Website (information page, in the site repository: content/apps/details/grid-shift.ts) | 12, 10 | Not in this repository; not audited here. | Same rules when the site text is next edited (owner's repository). | 4 |
+| Published docs (public/docs/*.html from docs/*.md) | 12 | Engineering records, generated; en and em dashes throughout. | Out of scope for user-facing teaching text; leave. | - |
+
+## Phases
+
+- **Phase 2 (formula-heavy protection family):** `idmt`, `cable`, `tx`; the small pilot leftovers (sc chips, sc general
+  fault formula, vague words in tprot/sc). Each lab: `teach.ts`, stepped texmap, inputs on every worked example, case
+  cards, notes, how-to-use; removed from `LATER`; one review round per two labs.
+- **Phase 3 (network and thermal):** `earth`, `load`, `pv`, `power`, `3ph`.
+- **Phase 4 (operations and the app):** `rel`, `ilock`; control room model notes and grading help, gallery strings,
+  field procedure cards, encyclopedia entries; the website text when the owner next edits it.

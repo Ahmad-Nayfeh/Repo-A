@@ -113,7 +113,7 @@ function RingDiagram({ v, desc }: { v: RingView; desc: string }) {
   );
 }
 const viewDesc = (v: RingView) => {
-  const parts = [`${tx(S.lgOff)}: ${v.off.length ? v.off.join(sep()) : '—'}`, `${tx(S.lgOpen)}: ${v.open.map(swName).join(sep())}`];
+  const parts = [`${tx(S.lgOff)}: ${v.off.length ? v.off.join(sep()) : '-'}`, `${tx(S.lgOpen)}: ${v.open.map(swName).join(sep())}`];
   if (v.flags.length) parts.push(`${tx(S.lgFlag)}: ${v.flags.join(sep())}`);
   if (v.fault !== null) parts.push(`${tx(S.faultOn)} ${cableName(v.fault)}`);
   return parts.join('; ');
@@ -232,7 +232,7 @@ function Screen2() {
         <Field label={S.mbL}><Choices name="mb" value={mb ? '1' : '0'} options={[{ id: '0', label: tx(S.mbOff) }, { id: '1', label: tx(S.mbOn) }]} onChange={(v) => setMb(v === '1')} /></Field>
         <YearBars title={S.saifiT} yLabel={S.saifiY} vals={all.map((p) => p.map((q) => q.ix.saifi))} sel={[MODES.indexOf(mode), mb ? 1 : 0]} frac={2} />
         <YearBars title={S.saidiT} yLabel={S.saidiY} vals={all.map((p) => p.map((q) => q.ix.saidi))} sel={[MODES.indexOf(mode), mb ? 1 : 0]} frac={0} />
-        <Readout rows={[[S.saidiL, num(y.ix.saidi, 1)], [S.saifiL, num(y.ix.saifi, 2)], [S.caidiL, Number.isFinite(y.ix.caidi) ? num(y.ix.caidi, 1) : '—'], [S.maifiL, num(y.ix.maifi, 2)], [S.ensYL, num(y.ix.ens / 1000, 1)]]} />
+        <Readout rows={[[S.saidiL, num(y.ix.saidi, 1)], [S.saifiL, num(y.ix.saifi, 2)], [S.caidiL, Number.isFinite(y.ix.caidi) ? num(y.ix.caidi, 1) : '-'], [S.maifiL, num(y.ix.maifi, 2)], [S.ensYL, num(y.ix.ens / 1000, 1)]]} />
         {hideAuto ? <p class="k-note" data-test="year-later"><Rx t={S.yearLater} /></p> : <>
         <div class="table-wrap" tabIndex={0} role="region" aria-label={tx(S.yearTable)}>
           <table class="k-table k-tight" data-test="year">
@@ -274,7 +274,7 @@ function Screen3() {
       {!g.open ? <Locked /> : <>
         <Field label={S.faultL}><Choices name="fault" value={String(cable)} options={[0, 1, 2, 3].map((c) => ({ id: String(c), label: cableName(c) }))} onChange={(x) => pick(() => setCable(Number(x)))} /></Field>
         <Field label={S.levelL}><Choices name="level" value={peak ? 'p' : 'n'} options={[{ id: 'n', label: tx(S.night) }, { id: 'p', label: tx(S.peak) }]} onChange={(x) => pick(() => setPeak(x === 'p'))} /></Field>
-        <p role="status" data-test="stage"><b>{`${stage}/5 · `}<Rx t={S.stage[stage]!} /></b> — <Rx t={S.st[stage as 0]} />
+        <p role="status" data-test="stage"><b>{`${stage}/5 · `}<Rx t={S.stage[stage]!} /></b> - <Rx t={S.st[stage as 0]} />
           {stage === 4 && !p.upstream.length && <> <Rx t={S.noUp} /></>}
           {stage === 5 && p.leftOff.length > 0 && <> <Rx t={S.shedNote} /></>}
         </p>

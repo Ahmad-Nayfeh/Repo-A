@@ -139,7 +139,7 @@ describe('the chain (docs/METHOD-but-so.md)', () => {
   });
   it('a part is named only from its own fix on, in both languages (M4)', () => {
     const CORE: Record<string, string[]> = {
-      mech: ['القفل الميكانيكي', 'mechanical interlock'], cbds: ['تعشيق القاطع', 'breaker–disconnector interlock'], cover: ['تعشيق الغطاء', 'cover interlock', 'interlock-controlled'],
+      mech: ['القفل الميكانيكي', 'mechanical interlock'], cbds: ['تعشيق القاطع', 'breaker-disconnector interlock'], cover: ['تعشيق الغطاء', 'cover interlock', 'interlock-controlled'],
       keys: ['المحتجز', 'trapped', 'key'], exch: ['تبادل', 'exchange'], ctl: ['مرمّز', 'coded'], elec: ['التعشيق الكهربائي', 'electrical interlock', 'ملامس مساعد', 'auxiliary contact'],
       fail: ['يفشل إلى المنع', 'fail-safe'], block: ['الحجب', 'blocking', 'إشارة حجب'], race: ['هامش زمن', 'time margin'], superv: ['مراقبة', 'supervision'],
       itrip: ['الفصل البيني', 'intertrip', 'transfer trip'], ar: ['حجب إعادة الإغلاق', 'reclose blocking'], sync: ['فحص التزامن', 'synchronism check', 'synchro'], deadbus: ['قضبان ميتة', 'dead-bus', 'dead bus'],

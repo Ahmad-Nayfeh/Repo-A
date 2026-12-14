@@ -144,7 +144,7 @@ function Screen3() {
       {!g.open ? <Locked /> : <>
       <Field label={S.loadL}><Choices name="bal" value={bal} options={[{ id: 'b', label: tx(S.bal.b) }, { id: 'u', label: tx(S.bal.u) }]} onChange={(v) => setBal(v as 'b' | 'u')} /></Field>
       <Slider label={tx(S.pf)} value={pf} min={0.6} max={1} step={0.05} unit="" frac={2} onChange={(v) => setPf(Math.round(v * 100) / 100)} test="pf" />
-      <LinPlot x={[0, 360]} y={[-10, yMax]} xStep={90} yStep={yMax > 60 ? 20 : 10} xLabel={tx(S.xDeg)} yLabel={tx(S.yKW)} title={tx(S.plotP)} desc={`${tx(S.sum)}: ${num(kw(Math.min(...r.pts.map((p) => p.p))), 1)}–${num(kw(Math.max(...r.pts.map((p) => p.p))), 1)} kW`}
+      <LinPlot x={[0, 360]} y={[-10, yMax]} xStep={90} yStep={yMax > 60 ? 20 : 10} xLabel={tx(S.xDeg)} yLabel={tx(S.yKW)} title={tx(S.plotP)} desc={`${tx(S.sum)}: ${num(kw(Math.min(...r.pts.map((p) => p.p))), 1)}-${num(kw(Math.max(...r.pts.map((p) => p.p))), 1)} kW`}
         series={[
           { id: 'a', pts: r.pts.map((p) => [p.t, kw(p.pk[0])]), cls: 'c3', label: tx(S.pa), dash: true },
           { id: 'b', pts: r.pts.map((p) => [p.t, kw(p.pk[1])]), cls: 'c4', label: tx(S.pb), dash: true },

@@ -155,7 +155,7 @@ function Screen2() {
           ]}
           markers={Number.isFinite(curves.x.lenKm) ? [{ x: curves.x.lenKm, cls: 'c4', label: tx(S.crossL) }] : []}
           dots={[{ x: len, y: hv, cls: 'c2' }, { x: len, y: hi, cls: 'c3' }]} />
-        <Readout rows={[[S.hVL, `${num(hv, 1)} kW`], [S.hVaL, pf === 1 ? `${num(hostApprox(len, tap), 1)} kW` : '—'], [S.hIL, `${num(hi, 1)} kW`]]} />
+        <Readout rows={[[S.hVL, `${num(hv, 1)} kW`], [S.hVaL, pf === 1 ? `${num(hostApprox(len, tap), 1)} kW` : '-'], [S.hIL, `${num(hi, 1)} kW`]]} />
         <WordOut label={S.bindL} value={`${num(Math.min(hv, hi), 1)} kW`} word={hv <= hi ? S.bindV : S.bindI} test="bind" />
         <p class="k-note"><SourceChip c={PV.model} /> <SourceChip c={PV.r90} /></p>
         <aside class="k-worked">
@@ -184,7 +184,7 @@ function Screen3() {
   const g = useGate(3, ['c7', 'c8', 'c9', 'c10']);
   const d = day(kwp, m);
   const hrs = Array.from({ length: 24 }, (_, h) => h);
-  const rev = d.reverseHours.length ? `${d.reverseHours.length} h (${hh(d.reverseHours[0]!)}–${hh(d.reverseHours[d.reverseHours.length - 1]!)})` : tx(S.none);
+  const rev = d.reverseHours.length ? `${d.reverseHours.length} h (${hh(d.reverseHours[0]!)}-${hh(d.reverseHours[d.reverseHours.length - 1]!)})` : tx(S.none);
   return (
     <>
       <p><Rx t={S.intro3} /> <SourceChip c={PV.pvgis} /> <SourceChip c={PV.load} /> <SourceChip c={PV.derate} /></p>
@@ -279,7 +279,7 @@ function Screen4() {
         <Bars title={S.barsV} yLabel={S.yBarV} vals={all.map((x) => x.vEnd)} lo={400} hi={425} sel={k} frac={1} unit="V" line={LIMIT} />
         <Bars title={S.barsI} yLabel={S.yBarI} vals={all.map((x) => x.i)} lo={150} hi={180} sel={k} frac={1} unit="A" />
         <Readout rows={[[S.qAbsL, `${num(r.qAbs, 1)} kvar`], [S.vEndL, `${num(r.vEnd, 2)} V`], [S.vBusL, `${num(r.vBus, 2)} V`], [S.iL, `${num(r.i, 2)} A`], [S.lossL, `${num(r.lossKW, 3)} kW`],
-          [S.approxL, mode === 'pf1' ? `${num(approx4(1), 2)} V` : mode === 'pf95' ? `${num(approx4(0.95), 2)} V` : '—']]} />
+          [S.approxL, mode === 'pf1' ? `${num(approx4(1), 2)} V` : mode === 'pf95' ? `${num(approx4(0.95), 2)} V` : '-']]} />
         <p class="k-note"><SourceChip c={PV.model} /> <SourceChip c={PV.qv} /> <SourceChip c={PV.modes} /></p>
         <aside class="k-worked"><p><Rx t={S.qCard} /></p><p class="k-note"><Rx t={S.qChips} /> <SourceChip c={PV.modes} /></p></aside>
       </>}

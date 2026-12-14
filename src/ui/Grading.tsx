@@ -46,7 +46,7 @@ export function Grading({ seed, initial, onExit }: { seed: number; initial: stri
     <div class="grading">
       <header class="hud">
         <button class="ghost icon-only" onClick={onExit} aria-label={t('menu')}><Icon name="menu" size={22} /></button>
-        <div class="stat st-score"><span>{t('grScore')}</span><b dir="ltr">{ev.ok ? `${fmt(ev.scoreS, 3)}\u202F${t('secUnit')}` : '—'}</b></div>
+        <div class="stat st-score"><span>{t('grScore')}</span><b dir="ltr">{ev.ok ? `${fmt(ev.scoreS, 3)}\u202F${t('secUnit')}` : '-'}</b></div>
         <a class="stat failcount" href="#grading-checks" onClick={(e) => { e.preventDefault(); document.getElementById('grading-checks')?.scrollIntoView({ behavior: 'smooth' }); }}><span>{t('grFailing')}</span><b class={ev.ok ? '' : 'warn'}>{fmt(new Set(ev.checks.filter((c) => !c.ok).map((c) => `${c.id}${c.relay}${c.caseId ?? ''}`)).size)}</b></a>
         <div class="stat st-stars"><span>{t('stars')}</span><b class="starline"><Stars n={stars} /></b></div>
         <div class="hud-actions">
@@ -97,14 +97,14 @@ export function Grading({ seed, initial, onExit }: { seed: number; initial: stri
           <thead><tr><th>{t('grCase')}</th><th>{t('gr_T')}</th><th>{t('gr_F')}</th><th>{t('gr_I')}</th></tr></thead>
           <tbody>{g.cases.map((c) => (
             <tr key={c.id}><th scope="row">{bidi(t(`grCase_${c.where}`))} · {t(`grLevel_${c.level}`)} · <bdi dir="ltr">{fmt(c.iA)}{'\u202F'}{t('ampUnit')}</bdi></th>
-              {RELAYS.map((k) => { const tm = ev.times[c.id]![k]; return <td key={k} dir="ltr">{tm === undefined ? '' : Number.isFinite(tm) ? `${fmt(tm, 3)}\u202Fs` : '—'}</td>; })}</tr>
+              {RELAYS.map((k) => { const tm = ev.times[c.id]![k]; return <td key={k} dir="ltr">{tm === undefined ? '' : Number.isFinite(tm) ? `${fmt(tm, 3)}\u202Fs` : '-'}</td>; })}</tr>
           ))}</tbody>
         </table>
         </div>
         <ul class="checks">{ev.checks.filter((c) => !c.ok).filter((c, i, arr) => arr.findIndex((x) => x.id === c.id && x.relay === c.relay && x.caseId === c.caseId) === i).map((c, i) => <li key={i} class="warn-text"><Icon name="x" size={16} /><span>{bidi(t(`grChk_${c.id}`, { relay: t(`gr_${c.relay}`), case: c.caseId ? t(`grCase_${c.caseId.split('-')[0]}`) : '', value: c.value === undefined || !Number.isFinite(c.value) ? '∞' : fmt(c.value, 3), limit: c.limit === undefined ? '' : fmt(c.limit, 3) }))}</span></li>)}
           {ev.ok && <li class="ok-text"><Icon name="check" size={16} /><span>{bidi(t('grAllOk', { cti: fmt(CTI_S, 2), max: fmt(MAX_CLEAR_S) }))}</span></li>}</ul>
         {showPar && par && <div class="muted"><p>{bidi(t('grPar', { s: fmt(parScore, 3) }))}</p><ul>{RELAYS.map((k) => <li key={k}>{t(`gr_${k}`)}: {t(`curve_${par.settings[k].curve}`)}, <bdi dir="ltr">{fmt(par.settings[k].pickupA)}{'\u202F'}{t('ampUnit')}</bdi>, <bdi dir="ltr">TMS {fmt(par.settings[k].tms, 3)}</bdi>{par.settings[k].hsA ? <>, {t('grHighSet')} <bdi dir="ltr">{fmt(par.settings[k].hsA!)}{'\u202F'}{t('ampUnit')}</bdi></> : ''}</li>)}</ul></div>}
-        <div class="btns"><button onClick={async () => { try { await navigator.clipboard.writeText(`⚡ ${t('title')} · ${t('grading')} #${seed} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · ${ev.ok ? `${fmt(ev.scoreS, 3)} s` : '—'}\n${link}`); setCopied(true); } catch { setCopied(false); } }}>{copied ? t('copied') : t('share')}</button></div>
+        <div class="btns"><button onClick={async () => { try { await navigator.clipboard.writeText(`⚡ ${t('title')} · ${t('grading')} #${seed} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · ${ev.ok ? `${fmt(ev.scoreS, 3)} s` : '-'}\n${link}`); setCopied(true); } catch { setCopied(false); } }}>{copied ? t('copied') : t('share')}</button></div>
         <p class="ruleset-note">{bidi(t('grNote'))}</p>
       </section>
     </div>

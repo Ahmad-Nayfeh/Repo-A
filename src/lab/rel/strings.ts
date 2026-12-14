@@ -95,8 +95,8 @@ export const S = {
   yearTable: T('أحداث السنة', 'The year\'s events'),
   thEvent: T('الحدث', 'Event'), thCi: T('انقطاعات مستمرة', 'Sust.'), thCiFull: T('انقطاعات مستمرة', 'Sustained interruptions'), thMciFull: T('انقطاعات لحظية', 'Momentary interruptions'), thMci: T('لحظية', 'Mom.'),
   ev: [
-    T('كابل A2–A3، ليلًا', 'Cable A2–A3, night'), T('كابل A1–A2، ذروة الصيف', 'Cable A1–A2, summer peak'), T('كابل B2–B1، ليلًا', 'Cable B2–B1, night'),
-    T('كابل A4–B3 (نقطة الفتح)، ذروة', 'Cable A4–B3 (NOP cable), peak'), T('محوّل B2، فصله المصهر (240 min)', 'B2 transformer, fuse blown (240 min)'), T('كابل A3–A4، ذروة', 'Cable A3–A4, peak'),
+    T('كابل A2-A3، ليلًا', 'Cable A2-A3, night'), T('كابل A1-A2، ذروة الصيف', 'Cable A1-A2, summer peak'), T('كابل B2-B1، ليلًا', 'Cable B2-B1, night'),
+    T('كابل A4-B3 (نقطة الفتح)، ذروة', 'Cable A4-B3 (NOP cable), peak'), T('محوّل B2، فصله المصهر (240 min)', 'B2 transformer, fuse blown (240 min)'), T('كابل A3-A4، ذروة', 'Cable A3-A4, peak'),
   ],
   yearLater: T('جدول أحداث السنة مع FLISR الآلي يظهر بعد أن تجيب عن أسئلة الشاشة 3، لأنه يكشف إحدى إجاباتها.', 'The year\'s events under automatic FLISR appear after you answer screen 3\'s questions, because the table gives one of its answers away.'),
   yearNote: T('مع FLISR الآلي يبقى في SAIFI حدثان: المحوّل (لا يساعده تبديل الحلقة) ووحدة A2 في الذروة، لأن المغذّي B لا يحملها.', 'With automatic FLISR two events stay in SAIFI: the transformer (ring switching cannot help it) and A2 at the peak, because feeder B cannot carry it.'),
@@ -162,7 +162,7 @@ export const S = {
   fL: [T('متوسط مدة الانقطاع لكل مشترك', 'System average interruption duration'), T('متوسط عدد الانقطاعات لكل مشترك', 'System average interruption frequency'), T('متوسط مدة الانقطاع لكل مشترك منقطع', 'Customer average interruption duration'), T('الطاقة غير المغذّاة', 'Energy not supplied')],
   E1: T('مثال محلول: عطل ليلي، 10000 مشترك مخدوم، ثلاث مراحل استعادة', 'Worked example: a night fault, 10000 customers served, three restoration stages'),
   E1d: T('300 مشترك عادوا بعد 40 min، و 200 بعد 75 min، و 100 بعد الإصلاح عند 360 min.', '300 customers back after 40 min, 200 after 75 min, and 100 after the repair at 360 min.'),
-  E2: T('مثال ثانٍ: 2000 مشترك مخدوم — أكمل الخطوات', 'Second example: 2000 customers served — complete the steps'),
+  E2: T('مثال ثانٍ: 2000 مشترك مخدوم - أكمل الخطوات', 'Second example: 2000 customers served - complete the steps'),
   E2d: T('250 مشتركًا عادوا بعد 12 min، و 150 بعد 50 min، و 60 بعد 180 min.', '250 customers back after 12 min, 150 after 50 min, and 60 after 180 min.'),
   stE: [T('دقائق انقطاع المشتركين', 'Customer minutes lost'), T('SAIDI لهذا العطل', 'SAIDI for this fault'), T('SAIFI لهذا العطل', 'SAIFI for this fault'), T('CAIDI', 'CAIDI')],
   c11: T(`عطل واحد، والنظام يخدم 4000 مشترك: 500 مشترك عادوا بعد 1 min (FLISR آلي)، و 300 بعد 12 min، و 100 بعد 200 min. احسب SAIFI لهذا العطل حسب IEEE 1366.`, 'One fault, 4000 customers served: 500 customers back after 1 min (automatic FLISR), 300 after 12 min, and 100 after 200 min. Compute SAIFI for this fault under IEEE 1366.'),
@@ -204,7 +204,7 @@ export const S = {
   towards: T('نحو', 'towards'), gsA: T('محطة A', 'grid station A'), gsB: T('محطة B', 'grid station B'),
   cbName: (f: string) => T(`قاطع المغذّي ${f}`, `feeder ${f} breaker`),
   mbName: (sw: string) => T(`القاطع الإضافي ${sw}`, `extra breaker ${sw}`),
-  cable: (a: string, b: string) => T(`الكابل ${a}–${b}`, `cable ${a}–${b}`),
+  cable: (a: string, b: string) => T(`الكابل ${a}-${b}`, `cable ${a}-${b}`),
   actor: { protection: T('الحماية', 'Protection'), crew: T('الفريق', 'Crew'), control: T('مركز التحكم', 'Control centre'), auto: T('FLISR', 'FLISR') },
   act: {
     trip: (x: string) => T(`يفصل ${x}`, `${x} trips`),

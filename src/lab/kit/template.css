@@ -1,0 +1,84 @@
+/* The lab template (src/lab/kit/template.tsx, docs/TEACHING-RULES.md, D-097). Lives in the labs' lazy chunk.
+   Card tokens and section colours (D-095) only; logical properties only; text ≥ 14 px and targets ≥ 44 px on phones. */
+.k-ov-k { margin: 0; font-size: var(--fs-1); font-weight: 700; color: var(--s-kick, var(--accent)); }
+:root[lang='en'] .k-ov-k { letter-spacing: .06em; text-transform: uppercase; }
+.k-overview, .k-topics, .k-howto { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--card-line); border-radius: var(--card-r); background: var(--card-bg); }
+.k-overview p, .k-topics p, .k-howto h3 { margin: 0; }
+.k-overview { margin-block-end: var(--sp-3); border-inline-start: 4px solid var(--accent); }
+.k-ov-syms summary, .k-sf-syms summary { min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; font-weight: 600; color: var(--text); }
+.k-ov-syms[open] summary, .k-sf-syms[open] summary { margin-block-end: var(--sp-2); }
+.k-topics ol, .k-howto ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.k-topics button { inline-size: 100%; justify-content: flex-start; text-align: start; min-height: 44px; font-weight: 600; }
+.k-tn { display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; flex: none; border-radius: 50%; border: 1px solid var(--line2); font: 700 var(--fs-1) var(--mono); color: var(--muted); }
+.k-howto { border-inline-start: 4px solid var(--live); }
+.k-howto h3 { font-size: var(--fs-3); }
+.k-howto ol { counter-reset: hw; }
+.k-howto li { counter-increment: hw; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--sp-2); line-height: var(--lh-text); }
+.k-howto li::before { content: counter(hw); display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; background: color-mix(in srgb, var(--live) 14%, var(--card-bg)); color: var(--text); font: 700 var(--fs-1) var(--mono); }
+
+/* one section per topic, with a transition line (rule 10) */
+.k-topic { display: grid; gap: var(--sp-3); padding-block-start: var(--sp-4); margin-block-start: var(--sp-2); border-block-start: 2px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.k-topic > h3 { margin: 0; font-size: var(--fs-4, 1.25rem); line-height: 1.4; }
+.k-topic > h3:focus { outline: none; }
+.k-topic > h3:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.k-bridge { margin: 0; padding: var(--sp-2) var(--sp-3); border-inline-start: 3px solid var(--line2); color: var(--muted); font-style: normal; }
+
+/* symbol table (rules 1, 5); one card per symbol under 600 px */
+.k-syms { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-2); line-height: 1.55; border: 1px solid var(--card-line); border-radius: var(--btn-r); overflow: hidden; background: var(--card-bg); }
+.k-syms caption { text-align: start; font-weight: 700; padding-block-end: var(--sp-2); color: var(--text); }
+.k-syms th, .k-syms td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; font-weight: 400; }
+.k-syms thead th { font-weight: 700; color: var(--muted); font-size: var(--fs-1); background: var(--panel2); }
+.k-syms tbody tr:last-child > * { border-bottom: 0; }
+.k-sym { font-family: var(--mono); font-weight: 700; color: var(--text); white-space: nowrap; }
+.k-sym-from { display: block; color: var(--muted); }
+.k-syms tr.k-hl-row > * { background: color-mix(in srgb, var(--accent) 14%, var(--card-bg)); }
+.k-syms tr.k-hl-row th { box-shadow: inset 4px 0 0 var(--accent); }
+:root[dir='rtl'] .k-syms tr.k-hl-row th { box-shadow: inset -4px 0 0 var(--accent); }
+@media (max-width: 600px) {
+  .k-syms, .k-syms tbody, .k-syms tr, .k-syms th, .k-syms td { display: block; }
+  .k-syms thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .k-syms caption { display: block; }
+  .k-syms { border: 0; background: none; overflow: visible; }
+  .k-syms tbody { display: grid; gap: var(--sp-2); }
+  .k-syms tr { border: 1px solid var(--card-line); border-radius: var(--btn-r); background: var(--card-bg); padding: var(--sp-2) var(--sp-3); }
+  .k-syms tr.k-hl-row { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card-bg)); }
+  .k-syms tr.k-hl-row > * { background: none; box-shadow: none; }
+  .k-syms th, .k-syms td { border: 0; padding: var(--sp-1) 0; }
+  .k-syms td[data-l]::before { content: attr(data-l) ": "; font-size: var(--fs-1); color: var(--muted); font-weight: 700; }
+  .k-syms td:nth-of-type(1)::before { content: none; }
+  .k-syms tbody tr:nth-child(n) > th, .k-syms tbody tr:nth-child(n) > td { background: none; }
+  .k-syms tr { display: grid; gap: 2px; }
+  .k-syms th[scope='row'] { padding-block-end: 0; }
+  .k-syms th[data-l] .k-sym { font-size: var(--fs-3); }
+}
+
+/* step-by-step formula (focus aid): the term this step adds is highlighted, later terms are empty boxes */
+.k-sf { margin: 0; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--card-line); border-radius: var(--card-r); background: var(--card-bg); }
+.k-sf-h { font-weight: 700; }
+.k-sf .formula .k-hl { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); border-radius: 4px; outline: 2px solid var(--accent); outline-offset: 1px; }
+.k-sf .formula .k-todo { color: var(--muted); }
+.k-sf-say { margin: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--btn-r); background: color-mix(in srgb, var(--accent) 9%, var(--card-bg)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); line-height: var(--lh-text); }
+.k-sf-ctl { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.k-sf-ctl button { min-height: 44px; }
+.k-sf-ctl button[aria-disabled='true'] { opacity: .55; cursor: default; }
+
+/* case card (rule 8) */
+.k-case { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--card-line); border-radius: var(--card-r); background: var(--panel2); }
+.k-case-h { margin: 0; }
+.k-case dl { margin: 0; display: grid; gap: var(--sp-2); }
+.k-case dl > div { display: grid; grid-template-columns: minmax(7.5em, max-content) minmax(0, 1fr); gap: var(--sp-3); }
+.k-case dt { font-weight: 700; color: var(--muted); }
+.k-case dd { margin: 0; line-height: var(--lh-text); }
+@media (max-width: 600px) { .k-case dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+/* assumption vs note (rule 11): distinct by border style and label, never by colour alone */
+.k-callout { display: grid; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border-radius: var(--btn-r); line-height: var(--lh-text); }
+.k-callout-k { font-size: var(--fs-1); }
+.k-callout-b p { margin: 0; }
+.k-callout-b > * + * { margin-block-start: var(--sp-1); }
+.k-assume { border: 1.5px dashed var(--warn); background: color-mix(in srgb, var(--warn) 7%, var(--card-bg)); }
+.k-assume .k-callout-k { color: var(--warn); }
+.k-remark { border: 1px solid var(--line2); border-inline-start: 4px solid var(--live); background: var(--card-bg); }
+.k-remark .k-callout-k { color: var(--live); }
+
+.k-sf-syms[open] .k-syms caption { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }

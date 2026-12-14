@@ -436,7 +436,7 @@ function CablePanel({ s, id, run }: { s: GameSession; id: string; run: (a: Actio
         </div>
       </div>
       {sim.suspect.has(id) && !live && <p class="muted">{t('cableSuspect')}</p>}
-      <p class="muted small">{ends.map((e) => `${e.id}: ${e.closed ? t('closed') : t('open')}${e.earthed ? ` · ${t('earthed')}` : ''}${sim.secured.has(e.id) ? ` · ${t('secured')}` : ''}`).join(' — ')}</p>
+      <p class="muted small">{ends.map((e) => `${e.id}: ${e.closed ? t('closed') : t('open')}${e.earthed ? ` · ${t('earthed')}` : ''}${sim.secured.has(e.id) ? ` · ${t('secured')}` : ''}`).join(' - ')}</p>
       {sim.permits.has(id) ? <p><span class="chip"><Icon name="permit" size={14} /> {t('permitHeld')}</span>{sim.repairing === id ? <span class="chip"><Icon name="wrench" size={14} /> {t('repairing')}</span> : null}</p> : <p class="muted small">{t('permitNeeds')}</p>}
       <div class="btns">
         {!sim.permits.has(id) && B({ kind: 'permit', cable: id, on: true }, t('permitIssue'), 'permit', true)}
@@ -457,7 +457,7 @@ function CrewPanel({ s }: { s: GameSession }) {
         let st = c.site ? t('crewAt', { site: c.site }) : c.task === 'clear' ? t('crewClear') : t('crewBase');
         if (c.travellingTo) st = t('crewTravel', { site: c.travellingTo, eta });
         else if (c.busyUntil > sim.t) st = t('crewBusy', { task: t(`task_${c.task ?? 'operate'}`), eta });
-        return <li key={c.id}><Icon name="truck" size={16} /> <b>{t('crew', { n: c.id + 1 })}</b> — {st}</li>;
+        return <li key={c.id}><Icon name="truck" size={16} /> <b>{t('crew', { n: c.id + 1 })}</b> - {st}</li>;
       })}
     </ul>
   );

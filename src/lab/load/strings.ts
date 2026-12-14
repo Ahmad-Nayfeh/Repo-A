@@ -13,7 +13,7 @@ export const S = {
   scrL: T('الشاشة', 'Screen'),
   scr: [T('الحرارة والحمل', 'Heat and load'), T('تقادم العزل', 'Insulation ageing'), T('يوم صيفي', 'A summer day'), T('الشحن المنزلي', 'Home charging')],
   predict: T('توقّع أولًا: أجب عن الأسئلة التالية بما تعرفه، ثم تنفتح أدوات التجربة لتتحقق بنفسك.', 'Predict first: answer the questions below from what you know, then the controls open so you can check yourself.'),
-  need123: T('أدوات هذه الشاشة وقراءاتها تظهر بعد أن تجيب أيضًا عن أسئلة الشاشات 1–3، لأنها تكشف أجوبتها.', 'This screen\'s controls and readouts appear once you have also answered the questions of screens 1–3, because they give their answers away.'),
+  need123: T('أدوات هذه الشاشة وقراءاتها تظهر بعد أن تجيب أيضًا عن أسئلة الشاشات 1-3، لأنها تكشف أجوبتها.', 'This screen\'s controls and readouts appear once you have also answered the questions of screens 1-3, because they give their answers away.'),
   later: T('يظهر هذا الجزء بعد أن تجيب عن أسئلة الشاشة {n} في «جرّب».', 'This part appears once you have answered the questions of screen {n} in «Try».'),
   locked: T('أدوات التجربة والقراءات تظهر بعد أن تجيب عن كل سؤال أعلاه، صحيحًا كان الجواب أو خاطئًا.', 'The controls and readouts appear once you have answered every question above, right or wrong.'),
   newQ: T('سؤال جديد', 'New question'),
@@ -67,9 +67,9 @@ export const S = {
   kraftL: T('كرافت (النموذج)', 'Kraft (the model)'), upL: T('محسّن حراريًا', 'Thermally upgraded'),
   paperNote: T('لم نجد في مواصفة SEC المقروءة نوع الورق المطلوب؛ النقطة الأسخن المقنّنة فيها 98 °C، وهي مرجع ورق الكرافت في IEC.', 'We did not find the paper type in the SEC specification we read; its rated hot-spot is 98 °C, the IEC reference of Kraft paper.'),
   // screen 3
-  intro3: T('يوم يوليو في الرياض: الهواء بين 29.4 و 43.4 °C (متوسطات 1991–2020)، وأحرّ ساعة نحو 15:00. الحمل بشكل الحمل الصيفي في اللعبة: أعلاه بين 14:00 و 15:00، ويبقى مرتفعًا في المساء بسبب التكييف. المحوّل في كشك، وأعلى حمله 0.9 من المقنّن.', 'A July day in Riyadh: air between 29.4 and 43.4 °C (1991–2020 normals), hottest near 15:00. The load follows the game\'s summer shape: highest between 14:00 and 15:00, still high in the evening because of air conditioning. The unit is in a kiosk; its peak load is 0.9 of rating.'),
+  intro3: T('يوم يوليو في الرياض: الهواء بين 29.4 و 43.4 °C (متوسطات 1991-2020)، وأحرّ ساعة نحو 15:00. الحمل بشكل الحمل الصيفي في اللعبة: أعلاه بين 14:00 و 15:00، ويبقى مرتفعًا في المساء بسبب التكييف. المحوّل في كشك، وأعلى حمله 0.9 من المقنّن.', 'A July day in Riyadh: air between 29.4 and 43.4 °C (1991-2020 normals), hottest near 15:00. The load follows the game\'s summer shape: highest between 14:00 and 15:00, still high in the evening because of air conditioning. The unit is in a kiosk; its peak load is 0.9 of rating.'),
   c6: T('في هذا اليوم، متى تكون النقطة الأسخن في أعلى درجاتها؟', 'On this day, when is the hot-spot at its highest?'),
-  c6o: [T('عند 15:00 تمامًا، مع أحرّ ساعة وأعلى حمل', 'At 15:00 exactly, with the hottest hour and the highest load'), T('بعد ذلك بساعة إلى ساعتين، نحو 16:00–17:00', 'An hour or two later, around 16:00–17:00'), T('قرب منتصف الليل، بعد أن تتراكم حرارة النهار', 'Near midnight, after the day\'s heat has built up')],
+  c6o: [T('عند 15:00 تمامًا، مع أحرّ ساعة وأعلى حمل', 'At 15:00 exactly, with the hottest hour and the highest load'), T('بعد ذلك بساعة إلى ساعتين، نحو 16:00-17:00', 'An hour or two later, around 16:00-17:00'), T('قرب منتصف الليل، بعد أن تتراكم حرارة النهار', 'Near midnight, after the day\'s heat has built up')],
   c6w: {
     a: T('الزيت كتلة كبيرة لا تسخن فورًا؛ يظل يسخن ما دام الحمل والهواء فوق ما يوازنه.', 'The oil is a large mass that does not heat at once; it keeps warming while load and air stay above its balance.'),
     c: T('بعد العصر يبرد الهواء وينخفض الحمل، فيبرد الزيت قبل منتصف الليل بكثير.', 'After the afternoon the air cools and the load falls, so the oil cools well before midnight.'),
@@ -102,7 +102,7 @@ export const S = {
     b: T('المفاقيد ترفع الحرارة؛ لكن V يكبر أُسّيًا مع الحرارة، فالنسبة أكبر بكثير.', 'The losses raise the temperature, but V grows exponentially with it, so the ratio is much larger.'),
   },
   c9s: T('عند هواء 40 °C: النقطة الأسخن 86.0 °C عند 0.8 و 103.0 °C عند 1.0، أي +17 K؛ فـ V أكبر بنحو 7.1 مرة.', 'At 40 °C air: hot-spot 86.0 °C at 0.8 and 103.0 °C at 1.0, +17 K; so V grows by about 7.1 times.'),
-  c10: T('40 سيارة بشواحن 7.4 kW على المحوّل في يوم الشاشة 3. بدل الشحن عند الوصول (18:00–21:00)، يبدأ الشحن بعد 23:00 (شحن مُدار). أعلى نقطة أسخن في اليوم…', '40 cars on 7.4 kW chargers on the unit, on the screen 3 day. Instead of charging on arrival (18:00–21:00), charging starts after 23:00 (managed charging). The day\'s highest hot-spot…'),
+  c10: T('40 سيارة بشواحن 7.4 kW على المحوّل في يوم الشاشة 3. بدل الشحن عند الوصول (18:00-21:00)، يبدأ الشحن بعد 23:00 (شحن مُدار). أعلى نقطة أسخن في اليوم…', '40 cars on 7.4 kW chargers on the unit, on the screen 3 day. Instead of charging on arrival (18:00-21:00), charging starts after 23:00 (managed charging). The day\'s highest hot-spot…'),
   c10o: [T('لا تتغيّر؛ الطاقة نفسها', 'does not change; it is the same energy'), T('تعود قريبًا من يوم بلا سيارات', 'comes back close to the day without EVs'), T('ترتفع، لأن الشحن يمتد إلى الصباح', 'rises, because charging runs into the morning')],
   c10w: {
     a: T('الطاقة نفسها، لكن الحرارة تتبع القدرة في كل لحظة؛ والقدرة انتقلت إلى ساعات أبرد وحمل أقل.', 'Same energy, but temperature follows the power at each moment; the power moved to cooler hours with less load.'),
@@ -110,7 +110,7 @@ export const S = {
   },
   c10s: T('شحن عند الوصول: النقطة الأسخن أعلى بنحو 7.5 K من اليوم بلا سيارات، نحو 20:11. شحن مُدار: 99.0 °C، أعلى بـ 0.1 K فقط. الطاقة نفسها، في ساعات أبرد وحمل أقل.', 'Charging on arrival: the hot-spot about 7.5 K above the day without EVs, near 20:11. Managed: 99.0 °C, only 0.1 K above. The same energy, in cooler hours with less load.'),
   nL: T('عدد السيارات', 'Number of cars'), kwL: T('قدرة الشاحن', 'Charger power'), modeL: T('وقت الشحن', 'Charging time'),
-  now: T('عند الوصول (18:00–21:00)', 'On arrival (18:00–21:00)'), managed: T('مُدار: بعد 23:00 (حتى 05:00)', 'Managed: after 23:00 (until 05:00)'),
+  now: T('عند الوصول (18:00-21:00)', 'On arrival (18:00-21:00)'), managed: T('مُدار: بعد 23:00 (حتى 05:00)', 'Managed: after 23:00 (until 05:00)'),
   evNote: T('الشحن المُدار ينقل الحمل نفسه إلى ساعات أبرد يكون فيها حمل التكييف أقل. أحمال السيارات هنا متوازنة على الأطوار الثلاثة (LIMITS): الشاحن أحادي الطور يُحسب كأنه موزّع.', 'Managed charging moves the same load to cooler hours with less AC load. EV loads here are balanced over the three phases (LIMITS): a single-phase charger is counted as if spread.'),
   diffL: T('الفرق عن يوم بلا سيارات', 'Difference from the day without EVs'),
   // understand
@@ -125,7 +125,7 @@ export const S = {
   ],
   fL: { hs: T('النقطة الأسخن في الحالة المستقرة', 'Steady-state hot-spot'), v: T('معدّل التقادم النسبي، ورق كرافت', 'Relative ageing rate, Kraft paper'), l: T('فقد العمر', 'Loss of life'), o: T('خطوة الزيت العلوي (IEC 60076-7 الملحق C)', 'Top-oil step (IEC 60076-7 Annex C)') },
   E1: T('مثال محلول: الحمل K = 0.8، الهواء 40 °C، أساس SEC، خارج الكشك', 'Worked example: load K = 0.8, air 40 °C, SEC basis, outside a kiosk'),
-  E2: T('مثال ثانٍ: الحمل K = 1.2، الهواء 30 °C — أكمل الخطوات', 'Second example: load K = 1.2, air 30 °C — complete the steps'),
+  E2: T('مثال ثانٍ: الحمل K = 1.2، الهواء 30 °C - أكمل الخطوات', 'Second example: load K = 1.2, air 30 °C - complete the steps'),
   st: [T('R = Pk/P0', 'R = Pk/P0'), T('نسبة المفاقيد', 'Loss ratio'), T('ارتفاع الزيت العلوي', 'Top-oil rise'), T('فرق النقطة الأسخن', 'Hot-spot gradient'), T('النقطة الأسخن', 'Hot-spot'), T('معدّل التقادم V', 'Ageing rate V')],
   // check
   q1: (a: number, kiosk: boolean) => T(`حالة مستقرة بالحمل المقنّن (K = 1)، أساس SEC (45 K و 18 K)، الهواء ${a} °C${kiosk ? '، والمحوّل في كشك يضيف 7.5 K إلى ارتفاع الزيت' : ''}. احسب النقطة الأسخن بالدرجات المئوية.`, `Steady state at rated load (K = 1), SEC basis (45 K and 18 K), air ${a} °C${kiosk ? ', the unit in a kiosk adding 7.5 K to the oil rise' : ''}. Compute the hot-spot in °C.`),

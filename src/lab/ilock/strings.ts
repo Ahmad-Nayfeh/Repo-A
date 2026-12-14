@@ -285,7 +285,7 @@ export const CHAIN: ButSoStep[] = [
       notes: [T('تيار الحمل مئات الأمبيرات: فتحه بملامس لا يطفئ القوس يصنع قوسًا كبيرًا.', 'Load current is hundreds of amperes: opening it on contacts that cannot quench an arc makes a large one.'), T('لا شيء يربط الجهازين بعد: القاطع لا يعرف أن أحدًا يحرّك مفتاح العزل.', 'Nothing links the two devices yet: the breaker does not know anyone is moving the disconnector.'), null] },
     but: T('القفل الأول يربط وضعين في مفتاح واحد. لكن في خلية القاطع جهازان منفصلان: يُفتح مفتاح العزل والقاطع مغلق، فيقوم قوس عند مفتاح لا يقطع تيار الحمل.', 'The first lock links two positions of one switch. But a breaker panel has two separate devices: the disconnector is opened with the breaker closed, and an arc forms at a switch that cannot break load current.'),
     so: T('ربطًا ميكانيكيًا بين الجهازين: مفتاح العزل لا يتحرّك إلا والقاطع مفتوح، والقاطع لا يُشغَّل إلا ومفتاح العزل في وضع محدّد.', 'A mechanical link between the two devices: the disconnector moves only with the breaker open, and the breaker operates only with the disconnector in a definite position.'),
-    name: T('تعشيق القاطع ومفتاح العزل', 'Breaker–disconnector interlock'),
+    name: T('تعشيق القاطع ومفتاح العزل', 'Breaker-disconnector interlock'),
     sim: { n: 2, label: T('جرّبه في الشاشة 2', 'Try it on screen 2') },
   },
   {

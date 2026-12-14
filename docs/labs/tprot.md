@@ -91,3 +91,7 @@ See docs/LIMITS.md (row "Transformer protection lab"): illustrative fuse and CT,
 ## 11. Cross-check (validation/check_tprot.py)
 
 P-01 currents · P-02 withstand · P-03 feeder only · P-04 fuse checks (6 ratings × 4 sizes) · P-05 smallest fuse · P-06 relay lamps and worst margin (45 settings) · P-07 CT ALF_eff, E_ALF · P-08 saturation (re-implementation within 2e-3, analytic onset exact, perfect copy below the limit) · P-09 wire · P-10 inrush wave · P-11…P-13 seeded instances recomputed from their own prompts · P-14 the flat-above-20·Is convention computed both ways (C4 0.211/0.227 s, c4s 0.316/0.340 s, recipe passes capped and needs TMS 0.175 uncapped) and the texts that must say so · P-15 wake on the fault current · G-01 the guide's worked example 3760 / 4873 / 6274 A.
+
+## Teaching template (D-097)
+
+This lab is a pilot of docs/TEACHING-RULES.md: overview and symbol table above the steps (src/lab/tprot/teach.ts `SYMS`), «افهم» as topic list → one section per topic (case card, step-by-step formulas from src/lab/tprot/tprot.texmap with `\st{n}{…}`, assumptions and notes labelled, the worked example with its inputs first, waiting for its screen) → «كيف تستخدم هذا». Engine numbers, item keys, gates and evidence are unchanged. Tests: tests/unit/teaching-rules.test.ts, tests/e2e/teaching.spec.ts.

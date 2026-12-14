@@ -39,7 +39,7 @@ export function Results({ s, onExit, onBack, onNext, onWatch }: { s: GameSession
       <table class="metrics">
         <tbody>
           {row(t('yourCml'), fmt(m.cmlOfgem))}
-          {row(t('parCml'), Number.isFinite(par) ? fmt(par) : '—')}
+          {row(t('parCml'), Number.isFinite(par) ? fmt(par) : '-')}
           {row(t('cmlIeee'), fmt(m.cmlIeee))}
           {row(t('ci'), fmt(m.ci))}
           {row(t('ops'), fmt(m.switchingOps))}
@@ -47,7 +47,7 @@ export function Results({ s, onExit, onBack, onNext, onWatch }: { s: GameSession
           {row(t('overloadMin'), fmt(m.overloadMin))}
           {row(t('nearMisses'), fmt(m.nearMisses))}
           {row(t('starEvents'), m.starEvents ? fmt(m.starEvents) : t('none'))}
-          {row(t('timeToPermit'), m.timeToPermitMin === null ? '—' : `${fmt(m.timeToPermitMin)} ${t('minUnit')}`)}
+          {row(t('timeToPermit'), m.timeToPermitMin === null ? '-' : `${fmt(m.timeToPermitMin)} ${t('minUnit')}`)}
         </tbody>
       </table>
       <h3>{t('whatHappened')}</h3>

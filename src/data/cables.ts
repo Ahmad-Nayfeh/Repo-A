@@ -64,14 +64,14 @@ const k = <T>(id: string, value: T, unit: string, src: string, status: Canon<T>[
 export const CB = {
   scc: k('CAB.SCC_Al3', SCC.amps, 'A in ground; 30 °C, 0.8 m, 1.2 K·m/W', 'AS2-13 (SCC MV catalogue p. 155; re-read 2026-12-04)', 'V',
     'كتالوج الكابلات السعودية ص 155', 'Saudi Cable MV catalogue p. 155'),
-  sccF: k('CAB.SCC_factors', 'ground, depth, soil, grouping', '', 'AS2-13 (SCC MV catalogue pp. 79–81; re-read 2026-12-04)', 'V',
-    'كتالوج الكابلات السعودية ص 79–81', 'Saudi Cable MV catalogue pp. 79–81'),
+  sccF: k('CAB.SCC_factors', 'ground, depth, soil, grouping', '', 'AS2-13 (SCC MV catalogue pp. 79-81; re-read 2026-12-04)', 'V',
+    'كتالوج الكابلات السعودية ص 79-81', 'Saudi Cable MV catalogue pp. 79-81'),
   sccZ: k('CAB.SCC_RX', 'R AC 90 °C, X 60 Hz', 'Ω/km', 'AS2-13 (SCC MV catalogue pp. 151, 157; re-read 2026-12-04)', 'V',
     'كتالوج الكابلات السعودية ص 151 و 157', 'Saudi Cable MV catalogue pp. 151, 157'),
   dps: k('CAB.SEC_Iz', 300, 'A, 3×300 Al, 35 °C, 2.0 K·m/W, 1.0 m, 0.30 m spacing, LF 0.8', 'KSA-02 Table 1.5 (DPS 2004; re-read 2026-12-04)', 'V',
     'SEC DPS 2004 الجدول 1.5', 'SEC DPS 2004 Table 1.5'),
-  dpsF: k('CAB.SEC_factors', 'depth, soil, ground', '', 'KSA-02 Tables 1.6–1.8 (DPS 2004; re-read 2026-12-04)', 'V',
-    'SEC DPS 2004 الجداول 1.6–1.8', 'SEC DPS 2004 Tables 1.6–1.8'),
+  dpsF: k('CAB.SEC_factors', 'depth, soil, ground', '', 'KSA-02 Tables 1.6-1.8 (DPS 2004; re-read 2026-12-04)', 'V',
+    'SEC DPS 2004 الجداول 1.6-1.8', 'SEC DPS 2004 Tables 1.6-1.8'),
   dpsZ: k('CAB.SEC_RX', 'R 0.130, X 0.108', 'Ω/km', 'KSA-02 Table 1.9 (R at 90 °C, column header misprinted; research/27 C-10)', 'V',
     'SEC DPS 2004 الجدول 1.9', 'SEC DPS 2004 Table 1.9'),
   game40: k('CAB.Iz_40C_game', 278, 'A at 40 °C ground (params.ts ampacity40C); 285 A by DPS Table 1.8 is the alternative', 'research/27 C-09, PLAN §11 (owner pick U13 pending)', 'D',
@@ -116,8 +116,8 @@ export const SCC_300 = {
 
 /** Source chips of the 3D cable gallery. */
 export const CB3D = {
-  dims: k('CAB.SCC_dims', SCC_300, 'mm (8.7/15 kV 3C Al, Cu wire screen, unarmoured, PVC)', 'AS2-13 pp. 118–119 (SCC MV catalogue; re-read 2026-12-10; review CABLE3D-I1)', 'V',
-    'كتالوج الكابلات السعودية ص 118–119', 'Saudi Cable MV catalogue pp. 118–119'),
+  dims: k('CAB.SCC_dims', SCC_300, 'mm (8.7/15 kV 3C Al, Cu wire screen, unarmoured, PVC)', 'AS2-13 pp. 118-119 (SCC MV catalogue; re-read 2026-12-10; review CABLE3D-I1)', 'V',
+    'كتالوج الكابلات السعودية ص 118-119', 'Saudi Cable MV catalogue pp. 118-119'),
   approx: k('CAB.dims_approx', 'conductor screen, wire count, binder thickness and position', 'mm', 'derived from AS2-13 p. 119 or drawn (D-079)', 'D',
     'تقريبي: مشتق أو مرسوم', 'approximate: derived or drawn'),
   screenEarth: k('CAB.screen_earthed', 'cable screen/armour grounded at all terminations', '', 'SEC SDCS-03 Part I §1.4.1 (2007), read 2026-12-04 (EA-E02)', 'V',

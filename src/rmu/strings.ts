@@ -110,7 +110,7 @@ export const OPS = {
   vpis: T('اقرأ مؤشّرات VPIS', 'Read the VPIS lamps'), detect: T('افحص غياب الجهد بالكاشف', 'Test for absence of voltage'),
   phase: T('افحص تطابق الأطوار', 'Check phasing'),
   prove: T('اختبر الكاشف على مصدر حيّ معروف', 'Prove the detector on a known live source'),
-  screen: T('علّق لافتات «خطر – حيّ» على الوحدات الحيّة المجاورة', 'Hang "Danger – live" notices on the adjacent live units'),
+  screen: T('علّق لافتات «خطر - حيّ» على الوحدات الحيّة المجاورة', 'Hang "Danger - live" notices on the adjacent live units'),
   unscreen: T('أزِل لافتات الأجزاء الحيّة', 'Remove the live-part notices'),
   permit: T('أصدر تصريح العمل للمسؤول عن العمل', 'Issue the permit to work to the person in charge of the work'),
   clear: T('انتهى العمل: سُحب الفريق وأُلغي التصريح', 'Work done: party withdrawn, permit cancelled'),
@@ -201,11 +201,11 @@ export const STEP_GOAL: Record<ProcId, Record<string, Text>> = {
   isolate: {
     isolate: T('القاعدتان 1 و2: افصل القسم من طرفيه، ثم اقفل كل مفتاح مفتوحًا وعلّق بطاقة «لا تشغّل».', 'Rules 1 and 2: disconnect the section at both ends, then padlock each switch open and tag it "do not operate".'),
     vpis: T('القاعدة 3، دلالة أولى: اقرأ مؤشّرات VPIS عند طرفي القسم. هي دلالة، ليست دليلًا.', 'Rule 3, first indication: read the VPIS lamps at both ends. An indication, not proof.'),
-    prove1: T('القاعدة 3: اختبر الكاشف على مصدر حيّ معروف قبل الفحص. في الواقع A وB موقعان منفصلان، فتُعاد دورة «اختبر الكاشف، افحص، اختبره ثانية» عند كل طرف؛ هنا تظهر الدورة مرة واحدة للطرفين.', 'Rule 3: prove the voltage detector on a known live source before testing. In reality A and B are separate sites, so the prove–test–prove cycle is done at each end; here the cycle is shown once for both ends.'),
+    prove1: T('القاعدة 3: اختبر الكاشف على مصدر حيّ معروف قبل الفحص. في الواقع A وB موقعان منفصلان، فتُعاد دورة «اختبر الكاشف، افحص، اختبره ثانية» عند كل طرف؛ هنا تظهر الدورة مرة واحدة للطرفين.', 'Rule 3: prove the voltage detector on a known live source before testing. In reality A and B are separate sites, so the prove-test-prove cycle is done at each end; here the cycle is shown once for both ends.'),
     detect: T('القاعدة 3: افحص غياب الجهد بالكاشف عند طرفي القسم (في الواقع: عند كل طرف بين اختبارين للكاشف).', 'Rule 3: test for absence of voltage with the detector at both ends (in reality: at each end, between two proves of the detector).'),
     prove2: T('القاعدة 3: أعِد اختبار الكاشف على المصدر الحيّ بعد الفحص (في الواقع: عند كل طرف).', 'Rule 3: prove the detector again on the live source after the tests (in reality: at each end).'),
     earth: T('القاعدة 4: أرّض طرفي القسم (المفتاح ثلاثي الأوضاع يؤرّض الأطوار الثلاثة ويقصرها معًا)، ثم اقفل كل تأريض.', 'Rule 4: earth both ends (the 3-position switch earths and short-circuits all three phases), then padlock each earth.'),
-    screen: T('القاعدة 5: علّم الوحدات الحيّة المجاورة في الوحدتين بلافتات «خطر – حيّ».', 'Rule 5: mark the adjacent live units on both RMUs with "danger – live" notices.'),
+    screen: T('القاعدة 5: علّم الوحدات الحيّة المجاورة في الوحدتين بلافتات «خطر - حيّ».', 'Rule 5: mark the adjacent live units on both RMUs with "danger - live" notices.'),
     permit: T('أصدر تصريح العمل للمسؤول عن العمل: يقرؤه عليك ثانيةً، وله أن يتحقّق من نقاط العزل والتأريض قبل قبوله. لا يصدره إلا شخص مخوَّل بإصداره.', 'Issue the permit to work to the person in charge of the work: they read it back, and may check the isolation and earth points before accepting it. Only a person authorised to issue permits does this.'),
     access: T('تحت التصريح، أول خطوة في العمل: يفتح فريق العمل غطاء حجرة الكابل عند مكان العمل. القفل الميكانيكي يسمح بذلك لأن الوحدة مؤرَّضة.', 'Under the permit, the first act of the work: the working party opens the cable cover at the work position. The interlock allows it because the unit is earthed.'),
   },
@@ -225,7 +225,7 @@ export const STEP_GOAL: Record<ProcId, Record<string, Text>> = {
 export interface Part { id: string; title: Text; body: Text; labs?: { href: string; label: Text }[]; inside?: boolean; chips?: Canon<null>[] }
 /** Source of the VPIS / VDS note (research/07 §3.6 [OP-14], a secondary summary: status S). */
 export const VDS_CHIP: Canon<null> = {
-  id: 'rmu.vds', value: null, unit: '', status: 'S', src: 'IEC 62271-213:2021 (replaces IEC 61243-5:1997 and IEC 62271-206) via research/07 §3.6 [OP-14]; SSEN §10.5.6–10.5.9 [OP-08]',
+  id: 'rmu.vds', value: null, unit: '', status: 'S', src: 'IEC 62271-213:2021 (replaces IEC 61243-5:1997 and IEC 62271-206) via research/07 §3.6 [OP-14]; SSEN §10.5.6-10.5.9 [OP-08]',
   chip: { ar: 'IEC 62271-213 / IEC 61243-5', en: 'IEC 62271-213 / IEC 61243-5' },
 };
 const LAB = {

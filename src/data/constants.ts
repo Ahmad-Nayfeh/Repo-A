@@ -23,18 +23,18 @@ export const SC = {
   skMinFactorLab: k('SC.Sk_min', 0.8, '×S″k,max', 'N-13 (SC-07)', 'A', 'افتراض المختبر', 'lab assumption'),
   designLevel13k8: k('SC.design_13k8', 20, 'kA', 'STD-17 Table 12', 'V', 'كود التوزيع السعودي 2026', 'SEC Distribution Code 2026'),
   rmuRating: k('SC.rmu_rating', 21, 'kA (1 s)', 'KSA-08', 'V', 'مواصفة SEC للـ RMU', 'SEC RMU specification'),
-  lvConnLevel: k('SC.lv_conn_30kA', 30, 'kA', 'STD-17 Table 12', 'V', 'كود التوزيع 2026 — عند نقطة توصيل المشترك', 'Distribution Code 2026 — at the customer connection point'),
+  lvConnLevel: k('SC.lv_conn_30kA', 30, 'kA', 'STD-17 Table 12', 'V', 'كود التوزيع 2026 - عند نقطة توصيل المشترك', 'Distribution Code 2026 - at the customer connection point'),
   urLV: k('TR.Ur_LV', 0.4, 'kV', 'research/29 B-01', 'S', 'عناوين مواصفات SEC (400/230 V)', 'SEC specification titles (400/230 V)'),
 } as const;
 
 export const PR = {
   start: k('PR.start', 1.1, '×Is', 'PR-05', 'Vs', 'تشغيل مضمون من 1.1·Is (اصطلاح المصنّعين)', 'operation guaranteed from 1.1·Is (vendor convention)'),
-  mCap: k('PR.M_cap', 20, '×Is', 'PR-05', 'Vs', 'اصطلاح المصنّعين — ليس في معادلة IEC', 'vendor convention — not in the IEC formula'),
+  mCap: k('PR.M_cap', 20, '×Is', 'PR-05', 'Vs', 'اصطلاح المصنّعين - ليس في معادلة IEC', 'vendor convention - not in the IEC formula'),
   cti: k('PR.CTI', 0.30, 's', 'PR-22, PR-23', 'Vs', 'قيمة نموذجية', 'typical value'),
   ctiRange: k('PR.CTI_range', [0.2, 0.4] as const, 's', 'PR-22, PR-23', 'Vs', 'قيمة نموذجية', 'typical value'),
   inrushMult: k('FU.MV_select', 12, '×In,T for 0.1 s', 'PR-08', 'Vs', 'قاعدة اختيار الفيوز', 'fuse selection rule'),
-  harm2: k('PR.harm2', [15, 20] as const, '%', 'PR-27/28', 'S', 'غير مؤكَّد — قيمة نموذجية', 'unverified — typical setting'),
-  mvFuse: k('FU.MV_model', 'K/((I/Imin)²−1)', '', 'research/21 D2.3', 'A', 'منحنى توضيحي عام — ليس منحنى منتج', 'illustrative generic fuse – not a product curve'),
+  harm2: k('PR.harm2', [15, 20] as const, '%', 'PR-27/28', 'S', 'غير مؤكَّد - قيمة نموذجية', 'unverified - typical setting'),
+  mvFuse: k('FU.MV_model', 'K/((I/Imin)²−1)', '', 'research/21 D2.3', 'A', 'منحنى توضيحي عام - ليس منحنى منتج', 'illustrative generic fuse - not a product curve'),
   ggGates: k('FU.gG_gates', 'IEC 60269-1 Table III', 'A', 'STD-21, STD-22', 'V', 'IEC 60269-1 (نص 1986، دون تغيير حسب Mersen 2012)', 'IEC 60269-1 gates (1986 text, unchanged per Mersen 2012)'),
 } as const;
 
@@ -55,7 +55,7 @@ export const PF = {
  * in params.ts (used by the game); these entries carry their source and chip.
  */
 export const TR = {
-  ur: k('TR.Ur', [13.8, 0.4] as const, 'kV', 'T12-01 §11 items 2.6–2.7, §5.2.6 (default link 400/230 V; re-read 2026-12-04)', 'V',
+  ur: k('TR.Ur', [13.8, 0.4] as const, 'kV', 'T12-01 §11 items 2.6-2.7, §5.2.6 (default link 400/230 V; re-read 2026-12-04)', 'V',
     'SEC 51-SDMS-04 (2019)', 'SEC 51-SDMS-04 (2019)'),
   uk: k('TR.uk', [5, 6, 6] as const, '% (500 / 1000 / 1500 kVA)', 'T12-01 §5.2.8 (T12-h; re-read 2026-12-04)', 'V',
     'SEC 51-SDMS-04 §5.2.8', 'SEC 51-SDMS-04 §5.2.8'),
@@ -66,7 +66,7 @@ export const TR = {
   vector: k('TR.vector', 'Dyn11', '', 'T12-01 §5.2.7 (T12-g); research/20 C4.6', 'V', 'SEC 51-SDMS-04 §5.2.7', 'SEC 51-SDMS-04 §5.2.7'),
   derived: k('TR.ur_ux', 'ur = Pk/Sr, ux = √(uk² − ur²)', '%', 'derived from T12-c, T12-h', 'D', 'مشتق', 'derived'),
   band: k('V.band_LV', 0.05, '± of nominal', 'STD-17 PC.5.1.3.3 (Distribution Code June 2026)', 'V', 'كود التوزيع السعودي PC.5.1.3.3', 'Saudi Distribution Code PC.5.1.3.3'),
-  parallel: k('TR.parallel', 'same clock number, same ratio, similar uk', '', 'AC-04 (IS 2026-8 = IEC 60076-8:1997) clause 6, eq. 56–59; re-read 2026-12-04', 'V',
+  parallel: k('TR.parallel', 'same clock number, same ratio, similar uk', '', 'AC-04 (IS 2026-8 = IEC 60076-8:1997) clause 6, eq. 56-59; re-read 2026-12-04', 'V',
     'IEC 60076-8 البند 6', 'IEC 60076-8 clause 6'),
 } as const;
 
@@ -112,14 +112,14 @@ export const LD = {
     'IEC 60076-7:2005 الجدول 4', 'IEC 60076-7:2005 Table 4'),
   kiosk: k('LD.kiosk', 7.5, 'K extra top-oil rise (500 kVA, one unit in a kiosk: Table 6 value 15 K divided by 2, eq. 11)', 'TH-02 §8.3 Table 6, eq. (11) (research/05 §1.4)', 'V',
     'IEC 60076-7:2005 الجدول 6', 'IEC 60076-7:2005 Table 6'),
-  riyadh: k('LD.riyadh_july', [29.4, 43.4, 36.9] as const, '°C July mean daily min, mean daily max (NOAA 1991–2020), monthly mean (JMA)', 'NOAA 1991–2020 normals via the Riyadh Wikipedia climate table (station Riyadh Old); JMA ClimatView normals, station 40438; both read 2026-12-04', 'Vs',
-    'NOAA 1991–2020، الرياض، يوليو (قُرئ 2026-12-04)', 'NOAA 1991–2020, Riyadh, July (read 2026-12-04)'),
+  riyadh: k('LD.riyadh_july', [29.4, 43.4, 36.9] as const, '°C July mean daily min, mean daily max (NOAA 1991-2020), monthly mean (JMA)', 'NOAA 1991-2020 normals via the Riyadh Wikipedia climate table (station Riyadh Old); JMA ClimatView normals, station 40438; both read 2026-12-04', 'Vs',
+    'NOAA 1991-2020، الرياض، يوليو (قُرئ 2026-12-04)', 'NOAA 1991-2020, Riyadh, July (read 2026-12-04)'),
   dayShape: k('LD.day_shape', 'half-cosine, min 05:00, max 15:00', '', 'lab assumption (shape of the daily cycle)', 'A', 'شكل اليوم افتراضي', 'assumed daily shape'),
   loadShape: k('LD.load_shape', 'game LOAD_SHAPE_SUMMER, PF 0.85', '', 'params.ts LOAD_SHAPE_SUMMER: peak timing KSA-22, KSA-37; shape [A]', 'A',
     'شكل الحمل الصيفي في اللعبة (افتراضي، توقيت الذروة من KSA-22)', 'the game\'s summer load shape (assumed; peak timing from KSA-22)'),
   ev: k('LD.ev_kw', [7.4, 11] as const, 'kW (230 V × 32 A single-phase; √3 × 400 V × 16 A three-phase)', 'derived from the 230/400 V supply (research/01) and common 32 A / 16 A home charger ratings', 'D',
     'مشتق: 230 V × 32 A و √3 × 400 V × 16 A', 'derived: 230 V × 32 A and √3 × 400 V × 16 A'),
-  evDay: k('LD.ev_day', '10 kWh per car per day; arrivals 18:00–21:00; managed starts 23:00–05:00; PF 1', '', 'lab assumption (research/X1 X-U7: no Saudi residential EV profile found)', 'A',
+  evDay: k('LD.ev_day', '10 kWh per car per day; arrivals 18:00-21:00; managed starts 23:00-05:00; PF 1', '', 'lab assumption (research/X1 X-U7: no Saudi residential EV profile found)', 'A',
     'افتراض المختبر (لا توجد بيانات سعودية منشورة)', 'lab assumption (no published Saudi data)'),
 } as const;
 
@@ -132,7 +132,7 @@ export const LD = {
 const SEC32 = 'KSA-01 = SEC Technical Standards for the Connection of small-scale solar PV systems, v3.2 (DNV GL, 3 Mar 2020); re-read 2026-12-04';
 export const PV = {
   secStd: k('PV.sec_v32', 'v3.2 (2020)', '', `${SEC32}, §1, §4 (PV-E01)`, 'V', 'معايير SEC لربط الأنظمة الشمسية v3.2 (2020)', 'SEC PV connection standard v3.2 (2020)'),
-  immunity: k('PV.op_range', [0.9, 1.1] as const, 'pu of nominal voltage, continuous operation (inverter immunity, not the supply band)', `${SEC32}, §6.5 Tables 1–2 (PV-E02)`, 'V',
+  immunity: k('PV.op_range', [0.9, 1.1] as const, 'pu of nominal voltage, continuous operation (inverter immunity, not the supply band)', `${SEC32}, §6.5 Tables 1-2 (PV-E02)`, 'V',
     'SEC v3.2 §6.5 (2020)', 'SEC v3.2 §6.5 (2020)'),
   band: k('PV.band', [380, 420] as const, 'V (±5 % of 400 V) at any customer connection point', `${SEC32}, §6.9.7.1 Table 3 (PV-E03)`, 'V',
     'SEC v3.2 §6.9.7.1 (2020)', 'SEC v3.2 §6.9.7.1 (2020)'),
@@ -155,14 +155,14 @@ export const PV = {
   sera: k('PV.sera_2026', 'السعة الاستيعابية: السعة القصوى المجمّعة للتيار المتردد من مصادر الطاقة التي يمكن ربطها بجزء من الشبكة الكهربائية دون تجاوز الحدود الفنية', '',
     'SERA Board Decision 9/68/2026, Renewable Energy for Self-Consumption Regulation, Umm Al-Qura 13 Nov 2026 (uqn.gov.sa 4002392, 4002394), Art. 1/2, 5/1/10, 6/1/4, 7/5, 8/3 (PV-E16, PV-E17); read 2026-12-04 via a fetch summary quoting the Arabic', 'V',
     'لائحة SERA للاستهلاك الذاتي، م 1/2 (أم القرى 13 نوفمبر 2026)', 'SERA self-consumption regulation, Art. 1/2 (Umm Al-Qura, 13 Nov 2026)'),
-  categories: k('PV.sera_categories', '1–11 kW; > 11–50 kW; > 50 kW–2 MW; > 2–50 MW; capacity ≤ contracted load', '', 'SERA 2026 regulation Art. 6/1/4, 7/5 (PV-E17)', 'V',
+  categories: k('PV.sera_categories', '1-11 kW; > 11-50 kW; > 50 kW-2 MW; > 2-50 MW; capacity ≤ contracted load', '', 'SERA 2026 regulation Art. 6/1/4, 7/5 (PV-E17)', 'V',
     'لائحة SERA 2026، م 6 و 7 (13 نوفمبر 2026)', 'SERA 2026 regulation, Art. 6 and 7 (13 Nov 2026)'),
   pvgis: k('PV.pvgis', {
     mar: [0, 0, 0, 0, 0, 0, 0.88, 100.48, 329.57, 593.23, 796.85, 950.08, 1003.42, 959.71, 853.75, 635.19, 398.63, 146.34, 0, 0, 0, 0, 0, 0],
     jun: [0, 0, 0, 0, 0, 0, 45.8, 228.03, 452.31, 662.92, 826.98, 937.22, 965.92, 929.52, 810.27, 636.16, 421.02, 200.08, 36.67, 0, 0, 0, 0, 0],
     dec: [0, 0, 0, 0, 0, 0, 0, 76.11, 315.16, 546.21, 743.08, 857.13, 895.04, 834.22, 696.94, 469.35, 204.91, 0.17, 0, 0, 0, 0, 0, 0],
   }, 'W/m², hourly average G(i) on a 25° plane, azimuth 7°, local time UTC+3',
-  'JRC PVGIS 5.3 DRcalc, PVGIS-SARAH3 2005–2023, 24.713 N 46.675 E (PV-E20); fetched 2026-12-04 (frozen)', 'V',
+  'JRC PVGIS 5.3 DRcalc, PVGIS-SARAH3 2005-2023, 24.713 N 46.675 E (PV-E20); fetched 2026-12-04 (frozen)', 'V',
   'PVGIS 5.3 · الرياض (جُلب 2026-12-04)', 'PVGIS 5.3 · Riyadh (fetched 2026-12-04)'),
   yield: k('PV.pvgis_yield', [2248.2, 2416.93, 1777.24, 1646.14] as const, 'kWh/m²·a horizontal, kWh/m²·a at 25°/7°, kWh/kWp·a at 25°/7°, kWh/kWp·a horizontal (14 % loss)', 'JRC PVGIS 5.3 PVcalc, Riyadh (PV-E19); fetched 2026-12-04', 'V',
     'PVGIS 5.3 · الرياض (جُلب 2026-12-04)', 'PVGIS 5.3 · Riyadh (fetched 2026-12-04)'),
@@ -175,7 +175,7 @@ export const PV = {
   lvX: k('CAB.X_4x300Al', 0.100, 'Ω/km at 60 Hz', 'AC-10 (SEC DPS 2004 Table 1.9), research/27 CAB', 'V', 'SEC DPS 2004', 'SEC DPS 2004'),
   lvAmp: k('CAB.I_4x300Al_LV', 310, 'A', 'AC-10 (SEC DPS 2004 Table 1.5)', 'V', 'SEC DPS 2004 الجدول 1.5', 'SEC DPS 2004 Table 1.5'),
   // Assumptions (spec §9), each labelled in the app.
-  load: k('PV.load_profile', [180, 160, 150, 145, 145, 150, 170, 180, 170, 160, 155, 155, 160, 165, 170, 180, 200, 240, 290, 320, 330, 320, 290, 230], 'kW, hours 0–23 (a March day under the 500 kVA unit)',
+  load: k('PV.load_profile', [180, 160, 150, 145, 145, 150, 170, 180, 170, 160, 155, 155, 160, 165, 170, 180, 200, 240, 290, 320, 330, 320, 290, 230], 'kW, hours 0-23 (a March day under the 500 kVA unit)',
     'lab assumption (PV-E26; research/X1 X-U7: no sourced Saudi residential profile)', 'A', 'ملف حمل افتراضي للتمرين', 'assumed load profile for the exercise'),
   derate: k('PV.derate', 0.7353, 'AC output per kWp per kW/m²: PVGIS yield ÷ in-plane irradiation at 25°/7° = 1777.24 / 2416.93 = 0.73533, rounded to 4 digits (PVGIS total loss −26.47 %: temperature and low irradiance −11.49 %, angle −2.43 %, spectrum −0.99 %, then the 14 % system loss); one yearly factor, used at every hour', 'lab assumption (PV-E27) derived from PV-E19 (review PV-I2: 0.86 was only the 14 % system loss)', 'A', 'تقريب: عامل سنوي 0.735 من PVGIS، وظهرًا أقل قليلًا', 'approximation: yearly factor 0.735 from PVGIS, somewhat lower at noon'),
   stiff: k('PV.stiff_mv', 13.8, 'kV held at the transformer (no MV impedance), tap 3 → 400 V at no load', 'lab assumption (spec §9; the sc lab covers source impedance)', 'A',
@@ -199,7 +199,7 @@ const SDCS2 = 'SEC SDCS-03 Part II Rev.03 (Oct 2023), read 2026-12-04';
 const SDCS3 = 'SEC SDCS-03 Part III Rev.01 (14 May 2008), read 2026-12-04';
 const DCODE = 'The Saudi Arabian Distribution Code, June 2026 (SERA-approved), read 2026-12-04';
 export const EA = {
-  objectives: k('EA.objectives', 'safe return of fault current; limit touch, step and transferred potentials', '', `${SDCS1} §1.2–1.3; ${SDCS2} §1.2–1.3 (EA-E01)`, 'V',
+  objectives: k('EA.objectives', 'safe return of fault current; limit touch, step and transferred potentials', '', `${SDCS1} §1.2-1.3; ${SDCS2} §1.2-1.3 (EA-E01)`, 'V',
     'SEC SDCS-03 §1.2 (2007، 2023)', 'SEC SDCS-03 §1.2 (2007, 2023)'),
   neutral: k('EA.mv_neutral', 'solidly or thru low resistance; DYn11 LV neutral connected with MV grounding', '', `${SDCS1} §1.4.1; ${SDCS2} §1.4.1 (EA-E02)`, 'V',
     'SEC SDCS-03 §1.4.1 (2007)', 'SEC SDCS-03 §1.4.1 (2007)'),
@@ -209,7 +209,7 @@ export const EA = {
     'كود التوزيع السعودي الجدول 11 (2026)', 'Saudi Distribution Code Table 11 (2026)'),
   ner: k('EA.ner_spec', 'ohmic value and initial fault current blank in the public schedule', '', 'SEC 57-SDMS-01 Rev.00 (Apr 2017), re-downloaded 2026-12-04 (EA-E05)', 'V',
     'SEC 57-SDMS-01 (2017)', 'SEC 57-SDMS-01 (2017)'),
-  nerGame: k('EA.ner_game', 1000, 'A NER limit of the game (assumption in 100–2000 A)', 'src/data/params.ts nerCurrentA; D-006 (EA-E06)', 'A',
+  nerGame: k('EA.ner_game', 1000, 'A NER limit of the game (assumption in 100-2000 A)', 'src/data/params.ts nerCurrentA; D-006 (EA-E06)', 'A',
     'افتراض اللعبة: NER 1000 A', 'game assumption: NER 1000 A'),
   sc: k('EA.sc_model', 'engine', 'SLG currents from src/engine/shortcircuit.ts, earth element from src/engine/protection.ts', 'sc lab §4B, idmt W-10 (EA-E07)', 'D',
     'ناتج النموذج (مختبر القصر)', 'model result (short-circuit lab)'),
@@ -218,13 +218,13 @@ export const EA = {
   table1: k('EA.sec_table1', {
     one: [[10, 3.54], [30, 10.62], [50, 17.7], [100, 35.38], [300, 106.2], [500, 177], [1000, 354]] as const,
     at100: [[1, 35.38], [2, 20.52], [3, 15.2], [4, 12.03], [8, 7.43], [12, 5.31]] as const,
-  }, 'Ω, 2.4 m × 16 mm rods at 4 m spacing; the 1.2 m table (misprint) is not used', `${SDCS3} Tables 1–2 (EA-E09)`, 'V',
+  }, 'Ω, 2.4 m × 16 mm rods at 4 m spacing; the 1.2 m table (misprint) is not used', `${SDCS3} Tables 1-2 (EA-E09)`, 'V',
     'SEC SDCS-03 الجزء 3 الجدول 1 (2008)', 'SEC SDCS-03 Part III Table 1 (2008)'),
-  spacing: k('EA.spacing', 40, '% more resistance for two rods 1 m apart than 4 m apart; moisture matters up to about 20 %', `${SDCS3} §1.3.1–1.3.2 (EA-E10)`, 'V',
+  spacing: k('EA.spacing', 40, '% more resistance for two rods 1 m apart than 4 m apart; moisture matters up to about 20 %', `${SDCS3} §1.3.1-1.3.2 (EA-E10)`, 'V',
     'SEC SDCS-03 الجزء 3 §1.3 (2008)', 'SEC SDCS-03 Part III §1.3 (2008)'),
   lrm: k('EA.lrm', 100, 'Ω·m: up to it add rods, above it use low resistivity materials (LRM)', `${SDCS3} §3, §4.1 (EA-E11)`, 'V',
     'SEC SDCS-03 الجزء 3 §3 (2008)', 'SEC SDCS-03 Part III §3 (2008)'),
-  soil: k('EA.soil', { drySand: 1000, dampSand: 100, wetSaline: 10 }, 'Ω·m exercise values inside SEC\'s tabulated 10–1000 Ω·m; no Saudi measurement read', 'lab assumption (EA-E13, open question Q-4)', 'A',
+  soil: k('EA.soil', { drySand: 1000, dampSand: 100, wetSaline: 10 }, 'Ω·m exercise values inside SEC\'s tabulated 10-1000 Ω·m; no Saudi measurement read', 'lab assumption (EA-E13, open question Q-4)', 'A',
     'قيمة افتراضية للتمرين', 'exercise value'),
   ieee80: k('EA.ieee80', 'method', 'IEEE Std 80-2000 as presented by an IEEE committee tutorial (2011); the standard itself not read', 'D. L. Garrett, IEEE Standard 80-2000, IEEE Substations Committee tutorial, 19 May 2011, read 2026-12-04 (EA-E14)', 'Vs',
     'IEEE 80 (عرض لجنة IEEE، 2011)', 'IEEE 80 (IEEE committee tutorial, 2011)'),
@@ -253,30 +253,30 @@ export const EA = {
  * as a worked example of the method only: each claim taken from it is re-sourced here or marked as an assumption.
  */
 export const TP = {
-  inrush: k('TP.inrush', 12, '×In,T for 0.1 s (selection point); 8–12×FLC at 0.1 s empirical', 'PR-08 (fuse selection assumptions); PR-23 / R17-04 slide 73', 'Vs',
-    'قاعدة اختيار المصهر (ABB)؛ 8–12 مرة تجريبيًا (IEEE)', 'fuse selection rule (ABB); 8–12× empirical (IEEE)'),
+  inrush: k('TP.inrush', 12, '×In,T for 0.1 s (selection point); 8-12×FLC at 0.1 s empirical', 'PR-08 (fuse selection assumptions); PR-23 / R17-04 slide 73', 'Vs',
+    'قاعدة اختيار المصهر (ABB)؛ 8-12 مرة تجريبيًا (IEEE)', 'fuse selection rule (ABB); 8-12× empirical (IEEE)'),
   inrushShape: k('TP.inrush_shape', 0.1, 's envelope time constant of the drawn pulses', 'lab assumption: shape only', 'A',
     'شكل توضيحي', 'illustrative shape'),
   withstand: k('TP.withstand', 2, 's at the maximum through-fault (20× In at 500 kVA, 17× at 1000/1500 kVA)', 'T12-01 §5.2.11 Table 7 (research/12 T12-j); IEC 60076-5 thermal ability (PF-36)', 'V',
     'SEC 51-SDMS-04 الجدول 7 (تحمّل 2 s)', 'SEC 51-SDMS-04 Table 7 (2 s withstand)'),
   damageShape: k('TP.damage_shape', 'I²t constant below the maximum through-fault, drawn from 2·In', '', 'lab assumption (equal heating; the shape of the IEEE C57.109 frequent-fault curve, standard not read)', 'A',
     'افتراض: I²t ثابت تحت التيار الأقصى', 'assumption: constant I²t below the maximum'),
-  uk2000: k('TP.uk_2000', 6, '% minimum for 1251–2500 kVA', 'IEC 60076-5 Table 1 (PF-36)', 'V', 'IEC 60076-5 الجدول 1', 'IEC 60076-5 Table 1'),
+  uk2000: k('TP.uk_2000', 6, '% minimum for 1251-2500 kVA', 'IEC 60076-5 Table 1 (PF-36)', 'V', 'IEC 60076-5 الجدول 1', 'IEC 60076-5 Table 1'),
   fuseMax: k('TP.fuse_max', 100, 'A largest fuse in the lab', 'lab assumption; one maker limits its RMU fuse-switch to 1600 kVA (research/15 R15-19), another to 2000 kVA (R15-20)', 'A',
     'افتراض المختبر؛ الحدّ يختلف بين المصنّعين', 'lab assumption; the limit differs between makers'),
   striker: k('TP.striker', 'a striker opens all three poles of the switch', '', 'IEC 62271-105 (PR-09; research/15 R15-10)', 'V', 'IEC 62271-105', 'IEC 62271-105'),
-  strikerTime: k('TP.striker_s', 0.1, 's fuse-initiated opening of the switch (upper end of 30–100 ms)', 'PR-11 (snippet)', 'S', 'قيمة نموذجية', 'typical value'),
+  strikerTime: k('TP.striker_s', 0.1, 's fuse-initiated opening of the switch (upper end of 30-100 ms)', 'PR-11 (snippet)', 'S', 'قيمة نموذجية', 'typical value'),
   backup: k('TP.backup', 'no clearing between Imin and I3 ≈ 3·In; the striker hands over to the switch', '', 'PR-08, PR-09, PR-10', 'Vs', 'ABB / IEC 62271-105', 'ABB / IEC 62271-105'),
   vendorCb: k('TP.vendor_cb', 'circuit breaker with relay recommended for larger transformers, low overcurrents and earth faults', '', 'research/15 R15-19 (ABB) and R15-20 (Schneider), read', 'Vs',
     'توصيات مصنّعين منشورة', 'published maker guidance'),
-  pickup: k('TP.pickup', 1.5, '×In,T minimum phase setting', 'the game\'s grading rule (src/engine/grading.ts T_OVERLOAD); makers set from about 1.1–1.3·In (research/17 R17-01)', 'A',
+  pickup: k('TP.pickup', 1.5, '×In,T minimum phase setting', 'the game\'s grading rule (src/engine/grading.ts T_OVERLOAD); makers set from about 1.1-1.3·In (research/17 R17-01)', 'A',
     'قاعدة وضع التنسيق في اللعبة', 'the game\'s grading rule'),
-  lvWindow: k('TP.lv_window', 0.4, 's left to the LV breaker at the LV through-fault', 'the game\'s grading rule (grading.ts LV_MIN_S); LV short-time stages 0.2–0.4 s (research/17 R17-01)', 'A',
+  lvWindow: k('TP.lv_window', 0.4, 's left to the LV breaker at the LV through-fault', 'the game\'s grading rule (grading.ts LV_MIN_S); LV short-time stages 0.2-0.4 s (research/17 R17-01)', 'A',
     'قاعدة وضع التنسيق في اللعبة', 'the game\'s grading rule'),
   hsReach: k('TP.hs_reach', 1.3, '× the LV fault level for I>>', 'research/17 R17-03 (GE P64x)', 'Vs', 'دليل مصنّع (GE)', 'maker guide (GE)'),
   secRelay: k('TP.sec_relay', '50/51 + 50N/51N, self-powered from its CTs, quicker than upstream, selective with LV', '', 'SEC 32-SDMS-04 §4.5.2, App. 1.6, 2.1 (research/15 R15-02)', 'V',
     'SEC 32-SDMS-04', 'SEC 32-SDMS-04'),
-  secSmart: k('TP.sec_smart', 'dual-powered relay; bushing-mounted CTs 300–600/1 5P15 15 VA; trip by striker and by coil', '', 'SEC 32-SDMS-13 Rev.00 §4.5.1–4.5.9 (research/15 R15-03)', 'V',
+  secSmart: k('TP.sec_smart', 'dual-powered relay; bushing-mounted CTs 300-600/1 5P15 15 VA; trip by striker and by coil', '', 'SEC 32-SDMS-13 Rev.00 §4.5.1-4.5.9 (research/15 R15-03)', 'V',
     'SEC 32-SDMS-13', 'SEC 32-SDMS-13'),
   alf: k('TP.alf', 'ALF_eff = ALF·(R_CT + R_n)/(R_CT + R_b)', '', 'PR-12 (ABB REU615 CT requirements, IEC 60044-1 / 61869-2 P class)', 'Vs', 'IEC 61869-2 (عبر دليل ABB)', 'IEC 61869-2 (via ABB manual)'),
   ctIllus: k('TP.ct_illus', '5P10, 2.5 VA; R_CT 5 mΩ per turn; relay 0.1 VA (numerical) or 3 VA (electromechanical); 3 m of 4 mm² Cu', '', 'lab assumption (illustrative CT; a real check uses the routine test report)', 'A',

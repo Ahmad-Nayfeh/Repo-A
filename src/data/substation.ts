@@ -28,7 +28,7 @@ export const SUB = {
   unit: k('SUB.unit_substation', { maxMm500: [1800, 1500, 2200], ral: 7035, mainA: [800, 1600, 2500], outA: 300, outlets: [8, 12, 14], pitchMm: 150 },
     'transformer + LV panel on a common skid; RMU not integral (installed beside it by SEC)', 'R16-32 (SEC 56-SDMS-07C Rev.0, 10/2020: §1, §4.2, §4.3 Table 2, §4.6.2, data schedule; re-read 2026-12-10)', 'V',
     'SEC 56-SDMS-07C (2020)', 'SEC 56-SDMS-07C (2020)'),
-  ring: k('SUB.open_ring', 'single loop between two grid stations, operated radially with a normally open point; an RMU at every substation', '', 'KSA-02 (DPS 2004 §2.2.3–2.2.5, §3.7.1(b), p. 47; research/15 §1.2)', 'V',
+  ring: k('SUB.open_ring', 'single loop between two grid stations, operated radially with a normally open point; an RMU at every substation', '', 'KSA-02 (DPS 2004 §2.2.3-2.2.5, §3.7.1(b), p. 47; research/15 §1.2)', 'V',
     'SEC DPS 2004 §2.2، §3.7.1', 'SEC DPS 2004 §2.2, §3.7.1'),
   rmu: k('SUB.rmu_3way', 'two ring switches for through feed and one circuit breaker for tee-off', '', 'KSA-08 (SEC 32-SDMS-01 Rev.03 §4.1.9; re-read 2026-12-10)', 'V',
     'SEC 32-SDMS-01 §4.1.9', 'SEC 32-SDMS-01 §4.1.9'),

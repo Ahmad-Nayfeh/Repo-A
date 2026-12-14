@@ -122,7 +122,7 @@ export const S = {
   ],
   fL: [T('القدرة المركّبة', 'Complex power'), T('معامل القدرة', 'Power factor'), T('تيار الخط لحمل ثلاثي متوازن', 'Line current of a balanced three-phase load'), T('حجم مجموعة المكثّفات', 'Capacitor bank size')],
   E1: T('مثال محلول: محوّل 1500 kVA بحمله الكامل، 0.80 → 0.95 متأخر', 'Worked example: 1500 kVA transformer at full load, 0.80 → 0.95 lagging'),
-  E2: T('مثال ثانٍ: محوّل 500 kVA بحمله الكامل، 0.75 → 0.95 متأخر — أكمل الخطوات', 'Second example: 500 kVA transformer at full load, 0.75 → 0.95 lagging — complete the steps'),
+  E2: T('مثال ثانٍ: محوّل 500 kVA بحمله الكامل، 0.75 → 0.95 متأخر - أكمل الخطوات', 'Second example: 500 kVA transformer at full load, 0.75 → 0.95 lagging - complete the steps'),
   st: [T('القدرة الفعّالة', 'Active power'), T('tanφ1 قبل التصحيح', 'tanφ1 before'), T('Q1 قبل التصحيح', 'Q1 before'), T('tanφ2 للهدف 0.95', 'tanφ2 for the 0.95 target'), T('Q2 بعد التصحيح', 'Q2 after'), T('سعة المكثّفات', 'Bank size'), T('|S| الجديدة (سعة محرّرة)', 'New |S| (capacity released)')],
   c13: T(`مجموعة مكثّفات لوحتها «300 kvar عند 440 V» رُكّبت على قضيب 400 V. احسب Q التي تعطيها فعلًا ${in_('kvar')}.`, 'A capacitor bank rated «300 kvar at 440 V» is fitted on a 400 V busbar. Compute the Q it actually delivers in kvar.'),
   w20: T('قيمة اللوحة عند جهدها المقنّن؛ Q تتناسب مع مربع الجهد.', 'The nameplate value holds at its rated voltage; Q goes with the square of the voltage.'),

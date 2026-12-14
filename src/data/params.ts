@@ -27,7 +27,7 @@ export const SOURCE = {
   skMVA: p(450, 'D', 'KSA-31 (snippet), KSA-02', 'source-sk'),
   rx: p(0.07, 'A', '', 'source-rx'),
   z0OverZ1: p(1.0, 'A', '', 'source-z0'),
-  nerCurrentA: p(1000, 'A', 'E-03 range 100–2000 A', 'ner'),
+  nerCurrentA: p(1000, 'A', 'E-03 range 100-2000 A', 'ner'),
   vSetPu: p(1.0, 'A', ''),
   // other feeders on the busbar: 10 feeders × 6 km × 273 nF/km (D3-17) ⇒ ≈ 150 A capacitive earth-fault contribution
   restC0nF: p(10 * 6 * 273, 'A', 'SP2-02 per-km data; feeder count/length assumed', 'rest-c0'),
@@ -88,7 +88,7 @@ export const PROTECTION = {
   phasePickupA: p(400, 'A', 'practice: above full-ring backfeed (300 A rating) [A]', 'relay'),
   phaseCurve: p('IEC_SI' as const, 'V', 'PR-01,PR-07'),
   phaseTms: p(0.1, 'A', '', 'relay'),
-  earthPickupA: p(150, 'A', 'SP2 (10–20 % of NER limit practice)', 'relay'),
+  earthPickupA: p(150, 'A', 'SP2 (10-20 % of NER limit practice)', 'relay'),
   earthCurve: p('IEC_SI' as const, 'V', 'PR-01,PR-07'),
   earthTms: p(0.1, 'A', '', 'relay'),
   breakerOpenS: p(0.06, 'A', '', 'relay'),

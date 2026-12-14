@@ -417,7 +417,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
     setLog([...log, k]);
     setFs(r.state);
     let msg = opText(k, L(), two);
-    if (r.reading) msg += ` — ${tx(r.reading.live ? UI.reading.live : UI.reading.dead)}`;
+    if (r.reading) msg += ` - ${tx(r.reading.live ? UI.reading.live : UI.reading.dead)}`;
     if (r.stepDone) {
       if (judged[sid] === undefined) { const ok = !hinted[sid]; setJudged({ ...judged, [sid]: ok }); recordEvidence(skill, ok, item); }
       setShowHint(false);
@@ -492,7 +492,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
               {f.kind === 'cb' && <button onClick={() => doAct({ op: 'cb', port, to: f.cb === 'closed' ? 'open' : 'closed' })} data-test="op-cb">{B(f.cb === 'closed' ? OPS.cbOpen : OPS.cbClose)}</button>}
             </div>
             <div class="rmu-btns">
-              <button onClick={() => doAct({ op: 'screen', rmu: rmuSel, on: !fs.screens.includes(rmuSel) })} data-test="op-screen">{bidi(`${tx(fs.screens.includes(rmuSel) ? OPS.unscreen : OPS.screen)} — ${tx(UI.rmu)} ${rmuSel}`)}</button>
+              <button onClick={() => doAct({ op: 'screen', rmu: rmuSel, on: !fs.screens.includes(rmuSel) })} data-test="op-screen">{bidi(`${tx(fs.screens.includes(rmuSel) ? OPS.unscreen : OPS.screen)} - ${tx(UI.rmu)} ${rmuSel}`)}</button>
             </div>
             <h3>{B(UI.global)}</h3>
             <div class="rmu-btns">

@@ -12,7 +12,7 @@ function f(maxFrac: number, minFrac: number): Intl.NumberFormat {
   return x;
 }
 export function num(n: number, maxFrac = 2, minFrac = 0): string {
-  if (!Number.isFinite(n)) return n > 0 ? '∞' : n < 0 ? '−∞' : '—';
+  if (!Number.isFinite(n)) return n > 0 ? '∞' : n < 0 ? '−∞' : '-';
   return f(maxFrac, Math.min(minFrac, maxFrac)).format(n).replace('-', '−');
 }
 export function qty(n: number, unit: string, maxFrac = 2, minFrac = 0): string { return `${num(n, maxFrac, minFrac)}${NNBSP}${unit}`; }

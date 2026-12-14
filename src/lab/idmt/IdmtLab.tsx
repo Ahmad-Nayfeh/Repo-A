@@ -61,11 +61,11 @@ function GradeChallenge({ id, down, iMax, prompt, wrong, okNote, skill = 'idmt.c
         <div role="status" class={`k-fb ${res.ok ? 'ok' : 'no'}`}>
           <b>{res.ok ? (over > 1 ? `${tx(S.over(over))} ${num(opt, 3)}` : over === 1 ? `${tx(S.overOk)} ${num(opt, 3)}` : tx(S.okAll)) : tx(S.failAt)}</b>
           {res.ok && over <= 1 && okNote && <p><Rx t={okNote} /></p>}
-          <p><Rx t={S.worst} /> <bdi class="k-ltr">{num(res.worst.margin, 3)} s</bdi> <Rx t={S.at} /> <bdi class="k-ltr">{num(res.worst.iA, 0)} A</bdi> — <Rx t={S.need} /> <bdi class="k-ltr">≥ {num(CTI, 2)} s</bdi> <SourceChip c={PR.cti} /></p>
+          <p><Rx t={S.worst} /> <bdi class="k-ltr">{num(res.worst.margin, 3)} s</bdi> <Rx t={S.at} /> <bdi class="k-ltr">{num(res.worst.iA, 0)} A</bdi> - <Rx t={S.need} /> <bdi class="k-ltr">≥ {num(CTI, 2)} s</bdi> <SourceChip c={PR.cti} /></p>
           {!res.ok && wrong?.[Math.round(tms * 1000)] && <p><Rx t={wrong[Math.round(tms * 1000)]!} /></p>}
         </div>
       )}
-      {n >= 3 && !res?.ok && Number.isFinite(opt) && <p class="k-note"><Rx t={S.showSol} />: TMS {num(opt, 3)} — <Rx t={S.g} /> («افهم»)</p>}
+      {n >= 3 && !res?.ok && Number.isFinite(opt) && <p class="k-note"><Rx t={S.showSol} />: TMS {num(opt, 3)} - <Rx t={S.g} /> («افهم»)</p>}
     </section>
   );
 }

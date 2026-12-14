@@ -13,9 +13,9 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LogLog, logspace, type Series, type Marker, type Band, type Dot } from '../kit/LogLog';
 import { LinPlot } from '../kit/LinPlot';
-import { Formula } from '../kit/Formula';
 import { ButSoChain, ButSoTable, useChain } from '../kit/ButSoChain';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, Rx, bidi, svgText } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, Rx, bidi, svgText } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num, sig } from '../kit/format';
@@ -25,6 +25,7 @@ import { maxFault } from '../idmt/model';
 import F from './tprot.texmap';
 import { S, CHAIN, QA } from './strings';
 import { q1, q2, q3, SK_MVA, type Made } from './items';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
 
 /**
  * Transformer protection, built up as a "but… so…" chain (docs/labs/tprot.md, docs/METHOD-but-so.md; D-083).
@@ -156,7 +157,7 @@ function Screen2({ net, setNet }: { net: Net; setNet: (n: Net) => void }) {
           </LogLog>
         </div>
         <Readout test="read2" rows={[[S.readLv, `${num(itf, 1)} A`], [S.readInrush, `${num(inrushA(kva), 1)} A`], [S.readDamage, `${num(fo.tDamage, 2)} s`],
-          [S.readClear, dev === 'none' ? (fo.guaranteed ? `${num(fo.t, 2)} s` : '—') : Number.isFinite(fc.tThrough) ? `${num(fc.tThrough, 3)} s` : '—']]} />
+          [S.readClear, dev === 'none' ? (fo.guaranteed ? `${num(fo.t, 2)} s` : '-') : Number.isFinite(fc.tThrough) ? `${num(fc.tThrough, 3)} s` : '-']]} />
         {dev === 'none'
           ? <Lamps test="lamps2" rows={[[S.lamp.feederSees, fo.guaranteed], [S.lamp.feederInTime, fo.inTime], [S.lamp.alone, false]]} />
           : <Lamps test="lamps2" rows={[[S.lamp.inrush, fc.inrush], [S.lamp.overload, fc.overload], [S.lamp.protects, fc.protects], [S.lamp.earth, fc.earth]]} />}
@@ -214,7 +215,7 @@ function Screen3({ net, setNet, iMax }: { net: Net; setNet: (n: Net) => void; iM
             <span class="lg dot c4"><i aria-hidden="true" />{bidi(tx(S.dInrush))}</span>
           </LogLog>
         </div>
-        <Readout test="read3" rows={[[S.readTlv, Number.isFinite(c.tLv) ? `${num(c.tLv, 3)} s` : '—'], [S.readTin, Number.isFinite(c.tInrush) ? `${num(c.tInrush, 3)} s` : '—'],
+        <Readout test="read3" rows={[[S.readTlv, Number.isFinite(c.tLv) ? `${num(c.tLv, 3)} s` : '-'], [S.readTin, Number.isFinite(c.tInrush) ? `${num(c.tInrush, 3)} s` : '-'],
           [S.readWorst, `${num(c.sweep.worst.margin, 3)} s · ${sig(c.sweep.worst.iA, 3)} A`]]} />
         <Lamps test="lamps3" rows={[[S.lamp3.load, c.load], [S.lamp3.inrush, c.inrush], [S.lamp3.lv, c.lv], [S.lamp3.damage, c.damage], [S.lamp3.upstream, c.upstream], [S.lamp3.earth, c.earth]]} />
         {all && <p class="k-fb ok" role="status" data-test="all-on"><Rx t={S.allOn} /></p>}
@@ -270,31 +271,53 @@ function Screen4({ net }: { net: Net }) {
   );
 }
 
-// ── «افهم» worked examples (values from the engine) ─────────────────────────────────────────────────────────────
+// ── «افهم» worked examples (values from the engine; teaching rule 4: inputs first with their sources, D-097) ────
+const IN_E1: WInput[] = [
+  { sym: 'S_r', value: '1000', unit: 'kVA', src: 'nameplate' }, { sym: 'U_r', value: '13.8', unit: 'kV', src: 'nameplate' },
+  { sym: 'u_k', value: '6', unit: '%', src: 'nameplate' }, { sym: 'S″k', value: String(SK_MVA), unit: 'MVA', src: 'study' },
+  { sym: 'k_inr', value: '12', unit: '', src: 'manual' }, { sym: 't_inr', value: '0.1', unit: 's', src: 'manual' },
+  { sym: 't_k', value: '2', unit: 's', src: 'standard' },
+];
 function e1Steps(): NStep[] {
   const inA = ratedA(1000), itf = throughFaultA(1000, 6, SK_MVA);
   return [
-    { label: S.e1[0]!, formula: 'In = 1000/(√3 × 13.8)', value: inA, unit: 'A', frac: 2 },
-    { label: S.e1[1]!, formula: 'In/(0.06 + 1/450)', value: itf, unit: 'A', frac: 1 },
-    { label: S.e1[2]!, formula: '12 × In', value: inrushA(1000), unit: 'A', frac: 1 },
-    { label: S.e1[3]!, formula: `2 × (${num(inA / 0.06, 1)}/${num(itf, 1)})²`, value: damageTime(itf, 1000, 6), unit: 's', frac: 3 },
+    { label: S.e1[0]!, sym: 'I_n = S_r/(√3·U_r)', formula: '1000/(√3 × 13.8)', value: inA, unit: 'A', frac: 2 },
+    { label: S.e1[1]!, sym: 'I_tf = I_n/(u_k + S_r/S″k)', formula: `${num(inA, 2)}/(0.06 + 1/${SK_MVA})`, value: itf, unit: 'A', frac: 1 },
+    { label: S.e1[2]!, sym: 'I_inr = k_inr·I_n', formula: `12 × ${num(inA, 2)}`, value: inrushA(1000), unit: 'A', frac: 1, limit: true },
+    { label: S.e1[3]!, sym: 't_w = t_k·((I_n/u_k)/I_tf)²', formula: `2 × (${num(inA / 0.06, 1)}/${num(itf, 1)})²`, value: damageTime(itf, 1000, 6), unit: 's', frac: 3, limit: true },
+  ];
+}
+function inE2(): WInput[] {
+  return [
+    { sym: 'k', value: '0.14', unit: 's', src: 'standard' }, { sym: 'α', value: '0.02', unit: '', src: 'standard' },
+    { sym: 'I_s', value: '65', unit: 'A', src: 'settings' }, { sym: 'TMS', value: '0.15', unit: '', src: 'settings' },
+    { sym: 'I = I_tf', value: num(throughFaultA(1000, 6, SK_MVA), 1), unit: 'A', src: 'lab' }, { sym: 'm_hs', value: String(HS_REACH), unit: '', src: 'manual' },
   ];
 }
 function e2Steps(): NStep[] {
   const itf = throughFaultA(1000, 6, SK_MVA), m = itf / 65, den = Math.pow(m, 0.02) - 1;
   return [
-    { label: S.e2[0]!, formula: `M = ${num(itf, 1)}/65`, value: m, unit: '', frac: 3 },
-    { label: S.e2[1]!, formula: `${num(m, 3)}^0.02 − 1`, value: den, unit: '', frac: 5, tol: 0.03 },
-    { label: S.e2[2]!, formula: `0.15 × 0.14/${num(den, 5)}`, value: relayTime({ curve: 'IEC_SI', isA: 65, tms: 0.15 }, itf), unit: 's', frac: 3 },
-    { label: S.e2[3]!, formula: `1.3 × ${num(itf, 1)}`, value: HS_REACH * itf, unit: 'A', frac: 1 },
+    { label: S.e2[0]!, sym: 'M = I/I_s', formula: `${num(itf, 1)}/65`, value: m, unit: '', frac: 3 },
+    { label: S.e2[1]!, sym: 'M^α − 1', formula: `${num(m, 3)}^0.02 − 1`, value: den, unit: '', frac: 5, tol: 0.03 },
+    { label: S.e2[2]!, sym: 't = TMS·k/(M^α − 1)', formula: `0.15 × 0.14/${num(den, 5)}`, value: relayTime({ curve: 'IEC_SI', isA: 65, tms: 0.15 }, itf), unit: 's', frac: 3 },
+    { label: S.e2[3]!, sym: 'I>> ≥ m_hs·I_tf', formula: `${HS_REACH} × ${num(itf, 1)}`, value: HS_REACH * itf, unit: 'A', frac: 1, limit: true },
   ];
 }
+const IN_E3: WInput[] = [
+  { sym: 'ALF', value: '10', unit: '', src: 'nameplate', note: { ar: '(5P10)', en: '(5P10)' } }, { sym: 'S_ct', value: '2.5', unit: 'VA', src: 'nameplate' },
+  { sym: 'I_sn', value: '1', unit: 'A', src: 'nameplate' }, { sym: 'I_pn', value: '100', unit: 'A', src: 'nameplate' },
+  { sym: 'R_CT', value: '0.5', unit: 'Ω', src: 'test' }, { sym: 'S_rel', value: '0.1', unit: 'VA', src: 'manual' },
+  { sym: 'R_w', value: '0.016', unit: 'Ω', src: 'lab' }, { sym: 'I_s', value: '65', unit: 'A', src: 'settings' },
+  { sym: 'I>>', value: '900', unit: 'A', src: 'settings' }, { sym: 'm_1, m_2', value: '2, 20', unit: '', src: 'manual' },
+];
 function e3Steps(): NStep[] {
   const rb = 0.1 + 0.016, a = alfEff(100, rb);
   return [
-    { label: S.e3[0]!, formula: `10 × (${num(rct(100), 2)} + 2.5)/(${num(rct(100), 2)} + ${num(rb, 3)})`, value: a, unit: '', frac: 2 },
-    { label: S.e3[1]!, formula: `${num(a, 2)} × 100`, value: a * 100, unit: 'A', frac: 0 },
-    { label: S.e3[2]!, formula: 'max(2 × 900, 20 × 65)', value: requiredA({ curve: 'IEC_SI', isA: 65, tms: 0.15, i2A: 900 }), unit: 'A', frac: 0 },
+    { label: S.e3n[0]!, sym: 'R_n = S_ct/I_sn²', formula: '2.5/1²', value: 2.5, unit: 'Ω', frac: 1 },
+    { label: S.e3n[1]!, sym: 'R_b = S_rel/I_sn² + R_w', formula: '0.1/1² + 0.016', value: rb, unit: 'Ω', frac: 3 },
+    { label: S.e3[0]!, sym: 'ALF_eff = ALF·(R_CT + R_n)/(R_CT + R_b)', formula: `10 × (${num(rct(100), 2)} + 2.5)/(${num(rct(100), 2)} + ${num(rb, 3)})`, value: a, unit: '', frac: 2 },
+    { label: S.e3[1]!, sym: 'I_acc = ALF_eff·I_pn', formula: `${num(a, 2)} × 100`, value: a * 100, unit: 'A', frac: 0 },
+    { label: S.e3[2]!, sym: 'I_req = max(m_1·I>>, m_2·I_s)', formula: 'max(2 × 900, 20 × 65)', value: requiredA({ curve: 'IEC_SI', isA: 65, tms: 0.15, i2A: 900 }), unit: 'A', frac: 0, limit: true },
   ];
 }
 
@@ -332,32 +355,41 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
       <p class="k-note" role="note"><Rx t={S.model} /></p>
     </>
   );
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  // teaching template (rule 10, D-097): topics, one section each, then how to use; formulas, cases and notes are open,
+  // each worked example waits for its screen (no key before its attempt, METHOD M8)
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {op[1] ? <div>
+      <TopicList topics={(['limits', 'relay', 'ct', 'chain'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="limits" n={1} title={TOPICS.limits.title}>
+        <CaseCard {...TOPICS.limits.case} test="case-limits" />
         <p><Rx t={S.u[0]!} /> <SourceChip c={TP.withstand} /> <SourceChip c={TP.inrush} /></p>
-        <Formula mathml={F.in!} label={tx(S.fL.inA)} />
-        <Formula mathml={F.itf!} label={tx(S.fL.itf)} />
-        <Formula mathml={F.dmg!} label={tx(S.fL.dmg)} />
-        <p><Rx t={S.E1d} /></p>
-        <FadedSteps title={S.E1} steps={e1Steps()} blank={[3]} onDone={(ok) => recordEvidence('tprot.fuse', ok, `${LAB}.e1`)} />
-      </div> : lu(2)}
-      {op[2] ? <div>
+        {sf('in')}{sf('itf')}{sf('inr')}{sf('dmg')}
+        <Note kind="assume"><p><Rx t={NOTES.damage} /> <SourceChip c={TP.damageShape} /></p><p><Rx t={NOTES.inrush} /> <SourceChip c={TP.inrush} /></p></Note>
+        <Note kind="note"><p><Rx t={NOTES.source} /> <SourceChip c={TP.withstand} /></p></Note>
+        {op[1] ? <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1Steps()} blank={[3]} onDone={(ok) => recordEvidence('tprot.fuse', ok, `${LAB}.e1`)} /> : lu(2)}
+      </Topic>
+      <Topic id="relay" n={2} title={TOPICS.relay.title} bridge={TOPICS.relay.bridge}>
+        <CaseCard {...TOPICS.relay.case} test="case-relay" />
         <p><Rx t={S.u[1]!} /> <SourceChip c={TP.hsReach} /></p>
-        <Formula mathml={F.t!} label={tx(S.fL.t)} />
-        <p class="k-note"><SourceChip c={TP.cap} /></p>
-        <p><Rx t={S.E2d} /></p>
-        <FadedSteps title={S.E2} steps={e2Steps()} blank={[2, 3]} onDone={(ok) => recordEvidence('tprot.relay', ok, `${LAB}.e2`)} />
-      </div> : lu(3)}
-      {op[3] ? <div>
+        {sf('t')}{sf('hs')}
+        <Note kind="assume"><p><Rx t={NOTES.cap} /> <SourceChip c={TP.cap} /></p></Note>
+        <Note kind="note"><p><Rx t={NOTES.grading} /> <SourceChip c={PR.cti} /></p></Note>
+        {op[2] ? <WorkedExample title={S.E2} intro={WORKED.e2} inputs={inE2()} steps={e2Steps()} blank={[2, 3]} onDone={(ok) => recordEvidence('tprot.relay', ok, `${LAB}.e2`)} /> : lu(3)}
+      </Topic>
+      <Topic id="ct" n={3} title={TOPICS.ct.title} bridge={TOPICS.ct.bridge}>
+        <CaseCard {...TOPICS.ct.case} test="case-ct" />
         <p><Rx t={S.u[2]!} /> <SourceChip c={TP.alf} /></p>
-        <Formula mathml={F.alf!} label={tx(S.fL.alf)} />
-        <p><Rx t={S.E3d} /></p>
-        <FadedSteps title={S.E3} steps={e3Steps()} blank={[0, 1, 2]} onDone={(ok) => recordEvidence('tprot.ct', ok, `${LAB}.e3`)} />
-      </div> : lu(4)}
-      {op[0] ? <section data-test="u-table"><h3 class="k-h"><Rx t={S.sumH} /></h3><ButSoTable steps={CHAIN} caption={S.sumCap} cols={S.sumCols} /></section> : lu(1)}
+        {sf('rn')}{sf('rb')}{sf('alf')}{sf('acc')}{sf('req')}
+        <Note kind="assume"><p><Rx t={NOTES.ctData} /> <SourceChip c={TP.ctIllus} /></p><p><Rx t={NOTES.rule} /> <SourceChip c={TP.reqRule} /></p></Note>
+        <Note kind="note"><p><Rx t={NOTES.thermal} /></p></Note>
+        {op[3] ? <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3Steps()} blank={[2, 3, 4]} onDone={(ok) => recordEvidence('tprot.ct', ok, `${LAB}.e3`)} /> : lu(4)}
+      </Topic>
+      <Topic id="chain" n={4} title={TOPICS.chain.title} bridge={TOPICS.chain.bridge}>
+        {op[0] ? <section data-test="u-table"><ButSoTable steps={CHAIN} caption={S.sumCap} cols={S.sumCols} /></section> : lu(1)}
+      </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (
@@ -397,7 +429,7 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
       <a class="btn ghost" href="#/gallery/substation"><Rx t={S.grid.sub} /></a>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} ret={ret} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={false} step={step} onStep={setStep} go={go} ret={ret} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }
 
 /** exported for tests: the chain's step ids and the gate keys */

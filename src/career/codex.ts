@@ -5,7 +5,7 @@
 export interface Card { id: string; topic: 'system' | 'rmu' | 'protection' | 'scada' | 'safety' | 'review'; title: { ar: string; en: string }; body: { ar: string; en: string }; src: string; label: 'V' | 'S' | 'A'; /** a lab that explains the card further (opened from the card) */ lab?: string }
 
 export const CODEX: Card[] = [
-  { id: 'loop', topic: 'system', label: 'V', src: 'R15-06 §2.2.3–2.2.5',
+  { id: 'loop', topic: 'system', label: 'V', src: 'R15-06 §2.2.3-2.2.5',
     title: { ar: 'الحلقة المفتوحة', en: 'The open loop' },
     body: { ar: 'تخطيط SEC المفضّل: مغذيان من محطتي تحويل متجاورتين يلتقيان في حلقة، وتُشغّل الحلقة مفتوحة عند «نقطة الفتح الطبيعية» (NOP). كل جزء يمكن تغذيته من الجهتين.', en: 'SEC\'s preferred layout: two feeders from neighbouring grid stations meet in a loop, operated open at the normally open point (NOP). Every section can be fed from either side.' } },
   { id: 'rmu-role', topic: 'system', label: 'V', src: 'R15-06 §3.7.1(b)',
@@ -20,7 +20,7 @@ export const CODEX: Card[] = [
   { id: 'cb', topic: 'rmu', label: 'V', src: 'IEV 441-14-20 (R15-16)',
     title: { ar: 'القاطع (CB)', en: 'Circuit breaker (CB)' },
     body: { ar: 'يغلق ويحمل و«يقطع» تيار القصر. يحتاج إلى ما يأمره بالفصل: محوّلات تيار (CT) ومرحّل وملف فصل. لهذا يأتي المرحّل دائمًا مع القاطع.', en: 'It can make, carry and BREAK short-circuit current. It needs something to tell it when to trip: CTs, a relay and a trip coil. That is why the relay always sits with a breaker.' } },
-  { id: 'sec-config', topic: 'rmu', label: 'V', src: 'R15-01 §4.1.9–4.1.10',
+  { id: 'sec-config', topic: 'rmu', label: 'V', src: 'R15-01 §4.1.9-4.1.10',
     title: { ar: 'تشكيلات RMU الحالية في SEC', en: 'Current SEC RMU configurations' },
     body: { ar: 'LBS-CB-LBS أو LBS-LBS-CB-LBS أو LBS-CB-CB-LBS، والمخرج إلى المحوّل (القاطع) في المنتصف. الدوائر: 1 حلقة، 2 المحوّل، 3 حلقة.', en: 'LBS-CB-LBS, LBS-LBS-CB-LBS or LBS-CB-CB-LBS, with the transformer tee-off (CB) in the middle. Circuits: 1 ring, 2 transformer, 3 ring.' } },
   { id: 'fuse-to-cb', topic: 'rmu', label: 'V', src: 'R15-06 §3.7.1(b); R15-02 §4.5; R15-01 §5.3',
@@ -50,12 +50,12 @@ export const CODEX: Card[] = [
   { id: 'inrush', topic: 'protection', label: 'V', src: 'R16-04 §4.1; R17-01; ABB (grading mode)',
     title: { ar: 'تيار الاندفاع', en: 'Inrush' },
     body: { ar: 'عند تغذية المحوّل يسحب نحو 10 أضعاف تياره لمدة 0.1 ثانية (إرشاد شركة توزيع بريطانية؛ بعض المصنّعين يذكر حتى 12 ضعفًا، وهي القيمة المستخدمة في وضع الحماية). الإعداد الآني يجب أن يتجاوزه، أو يُحجب بالتوافقية الثانية.', en: 'An energised transformer draws about 10× rated current for 0.1 s (UK utility guidance; some vendors quote up to 12×, the value used in the protection mode). The instantaneous setting must ride through it, or be blocked by second-harmonic restraint.' } },
-  { id: 'dy-ef', topic: 'protection', label: 'V', src: 'R17-04 slides 72–75',
+  { id: 'dy-ef', topic: 'protection', label: 'V', src: 'R17-04 slides 72-75',
     title: { ar: 'عطل أرضي خلف محوّل Dyn', en: 'Earth fault behind a Dyn transformer' },
     body: { ar: 'عطل أرضي على جهة الجهد المنخفض لا يراه عنصر العطل الأرضي على جهة 13.8 kV (دلتا)، ويظهر كتيار طوري بنحو 58%.', en: 'An LV earth fault is not seen by the 13.8 kV (delta-side) earth-fault element; it appears as about 58 % phase current.' } },
   { id: 'cti', topic: 'protection', label: 'S', src: 'R17-02 (ABB); R17-04',
     title: { ar: 'هامش التنسيق', en: 'Grading margin' },
-    body: { ar: 'أمثلة منشورة: 0.15 ثانية بين مرحّلات زمن محدد، و0.36 ثانية بين المرحّلات العكسية؛ ودورة IEEE تذكر 0.2–0.4 ثانية. هامش SEC نفسه غير موجود في المصادر المنشورة.', en: 'Published examples: 0.15 s between definite-time relays, 0.36 s between inverse-time relays; an IEEE seminar quotes 0.2–0.4 s. SEC\'s own margin: NOT FOUND.' } },
+    body: { ar: 'أمثلة منشورة: 0.15 ثانية بين مرحّلات زمن محدد، و0.36 ثانية بين المرحّلات العكسية؛ ودورة IEEE تذكر 0.2-0.4 ثانية. هامش SEC نفسه غير موجود في المصادر المنشورة.', en: 'Published examples: 0.15 s between definite-time relays, 0.36 s between inverse-time relays; an IEEE seminar quotes 0.2-0.4 s. SEC\'s own margin: NOT FOUND.' } },
   { id: 'sf6', topic: 'safety', label: 'V', src: 'R15-03 §4.1.6, §4.6.11',
     title: { ar: 'مؤشر غاز SF6', en: 'SF6 gauge' },
     body: { ar: 'في الـRMU الذكية: أخضر آمن، أصفر إنذار ويُمنع الإغلاق، أحمر يُمنع كل تشغيل كهربائي وحتى الفصل، محليًا وعن بُعد.', en: 'Smart RMU: green safe; yellow alarm, closing blocked; red, all electrical operation and tripping blocked, locally and remotely.' } },
@@ -65,7 +65,7 @@ export const CODEX: Card[] = [
   { id: 'di-do', topic: 'scada', label: 'V', src: 'R15-03 §5.1.1; R16-01 App. 2',
     title: { ar: 'الدخل والخرج: سلك واحد باسمين', en: 'DI and DO: one wire, two names' },
     body: { ar: 'حالة الـRMU (مغلق/مفتوح، تأريض، غاز…) هي «دخل رقمي» للـRTU وتُرسل إلى سكادا. أمر سكادا (افتح/أغلق) هو «خرج رقمي» من الـRTU إلى محرّك الـRMU.', en: 'An RMU status (open/closed, earth, gas…) is a DIGITAL INPUT to the RTU, sent up to SCADA. A SCADA command (open/close) is a DIGITAL OUTPUT of the RTU to the RMU motor.' } },
-  { id: 'sbo', topic: 'scada', label: 'V', src: 'R15-03 §5.1.4–5.1.6',
+  { id: 'sbo', topic: 'scada', label: 'V', src: 'R15-03 §5.1.4-5.1.6',
     title: { ar: 'اختر ثم نفّذ', en: 'Select before execute' },
     body: { ar: 'الأمر عن بُعد على خطوتين: اختيار ثم تنفيذ، ونقطة واحدة فقط مختارة في كل مرة، ويجب أن يتم خلال 3 ثوانٍ.', en: 'A remote command is two steps, select then execute; only one point may be selected at a time, and it must act within 3 s.' } },
   { id: 'protocols', topic: 'scada', label: 'V', src: 'R15-03 §5.1.8, §4.13.8',
@@ -73,7 +73,7 @@ export const CODEX: Card[] = [
     body: { ar: 'تدعم الـRTU بروتوكولات IEC 60870-5-101/104 وIEC 61850 وDNP3 وModbus، عبر اتصالات من GPRS حتى 5G والألياف. وتشغّلها البطارية 12 ساعة بلا تغذية متردّدة.', en: 'The RTU speaks IEC 60870-5-101/104, IEC 61850, DNP3 and Modbus over GPRS to 5G and fibre. Its battery keeps it working 12 h without AC.' } },
   { id: 'efi', topic: 'scada', label: 'V', src: 'R15-05 §5.2.6, §5.2.10; R15-01 §5.12.2',
     title: { ar: 'مؤشر العطل الأرضي الذكي', en: 'Smart earth-fault indicator' },
-    body: { ar: 'يعمل عند 25 أو 50 A خلال أقل من 100 ms، ويعود تلقائيًا بعد 10–30 ثانية من رجوع الجهد. تركّبه SEC على مغذّي الحلقة الأيسر.', en: 'Operates at 25 or 50 A in under 100 ms and resets 10–30 s after supply returns. SEC fits it on the left-hand line feeder.' } },
+    body: { ar: 'يعمل عند 25 أو 50 A خلال أقل من 100 ms، ويعود تلقائيًا بعد 10-30 ثانية من رجوع الجهد. تركّبه SEC على مغذّي الحلقة الأيسر.', en: 'Operates at 25 or 50 A in under 100 ms and resets 10-30 s after supply returns. SEC fits it on the left-hand line feeder.' } },
   { id: 'ats', topic: 'scada', label: 'V', src: 'R16-01 App. 1',
     title: { ar: 'التحويل التلقائي (ATS)', en: 'Automatic transfer (ATS)' },
     body: { ar: 'في RMU العميل الكبير: ينقل التغذية إلى الجهة الأخرى فقط إذا كانت مكهربة، ومبدّل ATS مفعّل، وتغذية المحرّك سليمة، والغاز طبيعي. إذا كانت الجهتان بلا جهد يفتح ويحجب نفسه.', en: 'In a bulk-customer RMU it transfers only onto a live side, with the ATS selector on, the motor supply healthy and gas normal. With both sides dead it opens and blocks itself.' } },
@@ -85,7 +85,7 @@ export const CODEX: Card[] = [
     body: { ar: 'علامة × على الملامس = قاطع. شرطة = مفتاح عزل (Disconnector). شرطة مع نصف دائرة صغيرة = مفتاح فصل تحت الحمل (LBS).', en: '× on the contact = circuit breaker; a bar = disconnector; bar + small semicircle = switch-disconnector (load-break switch).' } },
   { id: 'fuse-limit', topic: 'review', label: 'S', src: 'R15-19; R15-20; R16-05',
     title: { ar: 'حدّ الفيوز للمحوّل', en: 'Fuse limit for a transformer' },
-    body: { ar: 'أمثلة من مصنّعين ومن شركة توزيع بريطانية: مفتاح الفيوز حتى 1500–2000 kVA، وفوق ذلك قاطع ومرحّل. حد SEC الخاص: غير موجود في المصادر المنشورة.', en: 'Vendor and UK-utility examples: fuse-switch up to 1500–2000 kVA, CB + relay above. An SEC-specific limit: NOT FOUND.' } },
+    body: { ar: 'أمثلة من مصنّعين ومن شركة توزيع بريطانية: مفتاح الفيوز حتى 1500-2000 kVA، وفوق ذلك قاطع ومرحّل. حد SEC الخاص: غير موجود في المصادر المنشورة.', en: 'Vendor and UK-utility examples: fuse-switch up to 1500-2000 kVA, CB + relay above. An SEC-specific limit: NOT FOUND.' } },
 ];
 
 export const codexById = new Map(CODEX.map((c) => [c.id, c]));

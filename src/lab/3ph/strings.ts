@@ -77,7 +77,7 @@ export const S = {
     volt: T('13.8 kV من السلسلة II في IEC 60038؛ والجهد المنخفض 230/400 V في المناطق الجديدة، و 220/380 V في القديمة.', '13.8 kV is IEC 60038 Series II; LV is 230/400 V in new areas and 220/380 V in older ones.'),
   },
   grid: {
-    g1: T('اللعبة تحلّ شبكة 13.8 kV متوازنة لكل طور إلا عند الأعطال غير المتوازنة (طور–أرض، وطوران–أرض، وطور–طور). عطل طور–أرض مثال واضح على عدم التوازن: البذرة 28 (عادي)، 3I₀ = 843 A.', 'The game solves the 13.8 kV network balanced per phase except during unbalanced faults (SLG, DLG, LL). A phase-to-earth fault is a clear example of unbalance: seed 28 (normal), 3I₀ = 843 A.'),
+    g1: T('اللعبة تحلّ شبكة 13.8 kV متوازنة لكل طور إلا عند الأعطال غير المتوازنة (طور-أرض، وطوران-أرض، وطور-طور). عطل طور-أرض مثال واضح على عدم التوازن: البذرة 28 (عادي)، 3I₀ = 843 A.', 'The game solves the 13.8 kV network balanced per phase except during unbalanced faults (SLG, DLG, LL). A phase-to-earth fault is a clear example of unbalance: seed 28 (normal), 3I₀ = 843 A.'),
     note: T('ملاحظة صادقة: اللعبة لا تمثّل أحمال الجهد المنخفض طورًا طورًا؛ عدم توازن الجهد المنخفض في هذا المختبر فقط.', 'Honest note: the game does not model LV loads phase by phase; LV unbalance is in this lab only.'),
     open: T('افتح في اللعبة', 'Open in the game'),
   },
