@@ -51,7 +51,7 @@ test('phone: the tab bar sits at the bottom with ≥ 44 px targets; old deep lin
   const bar = (await page.locator('.tb-items').boundingBox())!;
   expect(bar.y + bar.height).toBeGreaterThan(735);
   for (const a of await page.locator('.tb-item').all()) { const b = (await a.boundingBox())!; expect(b.height).toBeGreaterThanOrEqual(44); expect(b.width).toBeGreaterThanOrEqual(44); }
-  for (const [route, sel] of [['/control', '.hub'], ['/lab/sc', '.lab'], ['/gallery/rmu', '.rmu-page'], ['/field/isolate', '.rmu-page'], ['/codex', 'main h1'], ['/recall', 'main h1']] as const) {
+  for (const [route, sel] of [['/control', '.hub'], ['/lab/sc', '.lab'], ['/gallery/rmu', '.rmu-page'], ['/field/isolate', '.rmu-page'], ['/gallery/substation', '.rmu-page'], ['/lab/idmt', '.lab'], ['/codex', 'main h1'], ['/recall', 'main h1'], ['/shift?p=garbage', '[data-test=shift-lost]']] as const) {
     await page.goto(`/#${route}`);
     await expect(page.locator(sel).first()).toBeVisible();
   }
