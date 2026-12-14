@@ -5,19 +5,22 @@ import AxeBuilder from '@axe-core/playwright';
 // clipped or spilling text (outside intended scrollers), no two tap targets on top of each other, axe serious/critical
 // clean. The owner's main concern with the redesign was text placement; this keeps it from regressing.
 const ROUTES = [
-  '/', '/explore', '/control', '/lab', '/lab/idmt', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/lab/earth', '/lab/sc', '/lab/tx', '/lab/rel', '/lab/ilock', '/codex', '/settings', '/notes', '/glossary', '/about',
+  '/', '/explore', '/control', '/lab', '/lab/idmt', '/lab/tprot', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/lab/earth', '/lab/sc', '/lab/tx', '/lab/rel', '/lab/ilock', '/codex', '/settings', '/notes', '/glossary', '/about',
   '/review?c=c1', '/inspect?s=R1-1', '/recall', '/gallery/rmu', '/gallery/tx', '/gallery/cable', '/gallery/substation', '/field/isolate',
 ];
-const WIDTHS = [360, 390, 1280] as const;
+const WIDTHS = [360, 390, 412, 1280] as const;
 
 /**
- * Phone rules (D-095): no text under 14 px and no tap target under 44 × 44 px. Exempt: SVG text (plots, diagrams),
+ * Phone rules (D-095, D-098): no text under 14 px and no tap target under 48 × 48 px (the Android standard; D-095 had
+ * 44). The 3D exhibits' part pins (.rmu-spot) keep D-096's 44 px: the declutter spaces them 46 px apart on the stage and
+ * every part is also a 48 px row in the parts list. Exempt: SVG text (plots, diagrams),
  * the 3D city's floating labels (.c3-label: every action they offer is also in the site panel, ≥ 44 px), visually
  * hidden text, links inside running text (WCAG 2.5.8 inline exception); a checkbox or radio inside a label is
  * measured by its label.
  */
 async function phoneRules(page: Page): Promise<string[]> {
   return page.evaluate(() => {
+    const MIN = 47.5;
     const out: string[] = [];
     const name = (e: Element) => `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')}`;
     const skip = (e: Element) => !!e.closest('svg, canvas, .sr-only, .rmu-sr, [aria-hidden="true"], dialog:not([open]), [hidden], .c3-label, details:not([open]) > :not(summary)');
@@ -37,8 +40,69 @@ async function phoneRules(page: Page): Promise<string[]> {
       if (e.tagName === 'A' && s.display === 'inline') continue;
       const box = (e.tagName === 'INPUT' && e.closest('label')) ? e.closest('label')! : e;
       const r = box.getBoundingClientRect();
-      if (r.width < 43.5 || r.height < 43.5) out.push(`target < 44 px: ${name(box)} ${Math.round(r.width)}×${Math.round(r.height)} «${(box.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)}»`);
+      const min = e.closest('.rmu-spot') ? 43.5 : MIN;
+      if (r.width < min || r.height < min) out.push(`target < ${Math.ceil(min)} px: ${name(box)} ${Math.round(r.width)}×${Math.round(r.height)} «${(box.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)}»`);
     }
+    return [...new Set(out)];
+  });
+}
+
+/**
+ * D-098 phone chrome and surfaces, < 600 px:
+ * · nesting: no element inside more than two bordered or shadowed boxes (3+ sides of border, or an outer shadow);
+ *   form controls, chips and segmented controls count as boxes only as containers
+ * · gutters: every block of the page starts 16 px from the screen edge at the reading start, or is full bleed (0)
+ * · safe areas: with 24 px insets passed in (as the Android app does, --nat-*), the app bar's content starts below the
+ *   top inset and the navigation bar's items end above the bottom inset
+ * · bottom navigation: scrolled to the end, no content of the page lies under the bar (sticky action bars sit above it)
+ */
+async function phoneChrome(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const out: string[] = [];
+    const name = (e: Element) => `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')}`;
+    const skip = (e: Element) => !!e.closest('svg, canvas, .sr-only, .rmu-sr, [aria-hidden="true"], dialog:not([open]), [hidden], .c3-label, details:not([open]) > :not(summary)');
+    const shown = (e: Element) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0'; };
+    const clear = (c: string) => /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c);
+    const isBox = (e: Element) => {
+      const s = getComputedStyle(e);
+      const sides = (['Top', 'Right', 'Bottom', 'Left'] as const).filter((k) => parseFloat(s[`border${k}Width`]) >= 1 && s[`border${k}Style`] !== 'none' && !clear(s[`border${k}Color`])).length;
+      const shadow = s.boxShadow !== 'none' && s.boxShadow.split(/,(?![^(]*\))/).some((p) => !/inset/.test(p) && !/0px 0px 0px 0px/.test(p) && !clear(p));
+      return sides >= 3 || shadow;
+    };
+    const leaf = 'input, button, select, textarea, a, summary, label, .k-choice, .ds-seg, .seg, .lab-steps, .chip, .pill, .badge';
+    for (const e of document.querySelectorAll('main *')) {
+      if (skip(e) || !shown(e) || !isBox(e) || e.matches(leaf) || e.closest('button, a, label, .rmu-stage, .k-plot, table, .map-frame, .net-wrap, .sld-wrap')) continue;
+      let d = 1; const chain = [name(e)];
+      for (let p = e.parentElement; p && p.tagName !== 'MAIN'; p = p.parentElement) if (isBox(p)) { d++; chain.push(name(p)); }
+      if (d > 2) out.push(`nesting ${d}: ${chain.join(' < ')}`);
+    }
+    const W = document.documentElement.clientWidth, rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+    const page = document.querySelector('main .ds-page');
+    if (page) for (const k of page.children) {
+      const s = getComputedStyle(k), r = k.getBoundingClientRect();
+      if (!r.width || /fixed|absolute/.test(s.position) || skip(k)) continue;
+      const start = Math.round(rtl ? W - r.right : r.left);
+      if (start !== 16 && start !== 0) out.push(`gutter ${name(k)}: ${start} px at the reading start`);
+    }
+    // safe areas (24 px) and the navigation bar
+    document.documentElement.style.setProperty('--nat-t', '24px'); document.documentElement.style.setProperty('--nat-b', '24px');
+    await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+    const H = window.innerHeight;
+    const bar = document.querySelector('.tabbar'), items = document.querySelector('.tb-items');
+    if (bar) for (const c of bar.children) { if (c === items || !shown(c)) continue; const r = c.getBoundingClientRect(); if (r.top < 24 - 0.5) out.push(`app bar ${name(c)} under the status bar (${Math.round(r.top)} px)`); }
+    if (items) {
+      for (const c of items.children) { const r = c.getBoundingClientRect(); if (r.bottom > H - 24 + 0.5) out.push(`nav item ${name(c)} under the gesture bar`); }
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+      const top = items.getBoundingClientRect().top;
+      const foot = document.querySelector('.lab-foot');
+      if (foot && getComputedStyle(foot).position === 'sticky' && foot.getBoundingClientRect().bottom > top + 0.5) out.push('sticky action bar under the navigation bar');
+      const last = [...document.querySelectorAll('main a[href], main button, main p, main li, main h2, main h3')].filter((e) => shown(e) && !skip(e) && !e.closest('.tb-items, .lab-foot, .tabbar') && !/fixed|sticky/.test(getComputedStyle(e).position));
+      for (const e of last) { const r = e.getBoundingClientRect(); if (r.bottom > top + 0.5 && r.top < H) { out.push(`under the navigation bar at the end: ${name(e)} «${(e.textContent || '').trim().slice(0, 24)}»`); break; } }
+      window.scrollTo(0, 0);
+      await new Promise((f) => setTimeout(f, 400)); // the app bar's title fades back out before axe looks at it
+    }
+    document.documentElement.style.removeProperty('--nat-t'); document.documentElement.style.removeProperty('--nat-b');
     return [...new Set(out)];
   });
 }
@@ -47,7 +111,7 @@ async function phoneRules(page: Page): Promise<string[]> {
 async function clipped(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
-    const hidden = (e: Element) => !!e.closest('svg, canvas, .sr-only, .rmu-sr, [aria-hidden="true"], dialog:not([open]), [hidden], .table-wrap, .sld-wrap, .rmu-table-wrap, .k-plot');
+    const hidden = (e: Element) => !!e.closest('svg, canvas, .sr-only, .rmu-sr, [aria-hidden="true"], dialog:not([open]), [hidden], .table-wrap, .sld-wrap, .rmu-table-wrap, .k-plot, .ds-clamp:not(.open)');
     const scroller = (e: Element) => { const s = getComputedStyle(e); return /(auto|scroll)/.test(s.overflowX + s.overflowY); };
     for (const e of document.querySelectorAll<HTMLElement>('main *')) {
       if (hidden(e) || scroller(e) || (e.tagName !== 'SUMMARY' && e.closest('details:not([open])'))) continue;
@@ -69,9 +133,10 @@ async function overlaps(page: Page): Promise<string[]> {
     const sel = 'a[href], button, input, select, textarea, summary, [role=button], [role=slider], [tabindex="0"]';
     const els = [...document.querySelectorAll<HTMLElement>(`main ${sel.split(', ').join(', main ')}`)].filter((e) => {
       if (e.closest('[aria-hidden="true"], svg, .rmu-stage, .city3d, .tx-stage, .mp-stage, [hidden], dialog:not([open])')) return false;
-      // the phone tab bar (fixed) and the sticky step footer float over the content by design; the page pads its end so
+      // the phone tab bar (fixed), the sticky step footer and the sticky app bar float over the content by design; the page pads its end so
       // nothing stays under them once scrolled (D-095)
-      if (e.closest('.tb-items, .lab-foot') && /fixed|sticky/.test(getComputedStyle(e.closest('.tb-items, .lab-foot')!).position)) return false;
+      // and, on phones, the sticky app bar (D-098)
+      if (e.closest('.tb-items, .lab-foot, .tabbar') && /fixed|sticky/.test(getComputedStyle(e.closest('.tb-items, .lab-foot, .tabbar')!).position)) return false;
       if (e.tagName !== 'SUMMARY' && e.closest('details:not([open])')) return false; // a closed disclosure's body is not drawn
       const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
       return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0';
@@ -191,7 +256,8 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
       for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
       for (const o of await orphans(page)) found.push(`${r}: orphan last word in ${o}`);
       for (const g of await ragged(page)) found.push(`${r}: ragged grid ${g}`);
-      if (width <= 390) for (const m of await phoneRules(page)) found.push(`${r}: ${m}`);
+      if (width < 600) for (const m of await phoneRules(page)) found.push(`${r}: ${m}`);
+      if (width < 600) for (const m of await phoneChrome(page)) found.push(`${r}: ${m}`);
       const axe = await new AxeBuilder({ page } as never).analyze();
       for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
     }
@@ -293,7 +359,7 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
       for (const o of await overlaps(page)) found.push(`${r}: overlap ${o}`);
       for (const o of await orphans(page)) found.push(`${r}: orphan last word in ${o}`);
       for (const g of await ragged(page)) found.push(`${r}: ragged grid ${g}`);
-      if (width <= 390) for (const m of await phoneRules(page)) found.push(`${r}: ${m}`);
+      if (width < 600) for (const m of await phoneRules(page)) found.push(`${r}: ${m}`);
       const axe = await new AxeBuilder({ page } as never).analyze();
       for (const v of axe.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) found.push(`${r}: axe ${v.id} ${v.nodes[0]?.target}`);
     }

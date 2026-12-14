@@ -1,0 +1,221 @@
+/* =====================================================================================================
+   PHONE DESIGN TOKENS AND APP CHROME (D-098, owner request "copy the best current mobile apps"). Loaded last.
+   Phones are < 600 px; the app bar and the bottom navigation bar apply up to 720 px, where the bottom bar already was.
+   Material 3 in spirit, never any product's branding; the section identities (D-095) keep their colours and motifs.
+   · spacing: the 4/8 scale (--sp-1…7) with 16 px page gutters (--gutter)
+   · radius: 12 cards and fields (--rad-card), 28 sheets (--rad-sheet), full for chips, pills and buttons (--rad-full)
+   · type (M3): label 14 (--fs-1), body 16 (--fs-2, --fs-3 with weight for titles), title 22 (--fs-4), headline 28 (--fs-5);
+     line height 1.5 for body text in both scripts, 1.3 for headings
+   · targets 48 px (--tap, the Android standard)
+   · elevation by tone, not borders and shadows: --el-0 page, --el-1 card, --el-2 bars and raised app bar, --el-3 selected;
+     only sheets, dialogs and floating notices keep a shadow
+   · flat: a card groups one thing; nothing inside a card gets its own border or shadow (tests/e2e/layout.spec.ts: no
+     more than two nested bordered or shadowed boxes)
+   · app chrome: a top app bar (back arrow on sub-pages, the page title once the page's own title scrolls under it, a
+     raised tone once the page scrolls), an 80 px bottom navigation bar with a pill indicator and labels always shown,
+     safe areas on every edge (env() or, in the Android app, the insets MainActivity passes in as --nat-*)
+   ===================================================================================================== */
+
+:root {
+  --safe-t: max(env(safe-area-inset-top, 0px), var(--nat-t, 0px)); --safe-b: max(env(safe-area-inset-bottom, 0px), var(--nat-b, 0px));
+  --safe-l: max(env(safe-area-inset-left, 0px), var(--nat-l, 0px)); --safe-r: max(env(safe-area-inset-right, 0px), var(--nat-r, 0px));
+  --el-0: var(--bg);
+  --el-1: color-mix(in srgb, var(--accent) 4%, var(--panel));
+  --el-2: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  --el-3: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  --appbar-h: 0px;
+}
+.tb-back, .tb-title, .ds-more { display: none; }
+
+/* ---------- app bar and navigation bar (≤ 720 px) ---------- */
+@media (max-width: 720px) {
+  :root { --appbar-h: calc(64px + var(--safe-t)); --navbar-h: calc(80px + var(--safe-b)); --gutter: 16px; }
+  html { scroll-padding-block: calc(var(--appbar-h) + 8px) calc(var(--navbar-h) + 8px); }
+  .app { padding: 0 max(var(--gutter), var(--safe-r)) calc(var(--navbar-h) + 24px) max(var(--gutter), var(--safe-l)); }
+  .app:has(> .tabbar) { padding-bottom: calc(var(--navbar-h) + 24px); }
+  .app.in-game { padding-top: max(10px, var(--safe-t)); padding-bottom: calc(16px + var(--safe-b)); }
+
+  /* top app bar: sticky, flat; the page background until the page scrolls, then the raised tone */
+  :root .tabbar, :root[data-section] .tabbar {
+    position: sticky; inset-block-start: 0; z-index: 30; display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-1);
+    min-block-size: var(--appbar-h); margin: 0 calc(-1 * max(var(--gutter), var(--safe-r))) var(--sp-2) calc(-1 * max(var(--gutter), var(--safe-l)));
+    padding: var(--safe-t) max(4px, var(--safe-r)) 0 max(4px, var(--safe-l)); padding-inline-start: max(var(--sp-1), var(--safe-l));
+    border: 0; border-radius: 0; box-shadow: none; background: var(--bg); transition: background-color .2s var(--ease);
+  }
+  :root .tabbar.tb-raised { background: var(--el-2); }
+  :root[data-motion='reduce'] .tabbar { transition: none; }
+  .tb-back {
+    display: inline-grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; min-block-size: 48px; padding: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--text); box-shadow: none;
+  }
+  .tb-back:hover, .tb-back:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  :root .tb-brand { min-block-size: 48px; padding-inline: var(--sp-3) var(--sp-2); gap: var(--sp-3); }
+  :root .tb-brand b { display: inline; font: 600 var(--fs-4)/1.3 var(--display, var(--sans)); }
+  :root .tb-mark { inline-size: 32px; block-size: 32px; border-radius: 10px; }
+  .tb-title {
+    display: block; flex: 1; min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    font: 600 var(--fs-4)/1.3 var(--display, var(--sans)); color: var(--text); padding-inline: var(--sp-2) var(--sp-4);
+    visibility: hidden; opacity: 0; transform: translateY(6px); transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s .18s;
+  }
+  .tb-collapsed .tb-title { visibility: visible; opacity: 1; transform: none; transition: opacity .18s var(--ease), transform .18s var(--ease); }
+  :root[data-motion='reduce'] .tb-title { transition: none; transform: none; }
+  /* sub-pages: the back arrow, then the title once it has scrolled up; tab roots: the brand, swapped for the title */
+  .tb-sub .tb-brand { display: none; }
+  .tabbar:not(.tb-sub) .tb-title { position: absolute; inset-inline: calc(48px + var(--safe-l)) var(--sp-4); inset-block-end: 8px; padding: 0; line-height: 48px; }
+  .tabbar:not(.tb-sub).tb-collapsed .tb-brand b { opacity: 0; }
+  .tabbar:not(.tb-sub) .tb-brand b { transition: opacity .18s var(--ease); }
+  /* the breadcrumb is the app bar's back arrow on a phone */
+  :root .ds-crumbs { display: none; }
+
+  /* bottom navigation bar: 80 px, the raised tone, an indicator pill behind the icon, labels always shown */
+  :root .tb-items {
+    position: fixed; z-index: 40; inset-inline: 0; inset-block-end: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--sp-2);
+    block-size: var(--navbar-h); padding: 0 max(var(--sp-2), var(--safe-r)) var(--safe-b) max(var(--sp-2), var(--safe-l));
+    background: var(--el-2); border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  :root .tb-item, :root .tb-item.on {
+    flex-direction: column; justify-content: center; align-items: center; gap: var(--sp-1); min-block-size: 80px; padding: var(--sp-3) 0 var(--sp-4);
+    border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: var(--fs-1); font-weight: 500; line-height: 1.3;
+  }
+  :root .tb-item:hover { background: none; color: var(--text); }
+  :root .tb-ico { flex: none; inline-size: 64px; block-size: 32px; border-radius: var(--rad-full, 999px); display: grid; place-items: center; transition: background-color .2s var(--ease); }
+  :root .tb-item:hover .tb-ico { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  :root .tb-item.on { color: var(--text); font-weight: 700; }
+  :root .tb-item.on .tb-ico { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--text); }
+  :root[data-motion='reduce'] .tb-ico { transition: none; }
+  :root .tb-label { display: block; }
+
+  /* sticky bottom action bars sit right above the navigation bar */
+  :root .lab-foot {
+    position: sticky; inset-block-end: var(--navbar-h); z-index: 5; margin-inline: calc(-1 * var(--gutter)); padding: var(--sp-3) var(--gutter);
+    background: var(--el-1); border-top: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  :root .app-update { bottom: calc(var(--navbar-h) + 12px) !important; }
+  /* while a tour or a sequence runs, the stage is the thing that sticks (D-096): the app bar scrolls away with the
+     page, and the stage stops under the status bar's inset */
+  :root body:has(.rmu-stagebox.guided) .tabbar { position: relative; }
+  :root .rmu-stagebox.guided > .rmu-stage { inset-block-start: var(--safe-t); }
+}
+
+/* ---------- phones (< 600 px): tokens ---------- */
+@media (max-width: 599.98px) {
+  :root, :root[data-theme='light'], :root[data-theme='dark'] {
+    --tap: 48px; --gutter: 16px;
+    --rad-card: 12px; --rad-sheet: 28px; --rad-full: 999px; --rad-field: 12px;
+    --fs-1: .875rem;   /* 14 label, meta */
+    --fs-2: 1rem;      /* 16 body */
+    --fs-3: 1rem;      /* 16 title-medium (weight 600 where it is a title) */
+    --fs-4: 1.375rem;  /* 22 title */
+    --fs-5: 1.75rem;   /* 28 headline */
+    --lh-text: 1.5; --lh-tight: 1.3;
+    --card-bg: var(--el-1); --card-line: transparent; --card-r: var(--rad-card); --card-shadow: none; --shadow: none;
+    --btn-r: var(--rad-card);
+  }
+  :root body, :root[lang='ar'] body { font-size: var(--fs-2); line-height: 1.5; }
+  :root h1, :root .ds-head h1 { font-size: var(--fs-5); line-height: 1.3; }
+  @media (max-width: 380px) { :root h1, :root .ds-head h1 { font-size: 1.625rem; } }
+  :root h2, :root .ds-section-h { font-size: var(--fs-4); line-height: 1.3; }
+  :root h3 { font-size: var(--fs-3); line-height: 1.4; font-weight: 700; }
+  :root small, :root .small { font-size: var(--fs-1); }
+
+  /* flat app bar on a phone: the section's colour lives in the bar's tone and the page, not in a 3 px rule */
+  :root[data-section] .tabbar { box-shadow: none; }
+
+  /* page rhythm: 24 between blocks, 8 inside a header */
+  :root .ds-page { gap: var(--sp-5); }
+  :root .ds-head, :root .ds-head-txt { gap: var(--sp-2); }
+  :root .ds-sub { font-size: var(--fs-2); line-height: 1.5; color: var(--muted); }
+  :root .ds-sub.ds-clamp:not(.open) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  /* the exhibits move their intro under the stage on a phone (D-096): no clamp or toggle in the header there */
+  :root .rmu-page > .ds-head .ds-sub, :root .rmu-page > .ds-head .ds-more { display: none; }
+  :root .ds-more { display: inline-flex; align-items: center; justify-self: start; min-block-size: 48px; padding: 0; color: var(--live); font-weight: 600; text-decoration: none; margin-block: calc(-1 * var(--sp-2)); }
+
+  /* ---------- cards: tone, not lines; one level only ---------- */
+  :root .ds-card, :root .card, :root .set-card, :root .k-quiz, :root .k-chal, :root .k-worked {
+    background: var(--el-1); border-color: transparent; box-shadow: none; border-radius: var(--rad-card);
+  }
+  :root[data-section='control'] .ds-card, :root[data-section='control'] .card { border-top: 0; box-shadow: none; }
+  /* no section shadow or hover lift on a touch screen (the notebook's offset shadow, the console's glow) */
+  :root[data-theme][data-section] body :is(.ds-card, .card, .card-panel, .set-card, .mp-item, .cx-card, .inbox button.job) { box-shadow: none; }
+  :root[data-theme][data-section] body :is(a.ds-card, .mp-item, .inbox button.job, .cx-card):hover { transform: none; }
+  :root .ds-card .ds-card, :root .card .card, :root .ds-card .card, :root .card .ds-card { background: var(--el-2); border-color: transparent; box-shadow: none; }
+  :root .ds-card { padding: var(--sp-4); }
+
+  /* ---------- buttons: 48 px, pills for the actions, cards keep 12 ---------- */
+  :root body :is(button, summary, .ds-btn, a.btn, .rmu-procs > a, .rmu-seg > a, label.eng) { min-block-size: var(--tap); }
+  :root button.primary, :root .ds-btn, :root .ds-btn.primary, :root a.btn { border-radius: var(--rad-full); padding-inline: var(--sp-5); }
+  :root button:not(.ghost):not(.link):not(.primary):not(.k-opt):not(.tb-back) { border-color: var(--line2); }
+  :root button.link { min-block-size: var(--tap); }
+
+  /* ---------- segmented buttons (M3): one outlined pill, the selected segment filled ---------- */
+  :root .ds-seg, :root .seg, :root .lab-steps, :root .tabs2, :root .ring-tabs {
+    padding: 0; gap: 0; border-radius: var(--rad-full); border: 1px solid var(--line2); background: transparent; overflow: hidden;
+  }
+  :root .ds-seg button, :root .seg button, :root .lab-step, :root .tabs2 button, :root .ring-tabs button {
+    min-block-size: 48px; border-radius: 0; font-size: var(--fs-1); font-weight: 600; color: var(--text); background: transparent; box-shadow: none; border: 0;
+  }
+  :root .ds-seg > :not(:first-child), :root .seg > :not(:first-child), :root .lab-steps > li:not(:first-child) .lab-step,
+  :root .tabs2 > :not(:first-child), :root .ring-tabs > :not(:first-child) { border-inline-start: 1px solid var(--line2); }
+  :root .ds-seg button.on, :root .seg button.on, :root .lab-step.on, :root .tabs2 button.on, :root .ring-tabs button.on,
+  :root .seg button[aria-pressed='true'], :root .ds-seg button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text); box-shadow: none; font-weight: 700;
+  }
+
+  :root :is(.ds-seg, .seg, .lab-steps, .tabs2, .ring-tabs) button:focus-visible { outline-offset: -3px; }
+
+  /* ---------- chips: 48 px targets, full radius, no outline when filled ---------- */
+  :root .mp-chip, :root .chip, :root .k-chip, :root .lab-tag { min-block-size: 48px; border-radius: var(--rad-full); display: inline-flex; align-items: center; }
+  :root .pill { border-radius: var(--rad-full); }
+
+  /* ---------- text fields (M3 outlined): 56 px, 12 radius, 16 px text ---------- */
+  :root body input:not([type='radio']):not([type='checkbox']):not([type='range']):not(.switch), :root body select, :root body textarea {
+    box-sizing: border-box; min-block-size: 56px; border-radius: var(--rad-field); font-size: var(--fs-2); padding-block: 0; padding-inline: var(--sp-4); border: 1px solid var(--line2); background: var(--panel);
+  }
+  :root input[type='range'] { min-block-size: 48px; }
+
+  /* ---------- choices and answers: list rows on the card's tone ---------- */
+  :root .k-opt, :root .k-choice { min-block-size: 48px; border-radius: var(--rad-card); }
+  :root body .k-step { min-inline-size: 48px; }
+
+  /* ---------- bottom sheets (M3): 28 px top corners, a drag handle, a scrim, no outline ---------- */
+  :root dialog.sheet {
+    border: 0; border-radius: var(--rad-sheet) var(--rad-sheet) 0 0; background: var(--el-1); box-shadow: 0 -2px 16px rgb(0 0 0 / .18);
+    padding-block-end: var(--safe-b);
+  }
+  :root dialog.sheet::backdrop { background: rgb(0 0 0 / .32); }
+  :root .sheet-grab { display: block; inline-size: 32px; block-size: 4px; border-radius: 2px; margin: var(--sp-4) auto var(--sp-1); background: color-mix(in srgb, var(--text) 40%, transparent); }
+  :root .sheet-head { background: var(--el-1); border-bottom: 0; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--gutter); padding-inline: var(--gutter) var(--sp-2); }
+  :root .sheet-head h2 { font-size: var(--fs-4); }
+  :root .sheet-head button.ghost { inline-size: 48px; block-size: 48px; border-radius: 50%; padding: 0; }
+  :root .sheet-body { padding: var(--sp-2) var(--gutter) var(--sp-5); }
+
+
+  /* ---------- lists instead of boxes: full-bleed rows with dividers ---------- */
+  /* the encyclopedia's big picture: one list, a divider between stages */
+  :root .journey.compact { gap: 0; margin-inline: calc(-1 * var(--gutter)); }
+  :root .journey.compact details, :root .journey.compact details[open] { background: none; border: 0; border-radius: 0; border-block-end: 1px solid var(--line); padding: var(--sp-1) var(--gutter); }
+  /* the path: the current unit is the one card; the others are rows of a list */
+  :root .pt-units { gap: 0; }
+  :root .pt-unit.cur { border: 0; background: var(--el-1); padding: var(--sp-4); margin-block-end: var(--sp-3); }
+  :root .pt-unit:not(.cur) { background: none; border: 0; border-radius: 0; border-block-end: 1px solid var(--line); padding: 0; }
+  :root .pt-st.now a { background: var(--el-3); }
+  :root .pt-explore, :root .pt-due { border: 0; background: var(--el-1); border-radius: var(--rad-card); }
+  :root .pt-hero { border-radius: var(--rad-card); }
+  /* the control room's work orders: tone, no outline */
+  :root .inbox button.job { border-color: transparent; background: var(--el-1); border-radius: var(--rad-card); }
+  :root .inbox li.urgent button.job { border-color: transparent; background: color-mix(in srgb, var(--off) 9%, var(--el-1)); box-shadow: inset 4px 0 0 var(--off); }
+  /* the lab template's blocks: one tone each, the side rules go (their kicker names them) */
+  :root .k-overview, :root .k-topics, :root .k-howto, :root .k-sf { border: 0; background: var(--el-1); }
+  :root .k-case { border: 0; background: var(--el-2); }
+  :root .k-syms tr { border: 0; border-radius: 0; background: none; border-block-end: 1px solid var(--line); padding-inline: 0; }
+  :root .k-syms tr.k-hl-row { background: color-mix(in srgb, var(--accent) 12%, transparent); padding-inline: var(--sp-2); }
+
+  /* guided 3D panels: body line height, and the card's tone (the step card, Back and Next fit above the navigation bar) */
+  :root .rmu-tour-cap, :root .rmu-seq-cap { line-height: 1.5; }
+  :root .rmu-tour, :root .rmu-seqp { border-color: transparent; background: var(--el-1); padding-block: var(--sp-2); }
+
+  /* ---------- page transition: a short fade on the shared Y axis; none with reduced motion or the app's setting ---------- */
+  :root[data-motion='full'] .ds-page { animation: d098-in .22s var(--ease) backwards; }
+  :root[data-motion='reduce'] .ds-page, :root[data-motion='reduce'] .screen { animation: none; }
+}
+@keyframes d098-in { from { opacity: 0; transform: translateY(12px); } }

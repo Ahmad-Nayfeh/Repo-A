@@ -7,6 +7,7 @@ import { isRmuPath } from './rmu/places';
 import { ReviewRoute } from './review/route';
 import { NavBar, navTab } from './ui/NavBar';
 import { live } from './ui/live';
+import { syncThemeMeta } from './native';
 
 /** «استكشف» (#/explore) is the district map (D-056; home until D-095): it loads its own chunk, so the illustration and its styles stay out of the entry. */
 function MapRoute() {
@@ -99,6 +100,8 @@ export function App() {
     darkQ.addEventListener('change', apply);
     return () => darkQ.removeEventListener('change', apply);
   }, [theme]);
+  // the browser bar (and the Android status bar, src/native.ts) takes the section's bar colour after each paint (D-098)
+  useEffect(() => { requestAnimationFrame(syncThemeMeta); }, [route.path, theme]);
   // set during render as well, so the first paint already has the right theme and section colours (no flash)
   document.documentElement.dataset.theme = resolveTheme(theme);
   document.documentElement.dataset.section = sectionOf(route.path);

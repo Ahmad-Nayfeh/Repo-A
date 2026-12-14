@@ -1,0 +1,81 @@
+import { test, expect } from '@playwright/test';
+
+// D-098 app chrome on phones: the top app bar (back arrow on sub-pages, the title once the page title scrolls under it),
+// the 80 px navigation bar with its indicator pill, the back arrow's history rule, the page transition and the motion
+// setting. Tablets and desktop keep the D-078 bar (no back arrow, breadcrumbs shown).
+for (const lang of ['ar', 'en'] as const) {
+  test(`app chrome (${lang}, 412 px): app bar, navigation bar, back arrow`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true });
+    await ctx.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); }, lang);
+    const page = await ctx.newPage();
+
+    // a tab root: the brand, no back arrow
+    await page.goto('/#/');
+    await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-test=app-back]')).toHaveCount(0);
+    await expect(page.locator('.tb-brand')).toBeVisible();
+
+    // the navigation bar: 80 px tall, every label shown, the current tab with its indicator pill
+    const bar = (await page.locator('.tb-items').boundingBox())!;
+    expect(Math.round(bar.height)).toBe(80);
+    expect(Math.round(bar.y + bar.height)).toBe(915);
+    for (const l of await page.locator('.tb-label').all()) await expect(l).toBeVisible();
+    const pill = await page.locator('.tb-item.on .tb-ico').evaluate((e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, bg: getComputedStyle(e).backgroundColor }; });
+    expect(pill.w).toBe(64); expect(pill.h).toBe(32); expect(pill.bg).not.toBe('rgba(0, 0, 0, 0)');
+
+    // in-app navigation: the back arrow goes back in history
+    await page.locator('[data-test=path-explore]').click();
+    await expect(page).toHaveURL(/#\/explore$/);
+    await page.goto('/#/control');
+    await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+    const back = page.locator('[data-test=app-back]');
+    await expect(back).toBeVisible();
+    const bb = (await back.boundingBox())!;
+    expect(bb.width).toBeGreaterThanOrEqual(48); expect(bb.height).toBeGreaterThanOrEqual(48);
+    await back.click();
+    await expect(page).toHaveURL(/#\/explore$/);
+
+    // the title appears in the bar once the page title has scrolled under it
+    await page.goto('/#/codex');
+    await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.tb-title')).toBeHidden();
+    await page.mouse.wheel(0, 600);
+    await expect(page.locator('.tabbar.tb-collapsed .tb-title')).toBeVisible();
+    await expect(page.locator('.tb-title')).toHaveText((await page.locator('main h1').first().textContent())!.trim());
+    await expect(page.locator('.tabbar')).toHaveClass(/tb-raised/);
+    await ctx.close();
+  });
+}
+
+test('app chrome: a deep link goes up to its parent, not out of the app', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  await ctx.addInitScript(() => { localStorage.setItem('gs.lang', 'ar'); });
+  const page = await ctx.newPage();
+  await page.goto('/#/glossary');
+  await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+  await page.locator('[data-test=app-back]').click();
+  await expect(page).toHaveURL(/#\/settings$/);
+  // the parent replaced the deep link: no in-app step is left behind it
+  expect(await page.evaluate(() => (history.state as { d?: number } | null)?.d)).toBe(0);
+  await ctx.close();
+});
+
+test('app chrome: page transition only with motion; desktop keeps breadcrumbs and no back arrow', async ({ browser }) => {
+  for (const motion of ['full', 'reduce'] as const) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript((m) => { localStorage.setItem('gs.lang', 'ar'); localStorage.setItem('gs.motion', m); }, motion);
+    const page = await ctx.newPage();
+    await page.goto('/#/settings');
+    await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+    const anim = await page.locator('main .ds-page').first().evaluate((e) => getComputedStyle(e).animationName);
+    expect(anim).toBe(motion === 'full' ? 'd098-in' : 'none');
+    await ctx.close();
+  }
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto('/#/glossary');
+  await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-test=app-back]')).toBeHidden();
+  await expect(page.locator('.ds-crumbs')).toBeVisible();
+  await ctx.close();
+});

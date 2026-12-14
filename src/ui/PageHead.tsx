@@ -1,4 +1,5 @@
 import type { ComponentChildren, Ref } from 'preact';
+import { useState } from 'preact/hooks';
 import { t } from '../i18n/i18n';
 import { Icon } from './icons';
 import { bidi } from '../lab/kit/bidi';
@@ -21,6 +22,10 @@ export function PageHead({ crumbs = [], kicker, title, sub, actions, children, t
   // «المسار» for the path's stations, which then show no intermediate place (a lab or an exhibit is a station)
   const tab = navTab((location.hash.replace(/^#/, '') || '/').split('?')[0]!);
   const root = tab === 'explore' ? { href: '#/explore', label: t('nav_explore') } : { href: '#/', label: t('nav_path') };
+  const [more, setMore] = useState(false);
+  // D-098: on a phone a long intro line shows two lines and a «اعرض المزيد» toggle (all of it stays in the page and for
+  // screen readers; CSS clamps it only under 600 px, where the toggle shows)
+  const long = typeof sub === 'string' && sub.length > 110;
   const all = crumbs ? [root, ...(tab === 'path' ? crumbs.filter((c) => c.href !== '#/lab' && c.href !== '#/control') : crumbs)] : [];
   return (
     <header class="ds-head">
@@ -40,7 +45,8 @@ export function PageHead({ crumbs = [], kicker, title, sub, actions, children, t
         <div class="ds-head-txt">
           {kicker && <p class="ds-kicker">{B(kicker)}</p>}
           <h1 tabIndex={-1} ref={titleRef}>{B(title)}</h1>
-          {sub && <p class="ds-sub">{B(sub)}</p>}
+          {sub && <p class={`ds-sub${long ? ' ds-clamp' : ''}${long && more ? ' open' : ''}`} id={long ? 'ds-sub' : undefined}>{B(sub)}</p>}
+          {long && <button type="button" class="link ds-more" aria-expanded={more} aria-controls="ds-sub" onClick={() => setMore(!more)}>{t(more ? 'ds_less' : 'ds_more')}</button>}
           {children}
         </div>
         {actions && <div class="ds-head-act">{actions}</div>}

@@ -146,7 +146,8 @@ export function underStage(el: HTMLElement | null) {
   if (!el || typeof matchMedia !== 'function' || !matchMedia('(max-width: 720px)').matches) return;
   const stage = el.closest('.rmu-stagebox')?.querySelector<HTMLElement>('.rmu-stage');
   if (!stage) return;
-  const top = el.getBoundingClientRect().top + scrollY - stage.offsetHeight - 8;
+  const stuck = parseFloat(getComputedStyle(stage).top) || 0; // the status bar's inset in the Android app (D-098)
+  const top = el.getBoundingClientRect().top + scrollY - stage.offsetHeight - stuck - 8;
   const reduce = document.documentElement.dataset.motion === 'reduce';
   scrollTo({ top: Math.max(0, top), behavior: reduce ? 'instant' : 'smooth' });
 }

@@ -1,7 +1,10 @@
 /**
  * Android app layer (D-031). Runs only inside the Capacitor app; on the website every function is a no-op.
- * - hardware back button: goes back in the hash history, and on the home screen leaves the app
- * - status bar matches the dark theme; splash hides once the first screen is drawn
+ * - hardware back button (D-098): closes an open sheet or dialog first, then goes back in the app's hash history (or up
+ *   to the page's parent on a deep link), goes home from another tab root, and leaves the app only from home
+ * - edge to edge (D-098): the web view draws under the status and gesture bars (MainActivity passes their insets in as
+ *   --nat-* CSS variables); the status bar icons are light or dark to suit the app bar's colour, which follows the
+ *   section theme and the scroll state; the splash hides once the first screen is drawn
  * - update notice: compares this build's version with latest.json on the site (the site's APK convention) and links to the new APK
  */
 import { Capacitor } from '@capacitor/core';
@@ -9,6 +12,7 @@ import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { lang } from './i18n/i18n';
+import { goBack } from './ui/history';
 import './native.css';
 
 declare const __APP_VERSION__: string;
@@ -67,17 +71,53 @@ async function checkUpdate(): Promise<void> {
   } catch { /* offline: the app works without the network */ }
 }
 
+/** The colour under the status bar: the phone app bar's, else the page's. */
+function barColour(): string {
+  const bar = document.querySelector('.tabbar');
+  const c = bar ? getComputedStyle(bar).backgroundColor : '';
+  return c && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c) ? c : getComputedStyle(document.body).backgroundColor;
+}
+/** Relative luminance of an rgb()/rgba() colour (0 black … 1 white). */
+export function luminance(c: string): number {
+  const m = c.match(/[\d.]+/g); if (!m || m.length < 3) return 0;
+  const [r, g, b] = m.slice(0, 3).map((x) => { const v = Number(x) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+/** The browser's theme-color (web and app): the bar colour of the current section and theme. */
+export function syncThemeMeta(): void {
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', barColour());
+}
+let lastStyle = '';
+function syncStatusBar(): void {
+  syncThemeMeta();
+  const dark = luminance(barColour()) < 0.4;
+  const style = dark ? Style.Dark : Style.Light; // Dark = light icons for a dark bar
+  if (style === lastStyle) return;
+  lastStyle = style;
+  void StatusBar.setStyle({ style }).catch(() => {});
+}
+
+/** The Android back button: an open sheet or dialog closes first (its own cancel handling runs), then one step back. */
+function onBack(): void {
+  const dlg = document.querySelector<HTMLDialogElement>('dialog[open]');
+  if (dlg) {
+    if (dlg.dispatchEvent(new Event('cancel', { cancelable: true })) && dlg.open) dlg.close();
+    return;
+  }
+  if (isHome()) { void App.exitApp(); return; }
+  goBack();
+}
+
 export function initNative(): void {
   if (!isNativeApp()) return;
   document.documentElement.classList.add('native-app');
-  void StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-  void StatusBar.setBackgroundColor({ color: '#080c13' }).catch(() => {});
-  requestAnimationFrame(() => { void SplashScreen.hide().catch(() => {}); });
-  void App.addListener('backButton', () => {
-    if (document.querySelector('dialog[open]')) { (document.querySelector('dialog[open]') as HTMLDialogElement).close(); return; }
-    if (isHome()) void App.exitApp();
-    else history.back();
-  });
+  void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+  requestAnimationFrame(() => { syncStatusBar(); void SplashScreen.hide().catch(() => {}); });
+  // the bar's colour changes with the route (section), the theme and the scroll state (raised app bar)
+  new MutationObserver(() => requestAnimationFrame(syncStatusBar)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-section', 'data-theme'], subtree: false });
+  window.addEventListener('scroll', () => requestAnimationFrame(syncStatusBar), { passive: true });
+  void App.addListener('backButton', onBack);
   void checkUpdate();
   void App.addListener('resume', () => { void checkUpdate(); });
 }

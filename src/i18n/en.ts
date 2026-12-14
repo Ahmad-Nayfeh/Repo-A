@@ -349,7 +349,7 @@ export const en = {
  
   lab_gallery_h: 'Gallery and field',
   skipToContent: 'Skip to content', nav_path: 'Path', nav_explore: 'Explore', nav_start: 'Home', nav_crumbs: 'Breadcrumb', home_promise: 'A whole district on a 13.8 kV grid: run it, understand it, fix its faults.', control_sub: 'The shift: lessons, work orders and today’s shift.', lab_prog: '{d} of {t} {u}', lab_prog0: 'Not started',
-  nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings', nav_shift: 'Shift', nav_map: 'Map',
+  nav_back: 'Back', ds_more: 'Show more', ds_less: 'Show less', nav_main: 'Main navigation', nav_home: 'Control room', nav_lab: 'Lab', nav_codex: 'Codex', nav_settings: 'Settings', nav_shift: 'Shift', nav_map: 'Map',
   st_display: 'Language & display', st_digitsNote: 'Applies to Arabic text', st_sound: 'Sound', st_soundFx: 'Sound effects', st_voice: 'Lesson 1 narration (Arabic)',
   st_motion: 'Motion', st_motionNote: 'Cable flow, camera moves and transitions', motion_device: 'Follow device', motion_reduce: 'Reduced', motion_full: 'Full', st_map: 'Map', st_mapDefault: 'Default map view', mapCity: '3D city', mapDiagram: 'Diagram (2D)', st_q3d: '3D quality', q_auto: 'Automatic', q_low: 'Low', q_medium: 'Medium', q_high: 'High',
   st_about: 'About', st_version: 'Engine version {v}',
