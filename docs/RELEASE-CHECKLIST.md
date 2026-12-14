@@ -12,6 +12,9 @@ Automated gates run with `node scripts/gates.mjs`; `scripts/deploy-site.sh` refu
 - [ ] 390 px phone width: no horizontal scroll, tab bar on one row, touch targets ≥ 44 px.
 - [ ] No old address in the build (deploy-site.sh also refuses).
 
+### Lighthouse after D-098 (2026-12-14: phone tokens, app bar, navigation bar)
+Same method (Lighthouse 12.8.2, headless Chromium 1243, `vite preview`, mobile defaults, Arabic via `--lang=ar`), 3 runs: home `#/` AR 98 / 98 / 98, EN 98 / 99 / 98 (median 98 both); accessibility 100 in every run.
+
 ### Lighthouse after D-095 (2026-12-13: path home, section identities, mobile rules)
 Same method as below (Lighthouse 12.8.2, headless Chromium 1243, `vite preview`, mobile defaults, Arabic via `--lang=ar`), 3 runs each:
 
