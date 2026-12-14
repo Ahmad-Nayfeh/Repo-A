@@ -4,6 +4,9 @@ import { Stage } from '../stage';
 import { CameraRig } from '../controls';
 import { Overlay, TextAlt } from '../overlay';
 import type { Tier } from '../tiers';
+import { museumLights } from '../museum';
+import { SpotLayer } from '../spots';
+import type { TourStop } from '../../rmu/tour';
 import { CONS, CORE, EARTH, HV_X, HV_Z, INSIDE_K, LV_X, LV_Z, OIL_Y, PLATE, TANK, TAP, WIND, cutZ, type TxPartId, type TxViewId } from './model';
 
 /**
@@ -27,6 +30,8 @@ export interface TxSceneOpts {
   onSpot: (id: TxPartId) => void;
   /** a preset view chosen from the canvas keyboard (number keys), so the page's view buttons stay in step */
   onView?: (v: TxViewId) => void;
+  /** the main parts, pinned by default (D-096); the others show with «كل الأجزاء» */
+  main?: string[];
 }
 
 const BG = '#0d131c';
@@ -136,7 +141,8 @@ export class TxScene {
   private capPlane: THREE.Mesh | null = null;
   private capped: THREE.Mesh[] = [];
   private pickables: THREE.Mesh[] = [];
-  private spots: { def: TxSpot; el: HTMLElement; world: THREE.Vector3 }[] = [];
+  private spots: { id: string; def: TxSpot; el: HTMLElement; world: THREE.Vector3 }[] = [];
+  private layer: SpotLayer;
   private ndc = new THREE.Vector3();
   private down: { x: number; y: number } | null = null;
   private ray = new THREE.Raycaster();
@@ -148,6 +154,8 @@ export class TxScene {
   get disposed() { return this.stage.disposed; }
   get cut() { return this.cutK; }
   get flying() { return this.rig.flying; }
+  get spinning() { return this.rig.spinning; }
+  get touchRotate() { return this.rig.touchRotate; }
 
   constructor(host: HTMLElement, private opts: TxSceneOpts) {
     this.stage = new Stage(host, { quality: opts.quality, toneMapping: THREE.NeutralToneMapping, exposure: 1.0, stencil: true, ambientMs: 0 });
@@ -171,19 +179,11 @@ export class TxScene {
     this.controls.maxPolarAngle = 1.52; this.controls.minPolarAngle = 0.12;
     this.controls.screenSpacePanning = true;
     this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view('front', true), label: opts.keysLabel });
+    this.layer = new SpotLayer(this.camera, this.renderer.domElement, opts.main ? new Set(opts.main) : null);
 
-    this.stage.roomEnv(this.scene, 0.85);
-    const key = new THREE.DirectionalLight(0xfff4e8, 2.1);
-    key.position.set(1.6, 4.4, 2.8);
-    if (!low) {
-      key.castShadow = true;
-      const sz = tier === 'high' ? 2048 : 1024;
-      key.shadow.mapSize.set(sz, sz);
-      const cam = key.shadow.camera; cam.left = -1.3; cam.right = 1.3; cam.top = 1.3; cam.bottom = -1.3; cam.near = 1; cam.far = 9;
-      key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 3;
-    }
-    const rim = new THREE.DirectionalLight(0xbcd4ff, 0.9); rim.position.set(-3, 2.2, -2.6);
-    this.scene.add(key, rim, key.target);
+    // museum lighting (D-096): environment, warm key spot (shadow on medium/high), cool rim, floor reflection on medium/high
+    this.stage.roomEnv(this.scene, 0.8);
+    museumLights(this.stage, this.scene, { center: [0, 0.75, 0], radius: 1.05, key: [1.4, 3.7, 2.8], rim: [-3, 2.2, -2.6], keyIntensity: 2.2, rimIntensity: 1.05 });
 
     this.build(low);
     this.setupClipping(low);
@@ -200,6 +200,7 @@ export class TxScene {
     this.renderer.shadowMap.needsUpdate = true;
     if (this.stage.probe() === 'low') this.renderer.shadowMap.enabled = false; // a slow GPU drops one tier (one-way)
     this.stage.invalidate();
+    this.rig.idleSpin();
   }
 
   // ------------------------------------------------------------------------------------------------ model
@@ -299,11 +300,11 @@ export class TxScene {
       const base = { depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, clippingPlanes: [this.plane] };
       const back = new THREE.MeshBasicMaterial({ ...base, side: THREE.BackSide, stencilFail: THREE.IncrementWrapStencilOp, stencilZFail: THREE.IncrementWrapStencilOp, stencilZPass: THREE.IncrementWrapStencilOp });
       const front = new THREE.MeshBasicMaterial({ ...base, side: THREE.FrontSide, stencilFail: THREE.DecrementWrapStencilOp, stencilZFail: THREE.DecrementWrapStencilOp, stencilZPass: THREE.DecrementWrapStencilOp });
-      for (const m of this.capped) for (const mat of [back, front]) { const s = new THREE.Mesh(m.geometry, mat); s.renderOrder = 1; s.name = 'stencil'; this.scene.add(s); }
+      for (const m of this.capped) for (const mat of [back, front]) { const s = new THREE.Mesh(m.geometry, mat); s.renderOrder = 1; s.name = 'stencil'; s.userData.noReflect = true; this.scene.add(s); }
       const capMat = new THREE.MeshStandardMaterial({ color: SECTION, roughness: 0.7, metalness: 0, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp });
       this.capPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), capMat);
       this.capPlane.position.y = 0.75;
-      this.capPlane.renderOrder = 1.1;
+      this.capPlane.renderOrder = 1.1; this.capPlane.userData.noReflect = true;
       this.capPlane.onAfterRender = (r) => r.clearStencil();
       this.scene.add(this.capPlane);
     }
@@ -339,6 +340,21 @@ export class TxScene {
     if (cut) this.rig.jump(pos, tgt); else this.rig.flyTo(pos, tgt);
   }
 
+  /** A tour stop (D-096 B3): camera (widened on narrow stages like the views), cutaway and pinned part. */
+  tourTo(s: TourStop | null) {
+    this.layer.tour = s?.part ?? null;
+    if (!s) { this.stage.invalidate(); return; }
+    if (s.cut !== undefined) this.setCut(s.cut);
+    const k = Math.min(2.3, Math.max(1, 1.3 / (this.camera.aspect || 1.5)));
+    this.rig.aim(s.cam.dir, s.cam.d * k, s.cam.at);
+  }
+  /** On-stage buttons (D-096 B1): zoom (factor < 1 is closer), back to the first view, touch rotation, all parts. */
+  zoom(f: number) { this.rig.dolly(f); }
+  reset() { this.view('front'); }
+  setTouchRotate(on: boolean) { this.rig.setTouchRotate(on); }
+  showAll(on: boolean) { this.layer.all = on; this.stage.invalidate(); }
+  select(id: string | null) { this.layer.selected = id; this.stage.invalidate(); }
+
   private onKey = (e: KeyboardEvent) => {
     const v = ({ '1': 'front', '2': 'cut', '3': 'top', '4': 'side' } as Record<string, TxViewId>)[e.key];
     if (v) { e.preventDefault(); this.view(v); this.opts.onView?.(v); }
@@ -361,21 +377,18 @@ export class TxScene {
       const world = new THREE.Vector3(...def.at);
       const el = this.overlay.hotspot({ id: def.id, at: world, label: `${def.text} · ${def.label}`, className: 'rmu-spot rmu-spot-part', onActivate: (id) => this.opts.onSpot(id as TxPartId) });
       const n = document.createElement('span'); n.className = 'n'; n.textContent = def.text; el.replaceChildren(n);
-      this.spots.push({ def, el, world });
+      this.spots.push({ id: def.id, def, el, world });
     }
   }
   private updateSpots() {
     const cam = this.camera.position;
-    for (const s of this.spots) {
-      let show = true;
+    this.layer.place(this.spots, (s) => {
       // off-stage: hidden so Tab never lands on an invisible hotspot
       const p = this.ndc.copy(s.world).project(this.camera);
-      if (p.x < -0.98 || p.x > 0.98 || p.y < -0.98 || p.y > 0.98 || p.z > 1) show = false;
-      if (s.def.inside && this.cutK < INSIDE_K) show = false;
-      if (cam.z < s.world.z - 0.2) show = false; // behind the unit
-      const was = s.el.dataset.hidden === '1';
-      if (show === was) { s.el.dataset.hidden = show ? '' : '1'; s.el.style.visibility = show ? '' : 'hidden'; if (!show && document.activeElement === s.el) s.el.blur(); }
-    }
+      if (p.x < -0.98 || p.x > 0.98 || p.y < -0.98 || p.y > 0.98 || p.z > 1) return false;
+      if (s.def.inside && this.cutK < INSIDE_K) return false;
+      return cam.z >= s.world.z - 0.2; // not behind the unit
+    });
   }
   /** Ids of the hotspots currently shown (tests). */
   visibleSpots(): string[] { return this.spots.filter((s) => s.el.dataset.hidden !== '1').map((s) => s.def.id); }

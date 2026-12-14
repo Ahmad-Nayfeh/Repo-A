@@ -10,11 +10,19 @@ import type { Stage } from './stage';
  *   are physical, not mirrored in RTL (research/X2 §3.4).
  * - `flyTo()`: a 0.9 s eased camera flight driven by the stage's on-demand loop; under reduced motion it cuts.
  * - control damping keeps the stage loop alive until it settles (`update()` returns true while moving).
+ * - phones (D-096): one finger on the stage scrolls the page (`touch-action: pan-y`, the controls ignore touch) until
+ *   the learner turns rotation on (`setTouchRotate(true)`, the stage's «تدوير» button); mouse, pen and keyboard always
+ *   work. No scroll trap: a finger that lands on the model never holds the page.
+ * - `idleSpin()`: a short, slow turntable after load (±6° over 8 s), medium and high tiers only, never under reduced
+ *   motion; any input stops it.
  */
 export class CameraRig {
   private tween: { from: THREE.Vector3; to: THREE.Vector3; camFrom: THREE.Vector3; camTo: THREE.Vector3; t0: number; ms: number } | null = null;
   private sph = new THREE.Spherical();
   private off = new THREE.Vector3();
+  private spin: { t0: number; ms: number; amp: number; theta: number } | null = null;
+  /** touch rotates the model (true) or scrolls the page (false, the default) */
+  touchRotate = false;
 
   constructor(
     readonly camera: THREE.PerspectiveCamera,
@@ -24,27 +32,72 @@ export class CameraRig {
   ) {
     controls.addEventListener('change', stage.invalidate);
     controls.addEventListener('start', stage.wake);
+    controls.addEventListener('start', this.stopSpin);
     const cv = stage.canvas;
+    // runs before the controls' own listener (capture on the host): a touch while rotation is off goes to the page
+    stage.host.addEventListener('pointerdown', this.onPointer, true);
+    this.setTouchRotate(false);
     cv.tabIndex = 0;
     if (opts.label) { cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', opts.label); } // it takes its own keys
     cv.addEventListener('keydown', this.onKey);
     stage.onFrame((f) => {
-      const moving = this.step(f.now);
+      const moving = this.step(f.now) || this.stepSpin(f.now);
       return this.controls.update() || moving; // update() is true while damping still moves the camera
     });
   }
 
   get flying() { return !!this.tween; }
+  get spinning() { return !!this.spin; }
+
+  /** Phones: let one finger rotate the model (true) or scroll the page past it (false). */
+  setTouchRotate(on: boolean) {
+    this.touchRotate = on;
+    // OrbitControls sets touch-action: none on connect; pan-y hands vertical drags back to the page
+    this.stage.canvas.style.touchAction = on ? 'none' : 'pan-y';
+    this.stage.host.dataset.rotate = on ? '1' : '0';
+  }
+  private onPointer = (e: PointerEvent) => {
+    this.stopSpin();
+    this.controls.enabled = e.pointerType !== 'touch' || this.touchRotate;
+  };
+
+  /** A slow turntable after load: the camera swings ±`deg` about the target over `ms` and ends where it began. */
+  idleSpin(ms = 8000, deg = 6) {
+    if (this.stage.reduced || this.stage.tier === 'low') return;
+    this.off.copy(this.camera.position).sub(this.controls.target);
+    this.sph.setFromVector3(this.off);
+    this.spin = { t0: performance.now(), ms, amp: THREE.MathUtils.degToRad(deg), theta: this.sph.theta };
+    this.stage.wake();
+  }
+  stopSpin = () => { this.spin = null; };
+  private stepSpin(now: number): boolean {
+    const s = this.spin; if (!s) return false;
+    if (this.stage.reduced || this.tween) { this.spin = null; return false; }
+    const k = Math.min(1, (now - s.t0) / s.ms);
+    this.off.copy(this.camera.position).sub(this.controls.target);
+    this.sph.setFromVector3(this.off);
+    this.sph.theta = s.theta + s.amp * Math.sin(2 * Math.PI * k);
+    this.camera.position.copy(this.controls.target).add(this.off.setFromSpherical(this.sph));
+    if (k >= 1) this.spin = null;
+    return k < 1;
+  }
+
+  /** Fly to a camera given as a direction from the target, a distance and the target (tour stops, D-096). */
+  aim(dir: readonly [number, number, number], dist: number, at: readonly [number, number, number], cut = false) {
+    const tgt = new THREE.Vector3(...at), pos = tgt.clone().addScaledVector(new THREE.Vector3(...dir).normalize(), dist);
+    if (cut) this.jump(pos, tgt); else this.flyTo(pos, tgt);
+  }
 
   /** Fly the camera to `camTo` looking at `target` (cut under reduced motion). */
   flyTo(camTo: THREE.Vector3, target: THREE.Vector3, ms = 900) {
+    this.spin = null;
     if (this.stage.reduced || ms <= 0) {
       this.tween = null; this.controls.target.copy(target); this.camera.position.copy(camTo); this.controls.update();
     } else this.tween = { from: this.controls.target.clone(), to: target.clone(), camFrom: this.camera.position.clone(), camTo: camTo.clone(), t0: performance.now(), ms };
     this.stage.wake();
   }
   /** Place the camera at once (cancels a flight). */
-  jump(camTo: THREE.Vector3, target: THREE.Vector3) { this.tween = null; this.controls.target.copy(target); this.camera.position.copy(camTo); this.controls.update(); this.stage.wake(); }
+  jump(camTo: THREE.Vector3, target: THREE.Vector3) { this.tween = null; this.spin = null; this.controls.target.copy(target); this.camera.position.copy(camTo); this.controls.update(); this.stage.wake(); }
 
   private step(now: number): boolean {
     const tw = this.tween; if (!tw) return false;
@@ -81,7 +134,7 @@ export class CameraRig {
     this.camera.position.copy(c.target).add(this.off.setLength(len));
     this.settle();
   }
-  private settle() { this.tween = null; this.controls.update(); this.stage.wake(); }
+  private settle() { this.tween = null; this.spin = null; this.controls.update(); this.stage.wake(); }
 
   private onKey = (e: KeyboardEvent) => {
     const a = Math.PI / 18; // 10° per press
@@ -102,6 +155,8 @@ export class CameraRig {
   dispose() {
     this.controls.removeEventListener('change', this.stage.invalidate);
     this.controls.removeEventListener('start', this.stage.wake);
+    this.controls.removeEventListener('start', this.stopSpin);
+    this.stage.host.removeEventListener('pointerdown', this.onPointer, true);
     this.stage.canvas.removeEventListener('keydown', this.onKey);
     this.controls.dispose();
   }

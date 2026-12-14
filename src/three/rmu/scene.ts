@@ -5,8 +5,12 @@ import { Stage } from '../stage';
 import { CameraRig } from '../controls';
 import { Overlay, TextAlt } from '../overlay';
 import type { Tier } from '../tiers';
+import { museumLights } from '../museum';
+import { SpotLayer, setShown } from '../spots';
+import type { TourStop } from '../../rmu/tour';
 import { buildGround, buildRmu, makeMats, BUSH, FRONT, FX, LAY, PANEL, PIVOT, TANK, W, type Mats, type RmuParts } from './parts';
-import { approach, cutZ, poseOf, GAUGE_ANGLE, type FnPose, type SceneView } from './pose';
+import { cutZ, type SceneView } from './pose';
+import { RmuRig } from './rig';
 
 /**
  * 3D ring main unit for «المعرض» (explorer) and «الميدان» (field procedures). Render layer only: it shows the
@@ -48,11 +52,12 @@ export interface RmuSceneOpts {
   onPick?: (port: string) => void;
   /** a preset view chosen from the canvas keyboard (number keys), so the page's view buttons stay in step */
   onView?: (v: ViewId) => void;
+  /** the main parts, pinned by default (D-096); the others show with «كل الأجزاء» */
+  main?: string[];
 }
 
 const BG = '#0d131c';
 const SECTION = 0xe2552d; // cut-surface colour (classic cutaway orange-red)
-type Anim = { shaft: number; cover: number; test: number };
 export type ViewId = 'front' | 'cut' | 'cable' | 'panel' | 'both' | 'A' | 'B';
 
 export class RmuScene {
@@ -66,16 +71,14 @@ export class RmuScene {
   private alt: TextAlt;
   private M: Mats;
   private rmus: RmuParts[] = [];
+  private rigs: RmuRig[] = [];
+  private glow = new THREE.MeshStandardMaterial({ color: 0xffc233, emissive: 0xff9d00, emissiveIntensity: 1.4, roughness: 0.5 });
   private offsets: number[];
-  private anim: Anim[][] = [];
-  private target: FnPose[][] = [];
-  private gauge: { cur: number; to: number }[] = [];
   private plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), cutZ(0));
   private cutK = 0;
   private capPlane: THREE.Mesh | null = null;
-  private key: THREE.DirectionalLight;
-  private alerts: { obj: THREE.Object3D; until: number }[] = [];
-  private spots: { def: SpotDef; el: HTMLElement; world: THREE.Vector3 }[] = [];
+  private spots: { id: string; def: SpotDef; el: HTMLElement; world: THREE.Vector3 }[] = [];
+  private layer: SpotLayer;
   private ndc = new THREE.Vector3();
   private pickables: THREE.Object3D[] = [];
   private down: { x: number; y: number } | null = null;
@@ -87,6 +90,9 @@ export class RmuScene {
   get frames() { return this.stage.frames; }
   get disposed() { return this.stage.disposed; }
   get cut() { return this.cutK; }
+  get flying() { return this.rig.flying; }
+  get spinning() { return this.rig.spinning; }
+  get touchRotate() { return this.rig.touchRotate; }
 
   constructor(private host: HTMLElement, private opts: RmuSceneOpts) {
     this.stage = new Stage(host, { quality: opts.quality, toneMapping: THREE.NeutralToneMapping, exposure: 1.0, stencil: true, ambientMs: 0 });
@@ -112,21 +118,13 @@ export class RmuScene {
     this.controls.screenSpacePanning = true;
     this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view(this.home(), true), label: opts.keysLabel });
     this.viewNow = this.home();
+    this.layer = new SpotLayer(this.camera, this.renderer.domElement, opts.main ? new Set(opts.main) : null);
 
-    // lighting: image-based light from RoomEnvironment, a key light (shadow on medium/high) and a cool rim light
-    this.stage.roomEnv(this.scene, 0.85);
-    this.key = new THREE.DirectionalLight(0xfff4e8, 2.1);
-    this.key.position.set(1.4, 4.2, 2.8);
-    if (!low) {
-      this.key.castShadow = true;
-      const sz = tier === 'high' ? 2048 : 1024;
-      this.key.shadow.mapSize.set(sz, sz);
-      const cam = this.key.shadow.camera; const e = opts.layout === 'two' ? 2.4 : 1.4;
-      cam.left = -e; cam.right = e; cam.top = e; cam.bottom = -e; cam.near = 1; cam.far = 9;
-      this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.012; this.key.shadow.radius = 3;
-    }
-    const rim = new THREE.DirectionalLight(0xbcd4ff, 0.9); rim.position.set(-3, 2.2, -2.6);
-    this.scene.add(this.key, rim, this.key.target);
+    // museum lighting (D-096): image-based light from RoomEnvironment, a warm key spot (shadow on medium/high), a cool
+    // rim light and, on medium/high, a faint floor reflection
+    this.stage.roomEnv(this.scene, 0.8);
+    const two = opts.layout === 'two';
+    museumLights(this.stage, this.scene, { center: [0, 0.6, 0], radius: two ? 1.9 : 0.95, key: two ? [1.6, 4.4, 3.6] : [1.2, 3.6, 2.9], rim: [-3, 2.2, -2.6], keyIntensity: 2.2, rimIntensity: 1.05 });
 
     this.M = makeMats(tier, BG);
     this.offsets = opts.layout === 'two' ? [-0.85, 0.85] : [0];
@@ -136,9 +134,7 @@ export class RmuScene {
       r.root.name = id;
       this.scene.add(r.root);
       this.rmus.push(r);
-      this.anim.push((['r1', 't', 'r2'] as FnId[]).map(() => ({ shaft: Math.PI / 2, cover: 0, test: 0 })));
-      this.target.push([]);
-      this.gauge.push({ cur: GAUGE_ANGLE.ok, to: GAUGE_ANGLE.ok });
+      this.rigs.push(new RmuRig(r, this.M, this.glow));
       for (const fn of ['r1', 't', 'r2'] as FnId[]) {
         r.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.userData.housing && Math.abs(o.position.x - FX[fn]) < 0.01 && Math.abs(o.position.z - (FRONT + 0.0015)) < 0.002) { o.userData.pick = `${id}.${fn}`; this.pickables.push(o); } });
         const cv = r.fns[fn].cover; cv.traverse((o) => { o.userData.pick = `${id}.${fn}`; }); this.pickables.push(cv);
@@ -162,6 +158,7 @@ export class RmuScene {
     this.renderer.shadowMap.needsUpdate = true;
     if (this.stage.probe() === 'low') this.renderer.shadowMap.enabled = false; // a slow GPU drops one tier (one-way)
     this.stage.invalidate();
+    this.rig.idleSpin();
   }
 
   private home(): ViewId { return this.opts.layout === 'two' ? 'both' : 'front'; }
@@ -184,11 +181,11 @@ export class RmuScene {
       const back = new THREE.MeshBasicMaterial({ ...base, side: THREE.BackSide, stencilFail: THREE.IncrementWrapStencilOp, stencilZFail: THREE.IncrementWrapStencilOp, stencilZPass: THREE.IncrementWrapStencilOp });
       const front = new THREE.MeshBasicMaterial({ ...base, side: THREE.FrontSide, stencilFail: THREE.DecrementWrapStencilOp, stencilZFail: THREE.DecrementWrapStencilOp, stencilZPass: THREE.DecrementWrapStencilOp });
       for (const m of capped) for (const mat of [back, front]) {
-        const s = new THREE.Mesh(m.geometry, mat); s.renderOrder = 1; s.name = 'stencil'; m.parent!.add(s);
+        const s = new THREE.Mesh(m.geometry, mat); s.renderOrder = 1; s.name = 'stencil'; s.userData.noReflect = true; m.parent!.add(s);
       }
       const capMat = new THREE.MeshStandardMaterial({ color: SECTION, roughness: 0.7, metalness: 0, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp });
       this.capPlane = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), capMat);
-      this.capPlane.renderOrder = 1.1;
+      this.capPlane.renderOrder = 1.1; this.capPlane.userData.noReflect = true;
       this.capPlane.onAfterRender = (r) => r.clearStencil();
       this.scene.add(this.capPlane);
     }
@@ -202,6 +199,7 @@ export class RmuScene {
     this.cutK = Math.min(1, Math.max(0, k));
     this.plane.constant = -cutZ(this.cutK) * this.plane.normal.z; // plane z = c: keep points with z < c
     const on = this.cutK > 0.001;
+    for (const r of this.rigs) r.hideLever = this.cutK > 0.2;
     this.scene.traverse((o) => { if (o.name === 'section' || o.name === 'stencil') o.visible = on; });
     if (this.capPlane) this.capPlane.visible = on;
     this.renderer.shadowMap.needsUpdate = true;
@@ -211,56 +209,35 @@ export class RmuScene {
   // ------------------------------------------------------------------------------------------------ state
   /** Show an engine state (targets; the loop eases toward them, or jumps under reduced motion). */
   apply(v: SceneView) {
-    v.rmus.forEach((rv, i) => {
-      const r = this.rmus[i]; if (!r) return;
-      this.gauge[i]!.to = rv.gasOk ? GAUGE_ANGLE.ok : GAUGE_ANGLE.low;
-      (['r1', 't', 'r2'] as FnId[]).forEach((fn, j) => {
-        const f = rv.fns[fn], p = poseOf(f), P = r.fns[fn];
-        this.target[i]![j] = p;
-        P.flags.forEach((m, c) => { m.visible = c === p.flag; });
-        P.cbFlags.forEach((m, c) => { m.visible = c === p.cbFlag; });
-        P.lamps.forEach((m, c) => { m.material = p.lamps[c] ? this.M.lampOn : this.M.lampOff; });
-        P.shutMain.visible = p.shutMain; P.shutEarth.visible = p.shutEarth;
-        P.lockMain.visible = f.lockMain; P.lockEarth.visible = f.lockEarth; P.tag.visible = f.tag;
-        P.notice.visible = f.screen;
-        if (P.fuseInd) P.fuseInd.material = p.fuseRed ? this.M.fuseRed : this.M.fuseOk;
-        P.strikers.forEach((s, c) => { s.visible = !!p.blown[c]; });
-      });
-    });
+    v.rmus.forEach((rv, i) => { this.rigs[i]?.apply(rv, this.M); });
     this.renderer.shadowMap.needsUpdate = true;
     this.stage.wake();
   }
 
-  /** A refused operation: a red ring around the socket that would have to turn, for 1.4 s (steady: no flashing). */
+  /** A refused operation: a red ring around the socket that would have to turn, for 1.6 s (steady: no flashing). */
   refuse(port: string, shaft: 'main' | 'earth' = 'main') {
     const [rid, fn] = port.split('.') as [string, FnId];
-    const r = this.rmus[this.opts.ids.indexOf(rid)]; if (!r || !r.fns[fn]) return;
-    const obj = shaft === 'earth' ? r.fns[fn].alertEarth : r.fns[fn].alertMain;
-    obj.visible = true;
-    this.alerts.push({ obj, until: performance.now() + 1400 });
+    this.rigs[this.opts.ids.indexOf(rid)]?.refuse(fn, shaft);
     this.stage.wake();
   }
+  /** The interlock blocks a move (switching sequences, D-096 B2): the lever is held off the shutter, which glows. */
+  blocked(port: string, shaft: 'main' | 'earth', cover: boolean) {
+    const [rid, fn] = port.split('.') as [string, FnId];
+    this.rigs[this.opts.ids.indexOf(rid)]?.blocked(fn, shaft, cover, this.stage.reduced);
+    this.stage.wake();
+  }
+  /** The operating lever in a socket (sequences), or none. */
+  lever(port: string | null, shaft: 'main' | 'earth' = 'main') {
+    const [rid, fn] = (port ?? '').split('.') as [string, FnId];
+    this.rigs.forEach((r, i) => r.setLever(port && this.opts.ids[i] === rid ? fn : null, shaft));
+    this.stage.wake();
+  }
+  /** Slow (sequences) or normal easing of the moving parts. */
+  slow(on: boolean) { for (const r of this.rigs) r.rate = on ? 3 : 7; }
 
   private tick = (f: { dt: number; now: number; reduced: boolean }) => {
     let busy = false;
-    this.rmus.forEach((r, i) => {
-      (['r1', 't', 'r2'] as FnId[]).forEach((fn, j) => {
-        const t = this.target[i]![j]; if (!t) return;
-        const a = this.anim[i]![j]!, P = r.fns[fn];
-        const step = (cur: number, to: number) => (f.reduced ? to : approach(cur, to, f.dt, 7));
-        a.shaft = step(a.shaft, t.shaft); a.cover = step(a.cover, t.cover); a.test = step(a.test, t.test);
-        P.shaft.rotation.x = -a.shaft; // the shaft turns the blades from the front (+z) toward the top (+y)
-        P.bar.rotation.z = a.shaft;
-        P.cover.rotation.y = a.cover;
-        P.test.rotation.x = a.test;
-        if (a.shaft !== t.shaft || a.cover !== t.cover || a.test !== t.test) busy = true;
-      });
-      const g = this.gauge[i]!; g.cur = f.reduced ? g.to : approach(g.cur, g.to, f.dt, 4); r.needle.rotation.z = -g.cur; if (g.cur !== g.to) busy = true;
-    });
-    if (this.alerts.length) {
-      this.alerts = this.alerts.filter((a) => { if (f.now >= a.until) { a.obj.visible = false; return false; } return true; });
-      busy = busy || this.alerts.length > 0;
-    }
+    for (const r of this.rigs) if (r.tick(f.dt, f.now, f.reduced)) busy = true;
     if (busy) this.renderer.shadowMap.needsUpdate = true;
     return busy;
   };
@@ -290,6 +267,20 @@ export class RmuScene {
   }
   /** Fly to the unit of a port (field: selecting a unit in the controls). */
   focusRmu(id: string) { if (this.opts.layout === 'two') this.view(id === this.opts.ids[0] ? 'A' : 'B'); }
+  /** A tour stop (D-096 B3): its camera (widened on narrow stages like the views), cutaway and pinned part. */
+  tourTo(s: TourStop | null) {
+    this.layer.tour = s?.part ?? null;
+    if (!s) { this.stage.invalidate(); return; }
+    if (s.cut !== undefined) this.setCut(s.cut);
+    const k = Math.min(2.2, Math.max(1, 1.3 / (this.camera.aspect || 1.5)));
+    this.rig.aim(s.cam.dir, s.cam.d * k, s.cam.at);
+  }
+  /** On-stage buttons (D-096 B1): zoom (factor < 1 is closer), back to the first view, touch rotation, all parts. */
+  zoom(f: number) { this.rig.dolly(f); }
+  reset() { this.view(this.home()); }
+  setTouchRotate(on: boolean) { this.rig.setTouchRotate(on); }
+  showAll(on: boolean) { this.layer.all = on; this.stage.invalidate(); }
+  select(id: string | null) { this.layer.selected = id; this.stage.invalidate(); }
 
   private onKey = (e: KeyboardEvent) => {
     const map: Record<string, ViewId> = this.opts.layout === 'two' ? { '1': 'both', '2': 'A', '3': 'B' } : { '1': 'front', '2': 'cut', '3': 'panel', '4': 'cable' };
@@ -316,22 +307,23 @@ export class RmuScene {
       const el = this.overlay.hotspot({ id: def.id, at: world, label: `${def.text} · ${def.label}`, className: `rmu-spot rmu-spot-${def.kind ?? 'part'}`, onActivate: (id) => this.opts.onSpot(id) });
       const n = document.createElement('span'); n.className = 'n'; n.textContent = def.text; el.replaceChildren(n);
       if (def.kind === 'tag') { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('aria-label'); el.setAttribute('aria-hidden', 'true'); }
-      this.spots.push({ def, el, world });
+      this.spots.push({ id: def.id, def, el, world });
     }
   }
   private updateSpots() {
     const cam = this.camera.position;
-    for (const s of this.spots) {
-      let show = true;
+    const can = (s: { def: SpotDef; world: THREE.Vector3 }) => {
       // off-stage (clipped by the stage box): hidden so Tab never lands on an invisible hotspot (review m-7)
       const p = this.ndc.copy(s.world).project(this.camera);
-      if (p.x < -0.98 || p.x > 0.98 || p.y < -0.98 || p.y > 0.98 || p.z > 1) show = false;
-      if (s.def.inside && this.cutK < 0.3) show = false;
-      if (!s.def.inside && s.world.z > cutZ(this.cutK) + 0.005) show = false; // the part is cut away
-      if (s.def.front !== false && cam.z < s.world.z - 0.2) show = false; // behind the unit
-      const was = s.el.dataset.hidden === '1';
-      if (show === was) { s.el.dataset.hidden = show ? '' : '1'; s.el.style.visibility = show ? '' : 'hidden'; if (!show && document.activeElement === s.el) s.el.blur(); }
-    }
+      if (p.x < -0.98 || p.x > 0.98 || p.y < -0.98 || p.y > 0.98 || p.z > 1) return false;
+      if (s.def.inside && this.cutK < 0.3) return false;
+      if (!s.def.inside && s.world.z > cutZ(this.cutK) + 0.005) return false; // the part is cut away
+      if (s.def.front !== false && cam.z < s.world.z - 0.2) return false; // behind the unit
+      return true;
+    };
+    // gallery part pins: main parts by default, declutter (D-096, M-1); unit pins and tags as before
+    this.layer.place(this.spots.filter((s) => (s.def.kind ?? 'part') === 'part'), can);
+    for (const s of this.spots) if ((s.def.kind ?? 'part') !== 'part') setShown(s.el, can(s));
     this.layoutCallouts();
   }
   /**
@@ -379,6 +371,8 @@ export class RmuScene {
     cv.removeEventListener('keydown', this.onKey); cv.removeEventListener('pointerdown', this.onDown); cv.removeEventListener('pointerup', this.onUp);
     this.rig.dispose();
     this.overlay.dispose(); this.alt.dispose();
+    for (const r of this.rigs) r.reset();
+    this.glow.dispose();
     // stencil/section meshes share their geometry with the housing: disposeObject frees each geometry once
     this.stage.dispose(this.scene);
   }

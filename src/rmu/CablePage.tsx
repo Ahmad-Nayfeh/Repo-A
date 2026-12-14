@@ -9,7 +9,8 @@ import { CB3D } from '../data/cables';
 import { CABLE_PARTS, CABLE_SOURCES, CABLE_UI as UI, type Text } from './cableStrings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
-import { Tap3D } from './Tap3D';
+import { PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
+import { CABLE_MAIN, CABLE_TOUR } from './tours';
 import './rmu.css';
 
 /**
@@ -34,6 +35,8 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
   const [scene, setScene] = useState<CableScene | null>(null);
   const [start, setStart] = useState(() => start3d() !== 'tap'); // software renderer or weak GPU: starts on a tap (D-084)
   const [state, setState] = useState<'loading' | 'ok' | 'nogl' | 'tap'>('loading');
+  const [all, setAll] = useState(false);
+  const phone = usePhone();
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
@@ -63,7 +66,7 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
           quality: store.get('gs.q3d'), keysLabel: tx(UI.keys), caption: tx(UI.caption),
           spots: CABLE_PARTS.map((p, i) => ({ id: CABLE_SPOTS[i]!.id, label: tx(p.title), text: String(i + 1) })),
           onSpot: (id) => pickRef.current(id, true),
-          onView: setView,
+          onView: setView, main: CABLE_MAIN,
         });
       } catch { setState('nogl'); return; }
       s.setExplode(kRef.current);
@@ -80,6 +83,9 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
   const rows = CABLE_PARTS.map((p, i) => [`${i + 1}. ${tx(p.title)}`, tx(p.size), tx(p.body)]);
   useEffect(() => { scene?.table(UI.head.map(tx), rows); }, [scene, lang.value]);
   useEffect(() => { scene?.setExplode(k); }, [scene, k]);
+  useEffect(() => { scene?.showAll(all); }, [scene, all]);
+  const ex = useExhibit(scene, (s) => { if (s?.explode !== undefined) setK(s.explode); });
+  useEffect(() => { scene?.select(part); }, [scene, part]);
 
   const pv = (v: CableViewId) => { setView(v); scene?.view(v); say(`${tx(UI.viewSay)}: ${tx(UI.view[v])}`); };
   const sel = CABLE_PARTS.find((p) => p.id === part);
@@ -102,12 +108,10 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">
-          <div class="rmu-stage" dir="ltr">
-            <div class="rmu-host" ref={host} role="group" aria-label={tx(UI.caption)} />
+          <StageBox host={host} state={state} label={tx(UI.caption)} onStart={() => setStart(true)} scene={state === 'ok' ? ex : null} tour={CABLE_TOUR} all={all} onAll={setAll}>
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
-            {state === 'tap' && <Tap3D onStart={() => setStart(true)} />}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="cable-nogl">{tx(UI.noGl)}</p>}
-          </div>
+          </StageBox>
           <div class="rmu-tools">
             <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
               {CABLE_VIEWS.map((v) => (
@@ -145,14 +149,14 @@ export function CablePage(_p: { path: string; go: (h: string) => void }) {
               ))}
             </ol>
             {sel && (
-              <div class="rmu-card" data-test="part-card">
-                <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>
+              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)}>
+                {!phone && <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>}
                 <p class="cab-size small">{B(sel.size)}</p>
                 <p>{B(sel.body)}</p>
                 {sel.chips && <p class="cab-chips">{sel.chips.map((c) => <SourceChip c={c} />)}</p>}
                 <p class="small muted cab-labs-h">{B(UI.labs)}</p>
                 <div class="cab-labs">{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}>{B(l.label)}</a>)}</div>
-              </div>
+              </PartCard>
             )}
           </section>
           <details class="rmu-src">

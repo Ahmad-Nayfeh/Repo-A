@@ -146,3 +146,34 @@
 .rmu-tap3d { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--sp-3); padding: var(--sp-4); text-align: center; }
 .rmu-tap3d .ds-btn { min-height: 44px; }
 .rmu-stage-msg-inline { margin: 0; max-width: 36ch; color: #c9d3e0; font-size: var(--fs-1); }
+
+/* ---------- D-096: the stage box (stage, its buttons, the tour card), sequences and part sheets ---------- */
+.rmu-stagebox { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.rmu-stage.rotating { outline: 3px solid var(--accent); outline-offset: -3px; }
+.rmu-host[data-rotate='0'] canvas { cursor: grab; }
+.rmu-stagebar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.rmu-stagebar button { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; font-size: var(--fs-2); }
+.rmu-stagebar .rmu-sb-icon { width: var(--tap); padding: 0; }
+.rmu-stagebar button.on, .rmu-stagebar button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.rmu-stagebar .ico { flex: none; }
+/* mouse and trackpad always rotate: the touch toggle is for phones and tablets */
+@media (hover: hover) and (pointer: fine) and (min-width: 721px) { .rmu-sb-rotate { display: none !important; } }
+.rmu-tour, .rmu-seqp { padding: var(--sp-3) var(--sp-4); border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); display: grid; gap: var(--sp-2); }
+.rmu-tour { border-inline-start: 4px solid var(--accent); }
+.rmu-tour .eyebrow, .rmu-seqp .eyebrow { margin: 0; }
+.rmu-tour-cap, .rmu-seq-cap { margin: 0; line-height: 1.7; }
+.rmu-tour-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.rmu-tour-btns button { min-height: var(--tap); display: inline-flex; align-items: center; gap: 4px; }
+.rmu-tour-btns button.ghost { min-width: var(--tap); justify-content: center; margin-inline-start: auto; }
+.rmu-seqp h2 { font-size: var(--fs-3); display: flex; gap: 6px; align-items: center; margin: 0; }
+.rmu-seqp > p { margin: 0; }
+.rmu-seqp > button.primary { justify-self: start; min-height: var(--tap); }
+.rmu-seqp .rmu-fb p { margin-bottom: var(--sp-2); }
+.rmu-sheet .rmu-card-sheet { margin: 0; padding: 0; border: 0; background: none; }
+.rmu-sheet .rmu-card-sheet .rmu-labs { display: grid; gap: var(--sp-2); }
+.rmu-sheet .rmu-card-sheet .rmu-labs a { margin: 0; justify-content: flex-start; }
+.rmu-role { margin: 0; color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
+/* phones: while a tour or a sequence runs, the stage stays at the top and its caption and buttons scroll under it */
+@media (max-width: 720px) {
+  .rmu-stagebox.guided > .rmu-stage { position: sticky; inset-block-start: 0; z-index: 4; }
+}

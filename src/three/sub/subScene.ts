@@ -4,7 +4,13 @@ import { Stage } from '../stage';
 import { CameraRig } from '../controls';
 import { Overlay, TextAlt } from '../overlay';
 import type { Tier } from '../tiers';
-import { Batch, buildRmu, canvasTex, makeMats } from '../rmu/parts';
+import { Batch, buildRmu, canvasTex, makeMats, type Mats } from '../rmu/parts';
+import { RmuRig } from '../rmu/rig';
+import type { RmuView } from '../rmu/pose';
+import type { FnId } from '../../engine/switchgear';
+import { museumLights } from '../museum';
+import { SpotLayer } from '../spots';
+import type { TourStop } from '../../rmu/tour';
 import {
   COMP, DOOR_Y, DOORS, ENC, FLOW_PATHS, FLOW_STEPS, INSIDE_K, LV, LV_LEAD_Y, PARTS_X, PLINTH, RMU_AT, RMU_CABLE, RMU_CLOSED, RMU_FX, RMU_S, ROD, TX,
   TX_BOX, TX_LV_X, TX_LV_Z, TX_TOP, doorAngle, type SubPartId, type SubViewId,
@@ -29,6 +35,8 @@ export interface SubSceneOpts {
   spots: SubSpot[];
   onSpot: (id: SubPartId) => void;
   onView?: (v: SubViewId) => void;
+  /** the main parts, pinned by default (D-096); the others show with «كل الأجزاء» */
+  main?: string[];
 }
 
 const BG = '#0d131c';
@@ -124,7 +132,11 @@ export class SubScene {
   private spare: THREE.Texture[] = [];
   private spareMats: THREE.Material[] = [];
   private pickables: THREE.Object3D[] = [];
-  private spots: { def: SubSpot; el: HTMLElement; world: THREE.Vector3 }[] = [];
+  private spots: { id: string; def: SubSpot; el: HTMLElement; world: THREE.Vector3 }[] = [];
+  private layer: SpotLayer;
+  private R!: Mats;
+  private rmuRig!: RmuRig;
+  private glow = new THREE.MeshStandardMaterial({ color: 0xffc233, emissive: 0xff9d00, emissiveIntensity: 1.4, roughness: 0.5 });
   private ndc = new THREE.Vector3();
   private down: { x: number; y: number } | null = null;
   private ray = new THREE.Raycaster();
@@ -139,6 +151,8 @@ export class SubScene {
   get doorsNow() { return this.doorK; }
   get doorsOpen() { return this.doorTo === 1; }
   get flow() { return this.flowOn; }
+  get spinning() { return this.rig.spinning; }
+  get touchRotate() { return this.rig.touchRotate; }
 
   constructor(host: HTMLElement, private opts: SubSceneOpts) {
     this.stage = new Stage(host, { quality: opts.quality, toneMapping: THREE.NeutralToneMapping, exposure: 1.0, ambientMs: 12_000 });
@@ -162,20 +176,14 @@ export class SubScene {
     this.controls.maxPolarAngle = 1.5; this.controls.minPolarAngle = 0.1;
     this.controls.screenSpacePanning = true;
     this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view('front', true), label: opts.keysLabel });
+    this.layer = new SpotLayer(this.camera, this.renderer.domElement, opts.main ? new Set(opts.main) : null);
 
+    // museum lighting (D-096): environment, warm key spot (shadow on medium/high), cool rim, a soft fill (the open
+    // compartments stay readable), and a floor reflection on medium/high
     this.stage.roomEnv(this.scene, 0.75);
-    const key = new THREE.DirectionalLight(0xfff4e8, 1.9);
-    key.position.set(2.8, 5.6, 5.2);
-    if (!low) {
-      key.castShadow = true;
-      const sz = tier === 'high' ? 2048 : 1024;
-      key.shadow.mapSize.set(sz, sz);
-      const cam = key.shadow.camera; cam.left = -3.6; cam.right = 3.6; cam.top = 3; cam.bottom = -3; cam.near = 1; cam.far = 16;
-      key.shadow.bias = -0.0004; key.shadow.normalBias = 0.015; key.shadow.radius = 3;
-    }
-    const rim = new THREE.DirectionalLight(0xbcd4ff, 0.9); rim.position.set(-4, 2.6, -3);
-    const fill = new THREE.DirectionalLight(0xffe6cc, 0.5); fill.position.set(-3, 1.6, 4);
-    this.scene.add(key, rim, fill, key.target);
+    museumLights(this.stage, this.scene, { center: [0.1, 1.0, 0], radius: 2.3, key: [2.4, 5.4, 5.0], rim: [-4, 2.6, -3], keyIntensity: 2.0, rimIntensity: 1.0 });
+    const fill = new THREE.DirectionalLight(0xffe6cc, 0.45); fill.position.set(-3, 1.6, 4);
+    this.scene.add(fill);
 
     this.build(tier);
     this.scene.add(this.overlay.group);
@@ -192,6 +200,7 @@ export class SubScene {
     this.renderer.shadowMap.needsUpdate = true;
     if (this.stage.probe() === 'low') this.renderer.shadowMap.enabled = false; // a slow GPU drops one tier (one-way)
     this.stage.invalidate();
+    this.rig.idleSpin();
   }
 
   // ------------------------------------------------------------------------------------------------ model
@@ -199,6 +208,7 @@ export class SubScene {
     const low = tier === 'low';
     const std = (color: number, roughness: number, metalness: number, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
     const R = makeMats(tier, BG); // the RMU's materials (its own textures); the ones the RMU does not use are freed on dispose
+    this.R = R;
     const paint = R.paint.clone(), inner = std(0xa9ada8, 0.6, 0.05), dark = std(0x161a1f, 0.8, 0.2), alu = std(0xc6cad0, 0.32, 0.9);
     const concrete = std(0x7f7b74, 0.95, 0), cut = std(0xa89f90, 0.9, 0), trench = std(0x8a8170, 1, 0);
     paint.color.set(0xb2b6b0); // RAL 7035, a touch darker than the RMU so the two read apart
@@ -270,6 +280,7 @@ export class SubScene {
     rmu.needle.rotation.z = -0.55;
     rmu.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.userData.part ??= 'rmu'; if (!low) { o.castShadow = true; o.receiveShadow = true; } } });
     this.scene.add(rmu.root); this.pickables.push(rmu.root);
+    this.rmuRig = new RmuRig(rmu, R, this.glow); // the switching sequence moves the tee-off (D-096 B2)
     for (const m of [R.lampOff, R.fuseOk, R.fuseRed, R.shadow, R.floor, R.shadowCatcher]) this.spareMats.push(m);
 
     // cables in the trench: the two ring cables (in from the back, up into the RMU) and the tee-off to the transformer box
@@ -382,7 +393,7 @@ export class SubScene {
         const c = bent(path, 0.06), len = c.getLength();
         const g = new THREE.TubeGeometry(c, Math.max(16, Math.round(len * 24)), 0.02, 6, false);
         const uv = g.attributes.uv!; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * len * 5); // 0.2 m per dash
-        const m = new THREE.Mesh(g, f.mv ? mvM : lvM); m.renderOrder = 10; m.name = `flow-${s}`;
+        const m = new THREE.Mesh(g, f.mv ? mvM : lvM); m.renderOrder = 10; m.name = `flow-${s}`; m.userData.noReflect = true;
         this.flowGroup.add(m);
       }
     }
@@ -405,6 +416,26 @@ export class SubScene {
     this.flowOn = on; this.flowGroup.visible = on;
     if (on) this.stage.wake(); else this.stage.invalidate();
   }
+  /** The RMU's state (switching sequence): shafts, flags, lamps and covers ease toward it. */
+  applyRmu(rv: RmuView) { this.rmuRig.apply(rv, this.R); this.renderer.shadowMap.needsUpdate = true; this.stage.wake(); }
+  blocked(fn: FnId, shaft: 'main' | 'earth', cover: boolean) { this.rmuRig.blocked(fn, shaft, cover, this.stage.reduced); this.stage.wake(); }
+  lever(fn: FnId | null, shaft: 'main' | 'earth' = 'main') { this.rmuRig.setLever(fn, shaft); this.stage.wake(); }
+  slow(on: boolean) { this.rmuRig.rate = on ? 3 : 7; }
+  /** A tour stop (D-096 B3): camera (widened on narrow stages like the views), doors and pinned part. */
+  tourTo(s: TourStop | null) {
+    this.layer.tour = s?.part ?? null;
+    if (!s) { this.stage.invalidate(); return; }
+    if (s.doors !== undefined) this.setDoors(s.doors);
+    const k = Math.min(2.4, Math.max(1, 1.5 / (this.camera.aspect || 1.5)));
+    this.rig.aim(s.cam.dir, s.cam.d * k, s.cam.at);
+  }
+  /** On-stage buttons (D-096 B1): zoom (factor < 1 is closer), back to the first view, touch rotation, all parts. */
+  zoom(f: number) { this.rig.dolly(f); }
+  reset() { this.view('front'); }
+  setTouchRotate(on: boolean) { this.rig.setTouchRotate(on); }
+  showAll(on: boolean) { this.layer.all = on; this.stage.invalidate(); }
+  select(id: string | null) { this.layer.selected = id; this.stage.invalidate(); }
+
   private poseDoors(k: number) {
     this.doorK = k;
     for (const d of this.doors) d.g.rotation.y = -d.sign * doorAngle(k, d.open);
@@ -417,6 +448,7 @@ export class SubScene {
       this.renderer.shadowMap.needsUpdate = true;
       busy = this.doorK !== this.doorTo;
     }
+    if (this.rmuRig.tick(f.dt, performance.now(), f.reduced)) { busy = true; this.renderer.shadowMap.needsUpdate = true; }
     if (this.flowOn && f.ambient) {
       for (const m of this.flowMaps) m.offset.x -= f.dt * 1.6;
       busy = true;
@@ -462,21 +494,18 @@ export class SubScene {
       const world = new THREE.Vector3(...def.at);
       const el = this.overlay.hotspot({ id: def.id, at: world, label: `${def.text} · ${def.label}`, className: 'rmu-spot rmu-spot-part', onActivate: (id) => this.opts.onSpot(id as SubPartId) });
       const n = document.createElement('span'); n.className = 'n'; n.textContent = def.text; el.replaceChildren(n);
-      this.spots.push({ def, el, world });
+      this.spots.push({ id: def.id, def, el, world });
     }
   }
   private updateSpots() {
     const cam = this.camera.position;
-    for (const s of this.spots) {
-      let show = true;
+    this.layer.place(this.spots, (s) => {
       // off-stage: hidden so Tab never lands on an invisible hotspot
       const p = this.ndc.copy(s.world).project(this.camera);
-      if (p.x < -0.97 || p.x > 0.97 || p.y < -0.97 || p.y > 0.97 || p.z > 1) show = false;
-      if (s.def.inside && this.doorK < INSIDE_K) show = false;
-      if (cam.z < s.world.z - 0.3) show = false; // behind the unit
-      const was = s.el.dataset.hidden === '1';
-      if (show === was) { s.el.dataset.hidden = show ? '' : '1'; s.el.style.visibility = show ? '' : 'hidden'; if (!show && document.activeElement === s.el) s.el.blur(); }
-    }
+      if (p.x < -0.97 || p.x > 0.97 || p.y < -0.97 || p.y > 0.97 || p.z > 1) return false;
+      if (s.def.inside && this.doorK < INSIDE_K) return false;
+      return cam.z >= s.world.z - 0.3; // not behind the unit
+    });
   }
   /** Ids of the hotspots currently shown (tests). */
   visibleSpots(): string[] { return this.spots.filter((s) => s.el.dataset.hidden !== '1').map((s) => s.def.id); }
@@ -490,6 +519,7 @@ export class SubScene {
     cv.removeEventListener('keydown', this.onKey); cv.removeEventListener('pointerdown', this.onDown); cv.removeEventListener('pointerup', this.onUp);
     this.rig.dispose();
     this.overlay.dispose(); this.alt.dispose();
+    this.rmuRig.reset(); this.glow.dispose();
     for (const m of this.spareMats) m.dispose();
     this.stage.dispose(this.scene, this.spare);
   }

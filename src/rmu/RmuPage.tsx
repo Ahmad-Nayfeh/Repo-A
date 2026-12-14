@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { lang, store, t } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { recordEvidence } from '../lab/kit/evidence';
@@ -15,7 +16,10 @@ import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { labOpen } from '../lab/registry';
-import { Tap3D } from './Tap3D';
+import { PartCard, StageBox, useExhibit, usePhone, type Exhibit3D } from './Stage3D';
+import { SeqPanel } from './SeqPanel';
+import { leverFor, runSeq, RMU_SEQ, type SeqRun } from './sequence';
+import { RMU_MAIN, RMU_TOUR } from './tours';
 import './rmu.css';
 
 /**
@@ -24,6 +28,7 @@ import './rmu.css';
  * reader, and without WebGL (state table + live region).
  */
 const L = () => (lang.value === 'ar' ? 'ar' : 'en');
+const splitFn = (port: string) => port.split('.')[1] as FnId;
 const tx = (s: Text) => s[L()];
 const B = (s: Text) => bidi(tx(s));
 
@@ -72,14 +77,13 @@ function useScene(host: { current: HTMLDivElement | null }, make: () => SceneOpt
   return { scene, state, start: () => setStart(true) };
 }
 
-function Stage3D({ host, state, label, onStart }: { host: { current: HTMLDivElement | null }; state: string; label: string; onStart: () => void }) {
+/** The stage with its buttons (D-096): loading and no-WebGL messages inside it. */
+function Stage3D({ host, state, label, onStart, scene, tour, all, onAll, busy, after }: { host: { current: HTMLDivElement | null }; state: string; label: string; onStart: () => void; scene: Exhibit3D | null; tour?: typeof RMU_TOUR; all?: boolean; onAll?: (on: boolean) => void; busy?: boolean; after?: ComponentChildren }) {
   return (
-    <div class="rmu-stage" dir="ltr">
-      <div class="rmu-host" ref={host} role="group" aria-label={label} />
+    <StageBox host={host} state={state} label={label} onStart={onStart} scene={state === 'ok' ? scene : null} tour={tour} all={all} onAll={onAll} busy={busy} after={after}>
       {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
-      {state === 'tap' && <Tap3D onStart={onStart} />}
       {state === 'nogl' && <p class="rmu-stage-msg" dir="auto">{tx(UI.noGl)}</p>}
-    </div>
+    </StageBox>
   );
 }
 
@@ -202,11 +206,14 @@ function Gallery(_p: { go: (h: string) => void }) {
   const [part, setPart] = useState<string | null>(null);
   const [fb, setFb] = useState<Feedback>(null);
   const [view, setView] = useState<ViewId>('front');
+  const [all, setAll] = useState(false);
+  const [seq, setSeq] = useState<SeqRun | null>(null);
+  const phone = usePhone();
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
   const plist = useMemo(() => parts(tee), [tee, lang.value]);
   const { scene, state, start } = useScene(host, () => ({
-    layout: 'one', tees: [tee], ids: ['A'],
+    layout: 'one', tees: [tee], ids: ['A'], main: RMU_MAIN,
     spots: plist.map((p, i) => ({ id: p.id, at: GALLERY_SPOTS[p.id]!, label: `${i + 1}. ${tx(p.title)}`, text: String(i + 1), inside: p.inside, kind: 'part' }) satisfies SpotDef),
     onSpot: (id) => { setPart(id); setTimeout(() => cardRef.current?.focus(), 0); },
     onPick: (p) => setFn(p.split('.')[1] as FnId),
@@ -215,6 +222,11 @@ function Gallery(_p: { go: (h: string) => void }) {
 
   useEffect(() => { if (!scene) return; scene.apply(viewOf(net)); scene.setCut(cut); scene.table(UI.head.map(tx), stateRows(net, false)); }, [scene, net]);
   useEffect(() => { scene?.setCut(cut); }, [scene, cut]);
+  useEffect(() => { scene?.showAll(all); }, [scene, all]);
+  useEffect(() => { scene?.select(part); }, [scene, part]);
+  // a rebuilt scene (tee, language) starts the sequence over
+  useEffect(() => { setSeq(null); }, [scene]);
+  const ex = useExhibit(scene, (s) => { if (s?.cut !== undefined) setCut(s.cut); if (s) { setSeq(null); scene?.lever(null); } });
 
   const port = `A.${fn}`;
   const f = getFn(net, port)!;
@@ -242,10 +254,34 @@ function Gallery(_p: { go: (h: string) => void }) {
       + (o.op === 'set' && o.to === 'earthed' ? `. ${tx(UI.earthField)}` : '');
     setFb({ kind: 'ok', text: pos + extra }); say(pos + extra);
   };
-  const reset = (k: 'fuse' | 'cb') => { setTee(k); setNet(singleNet(k)); setFb(null); setPart(null); };
+  const reset = (k: 'fuse' | 'cb') => { setTee(k); setNet(singleNet(k)); setFb(null); setPart(null); setSeq(null); scene?.lever(null); scene?.slow(false); };
+  /** «التشغيل خطوةً خطوة» (D-096 B2): every step goes through the engine; the scene shows the lever, the motion and the block. */
+  const seqAct = (a: 'start' | 'next' | 'prev' | 'end') => {
+    if (a === 'end') { setSeq(null); scene?.lever(null); scene?.slow(false); return; }
+    const i = a === 'start' ? 0 : a === 'next' ? (seq?.i ?? -1) + 1 : Math.max(0, (seq?.i ?? 0) - 1);
+    const before = i > 0 ? runSeq(RMU_SEQ, i - 1, tee).net : singleNet(tee);
+    const run = runSeq(RMU_SEQ, i, tee), step = RMU_SEQ.steps[run.i]!;
+    setFn(splitFn(RMU_SEQ.port)); setPart(null); setFb(null);
+    scene?.slow(true);
+    const lv = a === 'prev' ? null : leverFor(before, step.op);
+    scene?.lever(lv?.port ?? null, lv?.shaft);
+    setSeq(run); setNet(run.net);
+    setCut(step.cut ?? 0);
+    if (step.cam) scene?.tourTo({ id: `seq-${step.id}`, cam: step.cam, caption: step.caption });
+    else if (step.view) pv(step.view as ViewId);
+    const last = run.last;
+    if (last && !last.ok && a !== 'prev') scene?.blocked(RMU_SEQ.port, last.shaft, last.cover);
+    say(`${tx(step.caption)}${last && !last.ok ? ` ${tx(UI.refusedInterlock)}: ${tx(REFUSAL[last.code])}` : ''}`);
+  };
   const pv = (v: ViewId) => { setView(v); scene?.view(v); };
   const sel = plist.find((p) => p.id === part);
   const two = false;
+  const selLinks = sel ? openLabLinks(sel.labs, store.get('gs.dev.labs') === '1') : [];
+  const cardBody = sel && <>
+    {!phone && <h3 tabIndex={-1} ref={cardRef}>{B(sel.title)}</h3>}
+    <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
+    {selLinks.length > 0 && <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{selLinks.map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>}
+  </>;
 
   return (
     <section class="rmu-page ds-page screen" data-test="rmu-gallery">
@@ -256,7 +292,8 @@ function Gallery(_p: { go: (h: string) => void }) {
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">
-          <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} />
+          <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} scene={ex} tour={RMU_TOUR} all={all} onAll={setAll} busy={!!seq}
+            after={<SeqPanel seq={RMU_SEQ} run={seq} onAct={seqAct} />} />
           <div class="rmu-tools">
             <Seg label={tx(UI.views)} value={view} test="view" items={(['front', 'cut', 'panel', 'cable'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'front']) }))} onPick={(v) => { pv(v); if (v === 'cut' && cut < 0.5) setCut(0.75); }} />
             <label class="rmu-cut">
@@ -304,13 +341,7 @@ function Gallery(_p: { go: (h: string) => void }) {
                 </button></li>
               ))}
             </ol>
-            {sel && (
-              <div class="rmu-card" data-test="part-card">
-                <h3 tabIndex={-1} ref={cardRef}>{B(sel.title)}</h3>
-                <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
-                {openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').length > 0 && <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>}
-              </div>
-            )}
+            {sel && <PartCard phone={phone} title={tx(sel.title)} onClose={() => setPart(null)}>{cardBody}</PartCard>}
           </section>
           <p><a class="ds-btn rmu-link" href={RMU_PLACES.field.href}>{B(UI.open3d)} <Icon name="chev" size={16} class="flip-rtl" /></a></p>
           <Sources />
@@ -354,6 +385,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
     onView: setView,
   }), `${proc}|${lang.value}`);
 
+  const fex = useExhibit(scene);
   const sv: SceneView = useMemo(() => viewOf(fs.net, fs.screens, ['A.r2', 'B.r1']), [fs]);
   useEffect(() => { if (!scene) return; scene.apply(sv); scene.table(UI.head.map(tx), stateRows(fs.net, two)); }, [scene, sv]);
 
@@ -397,7 +429,7 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
 
   return (
     <section class="rmu-page ds-page screen" data-test="rmu-field">
-      <PageHead crumbs={[{ href: '#/lab', label: t('nav_lab') }]} title={B(UI.fieldTitle)} sub={B(UI.fieldIntro)}><p class="ds-sub rmu-role" data-test="rmu-role">{B(UI.role)}</p></PageHead>
+      <PageHead crumbs={[{ href: '#/lab', label: t('nav_lab') }]} title={B(UI.fieldTitle)} sub={B(UI.fieldIntro)} />
       <Disclaimer />
       <nav class="rmu-procs" aria-label={tx(UI.fieldTitle)}>
         <a href="#/field/isolate" aria-current={proc === 'isolate' ? 'page' : undefined} data-test="proc-isolate">{B(UI.procIsolate)}</a>
@@ -405,6 +437,8 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">
+          {/* the stage first: on a phone the model is near the top, the step card right under it (D-096) */}
+          <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} scene={fex} />
           <section class="card rmu-step" aria-labelledby="rmu-goal">
             {step ? (
               <>
@@ -422,7 +456,8 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
               </div>
             )}
           </section>
-          <Stage3D host={host} state={state} label={tx(UI.caption)} onStart={start} />
+          {/* the learner's role: under the step card, so on a phone the stage and the step come first (D-096) */}
+          <p class="rmu-role" data-test="rmu-role">{B(UI.role)}</p>
           <div class="rmu-tools">
             <Seg label={tx(UI.views)} value={view} test="view" items={(['both', 'A', 'B'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'both']) }))} onPick={pickView} />
           </div>

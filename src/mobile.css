@@ -45,7 +45,9 @@ a.btn { min-height: var(--tap); display: inline-flex; align-items: center; }
   .rmu-page > .rmu-procs { order: 3; }
   .rmu-page > .rmu-disclaimer { order: 4; }
   .rmu-page > :not(.ds-head):not(.rmu-grid):not(.rmu-procs):not(.rmu-disclaimer) { order: 5; }
-  .rmu-main > .rmu-stage { inline-size: calc(100% + 2 * max(16px, var(--safe-l))); margin-inline: calc(-1 * max(16px, var(--safe-l))); border-radius: 0; border-inline: 0; aspect-ratio: 1 / 1; }
+  /* D-096: the stage full width and square, its buttons right under it, the page scrolls past it until «تدوير» */
+  :root .rmu-stagebox > .rmu-stage { inline-size: calc(100% + 2 * max(16px, var(--safe-l))); margin-inline: calc(-1 * max(16px, var(--safe-l))); border-radius: 0; border-inline: 0; aspect-ratio: 1 / 1; }
+  :root .rmu-stagebar button, :root .rmu-tour-btns button, :root .rmu-role { font-size: var(--fs-1); }
   :root .rmu-spot .n, :root .rmu-spot-unit .n { font-size: var(--fs-1); min-width: 26px; height: 26px; border-radius: 13px; }
 }
 

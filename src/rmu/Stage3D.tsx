@@ -1,0 +1,172 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { lang, t } from '../i18n/i18n';
+import { bidi } from '../lab/kit/teach';
+import { Icon } from '../ui/icons';
+import { Tap3D } from './Tap3D';
+import { tourStep, TOUR_OFF, type Text, type Tour, type TourAction, type TourState, type TourStop } from './tour';
+
+/**
+ * The 3D stage of every exhibit and field page (D-096 B1/B3). Nothing here imports three.js.
+ * - The stage is full width and square on phones, near the top of the page (src/mobile.css).
+ * - One finger scrolls the page past the model until «تدوير» is on (no scroll trap); mouse and keyboard always work.
+ * - Large buttons under the stage (≥ 44 px): rotate (phones), zoom in, zoom out, back to the first view, all parts, tour.
+ * - The guided tour: a caption card with Back and Next under the stage; each stop moves the camera (a cut under
+ *   reduced motion) and pins its part.
+ * - On phones a part's card opens in a bottom sheet (the lab kit's modal sheet); on wider screens it stays in the column.
+ */
+const tx = (s: Text) => s[lang.value === 'ar' ? 'ar' : 'en'];
+const T = (ar: string, en: string): Text => ({ ar, en });
+
+export const STAGE_UI = {
+  rotate: T('تدوير', 'Rotate'),
+  rotateOn: T('التدوير مفعَّل: اسحب بإصبع لتدوير المجسّم، وبإصبعين للتقريب. اضغط «تدوير» مرة أخرى لتعود الصفحة إلى التمرير.', 'Rotation is on: drag with one finger to turn the model, two fingers to zoom. Tap "Rotate" again to scroll the page.'),
+  rotateOff: T('التمرير مفعَّل: الإصبع على المجسّم يمرّر الصفحة.', 'Scrolling is on: a finger on the model scrolls the page.'),
+  zoomIn: T('تقريب', 'Zoom in'),
+  zoomOut: T('تبعيد', 'Zoom out'),
+  reset: T('المنظر الأول', 'First view'),
+  all: T('كل الأجزاء', 'All parts'),
+  allOn: T('تظهر الآن أرقام كل الأجزاء على المجسّم.', 'Every part number now shows on the model.'),
+  allOff: T('تظهر الآن الأجزاء الرئيسية فقط.', 'Only the main parts show now.'),
+  tour: T('جولة إرشادية', 'Guided tour'),
+  tourStop: T('المحطة {n} من {of}', 'Stop {n} of {of}'),
+  prev: T('السابق', 'Back'),
+  next: T('التالي', 'Next'),
+  finish: T('إنهاء الجولة', 'End the tour'),
+  end: T('أغلق الجولة', 'Close the tour'),
+  tools: T('أدوات المجسّم', 'Model controls'),
+  close: T('أغلق', 'Close'),
+};
+export const fmtN = (s: string, n: number, of: number) => s.replace('{n}', String(n)).replace('{of}', String(of));
+
+/** What the page asks of any exhibit scene. */
+export interface Exhibit3D {
+  zoom(f: number): void;
+  reset(): void;
+  setTouchRotate(on: boolean): void;
+  showAll(on: boolean): void;
+  select(id: string | null): void;
+  tourTo(s: TourStop | null): void;
+  announce(msg: string): void;
+}
+
+/**
+ * The page's view of a scene for the stage buttons; `onStop` lets the page follow a tour stop's state (its cutaway,
+ * explode or doors control), so the page's own controls always show what the model shows.
+ */
+export function useExhibit(scene: Exhibit3D | null, onStop?: (s: TourStop | null) => void): Exhibit3D | null {
+  const ref = useRef(onStop);
+  ref.current = onStop;
+  return useMemo(() => scene && {
+    zoom: (f: number) => scene.zoom(f), reset: () => scene.reset(), setTouchRotate: (on: boolean) => scene.setTouchRotate(on),
+    showAll: (on: boolean) => scene.showAll(on), select: (id: string | null) => scene.select(id), announce: (m: string) => scene.announce(m),
+    tourTo: (s: TourStop | null) => { ref.current?.(s); scene.tourTo(s); },
+  }, [scene]);
+}
+
+const svg = (d: string) => <svg class="ico" width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={2} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const I = {
+  plus: svg('M12 5v14M5 12h14'),
+  minus: svg('M5 12h14'),
+  reset: svg('M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4'),
+  rotate: svg('M12 4c4.4 0 8 1.8 8 4s-3.6 4-8 4-8-1.8-8-4M4 8v1M16 15l4 1-1 4M20 16c-2 2-4.9 3-8 3-4.4 0-8-2-8-4.5'),
+  pins: svg('M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10zM12 9v4M10 11h4'),
+};
+
+export function StageBox({ host, state, label, onStart, scene, tour, all, onAll, busy, after, children }: {
+  host: { current: HTMLDivElement | null };
+  state: string;
+  label: string;
+  onStart: () => void;
+  scene: Exhibit3D | null;
+  tour?: Tour;
+  all?: boolean;
+  onAll?: (on: boolean) => void;
+  /** the page runs something else on the model (a switching sequence): the tour closes */
+  busy?: boolean;
+  /** messages inside the stage (loading, no WebGL) */
+  children?: ComponentChildren;
+  /** a panel that drives the model (the switching sequence): under the stage, which stays on screen on phones */
+  after?: ComponentChildren;
+}) {
+  const [rotate, setRotate] = useState(false);
+  const [ts, setTs] = useState<TourState>(TOUR_OFF);
+  const n = tour?.stops.length ?? 0;
+  // a new scene (language change, tee change) starts in scroll mode with the tour closed
+  useEffect(() => { setRotate(false); setTs(TOUR_OFF); }, [scene]);
+  useEffect(() => { if (busy && ts.on) { setTs(TOUR_OFF); scene?.tourTo(null); } }, [busy]);
+  const act = (a: TourAction) => {
+    const next = tourStep(ts, a, n);
+    setTs(next);
+    const stop = next.on ? tour!.stops[next.i]! : null;
+    scene?.tourTo(stop);
+    if (stop) scene?.announce(`${fmtN(tx(STAGE_UI.tourStop), next.i + 1, n)}. ${tx(stop.caption)}`);
+  };
+  const toggleRotate = () => { const on = !rotate; setRotate(on); scene?.setTouchRotate(on); scene?.announce(tx(on ? STAGE_UI.rotateOn : STAGE_UI.rotateOff)); };
+  const stop = ts.on && tour ? tour.stops[ts.i] : null;
+  return (
+    // guided (a tour or a sequence running): on phones the stage sticks to the top while the caption scrolls under it
+    <div class={`rmu-stagebox${ts.on || busy ? ' guided' : ''}`}>
+      <div class={`rmu-stage${rotate ? ' rotating' : ''}`} dir="ltr">
+        <div class="rmu-host" ref={host} role="group" aria-label={label} />
+        {state === 'tap' && <Tap3D onStart={onStart} />}
+        {children}
+      </div>
+      {scene && (
+        <div class="rmu-stagebar" role="toolbar" aria-label={tx(STAGE_UI.tools)} data-test="stagebar">
+          <button type="button" class={`rmu-sb-rotate${rotate ? ' on' : ''}`} aria-pressed={rotate} onClick={toggleRotate} data-test="stage-rotate">{I.rotate}<span>{tx(STAGE_UI.rotate)}</span></button>
+          <button type="button" class="rmu-sb-icon" onClick={() => scene.zoom(0.8)} aria-label={tx(STAGE_UI.zoomIn)} title={tx(STAGE_UI.zoomIn)} data-test="stage-zoomin">{I.plus}</button>
+          <button type="button" class="rmu-sb-icon" onClick={() => scene.zoom(1.25)} aria-label={tx(STAGE_UI.zoomOut)} title={tx(STAGE_UI.zoomOut)} data-test="stage-zoomout">{I.minus}</button>
+          <button type="button" class="rmu-sb-icon" onClick={() => { if (ts.on) act('end'); scene.reset(); }} aria-label={tx(STAGE_UI.reset)} title={tx(STAGE_UI.reset)} data-test="stage-reset">{I.reset}</button>
+          {onAll && <button type="button" class={all ? 'on' : ''} aria-pressed={!!all} onClick={() => { onAll(!all); scene.announce(tx(!all ? STAGE_UI.allOn : STAGE_UI.allOff)); }} data-test="stage-all">{I.pins}<span>{tx(STAGE_UI.all)}</span></button>}
+          {tour && !ts.on && <button type="button" onClick={() => act('start')} data-test="tour-start"><Icon name="play" size={16} /><span>{tx(STAGE_UI.tour)}</span></button>}
+        </div>
+      )}
+      {stop && (
+        <section class="rmu-tour" aria-label={tx(STAGE_UI.tour)} data-test="tour">
+          <p class="eyebrow" data-test="tour-count">{fmtN(tx(STAGE_UI.tourStop), ts.i + 1, n)}</p>
+          <p class="rmu-tour-cap" data-test="tour-caption">{bidi(tx(stop.caption))}</p>
+          <div class="rmu-tour-btns">
+            <button type="button" onClick={() => act('prev')} disabled={ts.i === 0} data-test="tour-prev"><Icon name="chev" size={16} class="flip-rtl back-chev" /> {tx(STAGE_UI.prev)}</button>
+            <button type="button" class="primary" onClick={() => act('next')} data-test="tour-next">{tx(ts.i + 1 >= n ? STAGE_UI.finish : STAGE_UI.next)} <Icon name="chev" size={16} class="flip-rtl" /></button>
+            <button type="button" class="ghost" onClick={() => act('end')} aria-label={tx(STAGE_UI.end)} title={tx(STAGE_UI.end)} data-test="tour-end"><Icon name="x" size={18} /></button>
+          </div>
+        </section>
+      )}
+      {after}
+    </div>
+  );
+}
+
+/** Phones (≤ 720 px): part cards open in a bottom sheet. */
+export function usePhone(): boolean {
+  const q = '(max-width: 720px)';
+  const [m, setM] = useState(() => typeof matchMedia === 'function' && matchMedia(q).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(q), on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return m;
+}
+
+/** Bottom sheet on phones (the lab kit's modal sheet, its classes and behaviour; Escape and the button close it, and the
+ * browser returns focus to the control that opened it). */
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal?.(); }, []);
+  return (
+    <dialog ref={ref} class="sheet rmu-sheet" onClose={onClose} onCancel={onClose} aria-label={title} data-test="part-sheet">
+      <span class="sheet-grab" aria-hidden="true" />
+      <div class="sheet-head"><h2>{title}</h2><button class="ghost" onClick={onClose} aria-label={t('close')} data-test="sheet-close"><Icon name="x" size={18} /></button></div>
+      <div class="sheet-body">{children}</div>
+    </dialog>
+  );
+}
+
+/** A part's card: inline in the side column on wide screens, a bottom sheet on phones. */
+export function PartCard({ phone, title, onClose, children, cls = '' }: { phone: boolean; title: string; onClose: () => void; children: ComponentChildren; cls?: string }) {
+  if (phone) return <Sheet title={title} onClose={onClose}><div class={`rmu-card rmu-card-sheet ${cls}`} data-test="part-card">{children}</div></Sheet>;
+  return <div class={`rmu-card ${cls}`} data-test="part-card">{children}</div>;
+}

@@ -4,6 +4,9 @@ import { Stage } from '../stage';
 import { CameraRig } from '../controls';
 import { Overlay, TextAlt } from '../overlay';
 import type { Tier } from '../tiers';
+import { museumLights } from '../museum';
+import { SpotLayer } from '../spots';
+import type { TourStop } from '../../rmu/tour';
 import { AXIS_Y, CABLE, CORE, CORES, LAYERS, MM, TAPE_END, X0, spotAt, stretch, type CablePartId, type CableViewId, type LayerId } from './model';
 import { SCC_300 } from '../../data/cables';
 
@@ -26,6 +29,8 @@ export interface CableSceneOpts {
   spots: CableSpot[];
   onSpot: (id: CablePartId) => void;
   onView?: (v: CableViewId) => void;
+  /** the main layers, pinned by default (D-096); the others show with «كل الأجزاء» */
+  main?: string[];
 }
 
 const BG = '#0d131c';
@@ -145,7 +150,8 @@ export class CableScene {
   private k = 0;
   private groups = new Map<LayerId, THREE.Group>();
   private pickables: THREE.Mesh[] = [];
-  private spots: { def: CableSpot; el: HTMLElement; n: number; out: THREE.Vector3 }[] = [];
+  private spots: { id: string; def: CableSpot; el: HTMLElement; n: number; out: THREE.Vector3; world: THREE.Vector3 }[] = [];
+  private layer!: SpotLayer;
   private ndc = new THREE.Vector3();
   private tmp = new THREE.Vector3();
   private down: { x: number; y: number } | null = null;
@@ -158,6 +164,8 @@ export class CableScene {
   get disposed() { return this.stage.disposed; }
   get explode() { return this.k; }
   get flying() { return this.rig.flying; }
+  get spinning() { return this.rig.spinning; }
+  get touchRotate() { return this.rig.touchRotate; }
 
   constructor(host: HTMLElement, private opts: CableSceneOpts) {
     this.stage = new Stage(host, { quality: opts.quality, toneMapping: THREE.NeutralToneMapping, exposure: 1.0, ambientMs: 0 });
@@ -181,20 +189,14 @@ export class CableScene {
     this.controls.maxPolarAngle = 1.56; this.controls.minPolarAngle = 0.08;
     this.controls.screenSpacePanning = true;
     this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view('front', true), label: opts.keysLabel });
+    this.layer = new SpotLayer(this.camera, this.renderer.domElement, opts.main ? new Set(opts.main) : null);
 
-    this.stage.roomEnv(this.scene, 0.95);
-    const key = new THREE.DirectionalLight(0xfff4e8, 2.2);
-    key.position.set(1.2, 4.2, 3.0);
-    if (!low) {
-      key.castShadow = true;
-      const sz = tier === 'high' ? 2048 : 1024;
-      key.shadow.mapSize.set(sz, sz);
-      const cam = key.shadow.camera; cam.left = -3.4; cam.right = 3.4; cam.top = 1.6; cam.bottom = -1.6; cam.near = 1; cam.far = 9;
-      key.shadow.bias = -0.0003; key.shadow.normalBias = 0.006; key.shadow.radius = 3;
-    }
-    const rim = new THREE.DirectionalLight(0xbcd4ff, 1.0); rim.position.set(-3.5, 2.0, -2.4);
-    const fill = new THREE.DirectionalLight(0xffe6cc, 0.45); fill.position.set(-2.5, 1.2, 3.2);
-    this.scene.add(key, rim, fill, key.target);
+    // museum lighting (D-096): environment, warm key spot (shadow on medium/high), cool rim, a soft fill, and a floor
+    // reflection on medium/high
+    this.stage.roomEnv(this.scene, 0.9);
+    museumLights(this.stage, this.scene, { center: [0, 0.4, 0], radius: 2.7, key: [1.0, 4.0, 3.4], rim: [-3.5, 2.0, -2.4], keyIntensity: 2.3, rimIntensity: 1.1 });
+    const fill = new THREE.DirectionalLight(0xffe6cc, 0.35); fill.position.set(-2.5, 1.2, 3.2);
+    this.scene.add(fill);
 
     this.build(tier);
     this.scene.add(this.overlay.group);
@@ -211,6 +213,7 @@ export class CableScene {
     this.renderer.shadowMap.needsUpdate = true;
     if (this.stage.probe() === 'low') this.renderer.shadowMap.enabled = false; // a slow GPU drops one tier (one-way)
     this.stage.invalidate();
+    this.rig.idleSpin();
   }
 
   // ------------------------------------------------------------------------------------------------ model
@@ -315,6 +318,21 @@ export class CableScene {
     if (cut) this.rig.jump(pos, tgt); else this.rig.flyTo(pos, tgt);
   }
 
+  /** A tour stop (D-096 B3): camera (widened on narrow stages like the views), explode and pinned part. */
+  tourTo(s: TourStop | null) {
+    this.layer.tour = s?.part ?? null;
+    if (!s) { this.stage.invalidate(); return; }
+    if (s.explode !== undefined) this.setExplode(s.explode);
+    const a = this.camera.aspect || 1.5, k = Math.min(2.6, Math.max(1, (a < 1.45 ? 1.3 : 1.55) / a));
+    this.rig.aim(s.cam.dir, s.cam.d * k, s.cam.at);
+  }
+  /** On-stage buttons (D-096 B1): zoom (factor < 1 is closer), back to the first view, touch rotation, all parts. */
+  zoom(f: number) { this.rig.dolly(f); }
+  reset() { this.view('front'); }
+  setTouchRotate(on: boolean) { this.rig.setTouchRotate(on); }
+  showAll(on: boolean) { this.layer.all = on; this.stage.invalidate(); }
+  select(id: string | null) { this.layer.selected = id; this.stage.invalidate(); }
+
   private onKey = (e: KeyboardEvent) => {
     const v = ({ '1': 'front', '2': 'end', '3': 'steps', '4': 'top' } as Record<string, CableViewId>)[e.key];
     if (v) { e.preventDefault(); this.view(v); this.opts.onView?.(v); }
@@ -335,22 +353,18 @@ export class CableScene {
       const { at, out } = spotAt(n, 0);
       const el = this.overlay.hotspot({ id: def.id, at: new THREE.Vector3(...at), label: `${def.text} · ${def.label}`, className: 'rmu-spot rmu-spot-part', onActivate: (id) => this.opts.onSpot(id as CablePartId) });
       const s = document.createElement('span'); s.className = 'n'; s.textContent = def.text; el.replaceChildren(s);
-      this.spots.push({ def, el, n, out: new THREE.Vector3(...out) });
+      this.spots.push({ id: def.id, def, el, n, out: new THREE.Vector3(...out), world: this.overlay.group.children[n]!.position });
     });
   }
   private updateSpots() {
     const cam = this.camera.position;
-    for (const s of this.spots) {
-      const world = this.overlay.group.children[s.n]!.position;
-      let show = true;
+    this.layer.place(this.spots, (s) => {
       // off-stage: hidden so Tab never lands on an invisible hotspot
-      const p = this.ndc.copy(world).project(this.camera);
-      if (p.x < -0.97 || p.x > 0.97 || p.y < -0.97 || p.y > 0.97 || p.z > 1) show = false;
+      const p = this.ndc.copy(s.world).project(this.camera);
+      if (p.x < -0.97 || p.x > 0.97 || p.y < -0.97 || p.y > 0.97 || p.z > 1) return false;
       // on the far side of its layer: hidden
-      if (this.tmp.subVectors(cam, world).normalize().dot(s.out) < -0.08) show = false;
-      const was = s.el.dataset.hidden === '1';
-      if (show === was) { s.el.dataset.hidden = show ? '' : '1'; s.el.style.visibility = show ? '' : 'hidden'; if (!show && document.activeElement === s.el) s.el.blur(); }
-    }
+      return this.tmp.subVectors(cam, s.world).normalize().dot(s.out) >= -0.08;
+    });
   }
   /** Ids of the hotspots currently shown (tests). */
   visibleSpots(): string[] { return this.spots.filter((s) => s.el.dataset.hidden !== '1').map((s) => s.def.id); }

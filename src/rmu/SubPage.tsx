@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { viewOf } from '../three/rmu/pose';
 import { lang, store } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { Icon } from '../ui/icons';
@@ -9,7 +10,12 @@ import { SUB } from '../data/substation';
 import { FLOW_TEXT, SUB_PARTS, SUB_SOURCES, SUB_UI as UI, type Text } from './subStrings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
-import { Tap3D } from './Tap3D';
+import { PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
+import { SeqPanel } from './SeqPanel';
+import { leverFor, runSeq, SUB_SEQ, type SeqRun } from './sequence';
+import { REFUSAL, UI as RMU_UI } from './strings';
+import { singleNet, type FnId } from '../engine/switchgear';
+import { SUB_MAIN, SUB_TOUR } from './tours';
 import './rmu.css';
 
 /**
@@ -35,6 +41,9 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
   const [scene, setScene] = useState<SubScene | null>(null);
   const [start, setStart] = useState(() => start3d() !== 'tap'); // software renderer or weak GPU: starts on a tap (D-084)
   const [state, setState] = useState<'loading' | 'ok' | 'nogl' | 'tap'>('loading');
+  const [all, setAll] = useState(false);
+  const [seq, setSeq] = useState<SeqRun | null>(null);
+  const phone = usePhone();
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
@@ -65,7 +74,7 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
           quality: store.get('gs.q3d'), keysLabel: tx(UI.keys), caption: tx(UI.caption),
           spots: SUB_PARTS.map((p, i) => ({ ...SUB_SPOTS[i]!, label: tx(p.title), text: String(i + 1) })),
           onSpot: (id) => pickRef.current(id, true),
-          onView: setView,
+          onView: setView, main: SUB_MAIN,
         });
       } catch { setState('nogl'); return; }
       s.setDoors(st.current.doors); s.setFlow(st.current.flow);
@@ -83,6 +92,29 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
   useEffect(() => { scene?.table(UI.head.map(tx), rows); }, [scene, lang.value]);
   useEffect(() => { scene?.setDoors(doors); }, [scene, doors]);
   useEffect(() => { scene?.setFlow(flow); }, [scene, flow]);
+  useEffect(() => { scene?.showAll(all); }, [scene, all]);
+  useEffect(() => { scene?.select(part); }, [scene, part]);
+  useEffect(() => { setSeq(null); }, [scene]);
+  const ex = useExhibit(scene, (s) => { if (s?.doors !== undefined) setDoors(s.doors); });
+  /** «التشغيل خطوةً خطوة» (D-096 B2): the tee-off of the RMU inside, through the engine; the doors swing open at step 2. */
+  const seqAct = (a: 'start' | 'next' | 'prev' | 'end') => {
+    const fn = SUB_SEQ.port.split('.')[1] as FnId;
+    if (a === 'end') { setSeq(null); scene?.lever(null); scene?.slow(false); scene?.applyRmu(viewOf(singleNet('cb')).rmus[0]!); return; }
+    const i = a === 'start' ? 0 : a === 'next' ? (seq?.i ?? -1) + 1 : Math.max(0, (seq?.i ?? 0) - 1);
+    const before = i > 0 ? runSeq(SUB_SEQ, i - 1).net : singleNet('cb');
+    const run = runSeq(SUB_SEQ, i), step = SUB_SEQ.steps[run.i]!;
+    setSeq(run); setFlow(false); setPart(null);
+    setDoors(run.doors);
+    scene?.slow(true);
+    const lv = a === 'prev' ? null : leverFor(before, step.op);
+    scene?.lever(lv ? fn : null, lv?.shaft);
+    scene?.applyRmu(viewOf(run.net).rmus[0]!);
+    if (step.cam) scene?.tourTo({ id: `seq-${step.id}`, cam: step.cam, caption: step.caption });
+    else if (step.view) { setView(step.view as SubViewId); scene?.view(step.view as SubViewId); }
+    const last = run.last;
+    if (last && !last.ok && a !== 'prev') scene?.blocked(fn, last.shaft, last.cover);
+    say(`${tx(step.caption)}${last && !last.ok ? ` ${tx(RMU_UI.refusedInterlock)}: ${tx(REFUSAL[last.code])}` : ''}`);
+  };
 
   const pv = (v: SubViewId) => {
     setView(v); scene?.view(v); say(`${tx(UI.viewSay)}: ${tx(UI.view[v])}`);
@@ -110,12 +142,10 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">
-          <div class="rmu-stage" dir="ltr">
-            <div class="rmu-host" ref={host} role="group" aria-label={tx(UI.caption)} />
+          <StageBox host={host} state={state} label={tx(UI.caption)} onStart={() => setStart(true)} scene={state === 'ok' ? ex : null} tour={SUB_TOUR} all={all} onAll={setAll} busy={!!seq} after={<SeqPanel seq={SUB_SEQ} run={seq} onAct={seqAct} />}>
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
-            {state === 'tap' && <Tap3D onStart={() => setStart(true)} />}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="sub-nogl">{tx(UI.noGl)}</p>}
-          </div>
+          </StageBox>
           <div class="rmu-tools">
             <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
               {SUB_VIEWS.map((v) => (
@@ -156,14 +186,14 @@ export function SubPage(_p: { path: string; go: (h: string) => void }) {
               ))}
             </ol>
             {sel && (
-              <div class="rmu-card" data-test="part-card">
-                <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>
+              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)}>
+                {!phone && <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>}
                 <p class="cab-size small">{B(sel.size)}</p>
                 <p>{B(sel.body)}</p>
                 <p class="cab-chips">{sel.chips.map((c) => <SourceChip c={c} />)}</p>
                 <p class="small muted cab-labs-h">{B(UI.labs)}</p>
                 <div class="cab-labs">{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}>{B(l.label)}</a>)}</div>
-              </div>
+              </PartCard>
             )}
           </section>
           <details class="rmu-src">

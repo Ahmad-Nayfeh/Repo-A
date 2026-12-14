@@ -8,7 +8,8 @@ import type { TxScene } from '../three/tx/txScene';
 import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
-import { Tap3D } from './Tap3D';
+import { PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
+import { TX_MAIN, TX_TOUR } from './tours';
 import './rmu.css';
 
 /**
@@ -32,6 +33,8 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
   const [scene, setScene] = useState<TxScene | null>(null);
   const [start, setStart] = useState(() => start3d() !== 'tap'); // software renderer or weak GPU: starts on a tap (D-084)
   const [state, setState] = useState<'loading' | 'ok' | 'nogl' | 'tap'>('loading');
+  const [all, setAll] = useState(false);
+  const phone = usePhone();
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
@@ -62,7 +65,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
           quality: store.get('gs.q3d'), keysLabel: tx(UI.keys), caption: tx(UI.caption),
           spots: TX_PARTS.map((p, i) => ({ ...TX_SPOTS[i]!, label: tx(p.title), text: String(i + 1) })),
           onSpot: (id) => pickRef.current(id, true),
-          onView: setView,
+          onView: setView, main: TX_MAIN,
         });
       } catch { setState('nogl'); return; }
       s.setCut(cutRef.current);
@@ -79,6 +82,9 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
   const rows = TX_PARTS.map((p, i) => [`${i + 1}. ${tx(p.title)}`, tx(p.body)]);
   useEffect(() => { scene?.table(UI.head.map(tx), rows); }, [scene, lang.value]);
   useEffect(() => { scene?.setCut(cut); }, [scene, cut]);
+  useEffect(() => { scene?.showAll(all); }, [scene, all]);
+  const ex = useExhibit(scene, (s) => { if (s?.cut !== undefined) setCut(s.cut); });
+  useEffect(() => { scene?.select(part); }, [scene, part]);
 
   const pv = (v: TxViewId) => { setView(v); scene?.view(v); say(`${tx(UI.viewSay)}: ${tx(UI.view[v])}`); };
   const sel = TX_PARTS.find((p) => p.id === part);
@@ -101,12 +107,10 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">
-          <div class="rmu-stage" dir="ltr">
-            <div class="rmu-host" ref={host} role="group" aria-label={tx(UI.caption)} />
+          <StageBox host={host} state={state} label={tx(UI.caption)} onStart={() => setStart(true)} scene={state === 'ok' ? ex : null} tour={TX_TOUR} all={all} onAll={setAll}>
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
-            {state === 'tap' && <Tap3D onStart={() => setStart(true)} />}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="tx-nogl">{tx(UI.noGl)}</p>}
-          </div>
+          </StageBox>
           <div class="rmu-tools">
             <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
               {TX_VIEWS.map((v) => (
@@ -143,11 +147,11 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
               ))}
             </ol>
             {sel && (
-              <div class="rmu-card" data-test="part-card">
-                <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>
+              <PartCard phone={phone} title={`${selN}. ${tx(sel.title)}`} onClose={() => setPart(null)}>
+                {!phone && <h3 tabIndex={-1} ref={cardRef}>{bidi(`${selN}. ${tx(sel.title)}`)}</h3>}
                 <p>{B(sel.body)}{sel.chips?.map((c) => <> <SourceChip c={c} /></>)}</p>
                 <div class="rmu-labs"><span class="small muted">{B(UI.labs)}</span>{openLabLinks(sel.labs, store.get('gs.dev.labs') === '1').map((l) => <a class="ds-btn" href={l.href}><Icon name="flask" size={16} /> {B(l.label)}</a>)}</div>
-              </div>
+              </PartCard>
             )}
           </section>
           <details class="rmu-src">
