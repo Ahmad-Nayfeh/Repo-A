@@ -175,7 +175,7 @@ export class SubScene {
     this.controls.minDistance = 1.2; this.controls.maxDistance = 14;
     this.controls.maxPolarAngle = 1.5; this.controls.minPolarAngle = 0.1;
     this.controls.screenSpacePanning = true;
-    this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view('front', true), label: opts.keysLabel });
+    this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view('front', true), label: opts.keysLabel, touchGate: true });
     this.layer = new SpotLayer(this.camera, this.renderer.domElement, opts.main ? new Set(opts.main) : null);
 
     // museum lighting (D-096): environment, warm key spot (shadow on medium/high), cool rim, a soft fill (the open

@@ -73,6 +73,7 @@ test.describe('transformer gallery', () => {
   test('keyboard: Tab from the canvas reaches every hotspot; Enter opens its card', async ({ page }) => {
     await open(page, '/#/gallery/tx', { lng: 'en' });
     await idle(page);
+    await page.locator('[data-test=stage-all]').click(); // every part, not only the main ones (D-096)
     await page.locator('[data-test=tx-cut]').fill('75');
     await page.waitForFunction(() => (window as W).__tx!.visibleSpots().length === 11, null, { timeout: 60_000, polling: 250 });
     await page.locator('.rmu-stage canvas').focus();

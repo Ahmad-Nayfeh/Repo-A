@@ -28,7 +28,7 @@ export class CameraRig {
     readonly camera: THREE.PerspectiveCamera,
     readonly controls: OrbitControls,
     private stage: Stage,
-    private opts: { home: () => void; label?: string },
+    private opts: { home: () => void; label?: string; /** exhibits (D-096): touch scrolls the page until rotation is on */ touchGate?: boolean },
   ) {
     controls.addEventListener('change', stage.invalidate);
     controls.addEventListener('start', stage.wake);
@@ -36,7 +36,7 @@ export class CameraRig {
     const cv = stage.canvas;
     // runs before the controls' own listener (capture on the host): a touch while rotation is off goes to the page
     stage.host.addEventListener('pointerdown', this.onPointer, true);
-    this.setTouchRotate(false);
+    if (opts.touchGate) this.setTouchRotate(false); else this.touchRotate = true; // the city keeps its touch controls
     cv.tabIndex = 0;
     if (opts.label) { cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', opts.label); } // it takes its own keys
     cv.addEventListener('keydown', this.onKey);

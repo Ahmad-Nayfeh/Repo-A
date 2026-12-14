@@ -86,6 +86,7 @@ test.describe('package substation gallery', () => {
   test('keyboard: Tab from the canvas reaches every hotspot (doors open); Enter opens its card', async ({ page }) => {
     await open(page, '/#/gallery/substation', { lng: 'en' });
     await idle(page);
+    await page.locator('[data-test=stage-all]').click(); // every part, not only the main ones (D-096)
     // picking an inside part from the list opens the doors
     await page.locator('[data-test=part-transformer]').click();
     await page.waitForFunction(() => (window as W).__sub!.doorsOpen, null, { timeout: 30_000 });

@@ -116,7 +116,7 @@ export class RmuScene {
     this.controls.minDistance = 0.6; this.controls.maxDistance = 7;
     this.controls.maxPolarAngle = 1.52; this.controls.minPolarAngle = 0.15;
     this.controls.screenSpacePanning = true;
-    this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view(this.home(), true), label: opts.keysLabel });
+    this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view(this.home(), true), label: opts.keysLabel, touchGate: true });
     this.viewNow = this.home();
     this.layer = new SpotLayer(this.camera, this.renderer.domElement, opts.main ? new Set(opts.main) : null);
 

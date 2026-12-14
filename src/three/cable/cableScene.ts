@@ -188,7 +188,7 @@ export class CableScene {
     this.controls.minDistance = 0.45; this.controls.maxDistance = 10;
     this.controls.maxPolarAngle = 1.56; this.controls.minPolarAngle = 0.08;
     this.controls.screenSpacePanning = true;
-    this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view('front', true), label: opts.keysLabel });
+    this.rig = new CameraRig(this.camera, this.controls, this.stage, { home: () => this.view('front', true), label: opts.keysLabel, touchGate: true });
     this.layer = new SpotLayer(this.camera, this.renderer.domElement, opts.main ? new Set(opts.main) : null);
 
     // museum lighting (D-096): environment, warm key spot (shadow on medium/high), cool rim, a soft fill, and a floor

@@ -63,6 +63,8 @@ test.describe('MV cable gallery', () => {
     for (const h of ['#/lab/cable', '#/lab/earth', '#/lab/sc']) await expect(page.locator(`[data-test=part-card] a[href="${h}"]`)).toBeAttached();
     await expect(live(page)).toContainText('الشاشة المعدنية');
     // the slider separates the layers
+    // the stage must be on screen to draw (D-096 added the stage's buttons above the parts list)
+    await page.locator('.rmu-stage').scrollIntoViewIfNeeded();
     const f0 = await frames(page);
     await page.locator('[data-test=cable-explode]').fill('100');
     await expect.poll(() => page.evaluate(() => (window as W).__cable!.explode)).toBe(1);
@@ -77,6 +79,7 @@ test.describe('MV cable gallery', () => {
   test('keyboard: Tab from the canvas reaches every hotspot; Enter opens its card', async ({ page }) => {
     await open(page, '/#/gallery/cable', { lng: 'en' });
     await idle(page);
+    await page.locator('[data-test=stage-all]').click(); // every part, not only the main ones (D-096)
     await page.locator('.rmu-stage canvas').focus();
     // the canvas takes the arrow keys: orbit by keyboard draws frames
     const f0 = await frames(page);
