@@ -177,3 +177,32 @@ The goal is "about five". Of `SUB_MAIN`, `rmu`, `transformer` and `lvIncomer` ar
 | 10-all-parts-rmu-360.jpg | «كل الأجزاء» at 360 px, declutter holds |
 | 11-tour-and-sub-seq-390.jpg | Tour stops 1 and 3; substation sequence steps 3 and 8 |
 | 12-desktop-en-seq-step5.jpg | 1280 px, English, sequence step 5, manual operate buttons live (M-4) |
+
+---
+
+## Resolution (author, 2026-12-14)
+
+All Important items and every Minor except M-11 are fixed on `claude/3d-d096`.
+
+| Id | Resolution |
+|---|---|
+| I-1 | The lever and its meshes carry `userData.noClip`; `setupClipping()` skips them (`src/three/rmu/scene.ts`). e2e `stage3d.spec.ts` checks the lever is visible during the sequence and none of its materials has a clipping plane. |
+| I-2 | `CameraRig.jump()` (used by the resize re-framing) no longer cancels the turntable; any key, touch, drag, zoom button or camera flight still stops it. The e2e turntable test passes (medium: runs; reduced motion and low tier: never). |
+| I-3 | Both sequences now padlock the opened switch and tag it (rule 2, worded as the field procedure's locked-shaft refusal) before the wrong-cover and proving-dead steps, and padlock the earthing shaft after earthing. The proving-dead step says the far end is opened and locked *too*. Unit test: rule 2 before proving dead and earthing, both locks set in the engine state. RMU 10 steps, substation 11. |
+| I-4 | On phones each tour stop and sequence step scrolls its card to start right under the stuck stage (`underStage()`); the refused step's reason folds into «السبب» on phones, so the caption and Back/Next fit. |
+| I-5 | The sheet remembers the control that opened it and returns focus there on close (Escape, button); if that pin is hidden, focus goes to the part's button in the list. |
+| I-6 | On phones (≤ 600 px) the page intro moves under the stage (one copy for screen readers) and the plaque rule under the title is dropped: at 360 × 740 the stage starts at about 205 px and both rows of stage buttons are above the tab bar. The e2e test now asserts stage top < 290 px and the first stage button above the tab bar at 360 × 740 on all five pages. |
+| I-7 | Test side: touch drags by `Input.dispatchTouchEvent`, a point where the canvas itself is under the finger, pins counted after a frame is drawn (poll). stage3d.spec passes 9/9. |
+| M-1 | A second block within the glow extends the first entry instead of saving the glow as the original. |
+| M-2 | `cb-closed` shows the red ring only, no lever held at the socket. |
+| M-3 | Back onto a refused step plays the block again. |
+| M-4 | A manual operation ends a running sequence (RMU gallery). |
+| M-5 | «إنهاء» returns the unit to service on both exhibits (substation: doors shut). |
+| M-6 | Tour Back/Next are «السابقة / التالية», as the sequence. |
+| M-7 | Comment corrected (the pin shows and is kept clear; no number in the caption). |
+| M-8 | The RMU sheet title carries the part number, as the other three. |
+| M-9 | The field pages (two units) keep the museum lights but no floor reflection and no turntable. |
+| M-10 | `touch-action: pan-y pinch-zoom` while rotation is off. |
+| M-11 | Not fixed: the reflection target keeps its load-time size (listed in docs/LIMITS.md). |
+| M-12 | The stage bar is `role="group"`. |
+| M-13 | `louvres` joins the substation's main parts: 4 pins with the doors shut, 7 open. |
