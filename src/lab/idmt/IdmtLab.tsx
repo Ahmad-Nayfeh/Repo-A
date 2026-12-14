@@ -10,10 +10,16 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LogLog, logspace, type Series } from '../kit/LogLog';
 import { Formula } from '../kit/Formula';
-import { SourceChip, Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, Rx, bidi } from '../kit/teach';
+import { SourceChip, Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, type WInput, RxS, SymProse, bidi } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
+import { itemTried } from '../kit/FromShift';
+import { store } from '../../i18n/i18n';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import F from './idmt.texmap';
+import FL from './live.texmap';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED, VARIANTS } from './teach';
 import { S, C2, Q3, CH, CHAIN_IDMT } from './strings';
 import { ButSoChain, ButSoTable, useChain } from '../kit/ButSoChain';
 import { gameFault, maxFault, lvFaultMv, steps, minTms, F_GAME, T_CB, CTI, INT } from './model';
@@ -26,14 +32,21 @@ import { gameFault, maxFault, lvFaultMv, steps, minTms, F_GAME, T_CB, CTI, INT }
 const T_RELAY: ElementSetting = { curve: 'IEC_SI', pickupA: 120, tms: 0.15 };
 const s3 = (x: number) => num(x, 3);
 
+/** The worked time at one current (teaching rule 4, D-099): every input first with its source, then the steps. */
+const inE = (iA: number, km: number): WInput[] => [
+  { sym: 'I', value: num(iA, 0), unit: 'A', src: 'study', note: { ar: `(عطل ثلاثي عند ${km} km، حساب اللعبة)`, en: `(three-phase fault at ${km} km, the game call)` } },
+  { sym: 'I_s', value: '400', unit: 'A', src: 'settings' }, { sym: 'TMS', value: '0.1', unit: '', src: 'settings' },
+  { sym: 'k', value: '0.14', unit: 's', src: 'standard', note: { ar: '(SI)', en: '(SI)' } }, { sym: 'α', value: '0.02', unit: '', src: 'standard' },
+  { sym: 'M_max', value: '20', unit: '', src: 'manual', chip: PR.mCap }, { sym: 't_CB', value: num(T_CB, 2), unit: 's', src: 'datasheet' },
+];
 function eSteps(iA: number): NStep[] {
   const r = steps(F_GAME, iA);
   return [
-    { label: S.sM, formula: `M = ${num(iA, 0)} / 400`, value: r.M, unit: '', frac: 2 },
-    { label: S.sCap, formula: 'M′ = min(M, 20)', value: r.Mc, unit: '', frac: 2, note: r.capped ? S.capNote : S.noCapNote },
-    { label: S.sDen, formula: `M′^0.02 − 1`, value: r.den, unit: '', frac: 5 },
-    { label: S.sT, formula: 't = 0.1 · 0.14 / (M′^0.02 − 1)', value: r.t, unit: 's', frac: 4 },
-    { label: S.sClear, formula: 't + 0.06', value: r.clear, unit: 's', frac: 3 },
+    { label: S.sM, sym: 'M = I/I_s', formula: `${num(iA, 0)}/400`, value: r.M, unit: '', frac: 2 },
+    { label: S.sCap, sym: 'M′ = min(M, M_max)', formula: `min(${num(r.M, 2)}, 20)`, value: r.Mc, unit: '', frac: 2, note: r.capped ? S.capNote : S.noCapNote },
+    { label: S.sDen, sym: 'M′^α − 1', formula: `${num(r.Mc, 2)}^0.02 − 1`, value: r.den, unit: '', frac: 5 },
+    { label: S.sT, sym: 't = TMS·k/(M′^α − 1)', formula: `0.1 × 0.14/${num(r.den, 5)}`, value: r.t, unit: 's', frac: 4 },
+    { label: S.sClear, sym: 't_c = t + t_CB', formula: `${num(r.t, 4)} + ${num(T_CB, 2)}`, value: r.clear, unit: 's', frac: 3 },
   ];
 }
 
@@ -56,16 +69,16 @@ function GradeChallenge({ id, down, iMax, prompt, wrong, okNote, skill = 'idmt.c
         bands={[{ x0: down.pickupA, x1: 1.1 * down.pickupA, cls: 'c1' }, { x0: 400, x1: 440, cls: 'c2' }]}
         markers={[{ x: iMax, cls: 'c3', label: `Imax ${num(iMax, 0)} A` }, ...marks, ...(res ? [{ x: res.worst.iA, cls: 'c4', label: tx(S.worst) }] : [])]} />
       <Slider label={`TMS (${tx(S.F)})`} value={tms} min={0.05} max={1} step={0.025} unit="" frac={3} onChange={(v) => { setTms(Math.round(v * 1000) / 1000); setRes(null); }} />
-      <button class="primary" onClick={check}><Rx t={S.check} /></button>
+      <button class="primary" onClick={check}><RxS t={S.check} /></button>
       {res && (
         <div role="status" class={`k-fb ${res.ok ? 'ok' : 'no'}`}>
           <b>{res.ok ? (over > 1 ? `${tx(S.over(over))} ${num(opt, 3)}` : over === 1 ? `${tx(S.overOk)} ${num(opt, 3)}` : tx(S.okAll)) : tx(S.failAt)}</b>
-          {res.ok && over <= 1 && okNote && <p><Rx t={okNote} /></p>}
-          <p><Rx t={S.worst} /> <bdi class="k-ltr">{num(res.worst.margin, 3)} s</bdi> <Rx t={S.at} /> <bdi class="k-ltr">{num(res.worst.iA, 0)} A</bdi> - <Rx t={S.need} /> <bdi class="k-ltr">≥ {num(CTI, 2)} s</bdi> <SourceChip c={PR.cti} /></p>
-          {!res.ok && wrong?.[Math.round(tms * 1000)] && <p><Rx t={wrong[Math.round(tms * 1000)]!} /></p>}
+          {res.ok && over <= 1 && okNote && <p><RxS t={okNote} /></p>}
+          <p><RxS t={S.worst} /> <bdi class="k-ltr">{num(res.worst.margin, 3)} s</bdi> <RxS t={S.at} /> <bdi class="k-ltr">{num(res.worst.iA, 0)} A</bdi> - <RxS t={S.need} /> <bdi class="k-ltr">≥ {num(CTI, 2)} s</bdi> <SourceChip c={PR.cti} /></p>
+          {!res.ok && wrong?.[Math.round(tms * 1000)] && <p><RxS t={wrong[Math.round(tms * 1000)]!} /></p>}
         </div>
       )}
-      {n >= 3 && !res?.ok && Number.isFinite(opt) && <p class="k-note"><Rx t={S.showSol} />: TMS {num(opt, 3)} - <Rx t={S.g} /> («افهم»)</p>}
+      {n >= 3 && !res?.ok && Number.isFinite(opt) && <p class="k-note"><RxS t={S.showSol} />: TMS {num(opt, 3)} - <RxS t={S.g} /> («افهم»)</p>}
     </section>
   );
 }
@@ -85,26 +98,26 @@ function TeeSettings() {
   const check = () => { if (n === 0) recordEvidence('idmt.settings', all, 'idmt.c4'); setN(n + 1); setDone(all); setShown(lamps.map((l) => l[1])); };
   return (
     <section class="k-chal">
-      <p><Rx t={S.c4} /></p>
+      <p><RxS t={S.c4} /></p>
       <Slider label={tx(S.setting)} value={is} min={50} max={200} step={10} unit="A" frac={0} onChange={(v) => { setIs(v); setDone(false); setShown(null); }} />
       <Slider label="TMS" value={tms} min={0.025} max={0.5} step={0.025} unit="" frac={3} onChange={(v) => { setTms(Math.round(v * 1000) / 1000); setDone(false); setShown(null); }} />
-      <ul class="k-lamps">{lamps.map(([l], i) => { const ok = shown?.[i]; return <li key={i} class={ok ? 'on' : ''}><i aria-hidden="true" /><span><Rx t={l} /></span> <span class="sr">{ok === undefined ? '?' : ok ? '✓' : '✗'}</span></li>; })}</ul>
-      <button class="primary" onClick={check}><Rx t={S.check} /></button>
-      {n > 0 && <div role="status" class={`k-fb ${done ? 'ok' : 'no'}`}>{done ? <p><Rx t={S.c4ok} /></p> : lamps.filter((l) => !l[1]).map((l, i) => <p key={i}><Rx t={l[2]} /></p>)}</div>}
-      {n >= 3 && !done && <p class="k-note"><Rx t={S.c4help} /></p>}
+      <ul class="k-lamps">{lamps.map(([l], i) => { const ok = shown?.[i]; return <li key={i} class={ok ? 'on' : ''}><i aria-hidden="true" /><span><RxS t={l} /></span> <span class="sr">{ok === undefined ? '?' : ok ? '✓' : '✗'}</span></li>; })}</ul>
+      <button class="primary" onClick={check}><RxS t={S.check} /></button>
+      {n > 0 && <div role="status" class={`k-fb ${done ? 'ok' : 'no'}`}>{done ? <p><RxS t={S.c4ok} /></p> : lamps.filter((l) => !l[1]).map((l, i) => <p key={i}><RxS t={l[2]} /></p>)}</div>}
+      {n >= 3 && !done && <p class="k-note"><RxS t={S.c4help} /></p>}
     </section>
   );
 }
 
 /** C7: predict (yes/no), then fix. */
-function MixedCurves() {
+function MixedCurves({ onTried }: { onTried?: () => void }) {
   const [a, setA] = useState<'yes' | 'no' | null>(null);
   const E: ElementSetting = { curve: 'IEC_EI', pickupA: 120, tms: 1.5 };
   return (
     <section class="k-chal">
-      <p><Rx t={S.c7a} /></p>
-      <Choices name="c7" value={a} options={[{ id: 'yes', label: tx(S.yes) }, { id: 'no', label: tx(S.no) }]} onChange={(v) => { if (!a) recordEvidence('idmt.curve', v === 'no', 'idmt.c7a'); setA(v as 'yes' | 'no'); }} disabled={!!a} />
-      {a && <p role="status" class={`k-fb ${a === 'no' ? 'ok' : 'no'}`}><Rx t={S.c7fb} /></p>}
+      <p><RxS t={S.c7a} /></p>
+      <Choices name="c7" value={a} options={[{ id: 'yes', label: tx(S.yes) }, { id: 'no', label: tx(S.no) }]} onChange={(v) => { if (!a) recordEvidence('idmt.curve', v === 'no', 'idmt.c7a'); setA(v as 'yes' | 'no'); onTried?.(); }} disabled={!!a} />
+      {a && <p role="status" class={`k-fb ${a === 'no' ? 'ok' : 'no'}`}><RxS t={S.c7fb} /></p>}
       {a && <GradeChallenge id="idmt.c7b" down={E} iMax={maxFault(2)} prompt={tx(S.c7b)} skill="idmt.curve" marks={[{ x: 618, cls: 'c1', label: '618 A' }]} />}
     </section>
   );
@@ -117,8 +130,8 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => { prompt
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<p>{bidi(q.prompt)}</p>} enStem={q.enStem} answer={q.answer} unit={q.unit} tol={q.tol ?? 0.03} wrongMap={q.wrong} skill={q.skill} item={`${id}:${seed}`} solution={<p class="k-ltr">{q.solution}</p>} />
-      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><Rx t={S.newQ} /></button>
+      <Challenge key={seed} prompt={<p>{bidi(q.prompt)}</p>} enStem={q.enStem} answer={q.answer} unit={q.unit} tol={q.tol ?? 0.03} wrongMap={q.wrong} skill={q.skill} item={`${id}:${seed}`} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
+      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><RxS t={S.newQ} /></button>
     </div>
   );
 }
@@ -157,10 +170,10 @@ function WhyCard({ c }: { c: NonNullable<LabProps['whyCase']> }) {
   return (
     <section class="k-chal k-why" data-test="why-card">
       <h2 class="k-h">{tx(S.whyTitle)}</h2>
-      <p><Rx t={S.why.head(c.cb, tx(c.element === 'phase' ? S.why.phase : S.why.earth), Math.round(i), tx(S.curve[el.curve as keyof typeof S.curve]), el.pickupA, el.tms)} /></p>
-      <p><Rx t={S.why.calc(num(tt, 3), num(c.relay.breakerOpenS, 2), c.recomputeMs)} /></p>
-      <p><Rx t={S.why.obs(c.observedMs)} /> <b><Rx t={c.singleInterval ? S.why.same : S.why.multi} /></b></p>
-      {c.element === 'earth' && <p class="k-note"><Rx t={S.why.earthNote} /></p>}
+      <p><RxS t={S.why.head(c.cb, tx(c.element === 'phase' ? S.why.phase : S.why.earth), Math.round(i), tx(S.curve[el.curve as keyof typeof S.curve]), el.pickupA, el.tms)} /></p>
+      <p><RxS t={S.why.calc(num(tt, 3), num(c.relay.breakerOpenS, 2), c.recomputeMs)} /></p>
+      <p><RxS t={S.why.obs(c.observedMs)} /> <b><RxS t={c.singleInterval ? S.why.same : S.why.multi} /></b></p>
+      {c.element === 'earth' && <p class="k-note"><RxS t={S.why.earthNote} /></p>}
     </section>
   );
 }
@@ -173,12 +186,19 @@ function Chain({ onSim }: { onSim: (n: number) => void }) {
   const chain = useChain('gs.labidmt.chain', CHAIN_IDMT.length);
   return (
     <>
-      <p><Rx t={CH.intro} /></p>
+      <p><RxS t={CH.intro} /></p>
       <ButSoChain goal={CH.goal} start={CH.start} steps={CHAIN_IDMT} result={CH.result} labels={CH.lbl} chain={chain} onSim={onSim}
-        after={<><p class="k-note" data-test="chain-done"><Rx t={CH.done} /></p><ButSoTable steps={CHAIN_IDMT} caption={CH.sumCap} cols={CH.sumCols} /></>} />
+        after={<><p class="k-note" data-test="chain-done"><RxS t={CH.done} /></p><ButSoTable steps={CHAIN_IDMT} caption={CH.sumCap} cols={CH.sumCols} /></>} />
     </>
   );
 }
+
+/**
+ * The lab's two «جرّب» screens as the locked card counts them: 1 the chain (complete), 2 the curve screen (each of its
+ * items, C1, C3 and C2, has had its first attempt). «افهم»'s topic prose and its worked example wait for screen 2: the
+ * prose states the cap and the start condition those items ask about (review r2 C-1 rule, D-099).
+ */
+export const screenOpen = (n: number) => (n === 1 ? Number(store.get('gs.labidmt.chain')) >= CHAIN_IDMT.length : ['idmt.c1', 'idmt.c3', 'idmt.c2'].every(itemTried));
 
 export default function IdmtLab({ go, payload, whyCase, back, screen }: LabProps) {
   // ?s=1 the chain (default), ?s=2 the curve screen, ?s=3 the curve screen with «افهم» open (grading); a «لماذا؟» case opens on screen 2
@@ -195,35 +215,37 @@ export default function IdmtLab({ go, payload, whyCase, back, screen }: LabProps
       series={[{ id: 'f', pts: xs.map((x) => [x, elementTime(F_GAME, x)]), cls: 'c2', label: `${tx(S.F)} · SI 400 A · TMS 0.1` }]}
       bands={[{ x0: 400, x1: 440, cls: 'c3' }, { x0: 8000, x1: 20000, cls: 'c1' }]}
       markers={[{ x: iF, cls: 'c3', label: `${num(iF, 0)} A` }]} dots={[{ x: iF, y: r.t, cls: 'c2' }]}>
-      <span class="lg c3"><i aria-hidden="true" /><Rx t={S.band} /></span><span class="lg c1"><i aria-hidden="true" /><Rx t={S.cap} /></span>
+      <span class="lg c3"><i aria-hidden="true" /><RxS t={S.band} /></span><span class="lg c1"><i aria-hidden="true" /><RxS t={S.cap} /></span>
     </LogLog>
   );
   /** C3 checks the cap on a setting the worked examples do not show (review round 4: E1 already solves the TMS 0.1 case). */
   const F15 = { ...F_GAME, tms: 0.15 };
   const fades: [number, number[]][] = [[2, []], [4, [4]], [5, [3, 4]], [7, [0, 1, 2, 3, 4]]];
 
-  const picker = <div class="k-field"><span class="k-lbl"><Rx t={CH.scrL} /></span><Choices name="screen" value={String(scr)} options={CH.scr.map((t, i) => ({ id: String(i), label: `${i + 1} · ${tx(t)}` }))} onChange={(v) => setScr(Number(v))} /></div>;
+  const picker = <div class="k-field"><span class="k-lbl"><RxS t={CH.scrL} /></span><Choices name="screen" value={String(scr)} options={CH.scr.map((t, i) => ({ id: String(i), label: `${i + 1} · ${tx(t)}` }))} onChange={(v) => setScr(Number(v))} /></div>;
   const tryStep = scr === 0 ? <>{picker}<Chain onSim={onSim} /></> : (
     <>
       {picker}
       {whyCase && <WhyCard c={whyCase} />}
-      {payload && !whyCase && <p class="k-fb no" role="status"><Rx t={S.why.none} /></p>}
-      <p><Rx t={S.tryIntro} /></p>
-      <details class="k-need"><summary><Rx t={S.needT} /></summary>{S.needBody.map((b, i) => <p key={i}><Rx t={b} /></p>)}</details>
-      <Challenge prompt={<p><Rx t={S.c1} /></p>} answer={elementTime(F_GAME, 2000)} tol={0.1} unit="s" skill="idmt.read" item="idmt.c1" enStem={S.enStem.c1}
-        wrongMap={[{ value: elementTime(F_GAME, 4000), why: S.c1w }]} solution={<p class="k-ltr">M = 5; t = 0.1·0.14/(5^0.02 − 1) = {s3(elementTime(F_GAME, 2000))} s</p>} />
+      {payload && !whyCase && <p class="k-fb no" role="status"><RxS t={S.why.none} /></p>}
+      <p><RxS t={S.tryIntro} /></p>
+      <details class="k-need"><summary><RxS t={S.needT} /></summary>{S.needBody.map((b, i) => <p key={i}><RxS t={b} /></p>)}</details>
+      <Challenge prompt={<p><RxS t={S.c1} /></p>} answer={elementTime(F_GAME, 2000)} tol={0.1} unit="s" skill="idmt.read" item="idmt.c1" enStem={S.enStem.c1}
+        wrongMap={[{ value: elementTime(F_GAME, 4000), why: S.c1w }]} solution={<p class="k-ltr">M = 2000/400 = 5; t = 0.1 × 0.14/(5^0.02 − 1) = {s3(elementTime(F_GAME, 2000))} s</p>} />
       {plot}
       <Slider label={tx(S.fault)} value={iF} min={300} max={19000} step={10} unit="A" frac={0} log onChange={setIF} test="fault" />
       <dl class="k-readout">
         <div><dt>M</dt><dd dir="ltr">{num(r.M, 2)}{r.capped ? ' → 20' : ''}</dd></div>
-        <div><dt><Rx t={S.relayT} /></dt><dd dir="ltr">{fT(r.t)}</dd></div>
-        <div><dt><Rx t={S.clearT} /></dt><dd dir="ltr">{fT(r.clear)}</dd></div>
+        <div><dt><RxS t={S.relayT} /></dt><dd dir="ltr">{fT(r.t)}</dd></div>
+        <div><dt><RxS t={S.clearT} /></dt><dd dir="ltr">{fT(r.clear)}</dd></div>
       </dl>
-      {iF >= 400 && iF < 440 && <p class="k-note"><Rx t={S.band} /></p>}
-      <p class="k-note"><Rx t={S.mLine} /> <Rx t={S.calc} /></p>
-      {fades.map(([km, blank], k) => <FadedSteps key={km} title={S.E(k + 1, km)} steps={eSteps(gameFault(km))} blank={blank} onDone={k === 3 ? (ok) => recordEvidence('idmt.time', ok, 'idmt.e4') : undefined} />)}
-      <p class="k-note"><Rx t={S.eNotice} /></p>
-      <Challenge prompt={<p><Rx t={S.c3} /></p>} enStem={S.enStem.c3} item="idmt.c3" answer={steps(F15, gameFault(2)).clear} absTol={0.015} unit="s" skill="idmt.time" test="c3"
+      {/* the curve formula with this screen's values (a live worked line, not a definition: «افهم» has the formula) */}
+      <Formula mathml={FL.live!} label={tx(S.liveL)} slots={{ 'slot-tms': '0.1', 'slot-k': num(CURVES.IEC_SI.k, 2), 'slot-m': num(r.Mc, 2), 'slot-a': num(CURVES.IEC_SI.alpha, 2), 'slot-t': Number.isFinite(r.t) ? num(r.t, 3) : '∞' }} />
+      {iF >= 400 && iF < 440 && <p class="k-note"><RxS t={S.band} /></p>}
+      <p class="k-note"><RxS t={S.mLine} /> <RxS t={S.calc} /></p>
+      {fades.map(([km, blank], k) => <FadedSteps key={km} title={S.E(k + 1, km)} inputs={inE(gameFault(km), km)} steps={eSteps(gameFault(km))} blank={blank} onDone={k === 3 ? (ok) => recordEvidence('idmt.time', ok, 'idmt.e4') : undefined} />)}
+      <p class="k-note"><RxS t={S.eNotice} /></p>
+      <Challenge prompt={<p><RxS t={S.c3} /></p>} enStem={S.enStem.c3} item="idmt.c3" answer={steps(F15, gameFault(2)).clear} absTol={0.015} unit="s" skill="idmt.time" test="c3"
         wrongMap={[{ value: 0.15 * 0.14 / (Math.pow(gameFault(2) / 400, 0.02) - 1) + T_CB, why: S.c3w.cap }, { value: steps(F15, gameFault(2)).t, why: S.c3w.cb }, { value: 0.15, why: S.c3w.tms }, { value: 0.15 + T_CB, why: S.c3w.tms }]}
         solution={<p class="k-ltr">M = 28.42 → 20; t = 0.15·0.14/(20^0.02 − 1) = {s3(steps(F15, gameFault(2)).t)} s; + 0.06 = {s3(steps(F15, gameFault(2)).clear)} s</p>} />
       <Quiz items={[C2]} onAnswer={(id, ok) => recordEvidence('idmt.read', ok, `idmt.${id}`)} />
@@ -231,30 +253,67 @@ export default function IdmtLab({ go, payload, whyCase, back, screen }: LabProps
   );
 
   const gI = maxFault(2), tT = elementTime(T_RELAY, gI), per = elementTime({ ...F_GAME, tms: 1 }, gI);
-  const gradeSteps: NStep[] = [
-    { label: S.g1, formula: 'Imax', value: gI, unit: 'A', frac: 0 },
-    { label: S.g2, formula: 't_T', value: tT, unit: 's', frac: 3 },
-    { label: S.g3, formula: 't_T + 0.3', value: tT + CTI, unit: 's', frac: 3 },
-    { label: S.g4, formula: '0.14/(20^0.02 − 1)', value: per, unit: 's', frac: 3 },
-    { label: S.g5, formula: `${s3(tT + CTI)} / ${s3(per)}`, value: (tT + CTI) / per, unit: '', frac: 4 },
-    { label: S.g6, formula: 'TMS_F', value: 0.3, unit: '', frac: 3 },
+  const need = (tT + CTI) / per;
+  // the grading example (rule 4: inputs first; built limits marked). The learner types the last three steps.
+  const inG: WInput[] = [
+    { sym: 'I_max', value: num(gI, 0), unit: 'A', src: 'study', note: { ar: '(الحالة القصوى عند RMU على بعد 2 km)', en: '(the maximum case at the RMU 2 km away)' } },
+    { sym: 'I_s (T)', value: '120', unit: 'A', src: 'settings' }, { sym: 'TMS (T)', value: '0.15', unit: '', src: 'settings' },
+    { sym: 'I_s (F)', value: '400', unit: 'A', src: 'settings' }, { sym: 'k, α', value: '0.14 s, 0.02', unit: '', src: 'standard', note: { ar: '(SI للمرحّلين)', en: '(SI for both relays)' } },
+    { sym: 'M_max', value: '20', unit: '', src: 'manual', chip: PR.mCap },
+    { sym: 'CTI', value: num(CTI, 1), unit: 's', src: 'settings', chip: PR.cti },
   ];
-  const k = CURVES.IEC_SI;
+  const gradeSteps: NStep[] = [
+    { label: S.g2, sym: 't_T = TMS·k/(M′^α − 1), M = I_max/I_s', formula: `0.15 × 0.14/(min(${num(gI, 0)}/120, 20)^0.02 − 1)`, value: tT, unit: 's', frac: 3 },
+    { label: S.g3, sym: 't_T + CTI', formula: `${s3(tT)} + ${num(CTI, 1)}`, value: tT + CTI, unit: 's', frac: 3, limit: true },
+    { label: S.g4, sym: 't_F1 = k/(M′^α − 1)', formula: `0.14/(min(${num(gI, 0)}/400, 20)^0.02 − 1)`, value: per, unit: 's', frac: 3 },
+    { label: S.g5, sym: 'TMS_F ≥ (t_T + CTI)/t_F1', formula: `${s3(tT + CTI)}/${s3(per)}`, value: need, unit: '', frac: 4, limit: true },
+    { label: S.g6, sym: 'TMS_F', formula: `⌈${num(need, 4)}/0.025⌉ × 0.025`, value: Math.ceil(need / 0.025 - 1e-9) * 0.025, unit: '', frac: 3 },
+  ];
+  const [c7, setC7] = useState(() => itemTried('idmt.c7a'));
+  const lu = mkLater();
+  const op2 = step !== 'try' && screenOpen(2);
+  const sf = (key: string) => <StepFormula f={FORMULAS[key]!} math={F} syms={SYMS} />;
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); };
+  // teaching template (rule 10, D-099): topics, one section each, then how to use. Topic 1's prose and worked example
+  // wait for screen 2 (they state what its items ask); topics 2-4 hold the lab's grading exercises, whose method is open;
+  // topic 4's prose states C7a's key and waits for C7a's first attempt
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => <p key={i}><Rx t={p} />{i === 2 && <> <SourceChip c={PR.start} /> <SourceChip c={PR.mCap} /></>}</p>)}
-      <Formula mathml={F.law!} label={tx(S.lawL)} />
-      <Formula mathml={F.live!} label={tx(S.lawL)} slots={{ 'slot-tms': '0.1', 'slot-k': num(k.k, 2), 'slot-m': num(r.Mc, 2), 'slot-a': num(k.alpha, 2), 'slot-t': Number.isFinite(r.t) ? num(r.t, 3) : '∞' }} />
-      <table class="k-table"><caption><Rx t={S.consts} /></caption><thead><tr><th /><th>k</th><th>α</th></tr></thead>
-        <tbody>{(['IEC_SI', 'IEC_VI', 'IEC_EI', 'IEC_LTI'] as const).map((c) => <tr key={c}><th><Rx t={S.curve[c]} /></th><td dir="ltr">{CURVES[c].k}</td><td dir="ltr">{CURVES[c].alpha}</td></tr>)}</tbody></table>
-      <Formula mathml={F.margin!} label={tx(S.marginL)} />
-      <p class="k-note"><Rx t={S.gNote} /></p>
-      <FadedSteps title={S.g} steps={gradeSteps} blank={[3, 4, 5]} />
-      <TeeSettings />
-      <GradeChallenge id="idmt.c5" down={T_RELAY} iMax={gI} prompt={tx(S.c5)} wrong={{ 275: S.w03 }} />
-      <GradeChallenge id="idmt.c6" down={T_RELAY} iMax={maxFault(5)} prompt={tx(S.c6)} wrong={{ 275: S.w04 }} okNote={S.c6ok} />
-      <MixedCurves />
+      <TopicList topics={(['curve', 'tee', 'grade', 'mixed'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="curve" n={1} title={TOPICS.curve.title}>
+        <CaseCard {...TOPICS.curve.case} test="case-curve" />
+        {op2 && <div data-test="u-curve">{S.u.slice(0, 3).map((p, i) => <p key={i}><RxS t={p} />{i === 2 && <> <SourceChip c={PR.start} /> <SourceChip c={PR.mCap} /></>}</p>)}</div>}
+        {sf('m')}{sf('mc')}{sf('t')}
+        <VariantTable {...VARIANTS} test="variants-t" />
+        {sf('tc')}
+        <Note kind="assume"><p><RxS t={NOTES.cap} /> <SourceChip c={PR.mCap} /></p><p><RxS t={NOTES.tcb} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.ieee} /></p></Note>
+        {op2 ? <WorkedExample title={S.E(1, 2)} intro={WORKED.all} inputs={inE(gameFault(2), 2)} steps={eSteps(gameFault(2))} blank={[]} /> : lu(2)}
+      </Topic>
+      <Topic id="tee" n={2} title={TOPICS.tee.title} bridge={TOPICS.tee.bridge}>
+        <CaseCard {...TOPICS.tee.case} test="case-tee" />
+        {sf('is')}{sf('inr')}{sf('lv')}
+        <Note kind="assume"><p><RxS t={NOTES.teeRules} /> <SourceChip c={PR.inrushMult} /></p><p><RxS t={NOTES.hypo} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.ilv} /></p></Note>
+        <TeeSettings />
+      </Topic>
+      <Topic id="grade" n={3} title={TOPICS.grade.title} bridge={TOPICS.grade.bridge}>
+        <CaseCard {...TOPICS.grade.case} test="case-grade" />
+        <p data-test="u-grade"><RxS t={S.u[3]!} /> <SourceChip c={PR.cti} /></p>
+        {sf('margin')}{sf('tms')}
+        <Note kind="assume"><p><RxS t={NOTES.cti} /> <SourceChip c={PR.ctiRange} /></p></Note>
+        <Note kind="note"><p><RxS t={NOTES.round} /></p></Note>
+        <WorkedExample title={S.g} intro={WORKED.grade} inputs={inG} steps={gradeSteps} blank={[2, 3, 4]} />
+        <GradeChallenge id="idmt.c5" down={T_RELAY} iMax={gI} prompt={tx(S.c5)} wrong={{ 275: S.w03 }} />
+        <GradeChallenge id="idmt.c6" down={T_RELAY} iMax={maxFault(5)} prompt={tx(S.c6)} wrong={{ 275: S.w04 }} okNote={S.c6ok} />
+      </Topic>
+      <Topic id="mixed" n={4} title={TOPICS.mixed.title} bridge={TOPICS.mixed.bridge}>
+        <CaseCard {...TOPICS.mixed.case} test="case-mixed" />
+        <MixedCurves onTried={() => setC7(true)} />
+        {c7 && <p data-test="u-mixed"><RxS t={S.u[4]!} /></p>}
+      </Topic>
+      <LockedCard need={lu} screens={CH.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
 
@@ -265,27 +324,27 @@ export default function IdmtLab({ go, payload, whyCase, back, screen }: LabProps
   const g400 = ggGate(400);
   const advanced = (
     <>
-      <p><Rx t={S.adv.curves} /></p>
-      <label class="k-check"><input type="checkbox" checked={ieee} onChange={(e) => setIeee((e.target as HTMLInputElement).checked)} /> <Rx t={S.adv.ieee} /></label>
+      <p><RxS t={S.adv.curves} /></p>
+      <label class="k-check"><input type="checkbox" checked={ieee} onChange={(e) => setIeee((e.target as HTMLInputElement).checked)} /> <RxS t={S.adv.ieee} /></label>
       <LogLog x={[100, 20000]} y={[0.01, 100]} xLabel={tx(S.xAxis)} yLabel={tx(S.yAxis)} title={tx(S.plotT)} desc={fam.map((c) => tx(S.curve[c as keyof typeof S.curve])).join(', ')} series={famSeries} bands={[{ x0: 400, x1: 440, cls: 'c3' }]} />
-      <p><Rx t={S.advMixed} /></p>
-      <Challenge prompt={<p><Rx t={S.advCt} /></p>} answer={elementTime(F_GAME, 4000)} tol={0.03} unit="s"
+      <p><RxS t={S.advMixed} /></p>
+      <Challenge prompt={<p><RxS t={S.advCt} /></p>} answer={elementTime(F_GAME, 4000)} tol={0.03} unit="s"
         wrongMap={[{ value: elementTime(F_GAME, 400 * 20), why: S.advCtW }]} solution={<p class="k-ltr">I_sec = 4000/400 = 10 A; M = 10/1.0 = 10; t = 0.1·0.14/(10^0.02 − 1) = {s3(elementTime(F_GAME, 4000))} s</p>} />
-      <p><Rx t={S.adv.reset} /></p>
-      <p><Rx t={S.adv.highset} /></p>
-      <p><Rx t={S.adv.mvFuse} /> <SourceChip c={PR.mvFuse} /></p>
-      <p><Rx t={S.adv.gg} /> <SourceChip c={PR.ggGates} /></p>
+      <p><RxS t={S.adv.reset} /></p>
+      <p><RxS t={S.adv.highset} /></p>
+      <p><RxS t={S.adv.mvFuse} /> <SourceChip c={PR.mvFuse} /></p>
+      <p><RxS t={S.adv.gg} /> <SourceChip c={PR.ggGates} /></p>
       <p class="k-ltr">Imin(10 s) {g400.imin10s} A · Imax(5 s) {g400.imax5s} A · Imin(0.1 s) {g400.imin01s} A · Imax(0.1 s) {g400.imax01s} A</p>
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g1} /></p><a class="btn ghost" href="#/play?v=1&s=6&d=normal"><Rx t={S.grid.open} /></a>
-      <p><Rx t={S.grid.g5} /></p><a class="btn ghost" href="#/play?v=1&s=28&d=normal"><Rx t={S.grid.open} /></a>
-      <p><Rx t={S.grid.g14} /></p><a class="btn ghost" href="#/grading?s=42"><Rx t={S.grid.grading} /></a>
-      <p class="k-note"><Rx t={S.grid.why01} /></p>
+      <p><RxS t={S.grid.g1} /></p><a class="btn ghost" href="#/play?v=1&s=6&d=normal"><RxS t={S.grid.open} /></a>
+      <p><RxS t={S.grid.g5} /></p><a class="btn ghost" href="#/play?v=1&s=28&d=normal"><RxS t={S.grid.open} /></a>
+      <p><RxS t={S.grid.g14} /></p><a class="btn ghost" href="#/grading?s=42"><RxS t={S.grid.grading} /></a>
+      <p class="k-note"><RxS t={S.grid.why01} /></p>
     </>
   );
 
-  return <LabShell title={tx(S.title)} fromGame={!!whyCase} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={!!whyCase} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

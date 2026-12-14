@@ -10,8 +10,23 @@ import AxeBuilder from '@axe-core/playwright';
 const init = (page: Page, lng: 'ar' | 'en', open: boolean) => page.addInitScript(([l, o]) => {
   localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', l as string); localStorage.setItem('gs.mode', 'engineer');
   if (o) { localStorage.setItem('gs.labtprot.chain', '15'); for (const n of [2, 3, 4]) localStorage.setItem(`gs.labtprot.open.${n}`, '1');
-    localStorage.setItem('gs.evItems', JSON.stringify(['c1', 'c2', 'c3', 'c5', 'c6', 'c8', 'c9', 'c10'].map((i) => `sc.${i}`))); }
+    localStorage.setItem('gs.labidmt.chain', '7');
+    for (const n of [1, 2, 3, 4]) localStorage.setItem(`gs.labcable.open.${n}`, '1');
+    for (const n of [1, 2, 3, 4, 5, 6]) localStorage.setItem(`gs.labtx.open.${n}`, '1');
+    localStorage.setItem('gs.evItems', JSON.stringify([...['c1', 'c2', 'c3', 'c5', 'c6', 'c8', 'c9', 'c10'].map((i) => `sc.${i}`), ...['c1', 'c2', 'c3', 'c7a'].map((i) => `idmt.${i}`)])); }
 }, [lng, open] as const);
+/**
+ * Each lab on the template (D-097 pilots, D-099 phase 2). `formulasOpen`: the formulas show before the screens (tprot,
+ * sc, idmt) or wait with the topic's prose (cable, tx: their formulas answer predict items). `workedBefore`/`uBefore`:
+ * worked examples and topic prose that are open by design before the screens (idmt's grading exercise and its method).
+ */
+const LABS = {
+  tprot: { url: '#/lab/tprot', topics: 4, worked: 3, formulasOpen: true, workedBefore: 0, uBefore: 0, variants: 'variants-t', rows: 3 },
+  sc: { url: '#/lab/sc?s=1', topics: 4, worked: 3, formulasOpen: true, workedBefore: 0, uBefore: 0, variants: 'variants-ik', rows: 3 },
+  idmt: { url: '#/lab/idmt?s=2', topics: 4, worked: 2, formulasOpen: true, workedBefore: 1, uBefore: 1, variants: 'variants-t', rows: 4 },
+  cable: { url: '#/lab/cable?s=1', topics: 4, worked: 3, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
+  tx: { url: '#/lab/tx?s=1', topics: 6, worked: 2, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
+} as const;
 const body = (page: Page) => page.locator('.lab-body:not([hidden])');
 const axeClean = async (page: Page) => {
   const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
@@ -39,11 +54,12 @@ const phone = (page: Page) => page.evaluate(() => {
   return [...new Set(out)];
 });
 
-for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as const) {
+for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc', 'idmt', 'cable', 'tx'] as const) {
+  const L = LABS[lab];
   test(`template on ${lab} (${lng}): overview, topics, step-by-step formula, worked example, how to use`, async ({ page }) => {
     const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
     await init(page, lng, true);
-    await page.goto(`./#/lab/${lab}${lab === 'sc' ? '?s=1' : ''}`);
+    await page.goto(`./${L.url}`);
     await expect(page.locator('.lab-head h1')).toBeVisible();
     // rule 10 + rule 1: the overview comes before the steps; its symbol table opens on request
     const ov = page.locator('[data-test=overview]');
@@ -59,11 +75,11 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
     // «افهم»: topic list first, topics with case cards, how-to-use last
     await page.locator('.lab-step').nth(1).click();
     const b = body(page);
-    await expect(b.locator('[data-test=topics] button')).toHaveCount(4);
-    await expect(b.locator('.k-topic')).toHaveCount(4);
-    expect(await b.locator('.k-case').count()).toBe(lab === 'tprot' ? 3 : 4);
+    await expect(b.locator('[data-test=topics] button')).toHaveCount(L.topics);
+    await expect(b.locator('.k-topic')).toHaveCount(L.topics);
+    expect(await b.locator('.k-case').count(), 'one case card per topic (rule 8)').toBe(L.topics);
     expect(await b.evaluate((el) => { const kids = [...el.querySelectorAll('[data-test=topics], .k-topic, [data-test=howto]')]; return kids[0]!.matches('[data-test=topics]') && kids.at(-1)!.matches('[data-test=howto]'); })).toBe(true);
-    await expect(b.locator('[data-test=bridge]')).toHaveCount(3);
+    await expect(b.locator('[data-test=bridge]')).toHaveCount(L.topics - 1);
     // rule 11: assumptions and notes labelled, visually distinct
     expect(await b.locator('.k-assume').count()).toBeGreaterThan(0);
     expect(await b.locator('.k-remark').count()).toBeGreaterThan(0);
@@ -92,7 +108,7 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
     await expect(f.locator('.formula .k-hl')).toHaveCount(0);
     // rule 4: each worked example lists its inputs, with a source each, before its first step
     const w = b.locator('.k-worked.k-tpl');
-    expect(await w.count()).toBe(3);
+    expect(await w.count()).toBe(L.worked);
     for (const x of await w.all()) {
       const li = x.locator('[data-test=inputs] li');
       expect(await li.count()).toBeGreaterThan(3);
@@ -103,7 +119,7 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
     }
     if (lab === 'tprot') expect(await b.locator('.k-limit').count(), 'limits shown as built').toBeGreaterThan(3);
     // rule 2: the IEC curves are variants of one formula, with their k and α
-    if (lab === 'tprot') await expect(b.locator('[data-test=variants-t] tbody tr')).toHaveCount(3);
+    if (L.variants) await expect(b.locator(`[data-test=${L.variants}] tbody tr`)).toHaveCount(L.rows);
     expect(await b.innerText()).not.toMatch(/[–—]|\$<|NaN|undefined|\{n\}|\{of\}/);
     await axeClean(page);
     expect(errs).toEqual([]);
@@ -112,16 +128,18 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc'] as co
   test(`template on ${lab} at 390 px (${lng}): phone rules, no sideways scroll, axe; worked examples wait for their screens`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await init(page, lng, false);
-    await page.goto(`./#/lab/${lab}${lab === 'sc' ? '?s=1' : ''}`);
+    await page.goto(`./${L.url}`);
     await expect(page.locator('.lab-head h1')).toBeVisible();
     await page.locator('[data-test=overview] summary').click();
     await page.locator('.lab-step').nth(1).click();
-    // screens not answered: formulas and cases show, worked examples wait (one locked card)
-    await expect(body(page).locator('.k-worked.k-tpl')).toHaveCount(0);
+    // screens not answered: cases show, worked examples wait (one locked card); formulas show where they hold no key
+    await expect(body(page).locator('.k-worked.k-tpl')).toHaveCount(L.workedBefore);
     await expect(body(page).locator('[data-test=locked-card]')).toHaveCount(1);
+    await expect(body(page).locator('.k-case')).toHaveCount(L.topics);
     // the topics' prose waits too: it states what the screens ask (review r2, C9 and C10 of sc)
-    await expect(body(page).locator('[data-test^=u-]')).toHaveCount(0);
-    await body(page).locator('.k-sf [data-test=sf-start]').first().click();
+    await expect(body(page).locator('[data-test^=u-]')).toHaveCount(L.uBefore);
+    if (L.formulasOpen) await body(page).locator('.k-sf [data-test=sf-start]').first().click();
+    else await expect(body(page).locator('.k-sf')).toHaveCount(0);
     for (const d of await body(page).locator('.k-sf-syms').all()) await d.locator('summary').click();
     expect(await wide(page)).toBeLessThanOrEqual(0);
     expect(await phone(page)).toEqual([]);

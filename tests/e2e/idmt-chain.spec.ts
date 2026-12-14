@@ -68,6 +68,8 @@ for (const lng of ['ar', 'en'] as const) {
     await page.locator('.lab-step').nth(2).click();
     await page.locator('.lab-step').nth(1).click();
     await page.locator('.lab-step').nth(0).click();
+    // the overview above the steps (D-099) puts the picker near the sticky step footer at 360 px: centre it first
+    await page.locator('input[name=screen][value="0"]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await page.locator('input[name=screen][value="0"]').check({ force: true });
     await walk(page, ['0.428', '0.400']); // keys of «جرّب» items not yet attempted
     expect(await wide(page)).toBeLessThanOrEqual(0);

@@ -8,5 +8,6 @@
   "ib": "\\st{1}{I_b}=\\frac{\\st{2}{S_b}}{\\sqrt{3}\\,\\st{3}{U_b}}",
   "zt": "\\st{1}{z_T}=\\st{2}{u_k}\\cdot\\frac{\\st{3}{S_b}}{\\st{4}{S_r}}",
   "ikpu": "\\st{1}{I''_{k3}}=\\frac{\\st{2}{I_b}}{\\left|\\st{3}{z_Q}+\\st{4}{z_C}+\\st{5}{z_T}\\right|}",
+  "ik": "\\st{1}{I''_k}=\\frac{\\st{2}{m}\\,\\st{3}{c}\\,\\st{4}{U}}{\\sqrt{3}\\,\\left|\\st{5}{Z_k}\\right|}",
   "kt": "\\st{1}{K_T}=0.95\\cdot\\frac{\\st{2}{c_{max}}}{1+0.6\\,\\st{3}{x_T}}"
 }

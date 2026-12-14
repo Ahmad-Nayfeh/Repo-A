@@ -157,6 +157,12 @@ export const TOPICS = {
   chain: {
     title: T('السلسلة كاملة', 'The whole chain'),
     bridge: T('كل جزء في الموضوعات السابقة جاء جوابًا لكسر في السلسلة. هذا جدولها للمراجعة.', 'Every part in the topics above came as the answer to a break in the chain. Here is its table, to keep.'),
+    case: {
+      title: T('حالة: حماية تفرّع جديد من البداية', 'Case: protecting a new tee-off from the start'),
+      scenario: T('محوّل توزيع جديد يُضاف على تفرّع RMU، ولم تُختر حمايته بعد.', 'A new distribution transformer is added on an RMU tee-off, and its protection is not chosen yet.'),
+      involved: T('كل ما بنته الموضوعات 1-3: حدود المحوّل، والمرحّل وضبطه، ومحوّل التيار؛ وجدول السلسلة يرتّبها كسرًا بعد كسر.', 'Everything topics 1-3 built: the transformer\'s limits, the relay and its settings, the CT; the chain\'s table orders them break by break.'),
+      decides: T('بأي ترتيب تُفحص الأجزاء، وعند أي كسر ينتهي المصهر ويلزم قاطع ومرحّل.', 'In which order the parts are checked, and at which break the fuse stops being enough and a breaker and relay are needed.'),
+    },
   },
 };
 
@@ -174,7 +180,7 @@ export const VARIANTS = {
 export const NOTES = {
   damage: T('شكل منحنى التحمّل تحت أكبر عطل ممكن مبسّط في هذا المختبر: حرارة I²t ثابتة، مرسومًا من ضعفي I_n.', 'The shape of the withstand curve below the largest fault is simplified in this lab: constant I²t heat, drawn from twice I_n.'),
   source: T('المعيار يهمل ممانعة المصدر في هذه القدرات؛ لذلك يزيد t_w عند I_tf على t_k بمربّع المعامل 1 + S_r/(u_k·S″k).', 'The standard neglects the source impedance at these ratings, so t_w at I_tf exceeds t_k by the square of the factor 1 + S_r/(u_k·S″k).'),
-  inrush: T('مضاعف الاندفاع وزمنه قيمتان من أدلة المصنّعين (المعتاد 8 إلى 12 مرة I_n خلال 0.1 s)؛ استعمل قيمة المصنّع الفعلي.', 'The inrush multiple and its time are values from makers\' guides (typically 8 to 12 times I_n for 0.1 s); use the actual maker\'s value.'),
+  inrush: T('مضاعف الاندفاع وزمنه قيمتان من أدلة المصنّعين (8 إلى 12 مرة I_n خلال 0.1 s في أدلة المصنّعين)؛ استعمل قيمة المصنّع الفعلي.', 'The inrush multiple and its time are values from makers\' guides (8 to 12 times I_n for 0.1 s in makers\' guides); use the actual maker\'s value.'),
   cap: T('فوق 20 ضعف تيار الضبط يرسم المختبر المنحنى ثابتًا، كما يفعل كثير من المرحّلات؛ هذا اصطلاح مصنّعين وليس جزءًا من معادلة IEC.', 'Above 20 times the setting the lab draws the curve flat, as many relays do; this is a maker convention, not part of the IEC formula.'),
   grading: T('فحص أشدّ اختياري: يُتحقّق من هامش التنسيق مع مرحّل المغذّي على كل تيار بين أصغر عطل وأكبره، لا عند أكبر عطل فقط (الشاشة 3 تفعل ذلك).', 'A stricter, optional check: the grading margin with the feeder relay is checked at every current between the smallest and largest fault, not only at the largest (screen 3 does this).'),
   ctData: T('بيانات محوّل التيار في المثال توضيحية؛ الفحص الحقيقي يستعمل تقرير الاختبار.', 'The CT data in the example are illustrative; a real check uses the routine test report.'),

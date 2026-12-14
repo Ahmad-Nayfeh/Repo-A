@@ -6,8 +6,8 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { LogLog } from '../kit/LogLog';
-import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, RxS, SymProse, bidi } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { Icon } from '../../ui/icons';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
@@ -16,6 +16,7 @@ import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
 import { CB } from '../../data/cables';
 import F from './cable.texmap';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
 import { S, C1, C3, C4, C6, C7, C9, Q4, Q5, CHC, CHAIN_CABLE } from './strings';
 import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import {
@@ -32,10 +33,10 @@ import type { Section } from '../../data/cables';
 const pct = (x: number, f = 3) => `${num(x, f)} %`;
 
 function Readout({ rows }: { rows: [Text, string][] }) {
-  return <dl class="k-readout">{rows.map(([l, v], i) => <div key={i}><dt><Rx t={l} /></dt><dd dir="ltr">{v}</dd></div>)}</dl>;
+  return <dl class="k-readout">{rows.map(([l, v], i) => <div key={i}><dt><RxS t={l} /></dt><dd dir="ltr">{v}</dd></div>)}</dl>;
 }
 function Field({ label, children }: { label: Text; children: preact.ComponentChildren }) {
-  return <div class="k-field"><span class="k-lbl"><Rx t={label} /></span>{children}</div>;
+  return <div class="k-field"><span class="k-lbl"><RxS t={label} /></span>{children}</div>;
 }
 
 /**
@@ -58,9 +59,9 @@ function useGate(screen: number, ids: string[]) {
   return { open, mark, done: (id: string) => open || done.includes(id) };
 }
 function Predict({ children }: { children: preact.ComponentChildren }) {
-  return <div class="k-predict"><p class="k-note"><Rx t={S.predict} /></p>{children}</div>;
+  return <div class="k-predict"><p class="k-note"><RxS t={S.predict} /></p>{children}</div>;
 }
-function Locked() { return <p class="k-note k-locked" data-test="locked"><Rx t={S.locked} /></p>; }
+function Locked() { return <p class="k-note k-locked" data-test="locked"><RxS t={S.locked} /></p>; }
 const mcqAns = (skill: string, mark: (id: string) => void) => (id: string, ok: boolean) => { recordEvidence(skill, ok, `cable.${id}`); mark(id); };
 
 function SecPick({ value, set, name, game = false }: { value: string; set: (v: string) => void; name: string; game?: boolean }) {
@@ -86,8 +87,8 @@ function CrossSection() {
         ))}
       </svg>
       <figcaption class="k-legend" dir="auto">
-        <span><Rx t={S.drawT} /></span>
-        {S.layers.map((l, i) => <span key={i} class="lg"><i aria-hidden="true" style={{ background: LAYER[i], height: '10px', width: '10px', border: '1px solid currentColor' }} /><Rx t={l} /></span>)}
+        <span><RxS t={S.drawT} /></span>
+        {S.layers.map((l, i) => <span key={i} class="lg"><i aria-hidden="true" style={{ background: LAYER[i], height: '10px', width: '10px', border: '1px solid currentColor' }} /><RxS t={l} /></span>)}
       </figcaption>
     </figure>
   );
@@ -105,12 +106,12 @@ function Screen1() {
   const g = useGate(1, ['c1', 'c2', 'c3']);
   return (
     <>
-      <p><Rx t={S.intro1} /></p>
+      <p><RxS t={S.intro1} /></p>
       <CrossSection />
       <Predict>
         <Quiz items={[C1]} onAnswer={mcqAns('cable.amp', g.mark)} />
-        {g.done('c1') && <Challenge prompt={<p><Rx t={S.c2} /> <SourceChip c={CB.sccF} /></p>} enStem={S.c2.en} answer={C2} tol={0.01} unit="A" skill="cable.amp" item="cable.c2" test="c2" onTry={() => g.mark('c2')}
-          wrongMap={[{ value: C2W.none, why: S.w01 }, { value: C2W.sum, why: S.w02, tol: 0.005 }, { value: C2W.soil, why: S.w03 }, { value: C2W.ground, why: S.w03 }, { value: C2W.dps, why: S.w04, tol: 0.005 }]} solution={<p><Rx t={S.c2s} /></p>} />}
+        {g.done('c1') && <Challenge prompt={<p><RxS t={S.c2} /> <SourceChip c={CB.sccF} /></p>} enStem={S.c2.en} answer={C2} tol={0.01} unit="A" skill="cable.amp" item="cable.c2" test="c2" onTry={() => g.mark('c2')}
+          wrongMap={[{ value: C2W.none, why: S.w01 }, { value: C2W.sum, why: S.w02, tol: 0.005 }, { value: C2W.soil, why: S.w03 }, { value: C2W.ground, why: S.w03 }, { value: C2W.dps, why: S.w04, tol: 0.005 }]} solution={<p><RxS t={S.c2s} /></p>} />}
         {g.done('c2') && <Quiz items={[C3]} onAnswer={mcqAns('cable.amp', g.mark)} />}
       </Predict>
       {!g.open ? <Locked /> : <>
@@ -126,9 +127,9 @@ function Screen1() {
         <Readout rows={[[S.baseL, `${num(a.a.base, 0)} A`], [S.fgL, num(a.a.ground, 2, 2)], [S.fsL, num(a.a.soil, 2, 2)], [S.fdL, num(a.a.depth, 2, 2)], [S.fnL, num(a.a.group, 2, 2)], [S.fpL, num(a.a.product, 3)], [S.izL, `${num(a.a.iz, 1)} A`]]} />
         <p><SourceChip c={CB.scc} /> <SourceChip c={CB.sccF} /></p>
         <aside class="k-worked" data-test="game40">
-          <h3><Rx t={S.gameH} /></h3>
-          <p><Rx t={S.game1} /> <SourceChip c={CB.dps} /></p>
-          <p><Rx t={S.game2} /> <b><Rx t={S.mark} />: <bdi dir="ltr">{GAME.i40} A</bdi></b> <SourceChip c={CB.game40} /> <SourceChip c={CB.dpsF} /></p>
+          <h3><RxS t={S.gameH} /></h3>
+          <p><RxS t={S.game1} /> <SourceChip c={CB.dps} /></p>
+          <p><RxS t={S.game2} /> <b><RxS t={S.mark} />: <bdi dir="ltr">{GAME.i40} A</bdi></b> <SourceChip c={CB.game40} /> <SourceChip c={CB.dpsF} /></p>
         </aside>
       </>}
     </>
@@ -145,11 +146,11 @@ function Screen2() {
   const ok = a.d.approxPct <= 1.5;
   return (
     <>
-      <p><Rx t={S.intro2} /></p>
+      <p><RxS t={S.intro2} /></p>
       <Predict>
         <Quiz items={[C4]} onAnswer={mcqAns('cable.vd', g.mark)} />
-        {g.done('c4') && <Challenge prompt={<p><Rx t={S.c5} /> <SourceChip c={CB.dpsZ} /></p>} enStem={S.c5.en} answer={C5} tol={0.005} unit="%" skill="cable.vd" item="cable.c5" test="c5" onTry={() => g.mark('c5')}
-          wrongMap={[{ value: C5W.noRt3, why: S.w05 }, { value: C5W.rOnly, why: S.w06 }, { value: C5W.phase, why: S.w07 }, { value: C5W.zAbs, why: S.w08, tol: 0.003 }]} solution={<p><Rx t={S.c5s} /></p>} />}
+        {g.done('c4') && <Challenge prompt={<p><RxS t={S.c5} /> <SourceChip c={CB.dpsZ} /></p>} enStem={S.c5.en} answer={C5} tol={0.005} unit="%" skill="cable.vd" item="cable.c5" test="c5" onTry={() => g.mark('c5')}
+          wrongMap={[{ value: C5W.noRt3, why: S.w05 }, { value: C5W.rOnly, why: S.w06 }, { value: C5W.phase, why: S.w07 }, { value: C5W.zAbs, why: S.w08, tol: 0.003 }]} solution={<p><RxS t={S.c5s} /></p>} />}
         {g.done('c5') && <Quiz items={[C6]} onAnswer={mcqAns('cable.vd', g.mark)} />}
       </Predict>
       {!g.open ? <Locked /> : <>
@@ -161,9 +162,9 @@ function Screen2() {
           desc={`${cab === 'game' ? '3×300 Al' : `${cab} mm²`}, ${i} A: Δu ${num(a.d.approxPct, 3)} %; ${tx(S.lenL)} ${num(len, 1)} km`}
           series={[{ id: 'vd', pts: a.curve, cls: 'c1', label: tx(S.vdCurve) }, { id: 'lim', pts: [[0, 1.5], [8, 1.5]], cls: 'c3', label: tx(S.limL), dash: true }]}
           dots={[{ x: len, y: a.d.approxPct, cls: 'c2' }]} />
-        <p class="k-note"><Rx t={S.ref2} /> <SourceChip c={CB.vd} /> <SourceChip c={CB.band} /></p>
+        <p class="k-note"><RxS t={S.ref2} /> <SourceChip c={CB.vd} /> <SourceChip c={CB.band} /></p>
         <Readout rows={[[S.rL, `${num(a.z.r, 3)} Ω/km`], [S.xL, `${num(a.z.x, 3)} Ω/km`], [S.duVL, `${num(a.d.approxV, 1)} V`], [S.duPL, pct(a.d.approxPct)], [S.duEL, pct(a.d.exactPct)]]} />
-        <p role="status" data-test="vd"><Rx t={ok ? S.vdOk : S.vdBad} /></p>
+        <p role="status" data-test="vd"><RxS t={ok ? S.vdOk : S.vdBad} /></p>
         <p><SourceChip c={cab === 'game' ? CB.dpsZ : CB.sccZ} /></p>
       </>}
     </>
@@ -181,12 +182,12 @@ function Screen3() {
   const ok = ik <= a.withstand;
   return (
     <>
-      <p><Rx t={S.intro3} /></p>
+      <p><RxS t={S.intro3} /></p>
       <Predict>
         <Quiz items={[C7]} onAnswer={mcqAns('cable.sc', g.mark)} />
-        {g.done('c7') && <Challenge prompt={<><p><Rx t={S.c8} /> <SourceChip c={CB.k949} /></p><p class="k-note"><a href="#/lab/sc"><Rx t={S.toSc} /></a> · <a href="#/lab/idmt"><Rx t={S.toIdmt} /></a></p></>}
+        {g.done('c7') && <Challenge prompt={<><p><RxS t={S.c8} /> <SourceChip c={CB.k949} /></p><p class="k-note"><a href="#/lab/sc"><RxS t={S.toSc} /></a> · <a href="#/lab/idmt"><RxS t={S.toIdmt} /></a></p></>}
           enStem={S.c8.en} answer={C8} tol={0.01} unit="mm²" skill="cable.sc" item="cable.c8" test="c8" onTry={() => g.mark('c8')}
-          wrongMap={[{ value: C8W.t, why: S.w09 }, { value: C8W.t1, why: S.w10 }, { value: C8W.cu, why: S.w11 }]} solution={<p><Rx t={S.c8s} /></p>} />}
+          wrongMap={[{ value: C8W.t, why: S.w09 }, { value: C8W.t1, why: S.w10 }, { value: C8W.cu, why: S.w11 }]} solution={<p><RxS t={S.c8s} /></p>} />}
         {g.done('c8') && <Quiz items={[C9]} onAnswer={mcqAns('cable.sc', g.mark)} />}
       </Predict>
       {!g.open ? <Locked /> : <>
@@ -204,12 +205,12 @@ function Screen3() {
           {s === 300 && <span class="lg c3 dot" data-test="dot-e"><i aria-hidden="true" />{tx(S.dotE)}</span>}
         </LogLog>
         <Readout rows={[[S.kL, `${num(K_AL, 2)} A·√s/mm²`], [S.wL, `${num(a.withstand, 2)} kA`], [S.msL, `${num(a.minS, 1)} mm²`], [S.rtL, `${num(a.relayT, 3)} s`]]} />
-        <p role="status" data-test="sc"><Rx t={ok ? S.scOk : S.scBad} /></p>
-        <p class="k-note"><a href="#/lab/sc"><Rx t={S.toSc} /></a> · <a href="#/lab/idmt"><Rx t={S.toIdmt} /></a> <SourceChip c={CB.relay} /></p>
+        <p role="status" data-test="sc"><RxS t={ok ? S.scOk : S.scBad} /></p>
+        <p class="k-note"><a href="#/lab/sc"><RxS t={S.toSc} /></a> · <a href="#/lab/idmt"><RxS t={S.toIdmt} /></a> <SourceChip c={CB.relay} /></p>
         {s === 300 && <>
-          <p class="k-note" data-test="scr-note"><Rx t={S.scrNote} /></p>
+          <p class="k-note" data-test="scr-note"><RxS t={S.scrNote} /></p>
           <Readout rows={[[S.etL, `${num(a.screenT, 3)} s`], [S.scrAtL, `${num(a.screenAt, 2)} kA`]]} />
-          <p role="status" data-test="screen"><Rx t={a.screenOk ? S.scrOk : S.scrBad} /> <SourceChip c={CB.screen} /></p>
+          <p role="status" data-test="screen"><RxS t={a.screenOk ? S.scrOk : S.scrBad} /> <SourceChip c={CB.screen} /></p>
         </>}
       </>}
     </>
@@ -230,15 +231,15 @@ function Screen4() {
   const ready = [1, 2, 3].every(screenOpen);
   const d = { ...DESIGN, sKVA: mva * 1000, lenKm: len, laying: lay(g0, soil, 1.0, n, sp), faultKA: fk, tS: tClear(fk * 1000) };
   const r = size(d);
-  const yes = (b: boolean) => <span class={`chip ${b ? 'good' : 'bad'}`}><Rx t={b ? S.pass : S.fail} /></span>;
+  const yes = (b: boolean) => <span class={`chip ${b ? 'good' : 'bad'}`}><RxS t={b ? S.pass : S.fail} /></span>;
   return (
     <>
-      <p><Rx t={S.intro4} /></p>
-      {!ready ? <p class="k-note k-locked" data-test="locked4"><Rx t={S.locked4} /></p> : <>
+      <p><RxS t={S.intro4} /></p>
+      {!ready ? <p class="k-note k-locked" data-test="locked4"><RxS t={S.locked4} /></p> : <>
       <Predict>
-        <Challenge prompt={<p><Rx t={S.c10} /> <SourceChip c={CB.design} /> <SourceChip c={CB.vd} /></p>} enStem={S.c10.en} answer={C10.pick ?? 0} absTol={0.5} unit="mm²" skill="cable.size" item="cable.c10" test="c10" onTry={() => g.mark('c10')}
+        <Challenge prompt={<p><RxS t={S.c10} /> <SourceChip c={CB.design} /> <SourceChip c={CB.vd} /></p>} enStem={S.c10.en} answer={C10.pick ?? 0} absTol={0.5} unit="mm²" skill="cable.size" item="cable.c10" test="c10" onTry={() => g.mark('c10')}
           wrongMap={[{ value: 185, why: S.w12, absTol: 0.5 }, { value: 150, why: S.w13, absTol: 0.5 }, { value: 120, why: S.w14, absTol: 0.5 }, { value: 95, why: S.w16, absTol: 0.5 }, { value: C10.rows[0]!.minS, why: S.w14, absTol: 1 }, { value: 300, why: S.w15, absTol: 0.5 }]}
-          solution={<p><Rx t={S.c10s} /></p>} />
+          solution={<p><RxS t={S.c10s} /></p>} />
       </Predict>
       {!g.open ? <Locked /> : <>
         <Slider label={tx(S.sL)} value={mva} min={0.5} max={8} step={0.5} unit="MVA" frac={1} onChange={setMva} test="s4" />
@@ -251,14 +252,14 @@ function Screen4() {
         <Readout rows={[[S.iDesL, `${num(r.iA, 1)} A`], [S.tL, `${num(d.tS, 3)} s`], [S.msDesL, `${num(r.rows[0]!.minS, 1)} mm²`]]} />
         <div class="table-wrap" tabIndex={0} role="region" aria-label={tx(S.tabCap)}>
           <table class="k-table" data-test="size">
-            <caption><Rx t={S.tabCap} /></caption>
-            <thead><tr><th><Rx t={S.thS} /></th><th dir="ltr">Iz (A)</th><th dir="ltr">Δu (%)</th><th><Rx t={S.thC} /></th><th><Rx t={S.thOk} /></th></tr></thead>
+            <caption><RxS t={S.tabCap} /></caption>
+            <thead><tr><th><RxS t={S.thS} /></th><th dir="ltr">Iz (A)</th><th dir="ltr">Δu (%)</th><th><RxS t={S.thC} /></th><th><RxS t={S.thOk} /></th></tr></thead>
             <tbody>{r.rows.map((q) => (
               <tr key={q.s}><th dir="ltr">{q.s} mm²</th><td dir="ltr">{num(q.iz, 1)} <Icon name={q.amp ? 'check' : 'x'} size={14} title={q.amp ? '✓' : '✗'} /></td><td dir="ltr">{num(q.vdPct, 2)} <Icon name={q.vd ? 'check' : 'x'} size={14} title={q.vd ? '✓' : '✗'} /></td><td>{yes(q.sc)}</td><td>{yes(q.ok)}</td></tr>
             ))}</tbody>
           </table>
         </div>
-        <p role="status" data-test="pick"><b><Rx t={r.pick ? S.pickL : S.none} /></b>{r.pick && <> <bdi dir="ltr">{r.pick} mm²</bdi></>}</p>
+        <p role="status" data-test="pick"><b><RxS t={r.pick ? S.pickL : S.none} /></b>{r.pick && <> <bdi dir="ltr">{r.pick} mm²</bdi></>}</p>
         <p><SourceChip c={CB.scc} /> <SourceChip c={CB.sccF} /> <SourceChip c={CB.sccZ} /> <SourceChip c={CB.k949} /> <SourceChip c={CB.relay} /></p>
       </>}
       </>}
@@ -266,32 +267,49 @@ function Screen4() {
   );
 }
 
-/** Worked examples (docs/labs/cable.md §4). */
+/** Worked examples (docs/labs/cable.md §4; teaching rule 4, D-099: every input first with its usual source). */
+const IN_E1: WInput[] = [
+  { sym: 'I_0', value: '340', unit: 'A', src: 'datasheet', note: { ar: '(240 mm² ألمنيوم)', en: '(240 mm² aluminium)' }, chip: CB.scc },
+  { sym: 'θ_g', value: '45', unit: '°C', src: 'survey' }, { sym: 'ρ_T', value: '1.5', unit: 'K·m/W', src: 'survey' },
+  { sym: 'h', value: '1.25', unit: 'm', src: 'sld' }, { sym: 'n', value: '1', unit: '', src: 'sld', note: { ar: '(كابل وحده: k_g = 1)', en: '(one cable alone: k_g = 1)' } },
+];
 function e1(): NStep[] {
   const a = ampacity(240, lay(45, 1.5, 1.25));
   return [
-    { label: S.st1[0]!, formula: 'kθ', value: a.ground, unit: '', frac: 2, absTol: 0.005 },
-    { label: S.st1[1]!, formula: 'kρ', value: a.soil, unit: '', frac: 2, absTol: 0.005 },
-    { label: S.st1[2]!, formula: 'kd', value: a.depth, unit: '', frac: 2, absTol: 0.005 },
-    { label: S.st1[3]!, formula: `${num(a.ground, 2)} × ${num(a.soil, 2)} × ${num(a.depth, 2)}`, value: a.product, unit: '', frac: 4, absTol: 0.002 },
-    { label: S.st1[4]!, formula: `340 × ${num(a.product, 4)}`, value: a.iz, unit: 'A', frac: 1, absTol: 0.6 },
+    { label: S.st1[0]!, sym: 'k_θ (θ_g)', formula: 'k_θ (45 °C)', value: a.ground, unit: '', frac: 2, absTol: 0.005 },
+    { label: S.st1[1]!, sym: 'k_ρ (ρ_T)', formula: 'k_ρ (1.5 K·m/W)', value: a.soil, unit: '', frac: 2, absTol: 0.005 },
+    { label: S.st1[2]!, sym: 'k_d (h)', formula: 'k_d (1.25 m)', value: a.depth, unit: '', frac: 2, absTol: 0.005 },
+    { label: S.st1[3]!, sym: 'k_θ·k_ρ·k_d·k_g', formula: `${num(a.ground, 2)} × ${num(a.soil, 2)} × ${num(a.depth, 2)} × 1`, value: a.product, unit: '', frac: 4, absTol: 0.002 },
+    { label: S.st1[4]!, sym: 'I_z = I_0·k_θ·k_ρ·k_d·k_g', formula: `340 × ${num(a.product, 4)}`, value: a.iz, unit: 'A', frac: 1, absTol: 0.6, limit: true },
   ];
 }
+const IN_E2: WInput[] = [
+  { sym: 'R', value: num(SCC.rAc90[185], 3), unit: 'Ω/km', src: 'datasheet', note: { ar: '(185 mm² ألمنيوم، 90 °C)', en: '(185 mm² aluminium, 90 °C)' }, chip: CB.sccZ },
+  { sym: 'X', value: num(SCC.x60[185], 2), unit: 'Ω/km', src: 'datasheet' },
+  { sym: 'I_B', value: '200', unit: 'A', src: 'planning' }, { sym: 'ℓ', value: '2', unit: 'km', src: 'sld' },
+  { sym: 'cos φ', value: '0.90', unit: '', src: 'planning', note: { ar: '(متأخر)', en: '(lagging)' } }, { sym: 'U_n', value: '13.8', unit: 'kV', src: 'sld' },
+];
 function e2(): NStep[] {
   const pf = 0.9, sn = Math.sqrt(1 - pf * pf), z = SCC.rAc90[185] * pf + SCC.x60[185] * sn, d = voltageDrop(200, 2, SCC.rAc90[185], SCC.x60[185], pf, U_KV);
   return [
-    { label: S.st2[0]!, formula: '√(1 − 0.90²)', value: sn, unit: '', frac: 4, absTol: 0.0005 },
-    { label: S.st2[1]!, formula: `0.209 × 0.90 + 0.11 × ${num(sn, 4)}`, value: z, unit: 'Ω/km', frac: 4, absTol: 0.0005 },
-    { label: S.st2[2]!, formula: `√3 × 200 × 2 × ${num(z, 4)}`, value: d.approxV, unit: 'V', frac: 1, absTol: 0.5 },
-    { label: S.st2[3]!, formula: `${num(d.approxV, 1)} / 13800 × 100`, value: d.approxPct, unit: '%', frac: 3, absTol: 0.005 },
+    { label: S.st2[0]!, sym: 'sin φ = √(1 − cos²φ)', formula: '√(1 − 0.90²)', value: sn, unit: '', frac: 4, absTol: 0.0005 },
+    { label: S.st2[1]!, sym: 'R cos φ + X sin φ', formula: `${num(SCC.rAc90[185], 3)} × 0.90 + ${num(SCC.x60[185], 2)} × ${num(sn, 4)}`, value: z, unit: 'Ω/km', frac: 4, absTol: 0.0005 },
+    { label: S.st2[2]!, sym: 'ΔU = √3·I_B·ℓ·(R cos φ + X sin φ)', formula: `√3 × 200 × 2 × ${num(z, 4)}`, value: d.approxV, unit: 'V', frac: 1, absTol: 0.5 },
+    { label: S.st2[3]!, sym: 'Δu = ΔU/U_n', formula: `${num(d.approxV, 1)} V/13 800 V`, value: d.approxPct, unit: '%', frac: 3, absTol: 0.005 },
   ];
 }
+const IN_E3: WInput[] = [
+  { sym: 'I_k', value: '15', unit: 'kA', src: 'study' }, { sym: 't', value: '0.5', unit: 's', src: 'settings' },
+  { sym: 'K', value: '148', unit: 'A·√s/mm²', src: 'standard', note: { ar: '(ألمنيوم)', en: '(aluminium)' }, chip: CB.k949 }, { sym: 'β', value: '228', unit: 'K', src: 'standard' },
+  { sym: 'θ_i', value: '90', unit: '°C', src: 'datasheet', note: { ar: '(XLPE)', en: '(XLPE)' } }, { sym: 'θ_f', value: '250', unit: '°C', src: 'standard' },
+];
 function e3(): NStep[] {
   const sq = Math.sqrt(0.5), s = minSection(15, 0.5, K_AL);
   return [
-    { label: S.st3[0]!, formula: '√0.5', value: sq, unit: '', frac: 4, absTol: 0.0005 },
-    { label: S.st3[1]!, formula: `15000 × ${num(sq, 4)} / ${num(K_AL, 1)}`, value: s, unit: 'mm²', frac: 1, absTol: 0.6 },
-    { label: S.st3[2]!, formula: `≥ ${num(s, 1)} mm²`, value: SECTIONS.find((x) => x >= s)!, unit: 'mm²', frac: 0, absTol: 0.5 },
+    { label: S.st3k, sym: 'k = K·√(ln((θ_f + β)/(θ_i + β)))', formula: '148 × √(ln((250 + 228)/(90 + 228)))', value: K_AL, unit: 'A·√s/mm²', frac: 2, absTol: 0.05 },
+    { label: S.st3[0]!, sym: '√t', formula: '√0.5', value: sq, unit: '', frac: 4, absTol: 0.0005 },
+    { label: S.st3[1]!, sym: 'S_min = I_k·√t/k', formula: `15 000 A × ${num(sq, 4)}/${num(K_AL, 1)}`, value: s, unit: 'mm²', frac: 1, absTol: 0.6, limit: true },
+    { label: S.st3[2]!, sym: 'S ≥ S_min', formula: `≥ ${num(s, 1)} mm²`, value: SECTIONS.find((x) => x >= s)!, unit: 'mm²', frac: 0, absTol: 0.5 },
   ];
 }
 
@@ -303,9 +321,9 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<>{q.hint?.map((h, i) => <p key={i} class="k-note"><Rx t={h} /></p>)}<p>{bidi(tx(q.prompt))}</p></>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
-        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > Math.max(q.tol * 1.5, 0.005) * Math.abs(q.answer))} solution={<p class="k-ltr">{q.solution}</p>} />
-      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><Rx t={S.newQ} /></button>
+      <Challenge key={seed} prompt={<>{q.hint?.map((h, i) => <p key={i} class="k-note"><RxS t={h} /></p>)}<p>{bidi(tx(q.prompt))}</p></>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
+        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > Math.max(q.tol * 1.5, 0.005) * Math.abs(q.answer))} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
+      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><RxS t={S.newQ} /></button>
     </div>
   );
 }
@@ -331,7 +349,7 @@ function q1Draw(r: () => number): Made {
   const red = 1 - (1 - a.ground) - (1 - a.soil) - (1 - a.depth);
   return { prompt: S.q1(s, gr, soil, d), answer: a.iz, skill: 'cable.amp', unit: 'A', tol: 0.01, hint: [S.q1Base, S.q1Hint],
     wrong: [{ value: a.base, why: S.w01 }, { value: a.base * red, why: S.w02, tol: 0.003 }, { value: a.base * a.ground, why: S.w03 }, { value: a.base * a.soil, why: S.w03 }],
-    solution: `Iz = ${a.base} × ${num(a.ground, 2)} × ${num(a.soil, 2)} × ${num(a.depth, 2)} = ${num(a.iz, 1)} A` };
+    solution: `I_z = ${a.base} × ${num(a.ground, 2)} × ${num(a.soil, 2)} × ${num(a.depth, 2)} = ${num(a.iz, 1)} A` };
 }
 function q2Draw(r: () => number): Made {
   let s = pick(r, SECTIONS);
@@ -347,7 +365,7 @@ function q3Draw(r: () => number): Made {
   const s = minSection(i, t, K_AL);
   return { prompt: S.q3(i, t), answer: s, skill: 'cable.sc', unit: 'mm²', tol: 0.01,
     wrong: [{ value: (i * 1000 * t) / K_AL, why: S.w09 }, { value: minSection(i, 1, K_AL), why: S.w10 }, { value: minSection(i, t, K_CU), why: S.w11 }],
-    solution: `S = ${i * 1000} × √${num(t, 1)} / ${num(K_AL, 1)} = ${num(s, 1)} mm²` };
+    solution: `S_min = ${i * 1000} × √${num(t, 1)} / ${num(K_AL, 1)} = ${num(s, 1)} mm²` };
 }
 
 export default function CableLab({ go, screen, payload, shiftCase, back }: LabProps) {
@@ -358,7 +376,6 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
   const lu = mkLater(), lc = mkLater();
   const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
-  const FORM: (keyof typeof S.fL)[][] = [['iz'], ['du', 'dup'], ['i2t', 'k'], []];
   // «لماذا؟» from a shift with cables above rating (D-081): the game's rating is screen 1's «في الشبكة» value, so it
   // waits for screen 1 as that card does
   const from = shiftCase?.kind === 'overload' ? shiftCase : null;
@@ -374,17 +391,52 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
       {scr === 3 && <Screen4 />}
     </>
   );
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  // teaching template (rule 10, D-099): topics, one section each, then how to use. Titles and case cards are open; the
+  // prose, formulas, notes and worked example of a topic wait for its screen (each formula answers a «جرّب» item)
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => (op[i] ? <div key={i}>
-        <p><Rx t={p} /></p>
-        {FORM[i]!.map((key) => <Formula key={key} mathml={F[key]!} label={tx(S.fL[key])} />)}
-        {i === 0 && <FadedSteps title={S.E1} steps={e1()} blank={[]} />}
-        {i === 1 && <FadedSteps title={S.E2} steps={e2()} blank={[1, 2, 3]} onDone={(ok) => recordEvidence('cable.vd', ok, 'cable.e2')} />}
-        {i === 2 && <FadedSteps title={S.E3} steps={e3()} blank={[2]} onDone={(ok) => recordEvidence('cable.sc', ok, 'cable.e3')} />}
-      </div> : <div key={i}>{lu(i + 1)}</div>))}
+      <TopicList topics={(['rating', 'vd', 'sc', 'design'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="rating" n={1} title={TOPICS.rating.title}>
+        <CaseCard {...TOPICS.rating.case} test="case-rating" />
+        {op[0] ? <div data-test="u-rating">
+          <p><RxS t={S.u[0]!} /></p>
+          {sf('iz')}
+          <Note kind="assume"><p><RxS t={NOTES.catalogue} /> <SourceChip c={CB.scc} /> <SourceChip c={CB.sccF} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.oneDoc} /> <SourceChip c={CB.dps} /></p></Note>
+          <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1()} blank={[]} />
+        </div> : lu(1)}
+      </Topic>
+      <Topic id="vd" n={2} title={TOPICS.vd.title} bridge={TOPICS.vd.bridge}>
+        <CaseCard {...TOPICS.vd.case} test="case-vd" />
+        {op[1] ? <div data-test="u-vd">
+          <p><RxS t={S.u[1]!} /></p>
+          {sf('du')}{sf('dup')}
+          <Note kind="assume"><p><RxS t={NOTES.load} /> <SourceChip c={CB.vd} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.approx} /></p></Note>
+          <WorkedExample title={S.E2} intro={WORKED.e2} inputs={IN_E2} steps={e2()} blank={[1, 2, 3]} onDone={(ok) => recordEvidence('cable.vd', ok, 'cable.e2')} />
+        </div> : lu(2)}
+      </Topic>
+      <Topic id="sc" n={3} title={TOPICS.sc.title} bridge={TOPICS.sc.bridge}>
+        <CaseCard {...TOPICS.sc.case} test="case-sc" />
+        {op[2] ? <div data-test="u-sc">
+          <p><RxS t={S.u[2]!} /></p>
+          {sf('k')}{sf('i2t')}{sf('smin')}
+          <Note kind="assume"><p><RxS t={NOTES.screen} /> <SourceChip c={CB.screen} /></p><p><RxS t={NOTES.adiabatic} /> <SourceChip c={CB.k949} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.backup} /></p></Note>
+          <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3()} blank={[3]} onDone={(ok) => recordEvidence('cable.sc', ok, 'cable.e3')} />
+        </div> : lu(3)}
+      </Topic>
+      <Topic id="design" n={4} title={TOPICS.design.title} bridge={TOPICS.design.bridge}>
+        <CaseCard {...TOPICS.design.case} test="case-design" />
+        {op[3] ? <div data-test="u-design">
+          <p><RxS t={S.u[3]!} /></p>
+          {sf('ib')}
+          <Note kind="assume"><p><RxS t={NOTES.design} /> <SourceChip c={CB.design} /></p></Note>
+        </div> : lu(4)}
+      </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (
@@ -401,20 +453,20 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
   const o = (n: number) => screenOpen(n);
   const advanced = (
     <>
-      {o(1) && <><p><Rx t={S.adv.hot} /> <SourceChip c={CB.sccF} /> <SourceChip c={CB.dpsF} /></p><p><Rx t={S.adv.two} /> <SourceChip c={CB.dps} /></p><p><Rx t={S.adv.cyc} /></p></>}
-      {o(2) && <p><Rx t={S.adv.vd} /></p>}
-      {o(3) && <p data-test="adv-sc"><Rx t={S.adv.sc} /> <SourceChip c={CB.sccScreen} /> <SourceChip c={CB.screen} /></p>}
-      {!(o(1) && o(2) && o(3)) && <p class="k-note" data-test="adv-later"><Rx t={S.adv.later} /></p>}
+      {o(1) && <><p><RxS t={S.adv.hot} /> <SourceChip c={CB.sccF} /> <SourceChip c={CB.dpsF} /></p><p><RxS t={S.adv.two} /> <SourceChip c={CB.dps} /></p><p><RxS t={S.adv.cyc} /></p></>}
+      {o(2) && <p><RxS t={S.adv.vd} /></p>}
+      {o(3) && <p data-test="adv-sc"><RxS t={S.adv.sc} /> <SourceChip c={CB.sccScreen} /> <SourceChip c={CB.screen} /></p>}
+      {!(o(1) && o(2) && o(3)) && <p class="k-note" data-test="adv-later"><RxS t={S.adv.later} /></p>}
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g1} /> <SourceChip c={CB.dpsZ} /></p>
-      {o(1) ? <p><Rx t={S.grid.g1b} /> <SourceChip c={CB.game40} /></p> : <p class="k-note"><Rx t={S.grid.g1later} /></p>}
-      <p><Rx t={S.grid.g2} /></p>
-      <p><Rx t={S.grid.g3} /></p>
-      <a class="btn ghost" href="#/play?v=1&s=6&d=normal"><Rx t={S.grid.open} /></a>
+      <p><RxS t={S.grid.g1} /> <SourceChip c={CB.dpsZ} /></p>
+      {o(1) ? <p><RxS t={S.grid.g1b} /> <SourceChip c={CB.game40} /></p> : <p class="k-note"><RxS t={S.grid.g1later} /></p>}
+      <p><RxS t={S.grid.g2} /></p>
+      <p><RxS t={S.grid.g3} /></p>
+      <a class="btn ghost" href="#/play?v=1&s=6&d=normal"><RxS t={S.grid.open} /></a>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

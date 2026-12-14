@@ -31,15 +31,20 @@ export const SYMS: Sym[] = [
   sym('k0Q', 'Z_{0Q}/Z_Q', 'Z_0Q/Z_Q', T('نسبة الممانعة الصفرية لمحوّل المحطة إلى ممانعة الشبكة المغذّية', 'Ratio of the station transformer\'s zero-sequence impedance to the source impedance'), '', 'assumed', ['study', 'assumption']),
   sym('z0L', "z'_{0L}", "z'_0L", T('ممانعة الكابل الصفرية لكل كيلومتر', 'Cable zero-sequence impedance per kilometre'), 'Ω/km', 'given', ['datasheet']),
   sym('Z0L', 'Z_{0L}', 'Z_0L', T('الممانعة الصفرية للكابل حتى العطل', 'Zero-sequence impedance of the cable up to the fault'), 'Ω', 'calculated', ['datasheet'], T('من ممانعة الكابل الصفرية لكل كيلومتر في ورقة البيانات، مضروبة في ℓ', 'from the cable\'s zero-sequence impedance per kilometre in its datasheet, times ℓ')),
-  sym('C0', 'C_0', 'C_0', T('سعة التتابع الصفري لبقية مغذّيات المحطة، لكل طور', 'Zero-sequence capacitance of the station\'s other feeders, per phase'), 'µF', 'assumed', ['study', 'assumption'], T('على التوازي مع Z_0Q + 3R_N عند قضيب المحطة؛ والكابل نفسه يضيف 0.273 µF/km', 'in parallel with Z_0Q + 3R_N at the station busbar; the cable itself adds 0.273 µF/km')),
+  sym('C0', 'C_0', 'C_0', T('سعة التتابع الصفري لبقية مغذّيات المحطة، لكل طور', 'Zero-sequence capacitance of the station\'s other feeders, per phase'), 'µF', 'assumed', ['study', 'assumption'], T('على التوازي مع Z_0Q + 3R_N عند قضيب المحطة', 'in parallel with Z_0Q + 3R_N at the station busbar')),
+  sym('c0L', "c'_{0L}", "c'_0L", T('سعة الكابل الصفرية لكل كيلومتر، لكل طور', 'Cable zero-sequence capacitance per kilometre, per phase'), 'µF/km', 'given', ['datasheet'], T('من تيار الشحن في جدول المصنّع؛ الحساب يضع نصفها عند كل طرف (نموذج π)', 'from the maker\'s charging-current table; the calculation puts half of it at each end (π model)')),
   sym('Z0', 'Z_0', 'Z_0', T('الممانعة الصفرية الكلية حتى العطل (قيمة المختبر تضمّ سعة الشبكة على التوازي)', 'Total zero-sequence impedance up to the fault (the lab\'s value holds the network capacitance in parallel)'), 'Ω', 'calculated', ['lab']),
   sym('Z1', 'Z_1', 'Z_1', T('الممانعة الموجبة حتى العطل: Z_Q + Z_L (والسالبة مثلها)', 'Positive-sequence impedance up to the fault: Z_Q + Z_L (the negative one equals it)'), 'Ω', 'calculated', ['lab']),
   sym('Ik1', "I''_{k1}", 'I″k1', T('تيار عطل طور-أرض', 'Phase-to-earth fault current'), 'kA', 'calculated', ['lab']),
+  sym('Z2', 'Z_2', 'Z_2', T('الممانعة السالبة حتى العطل (تساوي Z_1 بعيدًا عن المولّدات)', 'Negative-sequence impedance up to the fault (equal to Z_1 far from generators)'), 'Ω', 'calculated', ['lab']),
+  sym('Ik', "I''_k", 'I″k', T('تيار القصر الابتدائي لأي نوع عطل', 'Initial short-circuit current of any fault type'), 'kA', 'calculated', ['lab']),
+  sym('m', 'm', 'm', T('معامل نوع العطل في الصيغة العامة', 'Fault-type factor of the general formula'), '', 'constant', ['standard'], T('IEC 60909-0: 1 للثلاثي، √3 بين طورين، 3 طور-أرض', 'IEC 60909-0: 1 three-phase, √3 phase-to-phase, 3 phase-to-earth')),
+  sym('Zk', 'Z_k', 'Z_k', T('ممانعة مسار العطل: مجموع الممانعات التتابعية التي يمرّ فيها تيار هذا النوع من العطل', 'Fault-path impedance: the sum of the sequence impedances this fault type\'s current flows through'), 'Ω', 'calculated', ['lab'], T('Z_1، أو Z_1 + Z_2، أو Z_1 + Z_2 + Z_0 حسب النوع', 'Z_1, or Z_1 + Z_2, or Z_1 + Z_2 + Z_0 by type')),
   sym('Sb', 'S_b', 'S_b', T('القدرة الأساس، واحدة للشبكة كلها', 'Base power, one for the whole network'), 'MVA', 'chosen', ['choice'], T('أي قيمة مريحة؛ هنا اختيار الحساب', 'any convenient value; a choice of the calculation here')),
   sym('Ub', 'U_b', 'U_b', T('الجهد الأساس في كل منطقة جهد (يتغيّر عند المحوّل)', 'Base voltage in each voltage zone (it changes at the transformer)'), 'kV', 'chosen', ['sld'], T('الجهد الاسمي لكل جهة', 'the nominal voltage of each side')),
   sym('Ib', 'I_b', 'I_b', T('التيار الأساس في منطقة الجهد', 'Base current in the voltage zone'), 'A', 'calculated', ['lab']),
   sym('uk', 'u_k', 'u_k', T('جهد الممانعة للمحوّل على قدرته المقنّنة', 'Transformer impedance (short-circuit) voltage on its own rating'), '%', 'given', ['nameplate', 'test']),
-  sym('Sr', 'S_r', 'S_r', T('القدرة المقنّنة لمحوّل التوزيع', 'Distribution transformer rated power'), 'MVA', 'given', ['nameplate', 'sld']),
+  sym('Sr', 'S_r', 'S_r', T('القدرة المقنّنة لمحوّل التوزيع', 'Distribution transformer rated power'), 'kVA', 'given', ['nameplate', 'sld'], T('بالـ kVA كما على لوحة البيانات؛ في z_T = u_k·S_b/S_r تُكتب S_b و S_r بالوحدة نفسها (MVA هنا)', 'in kVA as on the nameplate; in z_T = u_k·S_b/S_r write S_b and S_r in the same unit (MVA here)')),
   sym('Pk', 'P_k', 'P_k', T('مفاقيد الحمل للمحوّل عند تياره المقنّن', 'Transformer load losses at rated current'), 'kW', 'given', ['test', 'datasheet']),
   sym('uR', 'u_R', 'u_R', T('الجزء المقاوم من جهد الممانعة', 'Resistive part of the impedance voltage'), '%', 'calculated', ['lab'], T('u_R = P_k/S_r بالوحدة نفسها، نسبة مئوية', 'u_R = P_k/S_r in the same unit, as a percentage')),
   sym('zT', 'z_T', 'z_T', T('ممانعة المحوّل بالوحدة النسبية على القدرة الأساس', 'Transformer impedance in per unit on the base power'), 'pu', 'calculated', ['lab']),
@@ -88,6 +93,13 @@ export const FORMULAS: Record<string, FormulaDef> = {
     st('Z1', 'في المقام الممانعة الموجبة مرتين (الموجبة والسالبة)…', 'Below, the positive-sequence impedance twice (positive and negative)…'),
     st('Z0', '…ومعها الصفرية، وفيها 3R_N التي تحدّ التيار.', '…with the zero-sequence one, which holds the 3R_N that limits the current.'),
   ] },
+  ik: { id: 'ik', name: T('صيغة عامة لكل أنواع العطل', 'One formula for every fault type'), syms: ['Ik', 'm', 'c', 'U', 'Zk'], steps: [
+    st('Ik', 'ما نحسبه: تيار القصر الابتدائي، أيًّا كان نوع العطل.', 'What we compute: the initial short-circuit current, whatever the fault type.'),
+    st('m', 'معامل نوع العطل من المعيار: 1 أو √3 أو 3.', 'The fault-type factor from the standard: 1, √3 or 3.'),
+    st('c', 'معامل الجهد كما في كل الحالات.', 'The voltage factor, as in every case.'),
+    st('U', 'الجهد الاسمي، مقسومًا على √3.', 'The nominal voltage, divided by √3.'),
+    st('Zk', 'ممانعة مسار العطل: الممانعات التتابعية التي يمرّ فيها تيار هذا النوع، مجموعة جمعًا مركّبًا.', 'The fault-path impedance: the sequence impedances this type\'s current flows through, added as complex numbers.'),
+  ] },
   ib: { id: 'ib', name: T('التيار الأساس', 'Base current'), syms: ['Ib', 'Sb', 'Ub'], steps: [
     st('Ib', 'ما نحسبه: التيار الذي يساوي 1 pu في منطقة الجهد.', 'What we compute: the current that equals 1 pu in the voltage zone.'),
     st('Sb', 'القدرة الأساس، واحدة للشبكة كلها…', 'The base power, one for the whole network…'),
@@ -97,7 +109,7 @@ export const FORMULAS: Record<string, FormulaDef> = {
     st('zT', 'ما نحسبه: ممانعة المحوّل على القدرة الأساس.', 'What we compute: the transformer impedance on the base power.'),
     st('uk', 'u_k من لوحة البيانات، وهو على قدرة المحوّل نفسه…', 'u_k from the nameplate, which is on the transformer\'s own rating…'),
     st('Sb', '…نضربه في القدرة الأساس…', '…times the base power…'),
-    st('Sr', '…ونقسمه على قدرة المحوّل.', '…divided by the transformer rating.'),
+    st('Sr', '…ونقسمه على قدرة المحوّل، بوحدة S_b نفسها.', '…divided by the transformer rating, in the same unit as S_b.'),
   ] },
   ikpu: { id: 'ikpu', name: T('تيار القصر خلف المحوّل بالوحدة النسبية', 'Fault current behind the transformer in per unit'), syms: ['Ik3', 'Ib', 'zQ', 'zC', 'zT'], steps: [
     st('Ik3', 'ما نحسبه: التيار الثلاثي عند أطراف الجهد المنخفض (c = 1 في حساب اللعبة).', 'What we compute: the three-phase current at the LV terminals (c = 1 in the game call).'),
@@ -155,12 +167,24 @@ export const TOPICS = {
   },
 };
 
+/** Rule 2: the three fault types are one formula, I″k = m·c·U/(√3·|Z_k|) (IEC 60909-0); each type is a variant. */
+export const VARIANTS = {
+  caption: T('أنواع العطل: الصيغة نفسها، ويتغيّر m و Z_k فقط', 'Fault types: the same formula, only m and Z_k change'),
+  head: ['m', 'Z_k'],
+  rows: [
+    { name: T('ثلاثي الأطوار (I″k3)، الموضوع 1', 'Three-phase (I″k3), topic 1'), v: ['1', 'Z_1'] },
+    { name: T('بين طورين (I″k2)', 'Phase-to-phase (I″k2)'), v: ['√3', 'Z_1 + Z_2'] },
+    { name: T('طور-أرض (I″k1)، هذا الموضوع', 'Phase-to-earth (I″k1), this topic'), v: ['3', 'Z_1 + Z_2 + Z_0'] },
+  ],
+};
+
 export const NOTES = {
   rx: T('نسبة R/X للمصدر غير منشورة لهذه الشبكة؛ القيمة في المختبر افتراض.', 'The source R/X is not published for this network; the lab\'s value is an assumption.'),
   temp: T('حساب اللعبة يأخذ مقاومة الكابل عند حرارة التشغيل؛ الحالة القصوى تأخذها عند 20 °C لأنها أصغر فيرتفع التيار.', 'The game call takes the cable resistance at operating temperature; the maximum case takes it at 20 °C, because it is smaller, so the current rises.'),
   ner: T('مقنّن الـ NER في هذا المختبر قيمة نموذجية من مدى منشور؛ استعمل لوحة بيانات الـ NER الفعلية.', 'The NER rating in this lab is a typical value from a published range; use the actual NER nameplate.'),
   cap: T('حساب المختبر يضع سعة التتابع الصفري للشبكة C_0 على التوازي مع هذا المسار؛ مع NER تغيّر I″k1 هنا بأقل من 2 %، وفي شبكة غير مؤرّضة تصبح هي المحدِّد.', 'The lab\'s calculation puts the network zero-sequence capacitance C_0 in parallel with this path; with an NER it changes I″k1 here by under 2 %, and on an unearthed network it becomes the limit.'),
   terminals: T('القيمة عند أطراف المحوّل، لا عند نقطة توصيل المشترك بعد كابل الجهد المنخفض.', 'The value is at the transformer terminals, not at the customer connection point after the LV cable.'),
+  general: T('صف «بين طورين» للاكتمال: هذا المختبر يحسب الصفين الآخرين. وبما أن Z_2 = Z_1 هنا، فصيغتا الموضوعين 1 و 2 هما الصفان الأول والثالث.', 'The phase-to-phase row is for completeness: this lab computes the other two. As Z_2 = Z_1 here, the formulas of topics 1 and 2 are the first and the third row.'),
   minCase: T('فحص إضافي: الحالة الدنيا (c أصغر، مصدر أضعف) تُستعمل للتأكد أن الحماية ترى أصغر عطل؛ مذكورة في «للمتقدمين».', 'An additional check: the minimum case (smaller c, weaker source) is used to make sure the protection sees the smallest fault; see «Going further».'),
 };
 

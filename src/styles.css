@@ -879,6 +879,8 @@ button.wide { width: 100%; }
 .k-legend .lg.dash i { -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px); }
 .formula { direction: ltr; unicode-bidi: isolate; overflow-x: auto; padding: 8px 10px; background: var(--panel2); border-radius: var(--r-sm); border: 1px solid var(--line); }
 .formula math { font-size: 1.1em; }
+/* scripts (exponents, subscripts) never under the app's 14 px text floor (D-095; D-099: the live IDMT formula on screen 2) */
+.formula :is(msup, msub, msubsup, munder, mover, munderover) > :not(:first-child) { font-size: max(14px, 0.71em); }
 .sheet { border: 1px solid var(--line2); border-radius: var(--r-lg); background: var(--panel); color: var(--text); padding: 0; width: min(640px, calc(100vw - 32px)); max-height: 85vh; box-shadow: var(--shadow-lg); }
 .sheet::backdrop { background: rgba(0, 0, 0, .55); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }

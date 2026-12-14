@@ -4,11 +4,12 @@ import { elementTime, type ElementSetting } from '../../engine/protection';
 import { splitmix32 } from '../../engine/rng';
 import { abs, add, type C } from '../../engine/math/complex';
 import { SOURCE, CABLE_3x300AL, TRAFOS } from '../../data/params';
+import { SC } from '../../data/constants';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
-import { Challenge, Quiz, FadedSteps, tx, type NStep, type Text, type WrongEntry, type WInput, Rx, RxS, bidi } from '../kit/teach';
-import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
+import { Challenge, Quiz, FadedSteps, SourceChip, tx, type NStep, type Text, type WrongEntry, type WInput, RxS, SymProse } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { FromShift, FromShiftNone, itemTried } from '../kit/FromShift';
@@ -17,7 +18,7 @@ import F from './sc.texmap';
 import { S, S2, C5, C6, C9, C10, Q2, CHS, CHAIN_SC } from './strings';
 import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import { fault, ik3, ik1, zParts, distanceFor, puChain, lvIec, type Calc, type Earthing } from './model';
-import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED, VARIANTS } from './teach';
 
 /**
  * Short-circuit lab, built from docs/labs/sc.md: three staged screens (3PH vs distance, SLG with the NER, per-unit
@@ -58,7 +59,8 @@ function s2Steps(km: number): NStep[] {
   const z2 = add(r.z1, r.z1), sum = add(z2, r.z0);
   return [
     { label: S.Z1x2, sym: '2Z_1 = 2·(Z_Q + Z_L)', formula: zs(z2), value: abs(z2), unit: 'Ω', frac: 4 },
-    { label: S.Z0, sym: 'Z_0 = (Z_0Q + 3R_N) ∥ C_0 + Z_0L', formula: zs(r.z0, 3), value: abs(r.z0), unit: 'Ω', frac: 3 },
+    // the engine's cable is a π: half its own capacitance at each end (recomputed by hand in D-099)
+    { label: S.Z0, sym: "Z_0 = ((Z_0Q + 3R_N) ∥ (C_0 + c'_0L·ℓ/2) + Z_0L) ∥ c'_0L·ℓ/2", formula: zs(r.z0, 3), value: abs(r.z0), unit: 'Ω', frac: 3 },
     { label: S.Zsum, sym: '|2Z_1 + Z_0|', formula: `|${zs(sum, 3)}|`, value: abs(sum), unit: 'Ω', frac: 2 },
     { label: S.Ik1, sym: 'I″k1 = √3·c·U/|2Z_1 + Z_0|', formula: `√3 · 1.0 × 13.8 kV / ${num(abs(sum), 2)}`, value: r.ikA / 1000, unit: 'kA', frac: 3 },
   ];
@@ -74,7 +76,7 @@ function puSteps(kva: Kva, km: number): NStep[] {
     { label: S.pu.zc, sym: 'z_C = Z_L/(U_b²/S_b)', formula: zs(p.zC, 6), value: abs(p.zC), unit: 'pu', frac: 6 },
     { label: S.pu.sum1, sym: 'I = I_b/|z_Q + z_C|', formula: `|${zs(p.zRmu, 6)}| → I = ${num(p.iRmu, 0)} A`, value: abs(p.zRmu), unit: 'pu', frac: 6 },
     { label: S.pu.zt, sym: 'u_R = P_k/S_r; z_T(S_r) = u_R + j√(u_k² − u_R²)', formula: zs(p.zTown, 6), value: abs(p.zTown), unit: 'pu', frac: 4 },
-    { label: S.pu.cb, sym: 'z_T = u_k·S_b/S_r', formula: `(${zs(p.zTown, 6)}) · 100 / ${sMVA} = ${zs(p.zT, 6)}`, value: abs(p.zT), unit: 'pu', frac: 4 },
+    { label: S.pu.cb, sym: 'z_T = u_k·S_b/S_r', formula: `(${zs(p.zTown, 6)}) · 100 MVA / ${sMVA} MVA = ${zs(p.zT, 6)}`, value: abs(p.zT), unit: 'pu', frac: 4 },
     { label: S.pu.lv, sym: 'I_b = S_b/(√3·U_b)', formula: '100 MVA / (√3 · 0.4 kV)', value: p.bLV.iA, unit: 'A', frac: 1 },
     { label: S.pu.sum2, sym: '|z_Q + z_C + z_T|', formula: `|${zs(p.zLv, 6)}|`, value: abs(p.zLv), unit: 'pu', frac: 4 },
     { label: S.pu.ik, sym: 'I″k3 = I_b/|z_Q + z_C + z_T|', formula: `${num(p.bLV.iA, 1)} / ${num(abs(p.zLv), 4)}`, value: p.iLv / 1000, unit: 'kA', frac: 2 },
@@ -83,20 +85,21 @@ function puSteps(kva: Kva, km: number): NStep[] {
 /** Worked-example inputs (teaching rule 4/5, D-097): symbol = value unit · usual source, before the steps. */
 const inMV = (km: number): WInput[] => [
   { sym: 'U', value: '13.8', unit: 'kV', src: 'sld' }, { sym: 'c', value: '1.0', unit: '', src: 'assumption', note: { ar: '(حساب اللعبة؛ المعيار يحدّد قيم الحالة القصوى)', en: '(the game call; the standard sets the maximum-case values)' } },
-  { sym: 'S″k', value: String(SOURCE.skMVA.value), unit: 'MVA', src: 'study' }, { sym: 'R/X', value: String(SOURCE.rx.value), unit: '', src: 'assumption' },
+  { sym: 'S″k', value: String(SOURCE.skMVA.value), unit: 'MVA', src: 'study', chip: SC.skStation }, { sym: 'R/X', value: String(SOURCE.rx.value), unit: '', src: 'assumption', chip: SC.rxSource },
   { sym: "z'_L", value: `${CABLE_3x300AL.rOp.toFixed(3)} + j${CABLE_3x300AL.x.toFixed(3)}`, unit: 'Ω/km', src: 'datasheet' }, { sym: 'ℓ', value: String(km), unit: 'km', src: 'sld' },
 ];
 const inSLG = (km: number): WInput[] => [
-  ...inMV(km), { sym: 'I_N', value: String(SOURCE.nerCurrentA.value), unit: 'A', src: 'nameplate' },
+  ...inMV(km), { sym: 'I_N', value: String(SOURCE.nerCurrentA.value), unit: 'A', src: 'nameplate', chip: SC.ner },
   { sym: "z'_0L", value: `${CABLE_3x300AL.r0.toFixed(2)} + j${CABLE_3x300AL.x0.toFixed(2)}`, unit: 'Ω/km', src: 'datasheet' }, { sym: 'Z_0Q/Z_Q', value: String(SOURCE.z0OverZ1.value), unit: '', src: 'assumption' },
-  { sym: 'C_0', value: num(SOURCE.restC0nF.value / 1000, 2), unit: 'µF', src: 'assumption', note: { ar: '(بقية المغذّيات؛ والكابل 0.273 µF/km)', en: '(the other feeders; the cable adds 0.273 µF/km)' } },
+  { sym: 'C_0', value: num(SOURCE.restC0nF.value / 1000, 2), unit: 'µF', src: 'assumption', note: { ar: '(بقية مغذّيات المحطة)', en: '(the station\'s other feeders)' } },
+  { sym: "c'_0L", value: num(CABLE_3x300AL.c0nF / 1000, 3), unit: 'µF/km', src: 'datasheet' },
 ];
 const inPU = (kva: Kva, km: number): WInput[] => {
   const tr = TRAFOS.find((t) => t.id === `T${kva}`)!;
   return [
     { sym: 'S_b', value: '100', unit: 'MVA', src: 'choice' }, { sym: 'U_b', value: '13.8 / 0.4', unit: 'kV', src: 'sld' },
-    { sym: 'S″k', value: String(SOURCE.skMVA.value), unit: 'MVA', src: 'study' }, { sym: 'ℓ', value: String(km), unit: 'km', src: 'sld' },
-    { sym: 'S_r', value: String(tr.sMVA), unit: 'MVA', src: 'nameplate' }, { sym: 'u_k', value: String(tr.zPct), unit: '%', src: 'nameplate' },
+    { sym: 'S″k', value: String(SOURCE.skMVA.value), unit: 'MVA', src: 'study', chip: SC.skStation }, { sym: 'ℓ', value: String(km), unit: 'km', src: 'sld' },
+    { sym: 'S_r', value: String(kva), unit: 'kVA', src: 'nameplate', note: { ar: `(= ${tr.sMVA} MVA)`, en: `(= ${tr.sMVA} MVA)` } }, { sym: 'u_k', value: String(tr.zPct), unit: '%', src: 'nameplate' },
     { sym: 'P_k', value: String(tr.pkkW), unit: 'kW', src: 'test' },
   ];
 };
@@ -127,7 +130,7 @@ function OneLine({ km, max = 7.5, lv = false }: { km: number; max?: number; lv?:
 }
 
 function Readout({ rows }: { rows: [Text, string][] }) {
-  return <dl class="k-readout">{rows.map(([l, v], i) => <div key={i}><dt><Rx t={l} /></dt><dd dir="ltr">{v}</dd></div>)}</dl>;
+  return <dl class="k-readout">{rows.map(([l, v], i) => <div key={i}><dt><RxS t={l} /></dt><dd dir="ltr">{v}</dd></div>)}</dl>;
 }
 
 function Screen1() {
@@ -142,23 +145,23 @@ function Screen1() {
   const target = distanceFor(8000);
   return (
     <>
-      <p><Rx t={S.s1intro} /></p>
-      <p class="k-note"><Rx t={S2.cDef} /></p>
-      <Challenge prompt={<p><Rx t={S.c1} /></p>} enStem={S.c1.en} answer={ik3(4) / 1000} tol={0.1} unit="kA" skill="sc.ik3" item="sc.c1" test="c1" onSolved={() => setShown(true)}
-        wrongMap={[{ value: ik3(2) / 2000, why: S.c1w }]} solution={<p class="k-ltr">I″k3(4 km) = {kAf(ik3(4))}; |Z_Q| = 0.4232 Ω, |Z(4 km)| = {num(abs(zParts(4).Z), 4)} Ω</p>} />
+      <p><RxS t={S.s1intro} /></p>
+      <p class="k-note"><RxS t={S2.cDef} /></p>
+      <Challenge prompt={<p><RxS t={S.c1} /></p>} enStem={S.c1.en} answer={ik3(4) / 1000} tol={0.1} unit="kA" skill="sc.ik3" item="sc.c1" test="c1" onSolved={() => setShown(true)}
+        wrongMap={[{ value: ik3(2) / 2000, why: S.c1w }]} solution={<p class="k-ltr"><SymProse s={`I″k3(4 km) = ${kAf(ik3(4))}; |Z_Q| = ${num(abs(zParts(4).ZQ), 4)} Ω, |Z_Q + Z_L(4 km)| = ${num(abs(zParts(4).Z), 4)} Ω`} /></p>} />
       <OneLine km={km} />
       <LinPlot x={[0, 7.5]} y={[0, 20]} xStep={1} yStep={5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot1)} desc={`${num(km, 2)} km → ${kAf(iNow)}`}
         series={[{ id: 'g', pts: cut(g), cls: 'c1', label: tx(S.calc.game) }, { id: 'm', pts: cut(m), cls: 'c2', label: tx(S.calc.max), dash: true }]}
         markers={[{ x: km, cls: 'c3', label: `${num(km, 2)} km` }]} dots={[{ x: km, y: iNow / 1000, cls: calc === 'game' ? 'c1' : 'c2' }]} />
-      {!shown && <button class="ghost" onClick={() => setShown(true)}><Rx t={S2.reveal} /></button>}
+      {!shown && <button class="ghost" onClick={() => setShown(true)}><RxS t={S2.reveal} /></button>}
       <Slider label={tx(S.dist)} value={km} min={0} max={7.5} step={0.05} unit="km" frac={2} onChange={setKm} test="km" />
-      <div class="k-field"><span class="k-lbl"><Rx t={S2.calcL} /></span>
+      <div class="k-field"><span class="k-lbl"><RxS t={S2.calcL} /></span>
         <Choices name="calc1" value={calc} options={[{ id: 'game', label: tx(S.calc.game) }, { id: 'max', label: tx(S.calc.max) }]} onChange={(v) => setCalc(v as Calc)} /></div>
       <Readout rows={[[S.ZQ, `${zs(z.ZQ)} Ω`], [S.ZL, `${zs(z.ZL)} Ω`], [S.Ik3, kAf(iNow)]]} />
-      <p class="k-note"><Rx t={S.sqrt3} /></p>
+      <p class="k-note"><RxS t={S.sqrt3} /></p>
       <FadedSteps title={S.E1} inputs={inMV(2)} steps={s1Steps(2)} blank={[]} />
       <FadedSteps title={S.E2} inputs={inMV(3)} steps={s1Steps(3).slice(0, 3)} blank={[]} />
-      <Challenge prompt={<p><Rx t={S2.c2final} /></p>} answer={zParts(3).I / 1000} tol={0.03} unit="kA" skill="sc.ik3" item="sc.c2" test="c2"
+      <Challenge prompt={<p><RxS t={S2.c2final} /></p>} answer={zParts(3).I / 1000} tol={0.03} unit="kA" skill="sc.ik3" item="sc.c2" test="c2"
         wrongMap={s1Wrong(3)} solution={<p class="k-ltr">13.8 kV / (√3 · {num(abs(zParts(3).Z), 4)} Ω) = {kAf(zParts(3).I)}</p>} />
       <C3 target={target} />
     </>
@@ -173,11 +176,11 @@ function C3({ target }: { target: number }) {
   const check = () => { const good = Math.abs(d - target) <= 0.1; if (n === 0) recordEvidence('sc.ik3', good, 'sc.c3'); setN(n + 1); setOk(good); };
   return (
     <section class="k-chal">
-      <p><Rx t={S.c3} /></p>
+      <p><RxS t={S.c3} /></p>
       <Slider label={tx(S.dist)} value={d} min={0} max={7.5} step={0.05} unit="km" frac={2} onChange={(v) => { setD(v); setOk(null); }} test="c3km" />
       <p class="k-ltr">I″k3 = {kAf(ik3(d))}</p>
-      <button class="primary" onClick={check}><Rx t={S.check} /></button>
-      {ok !== null && <p role="status" class={`k-fb ${ok ? 'ok' : 'no'}`}><Rx t={ok ? S.c3ok : S.c3no} /></p>}
+      <button class="primary" onClick={check}><RxS t={S.check} /></button>
+      {ok !== null && <p role="status" class={`k-fb ${ok ? 'ok' : 'no'}`}><RxS t={ok ? S.c3ok : S.c3no} /></p>}
     </section>
   );
 }
@@ -192,19 +195,19 @@ function Screen2() {
   const yMax = earth === 'ner' ? 1.2 : 20;
   return (
     <>
-      <p><Rx t={S.s2intro} /></p>
+      <p><RxS t={S.s2intro} /></p>
       <Quiz items={[C5]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
       <OneLine km={km} />
       <LinPlot x={[0, 7.5]} y={[0, yMax]} xStep={1} yStep={earth === 'ner' ? 0.2 : 5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot2)} desc={`${num(km, 2)} km → ${kAf(i1)}`}
         series={[{ id: 's', pts: slg, cls: 'c2', label: tx(S.slg) }, ...(earth === 'solid' ? [{ id: 't', pts: tph, cls: 'c1', label: tx(S.tph), dash: true }] : [])]}
         markers={[{ x: km, cls: 'c3', label: `${num(km, 2)} km` }]} dots={[{ x: km, y: i1 / 1000, cls: 'c2' }]} />
       <Slider label={tx(S.dist)} value={km} min={0} max={7.5} step={0.05} unit="km" frac={2} onChange={setKm} test="km2" />
-      <div class="k-field"><span class="k-lbl"><Rx t={S2.earthL} /></span>
+      <div class="k-field"><span class="k-lbl"><RxS t={S2.earthL} /></span>
         <Choices name="earth" value={earth} options={[{ id: 'ner', label: tx(S.earthing.ner) }, { id: 'solid', label: tx(S.earthing.solid) }]} onChange={(v) => setEarth(v as Earthing)} /></div>
       <Readout rows={[[S.slg, kAf(i1)], [S.tph, kAf(i3)], [S2.earthT, Number.isFinite(te) ? `${num(te, 3)} s` : tx(S2.noTrip)]]} />
-      {earth === 'solid' && <p class="k-note"><Rx t={S2.slgNote} /></p>}
+      {earth === 'solid' && <p class="k-note"><RxS t={S2.slgNote} /></p>}
       <FadedSteps title={S.E1b} inputs={inSLG(2)} steps={s2Steps(2)} blank={[]} />
-      <p class="k-note"><Rx t={S.earthEl} /></p>
+      <p class="k-note"><RxS t={S.earthEl} /></p>
       <FadedSteps title={S.E2b} inputs={inSLG(0)} steps={s2Steps(0)} blank={[3]} tol={0.03} onDone={(ok) => recordEvidence('sc.earth', ok, 'sc.e2b')} />
       <Quiz items={[C6]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
     </>
@@ -219,21 +222,21 @@ function Screen3() {
   const mv = [...v.mv1].sort((a, b) => b - a);
   return (
     <>
-      <p><Rx t={S.s3intro} /></p>
-      <details class="k-need"><summary><Rx t={S2.need} /></summary>{S2.puNeed.map((b, i) => <p key={i}><Rx t={b} /></p>)}</details>
+      <p><RxS t={S.s3intro} /></p>
+      <details class="k-need"><summary><RxS t={S2.need} /></summary>{S2.puNeed.map((b, i) => <p key={i}><RxS t={b} /></p>)}</details>
       <Quiz items={[C9, C10]} onAnswer={(id, ok) => recordEvidence('sc.lv', ok, `sc.${id}`)} />
       <OneLine km={km} lv />
       <Slider label={tx(S.rmuKm)} value={km} min={0.5} max={7.5} step={0.5} unit="km" frac={1} onChange={setKm} test="km3" />
-      <div class="k-field"><span class="k-lbl"><Rx t={S2.kvaL} /></span>
+      <div class="k-field"><span class="k-lbl"><RxS t={S2.kvaL} /></span>
         <Choices name="kva" value={String(kva)} options={[500, 1000, 1500].map((k) => ({ id: String(k), label: `${k} kVA` }))} onChange={(x) => setKva(Number(x) as Kva)} /></div>
       <Readout rows={[[S2.rmuIk, kAf(p.iRmu)], [S2.puRes, kAf(p.iLv)], ]} />
       <Readout rows={[[S.iec, `I″k3 ${kAf(v.ik3)}`], [S.slg, `I″k1 ${kAf(v.ik1)}`]]} />
       <Readout rows={[[S.mvSees, `3PH ${num(v.mv3[0]!, 0)} A`], [S.slg, `${num(mv[0]!, 0)} / ${num(mv[1]!, 0)} / ${num(mv[2]!, 0)} A`], [S2.earthT, tx(S2.noTrip)]]} />
-      <p class="k-note"><Rx t={S.atTerm} /></p>
+      <p class="k-note"><RxS t={S.atTerm} /></p>
       <FadedSteps title={S.E1c} inputs={inPU(1500, 2)} steps={puSteps(1500, 2)} blank={[]} />
-      <p class="k-note"><Rx t={S2.e2steps} /></p>
+      <p class="k-note"><RxS t={S2.e2steps} /></p>
       <FadedSteps title={S.E2c} inputs={inPU(1000, 3)} steps={puSteps(1000, 3).slice(0, 8)} blank={[5, 7]} tol={0.03} />
-      <Challenge prompt={<><p><Rx t={S.c8} /></p><p><Rx t={S2.c8final} /></p></>} answer={puChain(1000, 3).iLv / 1000} tol={0.03} unit="kA" skill="sc.pu" item="sc.c8" test="c8"
+      <Challenge prompt={<><p><RxS t={S.c8} /></p><p><RxS t={S2.c8final} /></p></>} answer={puChain(1000, 3).iLv / 1000} tol={0.03} unit="kA" skill="sc.pu" item="sc.c8" test="c8"
         wrongMap={puWrong(1000, 3)} solution={<p class="k-ltr">144 337.6 A / {num(abs(puChain(1000, 3).zLv), 4)} = {kAf(puChain(1000, 3).iLv)}</p>} />
     </>
   );
@@ -243,15 +246,17 @@ function Screen3() {
 function C4() {
   const [sk, setSk] = useState(450);
   const [calc, setCalc] = useState<Calc>('game');
+  // the two findings wait until the learner has changed S″k and the calculation (they state what the exploring shows)
+  const [moved, setMoved] = useState<{ sk?: boolean; calc?: boolean }>({});
   return (
     <section class="k-chal">
-      <p><Rx t={S.c4} /></p>
-      <Slider label={tx(S.sk)} value={sk} min={250} max={600} step={25} unit="MVA" frac={0} onChange={setSk} />
-      <div class="k-field"><span class="k-lbl"><Rx t={S2.calcL} /></span>
-        <Choices name="calc4" value={calc} options={[{ id: 'game', label: tx(S.calc.game) }, { id: 'max', label: tx(S.calc.max) }]} onChange={(v) => setCalc(v as Calc)} /></div>
+      <p><RxS t={S.c4} /></p>
+      <Slider label={tx(S.sk)} value={sk} min={250} max={600} step={25} unit="MVA" frac={0} onChange={(v) => { setSk(v); setMoved((m) => ({ ...m, sk: true })); }} test="c4sk" />
+      <div class="k-field"><span class="k-lbl"><RxS t={S2.calcL} /></span>
+        <Choices name="calc4" value={calc} options={[{ id: 'game', label: tx(S.calc.game) }, { id: 'max', label: tx(S.calc.max) }]} onChange={(v) => { setCalc(v as Calc); setMoved((m) => ({ ...m, calc: true })); }} /></div>
       <Readout rows={[[S.bus, kAf(ik3(0, { calc, skMVA: sk }))], [S.at2, kAf(ik3(2, { calc, skMVA: sk }))]]} />
-      <p class="k-note"><Rx t={S.c4n1} /></p>
-      <p class="k-note"><Rx t={S.c4n2} /></p>
+      {moved.sk ? <p class="k-note" data-test="c4n1"><RxS t={S.c4n1} /></p> : <p class="k-note"><RxS t={S2.c4wait} /></p>}
+      {moved.calc && <p class="k-note" data-test="c4n2"><RxS t={S.c4n2} /></p>}
     </section>
   );
 }
@@ -264,13 +269,13 @@ function C11() {
   const v = lvIec(kva, 2, { calc, kt });
   return (
     <section class="k-chal">
-      <p><Rx t={S.c11} /></p>
+      <p><RxS t={S.c11} /></p>
       <Choices name="kva11" value={String(kva)} options={[500, 1000, 1500].map((k) => ({ id: String(k), label: `${k} kVA` }))} onChange={(x) => setKva(Number(x) as Kva)} />
-      <div class="k-field"><span class="k-lbl"><Rx t={S2.calcL} /></span>
+      <div class="k-field"><span class="k-lbl"><RxS t={S2.calcL} /></span>
         <Choices name="calc11" value={calc} options={[{ id: 'game', label: tx(S.calc.game) }, { id: 'max', label: tx(S2.maxLv) }]} onChange={(x) => setCalc(x as Calc)} /></div>
-      <label class="k-check"><input type="checkbox" checked={calc === 'max' && kt} disabled={calc !== 'max'} onChange={(e) => setKt((e.target as HTMLInputElement).checked)} /> <Rx t={S.ktOn} /></label>
+      <label class="k-check"><input type="checkbox" checked={calc === 'max' && kt} disabled={calc !== 'max'} onChange={(e) => setKt((e.target as HTMLInputElement).checked)} /> <RxS t={S.ktOn} /></label>
       <Readout rows={[[S.tph, kAf(v.ik3)], [S.slg, kAf(v.ik1)], [S.mvSees, `${num(v.mv3[0]!, 0)} A`]]} />
-      <p class="k-note"><Rx t={S.ktNote} /></p>
+      <p class="k-note"><RxS t={S.ktNote} /></p>
     </section>
   );
 }
@@ -282,9 +287,9 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => { prompt
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<p>{bidi(tx(q.prompt))}</p>} enStem={q.prompt.en} answer={q.answer} unit="kA" tol={0.03} skill={q.skill} item={`${id}:${seed}`} solution={<p class="k-ltr">{q.solution}</p>}
+      <Challenge key={seed} prompt={<p><RxS t={q.prompt} /></p>} enStem={q.prompt.en} answer={q.answer} unit="kA" tol={0.03} skill={q.skill} item={`${id}:${seed}`} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>}
         wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > 0.04 * q.answer)} />
-      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><Rx t={S.newQ} /></button>
+      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><RxS t={S.newQ} /></button>
     </div>
   );
 }
@@ -294,14 +299,14 @@ export function q1(r: () => number) {
   const z = zParts(d, sk);
   const wrong = [...s1Wrong(d, sk), { value: zParts(d, sk, 1.0, true).I / 1000, why: S.q1r20 }];
   return { prompt: S.q1(sk, d), answer: z.I / 1000, wrong, skill: 'sc.ik3',
-    solution: `Z_Q = 13.8²/${sk} = ${num(z.zq, 4)} Ω → ${zs(z.ZQ)};  Z = ${zs(z.Z)}, |Z| = ${num(abs(z.Z), 4)} Ω;  I″k3 = 13.8/(√3·${num(abs(z.Z), 4)}) = ${num(z.I / 1000, 2)} kA` };
+    solution: `|Z_Q| = 13.8²/${sk} = ${num(z.zq, 4)} Ω → Z_Q = ${zs(z.ZQ)};  Z_Q + Z_L = ${zs(z.Z)}, |Z_Q + Z_L| = ${num(abs(z.Z), 4)} Ω;  I″k3 = 13.8/(√3·${num(abs(z.Z), 4)}) = ${num(z.I / 1000, 2)} kA` };
 }
 
 export function q3(r: () => number) {
   const kva = ([500, 1000, 1500] as const)[Math.floor(r() * 3)]!, d = 1 + Math.floor(r() * 5);
   const p = puChain(kva, d);
   return { prompt: S.q3(kva, p.uk, num(p.iRmu / 1000, 2)), answer: p.iLv / 1000, wrong: puWrong(kva, d), skill: 'sc.lv',
-    solution: `|z_RMU| = 4183.7/${num(p.iRmu, 0)} = ${num(abs(p.zRmu), 4)} pu;  z_T = ${p.uk}% · 100/${kva / 1000} → ${num(abs(p.zT), 3)} pu;  |z| = ${num(abs(p.zLv), 4)};  I″k3 = 144337.6/${num(abs(p.zLv), 4)} = ${num(p.iLv / 1000, 2)} kA` };
+    solution: `|z_RMU| = 4183.7/${num(p.iRmu, 0)} = ${num(abs(p.zRmu), 4)} pu;  z_T = ${p.uk} % · 100 MVA/${kva / 1000} MVA → ${num(abs(p.zT), 3)} pu;  |z_RMU + z_T| = ${num(abs(p.zLv), 4)};  I″k3 = 144337.6/${num(abs(p.zLv), 4)} = ${num(p.iLv / 1000, 2)} kA` };
 }
 
 /**
@@ -322,7 +327,7 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
     <>
       {from && <FromShift c={from} reveal={() => itemTried('sc.c5')} />}
       {payload && !shiftCase && <FromShiftNone />}
-      <div class="k-field"><span class="k-lbl"><Rx t={S.scrL} /></span>
+      <div class="k-field"><span class="k-lbl"><RxS t={S.scrL} /></span>
         <Choices name="screen" value={String(scr)} options={[{ id: '-1', label: tx(CHAIN_UI.chainName) }, ...S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))]} onChange={(v) => setScr(Number(v))} /></div>
       {scr === -1 && <OpeningChain storeKey="gs.labsc.chain" texts={CHS} steps={CHAIN_SC} screenOpen={screenOpen} onGo={(n) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); }} />}
       {scr === 0 && <Screen1 />}
@@ -352,7 +357,10 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
         <CaseCard {...TOPICS.earth.case} test="case-earth" />
         {op[1] && <p data-test="u-earth"><RxS t={S.u[2]!} /></p>}
         {sf('rn')}{sf('z0')}{sf('ik1')}
-        <Note kind="assume"><p><RxS t={NOTES.ner} /></p><p><RxS t={NOTES.cap} /></p></Note>
+        {sf('ik')}
+        <VariantTable {...VARIANTS} test="variants-ik" />
+        <Note kind="note"><p><RxS t={NOTES.general} /></p></Note>
+        <Note kind="assume"><p><RxS t={NOTES.ner} /> <SourceChip c={SC.ner} /></p><p><RxS t={NOTES.cap} /></p></Note>
         {op[1] ? <WorkedExample title={S.E1b} intro={WORKED.e1} inputs={inSLG(2)} steps={s2Steps(2)} blank={[]} /> : lu(2)}
       </Topic>
       <Topic id="pu" n={3} title={TOPICS.pu.title} bridge={TOPICS.pu.bridge}>
@@ -376,19 +384,19 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
   const check = (<><SeededQ id="sc.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} /><SeededQ id="sc.q3" make={q3} /></>);
   const advanced = (
     <>
-      <p><Rx t={S.adv.kappa} /></p>
-      <p><Rx t={S.adv.ith} /></p>
-      <p><Rx t={S.ktNote} /></p>
-      <p><Rx t={S.adv.minCase} /></p>
-      <p><Rx t={S.adv.types} /></p>
-      <p><Rx t={S.adv.c18} /></p>
+      <p><RxS t={S.adv.kappa} /></p>
+      <p><RxS t={S.adv.ith} /></p>
+      <p><RxS t={S.ktNote} /></p>
+      <p><RxS t={S.adv.minCase} /></p>
+      <p><RxS t={S.adv.types} /></p>
+      <p><RxS t={S.adv.c18} /></p>
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g2} /></p><a class="btn ghost" href="#/play?v=1&s=6&d=normal"><Rx t={S.grid.open} /></a>
-      <p><Rx t={S.grid.g5} /></p><a class="btn ghost" href="#/play?v=1&s=28&d=normal"><Rx t={S.grid.open} /></a>
-      <p><Rx t={S.grid.g4} /></p>
+      <p><RxS t={S.grid.g2} /></p><a class="btn ghost" href="#/play?v=1&s=6&d=normal"><RxS t={S.grid.open} /></a>
+      <p><RxS t={S.grid.g5} /></p><a class="btn ghost" href="#/play?v=1&s=28&d=normal"><RxS t={S.grid.open} /></a>
+      <p><RxS t={S.grid.g4} /></p>
     </>
   );
   return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;

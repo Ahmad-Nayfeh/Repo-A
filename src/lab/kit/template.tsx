@@ -186,7 +186,7 @@ export function VariantTable({ caption, head, rows, test }: { caption: Text; hea
     <table class="k-var" data-test={test}>
       <caption><Rx t={caption} /></caption>
       <thead><tr><th scope="col"><Rx t={TPL.variant} /></th>{head.map((h) => <th key={h} scope="col"><SymText s={h} /></th>)}</tr></thead>
-      <tbody>{rows.map((r, i) => <tr key={i}><th scope="row"><Rx t={r.name} /></th>{r.v.map((x, j) => <td key={j}><bdi dir="ltr">{x}</bdi></td>)}</tr>)}</tbody>
+      <tbody>{rows.map((r, i) => <tr key={i}><th scope="row"><RxS t={r.name} /></th>{r.v.map((x, j) => <td key={j}><SymText s={x} /></td>)}</tr>)}</tbody>
     </table>
   );
 }

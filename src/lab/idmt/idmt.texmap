@@ -1,5 +1,11 @@
 {
-  "law": "t = \\mathrm{TMS}\\cdot\\frac{k}{M^{\\alpha}-1},\\qquad M=\\frac{I}{I_s}\\ \\ (M\\le 20)",
-  "live": "t = \\class{slot-tms}{0}\\cdot\\frac{\\class{slot-k}{0}}{\\class{slot-m}{0}^{\\,\\class{slot-a}{0}}-1} = \\class{slot-t}{0}\\ \\mathrm{s}",
-  "margin": "t_{\\mathrm{up}}\\!\\left(I_{\\max}\\right) - t_{\\mathrm{down}}\\!\\left(I_{\\max}\\right) \\ge \\mathrm{CTI}=0.3\\ \\mathrm{s}"
+  "m": "\\st{1}{M}=\\frac{\\st{2}{I}}{\\st{3}{I_s}}",
+  "mc": "\\st{1}{M'}=\\min\\left(\\st{2}{M},\\ \\st{3}{M_{max}}\\right)",
+  "t": "\\st{1}{t}=\\st{2}{\\mathrm{TMS}}\\cdot\\frac{\\st{3}{k}}{\\st{4}{M'}^{\\st{5}{\\alpha}}-1}",
+  "tc": "\\st{1}{t_c}=\\st{2}{t}+\\st{3}{t_{CB}}",
+  "is": "\\st{1}{I_s}\\geq\\st{2}{m_L}\\cdot\\st{3}{I_n}",
+  "inr": "\\st{1}{t}\\left(\\st{2}{k_{inr}}\\cdot\\st{3}{I_n}\\right)>\\st{4}{t_{inr}}",
+  "lv": "\\st{1}{t}\\left(\\st{2}{I_{LV}}\\right)\\geq\\st{3}{t_{LV}}",
+  "margin": "\\st{1}{t_F}\\left(\\st{2}{I_{max}}\\right)-\\st{3}{t_T}\\left(\\st{2}{I_{max}}\\right)\\geq\\st{4}{\\mathrm{CTI}}",
+  "tms": "\\st{1}{\\mathrm{TMS}_F}\\geq\\frac{\\st{2}{t_T}+\\st{3}{\\mathrm{CTI}}}{\\st{4}{t_{F1}}}"
 }

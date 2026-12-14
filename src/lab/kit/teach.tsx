@@ -35,7 +35,7 @@ export function Rx({ t: s }: { t: Text }) { return <>{bidi(tx(s))}</>; }
  * «S″_k» an italic S″ with k, «M^α» M with α raised; a name of several letters (ALF, TMS, max) stays upright. Never an
  * underscore on screen. `symSay` is the same symbol for a screen reader's live region («I tf»).
  */
-const TOK = /([A-Za-zα-ωΑ-Ωℓ]+)([″′']*)(?:_(\{[^}]*\}|[A-Za-z0-9]+)|(?<=[″′'])([a-z0-9]+))?(?:\^(\{[^}]*\}|[A-Za-z0-9α-ω]+|²))?/g;
+const TOK = /([A-Za-zα-ωΑ-Ωℓ]+)([″′']*)(?:_(\{[^}]*\}|[A-Za-z0-9α-ω]+)|(?<=[″′'])([a-z0-9]+))?(?:\^(\{[^}]*\}|[A-Za-z0-9α-ω]+|²))?/g;
 const unbrace = (x: string) => x.replace(/^\{|\}$/g, '');
 function symTokens(s: string, all: boolean): ComponentChildren[] {
   const out: ComponentChildren[] = [];
@@ -44,13 +44,15 @@ function symTokens(s: string, all: boolean): ComponentChildren[] {
     const [w, name, pr0, sub0, sub1, sup] = m as unknown as [string, string, string, string | undefined, string | undefined, string | undefined];
     const pr = pr0.replace(/'/g, '′'), sub = sub0 ?? sub1;
     const i = m.index!;
-    // in prose only clear symbols change (a subscript, a prime): words, units and single letters stay as written
-    const sym = sub !== undefined || pr !== '' || sup !== undefined;
+    const one = [...name].length === 1;
+    // in prose only clear symbols change (a subscript, a prime on one letter): words, units and single letters stay as
+    // written; an apostrophe after a word («maker's», «doesn't») is not a prime (review r3)
+    if (!all && !one && pr !== '' && sub0 === undefined && sup === undefined) continue;
+    const sym = sub0 !== undefined || (one && (pr !== '' || sub1 !== undefined)) || sup !== undefined;
     if (!all && !sym) continue;
     // a unit or word right after a digit («2.5 VA», «13.8 kV») is not a symbol
     if (all && /[0-9.]$/.test(s.slice(0, i)) && sub === undefined) continue;
     if (i > at) out.push(s.slice(at, i));
-    const one = [...name].length === 1;
     out.push(<span class="k-mi" key={k++}>
       {one ? <var>{name}{pr}</var> : <span class="k-up">{name}{pr}</span>}
       {sub !== undefined && <sub>{unbrace(sub)}</sub>}
@@ -69,6 +71,8 @@ export function SymText({ s, class: c }: { s: string; class?: string }) {
 export const symSay = (s: string) => s.replace(/[{}]/g, '').replace(/_/g, ' ').replace(/\^/g, ' ');
 /** Prose with its symbols printed like the formulas (step captions, template notes). */
 export function RxS({ t: s }: { t: Text }) { return <>{bidi(tx(s), (r) => symTokens(r, false))}</>; }
+/** A plain LTR string (a worked solution line) with its symbols printed like the formulas: «I_n = …» → I with n below. */
+export function SymProse({ s }: { s: string }) { return <>{symTokens(s, false)}</>; }
 
 /** Source chip next to a value; status S/A values are always marked as unconfirmed or assumed. */
 export function SourceChip({ c }: { c: Canon<unknown> }) {
@@ -122,19 +126,19 @@ export function Quiz({ items, onDone, onAnswer }: { items: QuizItem[]; onDone?: 
     <section class="k-quiz" aria-labelledby={`q-${q.id}`}>
       <p class="k-prog">{t('quiz_n', { n: i + 1, of: items.length })}</p>
       {/* the stem labels the section; a paragraph, not an h3, so the Try step (no h2) keeps its heading order (review LOAD m-11) */}
-      <p class="k-qstem" id={`q-${q.id}`}><Rx t={q.stem} /></p>
+      <p class="k-qstem" id={`q-${q.id}`}><RxS t={q.stem} /></p>
       {q.enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en">{q.enStem}</p>}
       <div class="k-opts" role="group">
         {optionOrder(q).map((o) => (
           <button key={o.id} data-opt={o.id} class={`k-opt ${pick && o.id === q.answer ? 'right' : ''} ${pick === o.id && !ok ? 'wrong' : ''}`}
-            aria-pressed={pick === o.id} disabled={!!pick && pick !== o.id && o.id !== q.answer} onClick={() => choose(o.id)}><span><Rx t={o.text} /></span></button>
+            aria-pressed={pick === o.id} disabled={!!pick && pick !== o.id && o.id !== q.answer} onClick={() => choose(o.id)}><span><RxS t={o.text} /></span></button>
         ))}
       </div>
       {pick && (
         <div class={`k-fb ${ok ? 'ok' : 'no'}`} role="status">
           <b>{ok ? t('quiz_right') : t('quiz_wrong')}</b>
-          {!ok && q.wrong[pick] && <p><Rx t={q.wrong[pick]!} /></p>}
-          <p><Rx t={q.solution} /></p>
+          {!ok && q.wrong[pick] && <p><RxS t={q.wrong[pick]!} /></p>}
+          <p><RxS t={q.solution} /></p>
           <button class="primary" onClick={next}>{t('lab_next')}</button>
         </div>
       )}
@@ -178,9 +182,9 @@ export function Challenge({ prompt, enStem, answer, unit, tol = 0.02, absTol, hi
       </div>
       <div role="status" class={`k-fb ${state === 'ok' || state === 'note' ? 'ok' : state === 'idle' ? '' : 'no'}`}>
         {state === 'bad' && <p>{t('chal_bad')}</p>}
-        {state === 'no' && <p>{why ? <Rx t={why} /> : t('chal_no')}{hint && tries >= 1 && !why ? ` ${tx(hint)}` : ''}</p>}
+        {state === 'no' && <p>{why ? <RxS t={why} /> : t('chal_no')}{hint && tries >= 1 && !why ? ` ${tx(hint)}` : ''}</p>}
         {state === 'ok' && <p><b>{t('quiz_right')}</b> <bdi dir="ltr">{num(answer, 3)} {unit}</bdi></p>}
-        {state === 'note' && why && <p><b>{t('quiz_right')}</b> <Rx t={why} /> <bdi dir="ltr">{num(answer, 3)} {unit}</bdi></p>}
+        {state === 'note' && why && <p><b>{t('quiz_right')}</b> <RxS t={why} /> <bdi dir="ltr">{num(answer, 3)} {unit}</bdi></p>}
       </div>
       {tries >= 1 && <details class="k-sol" open={state === 'ok' || state === 'note' || tries >= 2}><summary>{t('chal_solution')}</summary>{solution}</details>}
     </section>
@@ -220,7 +224,7 @@ export interface NStep {
   limit?: boolean;
 }
 /** One input of a worked example (rule 4/5): «symbol = value unit · usual source». */
-export interface WInput { sym: string; value: string; unit: string; src: Doc; note?: Text }
+export interface WInput { sym: string; value: string; unit: string; src: Doc; note?: Text; /** the value's canonical source and status (rule 5) */ chip?: Canon<unknown> }
 export function FadedSteps({ title, steps, blank, tol = 0.02, onDone, inputs, intro }: { title: Text; steps: NStep[]; blank: number[]; tol?: number; onDone?: (firstTry: boolean) => void; inputs?: WInput[]; intro?: Text }) {
   const [shown, setShown] = useState<number>(blank.length ? Math.min(...blank) : 1);
   const full = blank.length === 0;
@@ -245,19 +249,19 @@ export function FadedSteps({ title, steps, blank, tol = 0.02, onDone, inputs, in
   return (
     <section class={`k-worked${inputs ? ' k-tpl' : ''}`}>
       <h3><Rx t={title} /></h3>
-      {intro && <p><Rx t={intro} /></p>}
+      {intro && <p><RxS t={intro} /></p>}
       {/* rule 4: every input first, in one format, with its usual source (D-097) */}
       {inputs && <div class="k-inputs" data-test="inputs">
         <p class="k-inputs-h"><b><Rx t={TPL.inputs} /></b> <span class="k-note"><Rx t={TPL.inputsNote} /></span></p>
-        <ul>{inputs.map((x, i) => <li key={i}><bdi dir="ltr" class="k-in-v"><SymText s={x.sym} /> = {x.value}{x.unit ? `\u202F${x.unit}` : ''}</bdi><span class="k-in-src"> · {tx(DOC[x.src])}</span>{x.note && <span class="k-in-note"> <Rx t={x.note} /></span>}</li>)}</ul>
+        <ul>{inputs.map((x, i) => <li key={i}><bdi dir="ltr" class="k-in-v"><SymText s={x.sym} /> = {x.value}{x.unit ? `\u202F${x.unit}` : ''}</bdi><span class="k-in-src"> · {tx(DOC[x.src])}</span>{x.note && <span class="k-in-note"> <RxS t={x.note} /></span>}{x.chip && <> <SourceChip c={x.chip} /></>}</li>)}</ul>
       </div>}
       {inputs && <p class="k-inputs-h"><b><Rx t={TPL.steps} /></b></p>}
       <ol>
         {steps.map((s, i) => (
           <li key={i} class={i === k ? 'k-cur' : undefined} aria-current={i === k ? 'step' : undefined}>
-            <b><Rx t={s.label} /></b>{s.limit && <span class="k-limit"><Rx t={TPL.limit} /></span>}
+            <b><RxS t={s.label} /></b>{s.limit && <span class="k-limit"><Rx t={TPL.limit} /></span>}
             {s.sym && (i <= k) && <div><SymText s={s.sym} class="k-symline k-long" /></div>}
-            {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> <Rx t={s.note} /></small>}</div>
+            {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> <RxS t={s.note} /></small>}</div>
               : i === k && full ? <button class="ghost" onClick={() => setShown(k + 1)}>{t('fade_next')}</button>
               : i === k ? (
                 <div class="k-num-row">

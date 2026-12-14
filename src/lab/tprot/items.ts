@@ -18,7 +18,7 @@ export function q1(r: () => number): Made {
   const kva = pickOf(r, Q1_KVA), inA = ratedA(kva), key = inrushA(kva);
   return { prompt: S.q1(kva), answer: key, skill: 'tprot.fuse', unit: 'A', tol: 0.02,
     wrong: [{ value: 10 * inA, why: S.q1w10 }, { value: key * (13.8 / 0.4), why: S.q1wLv }],
-    solution: `In = ${kva}/(√3 × 13.8) = ${num(inA, 2)} A; 12 × In = ${num(key, 1)} A` };
+    solution: `I_n = ${kva}/(√3 × 13.8) = ${num(inA, 2)} A; 12 × I_n = ${num(key, 1)} A` };
 }
 
 /** Q2 (tprot.relay): SI relay time at the LV through-fault (source 450 MVA); the current is given, rounded to 0.1 A. */

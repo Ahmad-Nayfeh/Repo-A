@@ -14,7 +14,7 @@ import { Slider, Choices } from '../kit/controls';
 import { LogLog, logspace, type Series, type Marker, type Band, type Dot } from '../kit/LogLog';
 import { LinPlot } from '../kit/LinPlot';
 import { ButSoChain, ButSoTable, useChain } from '../kit/ButSoChain';
-import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, Rx, RxS, bidi, svgText } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, RxS, SymProse, bidi, svgText } from '../kit/teach';
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
@@ -52,17 +52,17 @@ function useGate(screen: number, ids: string[]) {
   });
   return { open, mark, done: (id: string) => open || done.includes(id) };
 }
-function Predict({ children }: { children: ComponentChildren }) { return <div class="k-predict"><p class="k-note"><Rx t={S.predict} /></p>{children}</div>; }
-function Locked() { return <p class="k-note k-locked" data-test="locked"><Rx t={S.locked} /></p>; }
-function Field({ label, children, n }: { label: Text; children: ComponentChildren; n?: number }) { return <div class={`k-field${n ? ` tp-c${n}` : ''}`}><span class="k-lbl"><Rx t={label} /></span>{children}</div>; }
+function Predict({ children }: { children: ComponentChildren }) { return <div class="k-predict"><p class="k-note"><RxS t={S.predict} /></p>{children}</div>; }
+function Locked() { return <p class="k-note k-locked" data-test="locked"><RxS t={S.locked} /></p>; }
+function Field({ label, children, n }: { label: Text; children: ComponentChildren; n?: number }) { return <div class={`k-field${n ? ` tp-c${n}` : ''}`}><span class="k-lbl"><RxS t={label} /></span>{children}</div>; }
 function Readout({ rows, test }: { rows: [Text, string][]; test?: string }) {
-  return <dl class={`k-readout tp-n${rows.length}`} data-test={test}>{rows.map(([l, v], i) => <div key={i}><dt><Rx t={l} /></dt><dd dir="ltr">{v}</dd></div>)}</dl>;
+  return <dl class={`k-readout tp-n${rows.length}`} data-test={test}>{rows.map(([l, v], i) => <div key={i}><dt><RxS t={l} /></dt><dd dir="ltr">{v}</dd></div>)}</dl>;
 }
 /** Verdict lamps: green on, red off; the state is also text for screen readers. */
 function Lamps({ rows, test }: { rows: [Text, boolean][]; test: string }) {
   return (
     <ul class="k-lamps tp" data-test={test}>
-      {rows.map(([l, ok], i) => <li key={i} class={ok ? 'on' : ''} data-ok={ok ? '1' : '0'}><i aria-hidden="true" /><span><Rx t={l} /></span> <span class="sr-only">{ok ? '✓' : '✗'}</span></li>)}
+      {rows.map(([l, ok], i) => <li key={i} class={ok ? 'on' : ''} data-ok={ok ? '1' : '0'}><i aria-hidden="true" /><span><RxS t={l} /></span> <span class="sr-only">{ok ? '✓' : '✗'}</span></li>)}
     </ul>
   );
 }
@@ -95,10 +95,10 @@ function Screen1({ goScr, onChain }: { goScr: (n: number) => void; onChain: () =
   const c = { ...chain, open: (k: number) => { chain.open(k); if (k >= CHAIN.length) onChain(); } };
   return (
     <>
-      <p><Rx t={S.chainIntro} /></p>
+      <p><RxS t={S.chainIntro} /></p>
       <ButSoChain goal={S.goal} start={S.start} steps={CHAIN} result={S.result} labels={S.lbl} chain={c} onSim={goScr} onAnswer={onAnswer}
         after={<>
-          <p class="k-note" data-test="chain-done"><Rx t={S.chainDone} /></p>
+          <p class="k-note" data-test="chain-done"><RxS t={S.chainDone} /></p>
           <ButSoTable steps={CHAIN} caption={S.sumCap} cols={S.sumCols} />
         </>} />
       <p class="k-note"><SourceChip c={TP.striker} /> <SourceChip c={TP.vendorCb} /> <SourceChip c={TP.secRelay} /> <SourceChip c={TP.secSmart} /></p>
@@ -137,14 +137,14 @@ function Screen2({ net, setNet }: { net: Net; setNet: (n: Net) => void }) {
   const desc = `${tx(S.mLv)} ${num(itf, 1)} A; ${tx(S.dInrush)} ${num(inrushA(kva), 1)} A, 0.1 s`;
   return (
     <>
-      <p><Rx t={S.intro2} /> <SourceChip c={TR.uk} /> <SourceChip c={TP.withstand} /></p>
+      <p><RxS t={S.intro2} /> <SourceChip c={TR.uk} /> <SourceChip c={TP.withstand} /></p>
       <Predict>
-        <Challenge prompt={<p><Rx t={S.c1} /></p>} enStem={S.c1.en} answer={throughFaultA(500, 5, SK_MVA)} tol={0.01} unit="A" skill="tprot.fuse" item={`${LAB}.c1`} test="c1" onTry={() => g.mark('c1')}
+        <Challenge prompt={<p><RxS t={S.c1} /></p>} enStem={S.c1.en} answer={throughFaultA(500, 5, SK_MVA)} tol={0.01} unit="A" skill="tprot.fuse" item={`${LAB}.c1`} test="c1" onTry={() => g.mark('c1')}
           wrongMap={[{ value: throughFaultA(500, 5), why: S.c1w.inf, accept: true }, { value: throughFaultA(500, 5, SK_MVA) * 34.5, why: S.c1w.lv }, { value: ratedA(500) * 0.05, why: S.c1w.mul }]}
-          solution={<p><Rx t={S.c1s} /></p>} />
-        {g.done('c1') && <Challenge prompt={<p><Rx t={S.c2} /></p>} enStem={S.c2.en} answer={inrushA(1000)} tol={0.01} unit="A" skill="tprot.fuse" item={`${LAB}.c2`} test="c2" onTry={() => g.mark('c2')}
+          solution={<p><RxS t={S.c1s} /></p>} />
+        {g.done('c1') && <Challenge prompt={<p><RxS t={S.c2} /></p>} enStem={S.c2.en} answer={inrushA(1000)} tol={0.01} unit="A" skill="tprot.fuse" item={`${LAB}.c2`} test="c2" onTry={() => g.mark('c2')}
           wrongMap={[{ value: ratedA(1000), why: S.c2w.in1 }, { value: 10 * ratedA(1000), why: S.c2w.ten }, { value: inrushA(1000) * 34.5, why: S.c2w.lv }]}
-          solution={<p><Rx t={S.c2s} /> <SourceChip c={TP.inrush} /></p>} />}
+          solution={<p><RxS t={S.c2s} /> <SourceChip c={TP.inrush} /></p>} />}
       </Predict>
       {!g.open ? <Locked /> : <div class="tp-dev" data-test="s2-open">
         <Field label={S.devL}><Choices name="dev" value={dev} options={[{ id: 'none', label: tx(S.devNone) }, { id: 'fuse', label: tx(S.devFuse) }]} onChange={(v) => setDev(v as 'none' | 'fuse')} /></Field>
@@ -161,15 +161,15 @@ function Screen2({ net, setNet }: { net: Net; setNet: (n: Net) => void }) {
         {dev === 'none'
           ? <Lamps test="lamps2" rows={[[S.lamp.feederSees, fo.guaranteed], [S.lamp.feederInTime, fo.inTime], [S.lamp.alone, false]]} />
           : <Lamps test="lamps2" rows={[[S.lamp.inrush, fc.inrush], [S.lamp.overload, fc.overload], [S.lamp.protects, fc.protects], [S.lamp.earth, fc.earth]]} />}
-        {dev === 'fuse' && (auto === null ? <p class="k-note" data-test="nofuse"><b><Rx t={S.noFuse} /></b> <SourceChip c={TP.fuseMax} /></p>
+        {dev === 'fuse' && (auto === null ? <p class="k-note" data-test="nofuse"><b><RxS t={S.noFuse} /></b> <SourceChip c={TP.fuseMax} /></p>
           : <p class="k-note" data-test="smallest">{bidi(tx(S.smallest).replace('{r}', num(auto, 1)))} <SourceChip c={PR.mvFuse} /></p>)}
-        {dev === 'fuse' && <p class="k-note"><Rx t={S.strikerNote} /> <SourceChip c={TP.backup} /> <SourceChip c={TP.strikerTime} /></p>}
+        {dev === 'fuse' && <p class="k-note"><RxS t={S.strikerNote} /> <SourceChip c={TP.backup} /> <SourceChip c={TP.strikerTime} /></p>}
         <p class="k-note"><SourceChip c={TP.damageShape} /> {kva === 2000 && <SourceChip c={TP.uk2000} />} <SourceChip c={TP.earthEx} /></p>
         <div data-test="wave">
           <LinPlot x={[0, 0.3]} y={[0, 18]} xStep={0.05} yStep={3} series={[{ id: 'w', pts: wave, cls: 'c2', label: tx(S.sWave) }, { id: 'r', pts: [[0, Math.SQRT2], [0.3, Math.SQRT2]], cls: 'c1', label: tx(S.sRated), dash: true }]}
             xLabel={tx(S.xMs)} yLabel={tx(S.yIn)} title={tx(S.wave)} desc={tx(S.waveNote)} />
         </div>
-        <p class="k-note"><Rx t={S.waveNote} /> <SourceChip c={TP.inrushShape} /> <SourceChip c={PR.harm2} /></p>
+        <p class="k-note"><RxS t={S.waveNote} /> <SourceChip c={TP.inrushShape} /> <SourceChip c={PR.harm2} /></p>
       </div>}
     </>
   );
@@ -194,11 +194,11 @@ function Screen3({ net, setNet, iMax }: { net: Net; setNet: (n: Net) => void; iM
   const all = c.load && c.inrush && c.lv && c.damage && c.upstream && c.earth;
   return (
     <>
-      <p><Rx t={S.intro3} /></p>
+      <p><RxS t={S.intro3} /></p>
       <Predict>
-        <Challenge prompt={<p><Rx t={S.c3} /></p>} enStem={S.c3.en} answer={relayTime({ curve: 'IEC_SI', isA: 65, tms: 0.1 }, 672.4)} tol={0.02} unit="s" skill="tprot.relay" item={`${LAB}.c3`} test="c3" onTry={() => g.mark('c3')}
+        <Challenge prompt={<p><RxS t={S.c3} /></p>} enStem={S.c3.en} answer={relayTime({ curve: 'IEC_SI', isA: 65, tms: 0.1 }, 672.4)} tol={0.02} unit="s" skill="tprot.relay" item={`${LAB}.c3`} test="c3" onTry={() => g.mark('c3')}
           wrongMap={[{ value: 0.1, why: S.c3w.tms }, { value: relayTime({ curve: 'IEC_SI', isA: ratedA(1000), tms: 0.1 }, 672.4), why: S.c3w.inA }, { value: relayTime({ curve: 'IEC_SI', isA: 65, tms: 0.1 }, 672.4) + BREAKER_S, why: S.c3w.brk }]}
-          solution={<p><Rx t={S.c3s} /></p>} />
+          solution={<p><RxS t={S.c3s} /></p>} />
         {g.done('c3') && <Quiz items={[{ id: 'c4', stem: S.c4, enStem: S.c4.en, options: S.c4o.map((t, i) => ({ id: 'abc'[i]!, text: t })), answer: 'b', wrong: S.c4w, solution: S.c4s }]} onAnswer={ans('tprot.relay', g.mark)} />}
       </Predict>
       {!g.open ? <Locked /> : <div class="tp-dev" data-test="s3-open">
@@ -218,11 +218,11 @@ function Screen3({ net, setNet, iMax }: { net: Net; setNet: (n: Net) => void; iM
         <Readout test="read3" rows={[[S.readTlv, Number.isFinite(c.tLv) ? `${num(c.tLv, 3)} s` : '-'], [S.readTin, Number.isFinite(c.tInrush) ? `${num(c.tInrush, 3)} s` : '-'],
           [S.readWorst, `${num(c.sweep.worst.margin, 3)} s · ${sig(c.sweep.worst.iA, 3)} A`]]} />
         <Lamps test="lamps3" rows={[[S.lamp3.load, c.load], [S.lamp3.inrush, c.inrush], [S.lamp3.lv, c.lv], [S.lamp3.damage, c.damage], [S.lamp3.upstream, c.upstream], [S.lamp3.earth, c.earth]]} />
-        {all && <p class="k-fb ok" role="status" data-test="all-on"><Rx t={S.allOn} /></p>}
-        <p class="k-note" data-test="cap-note"><Rx t={S.capNote} /> <SourceChip c={TP.cap} /></p>
+        {all && <p class="k-fb ok" role="status" data-test="all-on"><RxS t={S.allOn} /></p>}
+        <p class="k-note" data-test="cap-note"><RxS t={S.capNote} /> <SourceChip c={TP.cap} /></p>
         <p class="k-note"><SourceChip c={TP.pickup} /> <SourceChip c={TP.lvWindow} /> <SourceChip c={TP.hsReach} /> <SourceChip c={PR.cti} /> <SourceChip c={TP.withstand} /></p>
-        <p class="k-note"><Rx t={S.inrushRelay} /> <SourceChip c={PR.harm2} /></p>
-        <a class="btn ghost" href="#/lab/idmt?s=3"><Rx t={S.toIdmt} /></a>
+        <p class="k-note"><RxS t={S.inrushRelay} /> <SourceChip c={PR.harm2} /></p>
+        <a class="btn ghost" href="#/lab/idmt?s=3"><RxS t={S.toIdmt} /></a>
       </div>}
     </>
   );
@@ -243,14 +243,14 @@ function Screen4({ net }: { net: Net }) {
   const settings = tx(S.fromRelay).replace('{is}', num(net.relay.isA, 0)).replace('{hs}', net.relay.i2A !== undefined ? `${num(net.relay.i2A, 0)} A` : tx(S.hsOffWord)).replace('{ie}', num(net.ie, 0));
   return (
     <>
-      <p><Rx t={S.intro4} /> <SourceChip c={TP.alf} /></p>
+      <p><RxS t={S.intro4} /> <SourceChip c={TP.alf} /></p>
       <Predict>
-        <Challenge prompt={<p><Rx t={S.c5} /></p>} enStem={S.c5.en} answer={accurateA(100, 0.116)} tol={0.01} unit="A" skill="tprot.ct" item={`${LAB}.c5`} test="c5" onTry={() => g.mark('c5')}
+        <Challenge prompt={<p><RxS t={S.c5} /></p>} enStem={S.c5.en} answer={accurateA(100, 0.116)} tol={0.01} unit="A" skill="tprot.ct" item={`${LAB}.c5`} test="c5" onTry={() => g.mark('c5')}
           wrongMap={[{ value: 1000, why: S.c5w.plate }, { value: (10 * 2.5 / 0.116) * 100, why: S.c5w.noRct }]}
-          solution={<p><Rx t={S.c5s} /></p>} />
-        {g.done('c5') && <Challenge prompt={<p><Rx t={S.c6} /></p>} enStem={S.c6.en} answer={0.1} tol={0.01} unit="A" skill="tprot.ct" item={`${LAB}.c6`} test="c6" onTry={() => g.mark('c6')}
+          solution={<p><RxS t={S.c5s} /></p>} />
+        {g.done('c5') && <Challenge prompt={<p><RxS t={S.c6} /></p>} enStem={S.c6.en} answer={0.1} tol={0.01} unit="A" skill="tprot.ct" item={`${LAB}.c6`} test="c6" onTry={() => g.mark('c6')}
           wrongMap={[{ value: 10, why: S.c6w.inv }, { value: 4000, why: S.c6w.mul }]}
-          solution={<p><Rx t={S.c6s} /> <SourceChip c={TP.wake} /></p>} />}
+          solution={<p><RxS t={S.c6s} /> <SourceChip c={TP.wake} /></p>} />}
       </Predict>
       {!g.open ? <Locked /> : <div class="tp-dev" data-test="s4-open">
         <p class="k-note">{bidi(settings)}</p>
@@ -264,8 +264,8 @@ function Screen4({ net }: { net: Net }) {
         <Readout test="read4" rows={[[S.readRct, `${num(rct(ratio), 2)} Ω`], [S.readAlf, num(cc.alf, 1)], [S.readAcc, `${num(cc.accA, 0)} A`], [S.readReq, `${num(cc.reqA, 0)} A`],
           [S.readSec, `${num(cc.wakeSec, 3)} A`], [S.readSeen, `${num((100 * sat.rmsReal) / sat.rmsIdeal, 0)} %`]]} />
         <Lamps test="lamps4" rows={[[S.lamp4.cont, cc.cont], [S.lamp4.acc, cc.acc], [S.lamp4.wake, cc.wake]]} />
-        <p class="k-note"><Rx t={S.satNote} /> <SourceChip c={TP.sat} /></p>
-        <p class="k-note"><Rx t={S.ratioWhy} /> <SourceChip c={TP.ctIllus} /> <SourceChip c={TP.reqRule} /> <SourceChip c={TP.wake} /></p>
+        <p class="k-note"><RxS t={S.satNote} /> <SourceChip c={TP.sat} /></p>
+        <p class="k-note"><RxS t={S.ratioWhy} /> <SourceChip c={TP.ctIllus} /> <SourceChip c={TP.reqRule} /> <SourceChip c={TP.wake} /></p>
       </div>}
     </>
   );
@@ -327,9 +327,9 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
   const q = make(() => gen() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<p>{bidi(tx(q.prompt))}</p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
-        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > 0.03 * Math.abs(q.answer))} solution={<p class="k-ltr">{q.solution}</p>} />
-      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><Rx t={S.newQ} /></button>
+      <Challenge key={seed} prompt={<p><RxS t={q.prompt} /></p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
+        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > 0.03 * Math.abs(q.answer))} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
+      <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><RxS t={S.newQ} /></button>
     </div>
   );
 }
@@ -352,7 +352,7 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
       {scr === 1 && <Screen2 net={net} setNet={setNet} />}
       {scr === 2 && <Screen3 net={net} setNet={setNet} iMax={iMax} />}
       {scr === 3 && <Screen4 net={net} />}
-      <p class="k-note" role="note"><Rx t={S.model} /></p>
+      <p class="k-note" role="note"><RxS t={S.model} /></p>
     </>
   );
   const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
@@ -389,6 +389,7 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
         {op[3] ? <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3Steps()} blank={[2, 3, 4]} onDone={(ok) => recordEvidence('tprot.ct', ok, `${LAB}.e3`)} /> : lu(4)}
       </Topic>
       <Topic id="chain" n={4} title={TOPICS.chain.title} bridge={TOPICS.chain.bridge}>
+        <CaseCard {...TOPICS.chain.case} test="case-chain" />
         {op[0] ? <section data-test="u-table"><ButSoTable steps={CHAIN} caption={S.sumCap} cols={S.sumCols} /></section> : lu(1)}
       </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
@@ -407,29 +408,29 @@ export default function TprotLab({ go, screen, ret }: LabProps) {
   );
   const advanced = (
     <>
-      <p><Rx t={S.adv.guide} /></p>
-      <p><Rx t={S.adv.residual} /></p>
-      <p><Rx t={S.adv.where} /> <SourceChip c={TP.secSmart} /></p>
-      <p><Rx t={S.adv.power} /> <SourceChip c={TP.secRelay} /> <SourceChip c={TP.secSmart} /></p>
-      <p><Rx t={S.adv.takeover} /> <SourceChip c={TP.striker} /></p>
-      <p><Rx t={S.adv.transfer} /> <SourceChip c={TP.striker} /></p>
-      <p><Rx t={S.adv.isolate} /></p>
-      <a class="btn ghost" href="#/field/isolate"><Rx t={S.adv.fieldL} /></a>
-      <p><Rx t={S.adv.more} /></p>
-      <p class="k-note"><Rx t={S.adv.notModel} /></p>
+      <p><RxS t={S.adv.guide} /></p>
+      <p><RxS t={S.adv.residual} /></p>
+      <p><RxS t={S.adv.where} /> <SourceChip c={TP.secSmart} /></p>
+      <p><RxS t={S.adv.power} /> <SourceChip c={TP.secRelay} /> <SourceChip c={TP.secSmart} /></p>
+      <p><RxS t={S.adv.takeover} /> <SourceChip c={TP.striker} /></p>
+      <p><RxS t={S.adv.transfer} /> <SourceChip c={TP.striker} /></p>
+      <p><RxS t={S.adv.isolate} /></p>
+      <a class="btn ghost" href="#/field/isolate"><RxS t={S.adv.fieldL} /></a>
+      <p><RxS t={S.adv.more} /></p>
+      <p class="k-note"><RxS t={S.adv.notModel} /></p>
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g1} /></p>
-      <p><Rx t={S.grid.g2} /></p>
-      <a class="btn ghost" href="#/lab/idmt"><Rx t={S.grid.idmt} /></a>
-      <a class="btn ghost" href="#/lab/sc?s=3"><Rx t={S.grid.sc} /></a>
-      <a class="btn ghost" href="#/lab/tx"><Rx t={S.grid.tx} /></a>
-      <a class="btn ghost" href="#/lab/load"><Rx t={S.grid.load} /></a>
-      <a class="btn ghost" href="#/gallery/rmu"><Rx t={S.grid.rmu} /></a>
-      <a class="btn ghost" href="#/gallery/tx"><Rx t={S.grid.txg} /></a>
-      <a class="btn ghost" href="#/gallery/substation"><Rx t={S.grid.sub} /></a>
+      <p><RxS t={S.grid.g1} /></p>
+      <p><RxS t={S.grid.g2} /></p>
+      <a class="btn ghost" href="#/lab/idmt"><RxS t={S.grid.idmt} /></a>
+      <a class="btn ghost" href="#/lab/sc?s=3"><RxS t={S.grid.sc} /></a>
+      <a class="btn ghost" href="#/lab/tx"><RxS t={S.grid.tx} /></a>
+      <a class="btn ghost" href="#/lab/load"><RxS t={S.grid.load} /></a>
+      <a class="btn ghost" href="#/gallery/rmu"><RxS t={S.grid.rmu} /></a>
+      <a class="btn ghost" href="#/gallery/tx"><RxS t={S.grid.txg} /></a>
+      <a class="btn ghost" href="#/gallery/substation"><RxS t={S.grid.sub} /></a>
     </>
   );
   return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={false} step={step} onStep={setStep} go={go} ret={ret} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;

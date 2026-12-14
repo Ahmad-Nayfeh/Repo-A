@@ -1,10 +1,16 @@
 {
-  "ir": "I_r=\\frac{S_r}{\\sqrt{3}\\,U_r}",
-  "ik": "I_k\\approx\\frac{I_r}{u_k}",
-  "reg": "\\Delta u=\\left|1+A+jB\\right|-1",
-  "a": "A=k\\,(u_r\\cos\\varphi+u_x\\sin\\varphi)",
-  "b": "B=k\\,(u_x\\cos\\varphi-u_r\\sin\\varphi)",
-  "eta": "\\eta=\\frac{k\\,S_r\\cos\\varphi}{k\\,S_r\\cos\\varphi+P_0+k^2P_k}",
-  "km": "k_{\\max}=\\sqrt{P_0/P_k}",
-  "ic": "I_c=\\frac{E_A-E_B}{z_A+z_B}"
+  "in": "\\st{1}{I_n}=\\frac{\\st{2}{S_r}}{\\sqrt{3}\\,\\st{3}{U_r}}",
+  "ik": "\\st{1}{I_k}=\\frac{\\st{2}{I_n}}{\\st{3}{u_k}}",
+  "ur": "\\st{1}{u_R}=\\frac{\\st{2}{P_k}}{\\st{3}{S_r}}",
+  "ux": "\\st{1}{u_X}=\\sqrt{\\st{2}{u_k}^2-\\st{3}{u_R}^2}",
+  "a": "\\st{1}{A}=\\st{2}{k}\\left(\\st{3}{u_R}\\cos\\st{4}{\\varphi}+\\st{5}{u_X}\\sin\\st{4}{\\varphi}\\right)",
+  "b": "\\st{1}{B}=\\st{2}{k}\\left(\\st{3}{u_X}\\cos\\st{4}{\\varphi}-\\st{5}{u_R}\\sin\\st{4}{\\varphi}\\right)",
+  "reg": "\\st{1}{\\Delta u}=\\left|1+\\st{2}{A}+\\mathrm{j}\\,\\st{3}{B}\\right|-1",
+  "loss": "\\st{1}{P}=\\st{2}{P_0}+\\st{3}{k}^2\\,\\st{4}{P_k}",
+  "eta": "\\st{1}{\\eta}=\\frac{\\st{2}{k}\\,\\st{3}{S_r}\\cos\\st{4}{\\varphi}}{\\st{2}{k}\\,\\st{3}{S_r}\\cos\\st{4}{\\varphi}+\\st{5}{P}}",
+  "km": "\\st{1}{k_{max}}=\\sqrt{\\st{2}{P_0}/\\st{3}{P_k}}",
+  "tap": "\\st{1}{u_{20}}=\\frac{\\st{2}{u_1}}{1+\\st{3}{\\tau}}",
+  "dyn": "\\st{1}{I_{HV}}=\\frac{\\st{2}{I_f}\\,\\st{3}{U_{LV}}}{\\sqrt{3}\\,\\st{4}{U_{HV}}}",
+  "ic": "\\st{1}{I_c}=\\frac{\\st{2}{E_A}-\\st{3}{E_B}}{\\st{4}{z_A}+\\st{5}{z_B}}",
+  "share": "\\st{1}{S_A}=\\st{2}{S}\\cdot\\frac{\\st{3}{S_{rA}}/\\st{4}{u_{kA}}}{\\st{3}{S_{rA}}/\\st{4}{u_{kA}}+\\st{5}{S_{rB}}/\\st{6}{u_{kB}}}"
 }

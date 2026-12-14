@@ -24,6 +24,9 @@ import { TP, IL } from '../../src/data/constants';
 import * as ILS from '../../src/lab/ilock/strings';
 import * as TPT from '../../src/lab/tprot/teach';
 import * as SCT from '../../src/lab/sc/teach';
+import * as IDT from '../../src/lab/idmt/teach';
+import * as CAT from '../../src/lab/cable/teach';
+import * as TXT from '../../src/lab/tx/teach';
 import * as TPLT from '../../src/lab/kit/templateText';
 
 /** The rel lab builds its step lines and switch names at run time: collect them in Arabic. */
@@ -59,7 +62,7 @@ describe('bidi runs cover every Arabic lab string', () => {
     TPS.S.fromRelay.ar.replace('{is}', '65').replace('{hs}', '900 A').replace('{ie}', '20'), TPS.S.fromRelay.ar.replace('{hs}', TPS.S.hsOffWord.ar),
     ...arabic(ILS), ...arabic(IL), ...arabic(ILS.S.q1(40, 5, 10, 10, 20)), ...arabic(ILS.S.q2(100, 500)), ...arabic(ILS.S.q3(120, 30, 5, 10, 20)), ILS.S.wait.ar.replace('{n}', '2'), ILS.S.go.ar.replace('{n}', '3'),
     ILS.S.barDesc.ar.replace('{a}', '65').replace('{t}', '100'), ILS.S.pickScore.ar.replace('{n}', '6').replace('{of}', '7'), ILS.S.lbl.progress.ar.replace('{n}', '3').replace('{of}', '15'),
-    ...arabic(TPT), ...arabic(SCT), ...arabic(TPLT),
+    ...arabic(TPT), ...arabic(SCT), ...arabic(IDT), ...arabic(CAT), ...arabic(TXT), ...arabic(TPLT),
     ...arabic(RV), RV.R.meta.ar.replace('{n}', '4').replace('{m}', '8'), RV.R.prog.ar.replace('{n}', '2').replace('{of}', '5')];
   it('found strings', () => expect(all.length).toBeGreaterThan(100));
   it('keeps ≈, ≤, ≥, ≠, ±, ×, · and ÷ inside a run', () => {
@@ -71,7 +74,7 @@ describe('bidi runs cover every Arabic lab string', () => {
     for (const s of all) {
       const parts = s.split(new RegExp(BIDI_RUN.source, 'g'));
       parts.forEach((p, i) => {
-        if (i % 2 === 0 && /[A-Za-z0-9Ωφθω∠µ²τ§ΔαΣκρπ₀]/.test(p)) bad.push(`${p} ⟵ ${s}`);
+        if (i % 2 === 0 && /[A-Za-z0-9Ωφθω∠µ²τ§ΔαΣκρπ₀ℓβη]/.test(p)) bad.push(`${p} ⟵ ${s}`);
         // a sign left just before a run that starts with a digit is drawn on the wrong side in RTL (review N5-I1)
         if (i % 2 === 0 && /[−+±-]$/.test(p) && /^[0-9]/.test(parts[i + 1] ?? '')) bad.push(`sign: ${p}|${parts[i + 1]} ⟵ ${s}`);
         // an operator left at paragraph level between two runs lays the two sides out right to left: «ΔU ≈ √3·…» drawn

@@ -25,6 +25,11 @@ export const SC = {
   rmuRating: k('SC.rmu_rating', 21, 'kA (1 s)', 'KSA-08', 'V', 'مواصفة SEC للـ RMU', 'SEC RMU specification'),
   lvConnLevel: k('SC.lv_conn_30kA', 30, 'kA', 'STD-17 Table 12', 'V', 'كود التوزيع 2026 - عند نقطة توصيل المشترك', 'Distribution Code 2026 - at the customer connection point'),
   urLV: k('TR.Ur_LV', 0.4, 'kV', 'research/29 B-01', 'S', 'عناوين مواصفات SEC (400/230 V)', 'SEC specification titles (400/230 V)'),
+  // the sc lab's three network inputs (params.ts SOURCE carries the values the game uses; D-099, review r2 m-5)
+  skStation: k('SC.Sk_station', 450, 'MVA at the 13.8 kV busbar', 'KSA-31 (snippet), KSA-02 (params.ts SOURCE.skMVA)', 'D',
+    'مشتق: محوّلا 67 MVA بممانعة 29.5 %', 'derived: two 67 MVA units at 29.5 % impedance'),
+  rxSource: k('SC.RX_source', 0.07, '', 'no public value for this network (params.ts SOURCE.rx)', 'A', 'افتراض المختبر', 'lab assumption'),
+  ner: k('SC.I_NER', 1000, 'A', 'E-03 published range 100-2000 A (params.ts SOURCE.nerCurrentA)', 'A', 'افتراض ضمن مدى منشور 100-2000 A', 'assumed within a published range 100-2000 A'),
 } as const;
 
 export const PR = {

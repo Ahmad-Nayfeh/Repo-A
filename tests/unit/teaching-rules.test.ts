@@ -8,8 +8,14 @@ import { TPL, HOW, DOC } from '../../src/lab/kit/templateText';
 import type { Sym, FormulaDef } from '../../src/lab/kit/template';
 import * as TPT from '../../src/lab/tprot/teach';
 import * as SCT from '../../src/lab/sc/teach';
+import * as IDT from '../../src/lab/idmt/teach';
+import * as CAT from '../../src/lab/cable/teach';
+import * as TXT from '../../src/lab/tx/teach';
 import TPF from '../../src/lab/tprot/tprot.texmap';
 import SCF from '../../src/lab/sc/sc.texmap';
+import IDF from '../../src/lab/idmt/idmt.texmap';
+import CAF from '../../src/lab/cable/cable.texmap';
+import TXF from '../../src/lab/tx/tx.texmap';
 
 /**
  * The teaching rules (docs/TEACHING-RULES.md, D-097) that a test can hold: rule 12 (no en or em dash in user-facing
@@ -24,12 +30,17 @@ const texOf = (v: Tex | { tex: Tex }) => (typeof v === 'string' ? v : v.tex);
 const PILOTS: Record<string, { SYMS: Sym[]; FORMULAS: Record<string, FormulaDef>; mathml: Record<string, string> }> = {
   tprot: { SYMS: TPT.SYMS, FORMULAS: TPT.FORMULAS, mathml: TPF },
   sc: { SYMS: SCT.SYMS, FORMULAS: SCT.FORMULAS, mathml: SCF },
+  // phase 2 (D-099)
+  idmt: { SYMS: IDT.SYMS, FORMULAS: IDT.FORMULAS, mathml: IDF },
+  cable: { SYMS: CAT.SYMS, FORMULAS: CAT.FORMULAS, mathml: CAF },
+  tx: { SYMS: TXT.SYMS, FORMULAS: TXT.FORMULAS, mathml: TXF },
 };
-const LATER = ['3ph', 'cable', 'earth', 'idmt', 'ilock', 'load', 'power', 'pv', 'rel', 'tx'];
+const LATER = ['3ph', 'earth', 'ilock', 'load', 'power', 'pv', 'rel'];
 
 /** TeX left once every \st{n}{…} is cut out: only constants and layout commands may remain (rule 3). */
-const ALLOWED_CMDS = new Set(['frac', 'sqrt', 'left', 'right', 'cdot', 'times', 'max', 'min', 'geq', 'leq', 'qquad', 'quad']);
-const CONSTANTS = ['\\sqrt{3}', '^2', '-1', '1+', '2\\,', '3\\,', '0.95', '0.6'];
+const ALLOWED_CMDS = new Set(['frac', 'sqrt', 'left', 'right', 'cdot', 'times', 'max', 'min', 'geq', 'leq', 'qquad', 'quad', 'approx', 'cos', 'sin', 'ln']);
+/** constants of a formula: √3, a square, 1, the IEC 60909 constants of K_T, and the imaginary unit j */
+const CONSTANTS = ['\\sqrt{3}', '^2', '-1', '1+', '2\\,', '3\\,', '0.95', '0.6', '\\mathrm{j}'];
 function residue(tex: Tex): string {
   let r = tex;
   for (const [a, b] of [...(stTerms(tex) as [number, number, number, string][])].reverse()) r = r.slice(0, a) + r.slice(b);
@@ -117,6 +128,20 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
   it('tprot', () => {
     const t = texts(TPT).join('\n');
     for (const k of ['409.3', '502.1', '502.0', '0.293', '4870', '0.1 A']) expect(t, k).not.toContain(k);
+  });
+  it('idmt (keys of C1-C7 and Q3, and the word keys of C2 and Q3)', () => {
+    const t = texts(IDT).join('\n');
+    for (const k of ['0.428', '0.400', '0.300', '0.073', '0.325', 'غير مضمون', 'على مدى التيارات', 'not guaranteed', 'across the range']) expect(t, k).not.toContain(k);
+  });
+  // cable and tx are predict-first: their formulas and notes wait for the screens; what is open is checked here
+  const open = (m: typeof CAT | typeof TXT) => texts({ o: m.OVERVIEW, s: m.SYMS, t: m.TOPICS, h: m.HOWTO }).join('\n');
+  it('cable (keys of C1-C10 and the remedies of Q4/Q5)', () => {
+    const t = open(CAT);
+    for (const k of ['293', '234.5', '2.52', '64.4', '240 mm²', '278', 'less than 384', 'أقل من 384', 'doubles', 'يتضاعف', 'shorter feeder', 'مغذٍّ أقصر', 'faster protection', 'حماية أسرع', 'clears the fault faster', 'تفصل العطل أسرع']) expect(t, k).not.toContain(k);
+  });
+  it('tx (keys of C1-C18 and their word keys)', () => {
+    const t = open(TXT);
+    for (const k of ['1443', '24.06', '3.990', '3.35', '349.6', '389.7', '33.47', '308.4', '450.1', 'ثلث القدرة', 'third', 'تتساوى', 'equal', 'انعدام الجهد', 'proved dead', 'proving', 'سعوي', 'متقدم', 'leading', 'capacitive', 'لفّات أقل', 'fewer turns', 'التتابع الصفري', 'zero-sequence', 'zero sequence']) expect(t, k).not.toContain(k);
   });
   it('sc (keys of C1-C10 and Q2, and C9\'s key word)', () => {
     const t = texts(SCT).join('\n');
