@@ -21,7 +21,10 @@ export function initHistoryDepth(): void {
 export function historyDepth(): number { const s = history.state as St; return typeof s?.d === 'number' ? s.d : 0; }
 
 /** Replace the current entry with another page (no new history step). */
-export function replaceHash(h: string): void { replacing = true; location.replace(h); }
+export function replaceHash(h: string): void {
+  if (h === location.hash || (h === '#/' && location.hash === '')) return; // no hashchange would clear the flag (review M-2)
+  replacing = true; location.replace(h);
+}
 
 /**
  * One step back (the app bar's arrow and the Android back button): back in the app's own history when there is one,

@@ -3,6 +3,7 @@ package com.ahmadnayfeh.tayyar;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -17,6 +18,9 @@ import java.util.Locale;
  * itself by their insets. Android WebView does not report env(safe-area-inset-*) on every version, so the insets are
  * passed in as CSS variables (--nat-t, --nat-r, --nat-b, --nat-l, in CSS px) whenever they change and on every page load;
  * src/phone.css takes the larger of env() and these.
+ * The keyboard (D-098 review I-1): with the window drawn edge to edge it no longer resizes for the keyboard, so the web
+ * view's bottom margin follows the keyboard's inset (the page then scrolls the field into view) and the page gets
+ * data-kb while it is open (the navigation bar hides, the step footer stops sticking).
  */
 public class MainActivity extends BridgeActivity {
     private String insetsJs = null;
@@ -34,10 +38,17 @@ public class MainActivity extends BridgeActivity {
         final WebView webView = getBridge().getWebView();
         ViewCompat.setOnApplyWindowInsetsListener(webView, (v, insets) -> {
             Insets i = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            int kb = insets.isVisible(WindowInsetsCompat.Type.ime()) ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+            ViewGroup.LayoutParams p = v.getLayoutParams();
+            if (p instanceof ViewGroup.MarginLayoutParams && ((ViewGroup.MarginLayoutParams) p).bottomMargin != kb) {
+                ((ViewGroup.MarginLayoutParams) p).bottomMargin = kb;
+                v.setLayoutParams(p);
+            }
             float d = getResources().getDisplayMetrics().density;
+            float bottom = kb > 0 ? 0 : i.bottom / d; // above the keyboard the gesture bar is not under the page
             insetsJs = String.format(Locale.ROOT,
-                "(function(s){s.setProperty('--nat-t','%.1fpx');s.setProperty('--nat-r','%.1fpx');s.setProperty('--nat-b','%.1fpx');s.setProperty('--nat-l','%.1fpx');})(document.documentElement.style)",
-                i.top / d, i.right / d, i.bottom / d, i.left / d);
+                "(function(e){var s=e.style;s.setProperty('--nat-t','%.1fpx');s.setProperty('--nat-r','%.1fpx');s.setProperty('--nat-b','%.1fpx');s.setProperty('--nat-l','%.1fpx');e.toggleAttribute('data-kb',%b);})(document.documentElement)",
+                i.top / d, i.right / d, bottom, i.left / d, kb > 0);
             webView.evaluateJavascript(insetsJs, null);
             return insets;
         });

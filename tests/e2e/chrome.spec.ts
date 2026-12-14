@@ -32,6 +32,13 @@ for (const lang of ['ar', 'en'] as const) {
     await expect(back).toBeVisible();
     const bb = (await back.boundingBox())!;
     expect(bb.width).toBeGreaterThanOrEqual(48); expect(bb.height).toBeGreaterThanOrEqual(48);
+    // focus order follows the screen (review I-4): from the back arrow into the page, the navigation bar last
+    await back.focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.tb-items'))).toBe(false);
+    expect(await page.evaluate(() => { const a = [...document.querySelectorAll('main a[href], main button')].filter((e) => (e as HTMLElement).offsetParent); return !!a[a.length - 1]?.closest('.tb-items'); })).toBe(true);
+    await expect(page.locator('header.tabbar')).toHaveCount(1);
+    await expect(page.locator('nav.tb-nav')).toHaveAttribute('aria-label', /.+/);
     await back.click();
     await expect(page).toHaveURL(/#\/explore$/);
 
@@ -77,5 +84,8 @@ test('app chrome: page transition only with motion; desktop keeps breadcrumbs an
   await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('[data-test=app-back]')).toBeHidden();
   await expect(page.locator('.ds-crumbs')).toBeVisible();
+  // the wide bar is the D-078/D-095 bar: one nav with the brand and the tabs, 20 px icons (review I-3)
+  await expect(page.locator('nav.tabbar .tb-items')).toHaveCount(1);
+  expect(await page.locator('.tb-ico svg').first().evaluate((e) => e.getBoundingClientRect().width)).toBe(20);
   await ctx.close();
 });

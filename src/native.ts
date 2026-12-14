@@ -1,7 +1,8 @@
 /**
  * Android app layer (D-031). Runs only inside the Capacitor app; on the website every function is a no-op.
  * - hardware back button (D-098): closes an open sheet or dialog first, then goes back in the app's hash history (or up
- *   to the page's parent on a deep link), goes home from another tab root, and leaves the app only from home
+ *   to the page's parent on a deep link), goes home from another tab root, and leaves the app only from home;
+ *   the game's and the import's aria dialogs close on a synthetic Escape
  * - edge to edge (D-098): the web view draws under the status and gesture bars (MainActivity passes their insets in as
  *   --nat-* CSS variables); the status bar icons are light or dark to suit the app bar's colour, which follows the
  *   section theme and the scroll state; the splash hides once the first screen is drawn
@@ -12,7 +13,8 @@ import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { lang } from './i18n/i18n';
-import { goBack } from './ui/history';
+import { goBack, replaceHash } from './ui/history';
+import { parseColour, prefersDarkIcons, rgbString } from './ui/colour';
 import './native.css';
 
 declare const __APP_VERSION__: string;
@@ -71,43 +73,52 @@ async function checkUpdate(): Promise<void> {
   } catch { /* offline: the app works without the network */ }
 }
 
-/** The colour under the status bar: the phone app bar's, else the page's. */
-function barColour(): string {
+/** The colour under the status bar: the phone app bar's, else the page's (normalised to sRGB bytes, review C-1). */
+function barColour(): [number, number, number] | null {
   const bar = document.querySelector('.tabbar');
   const c = bar ? getComputedStyle(bar).backgroundColor : '';
-  return c && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c) ? c : getComputedStyle(document.body).backgroundColor;
+  const clear = !c || /rgba\(\d+, \d+, \d+, 0\)|transparent|\/ 0\)$/.test(c);
+  return parseColour(clear ? getComputedStyle(document.body).backgroundColor : c);
 }
-/** Relative luminance of an rgb()/rgba() colour (0 black … 1 white). */
-export function luminance(c: string): number {
-  const m = c.match(/[\d.]+/g); if (!m || m.length < 3) return 0;
-  const [r, g, b] = m.slice(0, 3).map((x) => { const v = Number(x) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-/** The browser's theme-color (web and app): the bar colour of the current section and theme. */
+
+/** The browser's theme-color (web and app): the bar colour of the current section, theme and scroll state. */
 export function syncThemeMeta(): void {
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute('content', barColour());
+  const rgb = barColour();
+  if (m && rgb) m.setAttribute('content', rgbString(rgb));
 }
 let lastStyle = '';
 function syncStatusBar(): void {
   syncThemeMeta();
-  const dark = luminance(barColour()) < 0.4;
-  const style = dark ? Style.Dark : Style.Light; // Dark = light icons for a dark bar
+  const rgb = barColour(); if (!rgb) return;
+  const style = prefersDarkIcons(rgb) ? Style.Light : Style.Dark; // Light = dark icons for a light bar
   if (style === lastStyle) return;
   lastStyle = style;
   void StatusBar.setStyle({ style }).catch(() => {});
 }
 
-/** The Android back button: an open sheet or dialog closes first (its own cancel handling runs), then one step back. */
+/** Dialogs built as `div[role=dialog][aria-modal]` (the game's select-before-execute and checklist, the import
+ * confirmation) close on Escape from a window listener (review I-2). */
+function openDialog(): 'native' | 'aria' | null {
+  if (document.querySelector('dialog[open]')) return 'native';
+  return document.querySelector('[role="dialog"][aria-modal="true"]') ? 'aria' : null;
+}
+
+/** The Android back button: an open sheet or dialog closes first (its own cancel handling runs), then one step back;
+ * another tab root goes to the path home; the path home leaves the app. */
 function onBack(): void {
-  const dlg = document.querySelector<HTMLDialogElement>('dialog[open]');
-  if (dlg) {
+  const open = openDialog();
+  if (open === 'native') {
+    const dlg = document.querySelector<HTMLDialogElement>('dialog[open]')!;
     if (dlg.dispatchEvent(new Event('cancel', { cancelable: true })) && dlg.open) dlg.close();
     return;
   }
+  if (open === 'aria') { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; }
   if (isHome()) { void App.exitApp(); return; }
+  if (TAB_ROOTS.has(location.hash.replace(/^#/, '').split('?')[0]!)) { replaceHash('#/'); return; }
   goBack();
 }
+const TAB_ROOTS = new Set(['/explore', '/codex', '/workshop', '/settings']);
 
 export function initNative(): void {
   if (!isNativeApp()) return;
@@ -116,7 +127,12 @@ export function initNative(): void {
   requestAnimationFrame(() => { syncStatusBar(); void SplashScreen.hide().catch(() => {}); });
   // the bar's colour changes with the route (section), the theme and the scroll state (raised app bar)
   new MutationObserver(() => requestAnimationFrame(syncStatusBar)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-section', 'data-theme'], subtree: false });
-  window.addEventListener('scroll', () => requestAnimationFrame(syncStatusBar), { passive: true });
+  // the raised app bar (after a scroll) changes the colour: sync only when that state flips (review M-9)
+  let raised = false;
+  window.addEventListener('scroll', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const r = !!document.querySelector('.tabbar.tb-raised');
+    if (r !== raised) { raised = r; setTimeout(syncStatusBar, 250); } // once the tone has faded in (0.2 s)
+  })), { passive: true });
   void App.addListener('backButton', onBack);
   void checkUpdate();
   void App.addListener('resume', () => { void checkUpdate(); });

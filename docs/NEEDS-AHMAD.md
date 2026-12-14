@@ -99,3 +99,7 @@ The app now opens the shift as before, and a new tab «الخريطة» shows th
 - Terms to sign off also: §B12 (transformer exhibit), §B13 (cable exhibit), §B14 (substation exhibit), §B15 (tprot).
 - Substation exhibit: it follows DPS 2004 (RMU inside the unit) and also states SEC 56-SDMS-07C 2020 (RMU beside it); the outer-door interlock is shown as an assumption. Confirm the presentation.
 - tprot: the IDMT curve is drawn flat above 20 × setting (a common relay setting, shown with an assumption chip); without it the feeder would need TMS 0.175. The guide you sent was used as reference; its claim about 32-SDMS-11 was not used because that spec is not public.
+
+## 13. Mobile pass D-098 (2026-12-14) - please try on your phone
+- Install a debug build on an Android phone (Android 11+ and, if you have one, Android 15) and check: the status bar icons are readable before and after scrolling in the light and the dark theme; the page never sits under the status bar or the gesture bar; a lab number field stays above the keyboard; the back button closes a sheet, the game's confirm dialog, then goes back, and leaves the app only from «المسار».
+- The layout choices made on your behalf are listed in docs/DECISIONS.md D-098; say which you want changed (for example the pill buttons, the 14 px navigation labels or the folded intros).

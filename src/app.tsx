@@ -5,7 +5,7 @@ import { WhyLabRoute } from './why/route';
 import { RmuRoute } from './rmu/route';
 import { isRmuPath } from './rmu/places';
 import { ReviewRoute } from './review/route';
-import { NavBar, navTab } from './ui/NavBar';
+import { NavBar, TabNav, navTab, usePhone } from './ui/NavBar';
 import { live } from './ui/live';
 import { syncThemeMeta } from './native';
 
@@ -116,6 +116,7 @@ export function App() {
   const go = (h: string) => { location.hash = h; };
   const inGame = ['/daily', '/training', '/play', '/tutorial', '/shift'].includes(route.path);
   const nav = navTab(route.path) !== undefined;
+  const phone = usePhone();
   return (
     <main class={`app ${nav ? 'has-nav' : ''} ${inGame ? 'in-game' : ''}`}>
       {nav && <button type="button" class="skip-link" onClick={() => { const h = document.querySelector<HTMLElement>('main h1'); if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus(); } }}>{t('skipToContent')}</button>}
@@ -136,6 +137,7 @@ export function App() {
       {route.path === '/recall' && <ReviewRoute key={route.q.get('skip') ?? ''} q={route.q} go={go} />}
       {route.path.startsWith('/lab/') && <WhyLabRoute id={route.path.slice(5).split('/')[0]!} q={route.q} go={go} />}
       {route.path === '/settings' && <Lazy key="settings" load={settings} props={{ theme, setTheme: (v: string) => { store.set('gs.themeSet', '1'); setThemeS(v); } }} />}
+      {nav && phone && <TabNav path={route.path} />}
     </main>
   );
 }

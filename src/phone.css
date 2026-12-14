@@ -55,15 +55,14 @@
   .tb-title {
     display: block; flex: 1; min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     font: 600 var(--fs-4)/1.3 var(--display, var(--sans)); color: var(--text); padding-inline: var(--sp-2) var(--sp-4);
-    visibility: hidden; opacity: 0; transform: translateY(6px); transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s .18s;
+    visibility: hidden; transform: translateY(8px); transition: transform .18s var(--ease), visibility 0s .18s; /* no opacity fade: text is never half-transparent */
   }
-  .tb-collapsed .tb-title { visibility: visible; opacity: 1; transform: none; transition: opacity .18s var(--ease), transform .18s var(--ease); }
+  .tb-collapsed .tb-title { visibility: visible; transform: none; transition: transform .18s var(--ease); }
   :root[data-motion='reduce'] .tb-title { transition: none; transform: none; }
   /* sub-pages: the back arrow, then the title once it has scrolled up; tab roots: the brand, swapped for the title */
   .tb-sub .tb-brand { display: none; }
   .tabbar:not(.tb-sub) .tb-title { position: absolute; inset-inline: calc(48px + var(--safe-l)) var(--sp-4); inset-block-end: 8px; padding: 0; line-height: 48px; }
-  .tabbar:not(.tb-sub).tb-collapsed .tb-brand b { opacity: 0; }
-  .tabbar:not(.tb-sub) .tb-brand b { transition: opacity .18s var(--ease); }
+  .tabbar:not(.tb-sub).tb-collapsed .tb-brand b { visibility: hidden; }
   /* the breadcrumb is the app bar's back arrow on a phone */
   :root .ds-crumbs { display: none; }
 
@@ -84,6 +83,12 @@
   :root .tb-item.on .tb-ico { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--text); }
   :root[data-motion='reduce'] .tb-ico { transition: none; }
   :root .tb-label { display: block; }
+  :root .tb-ico svg { inline-size: 24px; block-size: 24px; }
+  /* Android app, keyboard open (MainActivity sets data-kb): the navigation bar hides and the step footer stops sticking,
+     so the field being typed in stays in view above the keyboard (review I-1) */
+  :root[data-kb] .tb-items { display: none; }
+  :root[data-kb] .lab-foot { position: static; }
+  :root[data-kb] .app { padding-bottom: 24px; }
 
   /* sticky bottom action bars sit right above the navigation bar */
   :root .lab-foot {
@@ -117,6 +122,8 @@
   :root h2, :root .ds-section-h { font-size: var(--fs-4); line-height: 1.3; }
   :root h3 { font-size: var(--fs-3); line-height: 1.4; font-weight: 700; }
   :root small, :root .small { font-size: var(--fs-1); }
+  /* list group labels (settings) are labels, not titles (review M-1) */
+  :root .set-h { font-size: var(--fs-1); line-height: 1.4; }
 
   /* flat app bar on a phone: the section's colour lives in the bar's tone and the page, not in a 3 px rule */
   :root[data-section] .tabbar { box-shadow: none; }
@@ -144,7 +151,6 @@
   /* ---------- buttons: 48 px, pills for the actions, cards keep 12 ---------- */
   :root body :is(button, summary, .ds-btn, a.btn, .rmu-procs > a, .rmu-seg > a, label.eng) { min-block-size: var(--tap); }
   :root button.primary, :root .ds-btn, :root .ds-btn.primary, :root a.btn { border-radius: var(--rad-full); padding-inline: var(--sp-5); }
-  :root button:not(.ghost):not(.link):not(.primary):not(.k-opt):not(.tb-back) { border-color: var(--line2); }
   :root button.link { min-block-size: var(--tap); }
 
   /* ---------- segmented buttons (M3): one outlined pill, the selected segment filled ---------- */

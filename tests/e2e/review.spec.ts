@@ -149,7 +149,8 @@ test('review and skip test at 360 px in both languages: no sideways scroll, acce
       await page.locator('.k-sol summary').click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(await axe(page)).toEqual([]);
-      for (const b of await page.locator('.rv button, .rv a').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
+      // the breadcrumb is not shown on a phone (D-098: the app bar's back arrow replaces it)
+      for (const b of await page.locator('.rv button, .rv a').all()) if (await b.isVisible()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
     }
     // the map with its skip links still fits
     await page.goto('/#/map');

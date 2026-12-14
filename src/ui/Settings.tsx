@@ -121,7 +121,7 @@ function Transfer() {
   const confirm = () => {
     if (!s || !pending) return;
     applyImport(s, pending.keys);
-    history.replaceState(null, '', '#/control'); // the rank and certifications show what was imported
+    history.replaceState(history.state, '', '#/control'); // keeps the in-app depth stamp (D-098 review M-3) // the rank and certifications show what was imported
     location.reload();
   };
 
