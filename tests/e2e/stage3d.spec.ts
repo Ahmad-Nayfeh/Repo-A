@@ -33,10 +33,24 @@ async function phone(context: BrowserContext, page: Page, route: string, o: { w?
 const idle = (page: Page, k: string) => page.waitForFunction((k) => { const s = (window as unknown as W)[k]!; return s.stage.idle && s.frames > 0; }, k, { timeout: 90_000, polling: 250 });
 const cam = (page: Page, k: string) => page.evaluate((k) => { const p = (window as unknown as W)[k]!.camera.position; return [p.x, p.y, p.z]; }, k);
 
+/** A point on the stage where the canvas itself is under the finger (not a pin). */
+async function canvasPoint(page: Page): Promise<[number, number]> {
+  await page.evaluate(() => document.querySelector('.rmu-stage')!.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  return page.evaluate(() => {
+    const r = document.querySelector('.rmu-stage')!.getBoundingClientRect();
+    for (const fy of [0.9, 0.8, 0.15, 0.5]) for (const fx of [0.08, 0.5, 0.92, 0.3]) {
+      const x = r.left + r.width * fx, y = r.top + r.height * fy;
+      if (y > 0 && y < innerHeight - 90 && document.elementFromPoint(x, y)?.tagName === 'CANVAS') return [x, y] as [number, number];
+    }
+    return [r.left + 10, r.top + 10] as [number, number];
+  });
+}
 /** A one-finger vertical drag that starts on the stage, as a touch gesture. */
 async function swipeUp(page: Page, x: number, y: number) {
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.synthesizeScrollGesture', { x: Math.round(x), y: Math.round(y), xDistance: 0, yDistance: -220, gestureSourceType: 'touch', speed: 900, repeatCount: 1 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 22 }] }); await page.waitForTimeout(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await cdp.detach();
 }
 
@@ -71,20 +85,22 @@ test.describe('3D stage on phones (D-096)', () => {
     const k = await phone(context, page, '/gallery/rmu');
     await expect(page.locator('.rmu-host canvas')).toHaveCSS('touch-action', 'pan-y');
     const r = (await page.locator('.rmu-stage').boundingBox())!;
+    void r;
+    const p0 = await canvasPoint(page);
     const before = await page.evaluate(() => scrollY), c0 = await cam(page, k);
-    await swipeUp(page, r.x + r.width / 2, r.y + r.height * 0.6);
+    await swipeUp(page, ...p0);
     await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBeGreaterThan(before + 60);
     expect(await cam(page, k), 'the model did not turn').toEqual(c0);
     // rotation on: the same gesture turns the model and the page stays where it is
-    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(800); // let the page's fling settle
     await page.locator('[data-test=stage-rotate]').click();
     await expect(page.locator('[data-test=stage-rotate]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.rmu-host canvas')).toHaveCSS('touch-action', 'none');
     expect(await page.evaluate((k) => (window as unknown as W)[k]!.touchRotate, k)).toBe(true);
     await expect(page.locator('.rmu-stage .c3-live')).toContainText('التدوير مفعَّل');
-    const r2 = (await page.locator('.rmu-stage').boundingBox())!;
+    const pt = await canvasPoint(page);
     const y0 = await page.evaluate(() => scrollY);
-    await swipeUp(page, r2.x + r2.width / 2, r2.y + r2.height * 0.6);
+    await swipeUp(page, ...pt);
     await idle(page, k);
     expect(Math.abs((await page.evaluate(() => scrollY)) - y0), 'no page scroll while rotating').toBeLessThan(4);
     expect(await cam(page, k), 'the model turned').not.toEqual(c0);
@@ -108,7 +124,7 @@ test.describe('3D stage on phones (D-096)', () => {
     expect(Math.abs((await d()) - d0)).toBeLessThan(0.05);
     await page.locator('[data-test=stage-all]').click(); await idle(page, k);
     await expect(page.locator('[data-test=stage-all]')).toHaveAttribute('aria-pressed', 'true');
-    expect((await page.evaluate((k) => (window as unknown as W)[k]!.visibleSpots(), k)).length).toBeGreaterThan(main.length);
+    await expect.poll(async () => (await page.evaluate((k) => (window as unknown as W)[k]!.visibleSpots(), k)).length, { timeout: 30_000 }).toBeGreaterThan(main.length);
     // a pin on the model opens the part in a bottom sheet (a modal dialog) with its lab links
     await page.locator('.rmu-spot[data-id="vpis"]').click();
     const sheet = page.locator('[data-test=part-sheet]');
@@ -129,6 +145,7 @@ test.describe('3D stage on phones (D-096)', () => {
       const k = await phone(context, page, route, { w: 360, h: 740 });
       await page.locator('[data-test=stage-all]').click();
       if (route === '/gallery/rmu') { await page.locator('[data-test=rmu-cut]').fill('80'); }
+      if (route === '/gallery/substation') { await page.locator('[data-test=sub-doors]').click(); await page.waitForFunction(() => (window as unknown as W).__sub!.doorsOpen, null, { timeout: 30_000 }); }
       await idle(page, k);
       const rects = await page.locator('.rmu-spot').evaluateAll((es) => es.filter((e) => getComputedStyle(e).visibility !== 'hidden' && (e as HTMLElement).dataset.hidden !== '1')
         .map((e) => { const b = e.querySelector('.n')!.getBoundingClientRect(); const o = e.getBoundingClientRect(); return { id: (e as HTMLElement).dataset.id, x: o.x + o.width / 2, y: o.y + o.height / 2, n: b.width }; }));

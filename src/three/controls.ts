@@ -97,7 +97,7 @@ export class CameraRig {
     this.stage.wake();
   }
   /** Place the camera at once (cancels a flight). */
-  jump(camTo: THREE.Vector3, target: THREE.Vector3) { this.tween = null; this.spin = null; this.controls.target.copy(target); this.camera.position.copy(camTo); this.controls.update(); this.stage.wake(); }
+  jump(camTo: THREE.Vector3, target: THREE.Vector3) { this.tween = null; this.controls.target.copy(target); this.camera.position.copy(camTo); this.controls.update(); this.stage.wake(); } // a resize re-frames without stopping the turntable
 
   private step(now: number): boolean {
     const tw = this.tween; if (!tw) return false;
@@ -137,6 +137,7 @@ export class CameraRig {
   private settle() { this.tween = null; this.spin = null; this.controls.update(); this.stage.wake(); }
 
   private onKey = (e: KeyboardEvent) => {
+    this.stopSpin();
     const a = Math.PI / 18; // 10° per press
     const k = e.key;
     let used = true;

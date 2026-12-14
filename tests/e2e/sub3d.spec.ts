@@ -142,6 +142,8 @@ test.describe('package substation gallery', () => {
         await open(page, '/#/gallery/substation', { w, h, lng });
         await idle(page);
         await page.locator('[data-test=part-lvFeeders]').click();
+        // on a phone the card opens in a bottom sheet (D-096): let its entry animation finish before axe measures contrast
+        await page.evaluate(() => Promise.all(document.getAnimations().filter((x) => x.effect?.getTiming().iterations !== Infinity).map((x) => x.finished.catch(() => undefined))));
         await page.evaluate(() => document.querySelectorAll('.rmu-page details').forEach((d) => { (d as HTMLDetailsElement).open = true; }));
         await expect(page.locator('.rmu-table-wrap table'), at).toBeVisible();
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

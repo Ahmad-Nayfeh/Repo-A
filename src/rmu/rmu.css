@@ -177,3 +177,5 @@
 @media (max-width: 720px) {
   .rmu-stagebox.guided > .rmu-stage { position: sticky; inset-block-start: 0; z-index: 4; }
 }
+/* rotation on: a finger on a pin does not scroll the page either */
+.rmu-host[data-rotate='1'] .rmu-spot { touch-action: none; }
