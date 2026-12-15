@@ -58,5 +58,5 @@
 
 @media (max-width: 600px) {
   .jr-stage { inline-size: calc(100% + 2 * max(16px, var(--safe-l, 0px))); margin-inline: calc(-1 * max(16px, var(--safe-l, 0px))); border-radius: 0; block-size: clamp(240px, 50svh, 520px); }
-  .jr-page .ds-head .ds-sub { display: none; }
+  :root .jr-page .ds-head .ds-sub { display: none; }
 }

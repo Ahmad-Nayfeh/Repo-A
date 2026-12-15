@@ -60,4 +60,4 @@ export function camPos(v: View): V3 {
 }
 
 /** The whole picture, from high in the south: everything from the plant to the houses. */
-export const VIEW_ALL: View = { at: [-285, 0, 15], yaw: -62, pitch: 50, dist: 760 };
+export const VIEW_ALL: View = { at: [-345, 0, 15], yaw: -60, pitch: 50, dist: 800 };

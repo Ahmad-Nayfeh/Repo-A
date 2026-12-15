@@ -158,7 +158,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
           {ask && <p class={`jr-said${solved ? ' ok' : ''}`} aria-live="polite" data-test="jr-said">{said[step.id] ? bidi(said[step.id]!) : ''}</p>}
           <div class="jr-ctl">
             <button type="button" class="ds-btn" onClick={() => { if (i > 0) go(i - 1); }} aria-disabled={i === 0} data-test="jr-prev"><Icon name="chev" size={18} class="flip-rtl back-chev" /> {tx(J.prev)}</button>
-            <button type="button" class="jr-play" onClick={() => { if (!ask) setPlaying(!playing); }} aria-pressed={playing} aria-label={tx(playing ? J.pause : J.play)} title={tx(playing ? J.pause : J.play)} aria-disabled={!!ask} data-test="jr-play"><Icon name={playing && !ask ? 'pause' : 'play'} size={24} /></button>
+            <button type="button" class="jr-play" onClick={() => { if (!ask) setPlaying(!playing); }} data-playing={playing ? '1' : '0'} aria-label={tx(playing && !ask ? J.pause : J.play)} title={tx(playing && !ask ? J.pause : J.play)} aria-disabled={!!ask} data-test="jr-play"><Icon name={playing && !ask ? 'pause' : 'play'} size={24} /></button>
             <button type="button" class={`ds-btn${ask && !solved ? '' : ' primary'}`} onClick={next} data-test="jr-next">{tx(i + 1 >= n ? J.finish : J.next)} <Icon name="chev" size={18} class="flip-rtl" /></button>
           </div>
         </section>

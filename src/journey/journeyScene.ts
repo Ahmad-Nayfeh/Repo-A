@@ -99,6 +99,7 @@ export class JourneyScene {
   private lights = { focus: { k: 0, target: 0 }, city: { k: 0, target: 0 } };
   private cables: { mat: THREE.MeshStandardMaterial; flow: FlowId; k: number }[] = [];
   private lamps!: THREE.InstancedMesh;
+  private lampOn: boolean | null = null;
   private flight: { p0: P3; p1: P3; t0: P3; t1: P3; s: number; ms: number; lift: number } | null = null;
   private target = v(0, 0, 0);
   private choiceEls = new Map<string, HTMLElement>();
@@ -427,7 +428,8 @@ export class JourneyScene {
       const el = document.createElement('div');
       el.className = `jr-tag${VOLT.has(id) ? ' volt' : ''}`;
       el.dataset.id = id; el.setAttribute('aria-hidden', 'true'); // the caption and the step list say the same in text
-      el.textContent = this.opts.labels[id];
+      el.dir = VOLT.has(id) ? 'ltr' : document.documentElement.dir || 'auto';
+      isolate(el, this.opts.labels[id]);
       const obj = new CSS2DObject(el); obj.position.set(...LABEL_AT[id]); obj.visible = false;
       this.overlay.group.add(obj);
       this.tags.set(id, { el, obj });
@@ -442,7 +444,8 @@ export class JourneyScene {
       this.choiceEls.clear();
       for (const c of choices ?? []) {
         const el = this.overlay.hotspot({ id: c.id, at: v(...c.at), className: 'jr-choice', label: c.label, onActivate: (id) => this.opts.onChoice(id) });
-        el.textContent = c.label; el.dataset.test = `choice-${c.id}`;
+        el.dataset.test = `choice-${c.id}`; el.dir = document.documentElement.dir || 'auto';
+        isolate(el, c.label);
         if (c.dy) el.style.setProperty('--dy', `${c.dy}px`);
         this.choiceEls.set(c.id, el);
       }
@@ -492,7 +495,7 @@ export class JourneyScene {
     const fl = this.flight;
     if (fl) {
       const k = Math.min(1, (f.now - fl.s) / fl.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      this.camera.position.lerpVectors(fl.p0, fl.p1, e).add(v(0, fl.lift * Math.sin(Math.PI * e), 0));
+      this.camera.position.lerpVectors(fl.p0, fl.p1, e); this.camera.position.y += fl.lift * Math.sin(Math.PI * e);
       this.target.lerpVectors(fl.t0, fl.t1, e);
       if (k >= 1) this.flight = null; else busy = true;
     }
@@ -512,8 +515,11 @@ export class JourneyScene {
     // energised cables glow; the kiosk lamps show supply (green)
     for (const c of this.cables) { const t = this.on.has(c.flow) ? 1 : 0; c.k += (t - c.k) * Math.min(1, f.dt * 4); if (Math.abs(t - c.k) > 0.01) busy = true; else c.k = t; c.mat.emissiveIntensity = 0.12 + 0.95 * c.k; }
     const mvOn = this.on.has('mv');
-    for (let i = 0; i < this.lamps.count; i++) this.lamps.setColorAt(i, new THREE.Color(mvOn ? 0x31e08a : 0x3a3f46));
-    if (this.lamps.instanceColor) this.lamps.instanceColor.needsUpdate = true;
+    if (mvOn !== this.lampOn) {
+      this.lampOn = mvOn;
+      for (let i = 0; i < this.lamps.count; i++) this.lamps.setColorAt(i, mvOn ? LAMP_ON : LAMP_OFF);
+      if (this.lamps.instanceColor) this.lamps.instanceColor.needsUpdate = true;
+    }
     // rings pulse gently (0.8 Hz, well under the flash limit); steady under reduced motion
     const pulse = f.reduced ? 1 : 1 + 0.05 * Math.sin(f.now / 1000 * 2 * Math.PI * 0.8);
     for (const r of this.rings) if (r.visible) (r.material as THREE.MeshBasicMaterial).opacity = f.reduced ? 0.85 : 0.55 + 0.3 * (pulse - 0.95) * 10;
@@ -563,3 +569,16 @@ export class JourneyScene {
 }
 
 const STREET = 85;
+/**
+ * Label text in the page direction with each Latin or number run («13.8 kV», «RMU», «400/230 V») in an LTR isolate, as
+ * the app's bidi() does: the overlay itself is LTR (CSS2D positions from the left), so Arabic needs its own direction.
+ */
+function isolate(el: HTMLElement, text: string) {
+  el.replaceChildren();
+  for (const part of text.split(/([A-Za-z0-9][A-Za-z0-9./ ]*[A-Za-z0-9]|[A-Za-z0-9])/)) {
+    if (!part) continue;
+    if (/^[A-Za-z0-9]/.test(part)) { const b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = part; el.appendChild(b); }
+    else el.appendChild(document.createTextNode(part));
+  }
+}
+const LAMP_ON = new THREE.Color(0x31e08a), LAMP_OFF = new THREE.Color(0x3a3f46);

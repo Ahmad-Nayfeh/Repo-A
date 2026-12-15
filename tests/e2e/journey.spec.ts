@@ -29,7 +29,7 @@ for (const lang of ['ar', 'en'] as const) {
     await expect(page.locator('[data-test=jr-count]')).toHaveText(lang === 'ar' ? 'الخطوة 1 من 17' : 'Step 1 of 17');
     await expect(page.locator('[data-test=jr-caption]')).toContainText(lang === 'ar' ? 'رحلة الكهرباء' : 'journey of electricity');
     await expect(page.locator('[data-test=jr-answers], .jr-choice')).toHaveCount(0);
-    await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('data-playing', '1');
     await scene(page);
     // pre-training: the main parts are named inside the scene
     await expect(page.locator('.jr-tag:visible')).toHaveCount(5);
@@ -48,7 +48,7 @@ test('player: next, back, pause, the counter, the text list, and a deep link ope
   await init(page, { extra: opened });
   await page.goto('/#/journey/u0?s=5');
   await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 5 من 17');
-  await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('data-playing', '0');
   await expect(page.locator('[data-test=jr-caption]')).toContainText('محوّل الرفع');
   await page.locator('[data-test=jr-next]').click();
   await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 6 من 17');
@@ -56,9 +56,9 @@ test('player: next, back, pause, the counter, the text list, and a deep link ope
   await page.locator('[data-test=jr-prev]').click();
   await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 4 من 17');
   await page.locator('[data-test=jr-play]').click();
-  await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('data-playing', '1');
   await page.locator('[data-test=jr-play]').click();
-  await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('data-playing', '0');
   // the whole lesson as text, with its notes (assumption, note)
   await page.locator('[data-test=jr-list] summary').click();
   await expect(page.locator('[data-test=jr-list] li')).toHaveCount(17);
