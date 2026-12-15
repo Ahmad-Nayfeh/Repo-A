@@ -1,4 +1,5 @@
 import { t, lang } from '../i18n/i18n';
+import { TERM_CONCEPTS, teachingStation } from '../journey/concepts'; // D-106: each term links to the station that teaches it
 import { SIMPLIFICATIONS } from './notes';
 import * as P from '../data/params';
 import { ENGINE_VERSION } from '../engine/version';
@@ -64,7 +65,7 @@ export function Glossary(_p: { go: (h: string) => void }) {
       <dl class="glossary">
         {GLOSSARY.map((g) => [
           <dt key={`t${g.en}`}>{lang.value === 'ar' ? <><span>{bidi(g.ar)}</span> <span class="gl-en" dir="ltr" lang="en">{g.en}</span></> : <><span>{g.en}</span> <span class="gl-en" lang="ar" dir="rtl">{g.ar}</span></>}</dt>,
-          <dd key={`d${g.en}`}>{bidi(lang.value === 'ar' ? g.def_ar : g.def_en)}</dd>,
+          <dd key={`d${g.en}`}>{bidi(lang.value === 'ar' ? g.def_ar : g.def_en)}{(() => { const at = TERM_CONCEPTS[g.en] ? teachingStation(TERM_CONCEPTS[g.en]!) : null; return at && <> <a class="gl-taught" href={at.href}>{lang.value === 'ar' ? 'تُشرح في المسار' : 'Taught on your path'}</a></>; })()}</dd>,
         ])}
       </dl>
     </div>

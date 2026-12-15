@@ -232,3 +232,24 @@ What holds (no finding):
   the DPR cap and the idle loop were measured. While the lesson plays, the loop runs every frame (flows, ring pulse)
   with bloom and MSAA ×4 on the medium tier for about three minutes; worth one measurement on a device.
 - Firefox and WebKit (only Chromium is installed here).
+
+## Outcome (author, D-106)
+
+| finding | outcome |
+|---|---|
+| I-1 | **Fixed.** On phones the stage takes what is left: `clamp(190px, 100svh - app bar - navigation bar - 330px, 520px)` (src/journey/journey.css), the title is smaller and the subtitle hidden; the controls are also `position: sticky` above the navigation bar as a safety net for long captions. The e2e test now uses `.tb-items`, runs at 360 × 740 and 412 × 915 in both languages on steps 1, 12 (the longest English caption), 15, 16 and 17, and checks with `elementFromPoint` that Back, Play and Next are tappable above the bar. |
+| I-2 | **Fixed.** Autoplay runs only once the scene is drawn (or in the text-only fallback); behind «اعرض المجسّم ثلاثي الأبعاد» and while loading the lesson waits on step 1, and the tap starts it playing. The start button's line says «الخطوات نصًا أدناه تعمل دونه» (new `hint` of `Tap3D`). New e2e case with no saved quality: the counter stays at step 1 past its reading time, then plays after the tap. |
+| I-3 | **Fixed.** Labels are clamped inside the stage on both axes; the choices of a check are clamped every frame with their own size and authored offset (a second frame measures new buttons). The phone e2e test checks every visible label and choice lies inside the stage on steps 1, 12, 15, 16 and 17. |
+| I-4 | **Fixed.** Step `power` says «في أبسط حالة تساوي الجهد × التيار»; a new «افتراض» note says the journey uses P = V × I and that Unit 1 adds the power factor and √3; `power-basic` says "in the simplest case" and `pq` starts from it (V × I of Unit 0 is S, in VA; P = S × power factor). |
+| m-1 | **Fixed** as suggested (larger than in the 13.8 kV cable that feeds the transformer). |
+| m-2 | **Fixed in the captions:** step 1 names the three stages (generation, transmission at high voltage, distribution inside the districts); step `rmu` says the third way out feeds "the distribution transformer beside it". **Not done:** the caption-word test (it needs a synonym list per concept; the declared ids stay the contract) and a `ring` label in the whole view (it collides with the substation label at 360 px). |
+| m-3 | **Fixed:** the megawatt is gone. |
+| m-4 | **Fixed:** the plant caption says it is a thermal plant; `generation` separates generators (fuel) from panels (sunlight); 13.8 kV is "the medium voltage on this journey" in the caption and `mv` names 11, 33 and 34.5 kV as also in use (KSA-09). |
+| m-5 | **Fixed:** steps citing KSA-31 and KSA-32 show «مصدر مقتطف من بحث، لم يُقرأ كاملًا» / "a search snippet, not read in full" next to the id in the text list. |
+| m-6 | **Accepted and recorded:** check:3, check:5 and check:6 now close their new units; D-106 and docs/CONCEPT-MAP.md say so, and tests/unit/path.test.ts pins it. Nothing stored changes; every lab, lesson and exhibit station keeps its state. |
+| m-7 | **Fixed** (commit 960b938, before this review arrived): lamp colours change only when the supply changes; the flight allocates nothing per frame. |
+| m-8 | **Fixed:** point sizes are set after the start probe and on every resize from the current pixel ratio. |
+| m-9 | **Fixed** (960b938): the play button keeps the switching name and has no `aria-pressed`. |
+| m-10 | **Fixed:** each glossary term links to the station that teaches it («تُشرح في المسار», 48 px); `J.stage` removed. |
+| m-11 | **Fixed:** the probe context is released with `WEBGL_lose_context`. |
+| m-12 | **Fixed:** a deep link stores nothing until the learner moves on. |

@@ -94,6 +94,14 @@ describe('path (D-095, reordered by the concept map in D-106): one ordered path,
     expect(stationHref(check3)).toBe('#/recall?skip=unit:3');
   });
 
+  it('a check now closes its new unit (review r1 m-6): check:3 also needs sc, so its derived state can change after 1.6.0', () => {
+    const check3 = UNITS.find((u) => u.n === 3)!.stations.find((s) => s.id === 'check:3')!;
+    // 1.6.0: check:3 covered idmt and tprot only; now sc + idmt + tprot (nothing stored is lost; the lab stations stay done)
+    const c = ctx({ ev: { ...tried('idmt', 3), ...tried('tprot', 3) } });
+    expect(stationDone(check3, c)).toBe(false);
+    expect(stationDone(UNITS[3]!.stations.find((s) => s.id === 'lab:idmt')!, c)).toBe(true);
+  });
+
   it('everything done: no next station, the last unit', () => {
     const ev: Ev = Object.assign({}, ...Object.keys(LAB_SKILLS).map((l) => tried(l, 3)));
     const seen = UNITS.flatMap((u) => u.stations).filter((s) => s.kind === 'gallery' || s.kind === 'field').map((s) => s.id);

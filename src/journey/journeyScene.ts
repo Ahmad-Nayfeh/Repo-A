@@ -146,8 +146,15 @@ export class JourneyScene {
       this.composer = comp;
     }
     this.stage.draw = () => { if (this.composer) this.composer.render(); else this.stage.renderer.render(this.scene, this.camera); this.overlay.render(this.scene, this.camera); };
-    this.stage.onResize = (W, H) => { this.fitFov(W, H); this.camera.updateProjectionMatrix(); this.composer?.setSize(W, H); this.overlay.setSize(W, H); if (this.view && !this.flight) this.place(this.view); };
+    this.stage.onResize = (W, H) => { this.fitFov(W, H); this.sizeDots(); this.camera.updateProjectionMatrix(); this.composer?.setSize(W, H); this.overlay.setSize(W, H); if (this.view && !this.flight) this.place(this.view); };
     this.stage.onFrame(this.tick);
+    this.sizeDots(); // after the probe, which may have lowered the pixel ratio (review r1 m-8)
+  }
+
+  /** Dots keep a constant size in CSS pixels: their point size follows the renderer's current pixel ratio. */
+  private sizeDots() {
+    const px = this.stage.renderer.getPixelRatio();
+    for (const [id, pts] of this.dots) (pts.material as THREE.PointsMaterial).size = this.flows.get(id)!.size * px;
   }
 
   /** Portrait phones keep the same width of the world in view: the horizontal field of view is held at 64°. */
@@ -446,10 +453,12 @@ export class JourneyScene {
         const el = this.overlay.hotspot({ id: c.id, at: v(...c.at), className: 'jr-choice', label: c.label, onActivate: (id) => this.opts.onChoice(id) });
         el.dataset.test = `choice-${c.id}`; el.dir = document.documentElement.dir || 'auto';
         isolate(el, c.label);
-        if (c.dy) el.style.setProperty('--dy', `${c.dy}px`);
         this.choiceEls.set(c.id, el);
       }
     }
+    this.choiceList = choices ?? [];
+    this.declutter();
+    requestAnimationFrame(() => this.stage.invalidate()); // a second frame measures the new buttons (CSS2D shows them on render)
     for (const [id, el] of this.choiceEls) { el.classList.toggle('ok', marks[id] === 'ok'); el.classList.toggle('no', marks[id] === 'no'); }
     this.stage.wake();
   }
@@ -547,19 +556,35 @@ export class JourneyScene {
       if (!wd) { wd = t.el.offsetWidth; if (wd) this.widths.set(id, wd); }
       const hw = (wd || 100) / 2 + 3, hh = 17;
       // a label near an edge slides inwards (it stays whole on a phone); one behind the camera hides
-      const x0 = ((p.x + 1) / 2) * W, x = Math.min(W - hw - 2, Math.max(hw + 2, x0)), y = ((1 - p.y) / 2) * H;
+      // both axes (review r1 I-3): a label at the bottom of a whole view stays whole too
+      const x0 = ((p.x + 1) / 2) * W, x = Math.min(W - hw - 2, Math.max(hw + 2, x0));
+      const y0 = ((1 - p.y) / 2) * H, y = Math.min(H - hh - 2, Math.max(hh + 2, y0));
       const ml = `${Math.round(x - x0)}px`;
       if (t.el.style.marginLeft !== ml) t.el.style.marginLeft = ml;
+      const yo = Math.round(y - y0);
       const hit = (dy: number) => placed.some(([x0, y0, x1, y1]) => x + hw > x0 && x - hw < x1 && y + dy + hh > y0 && y + dy - hh < y1);
       const dy = behind ? null : !hit(0) ? 0 : !hit(-2 * hh - 2) ? -2 * hh - 2 : null;
       const vis = dy === null ? 'hidden' : '';
       if (t.el.style.visibility !== vis) t.el.style.visibility = vis;
       if (dy === null) continue;
       placed.push([x - hw, y + dy - hh, x + hw, y + dy + hh]);
-      const m = `${dy}px`;
+      const m = `${dy + yo}px`;
       if (t.el.style.marginTop !== m) t.el.style.marginTop = m;
     }
+    // the choices of a check: kept wholly inside the stage, with their authored offset (`dy`)
+    for (const c of this.choiceList) {
+      const el = this.choiceEls.get(c.id);
+      if (!el) continue;
+      p.set(...c.at).project(this.camera);
+      const w = el.offsetWidth || 120, h = el.offsetHeight || 48;
+      const x0 = ((p.x + 1) / 2) * W, y0 = ((1 - p.y) / 2) * H + (c.dy ?? 0);
+      const x = Math.min(W - w / 2 - 4, Math.max(w / 2 + 4, x0)), y = Math.min(H - h / 2 - 4, Math.max(h / 2 + 4, y0));
+      const ml = `${Math.round(x - x0)}px`, mt = `${Math.round(y - y0 + (c.dy ?? 0))}px`;
+      if (el.style.marginLeft !== ml) el.style.marginLeft = ml;
+      if (el.style.marginTop !== mt) el.style.marginTop = mt;
+    }
   }
+  private choiceList: { id: string; at: V3; dy?: number }[] = [];
 
   dispose() {
     this.overlay.dispose();

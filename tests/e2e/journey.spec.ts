@@ -62,10 +62,10 @@ test('player: next, back, pause, the counter, the text list, and a deep link ope
   // the whole lesson as text, with its notes (assumption, note)
   await page.locator('[data-test=jr-list] summary').click();
   await expect(page.locator('[data-test=jr-list] li')).toHaveCount(17);
-  await expect(page.locator('[data-test=jr-note-assume]')).toHaveCount(1);
+  await expect(page.locator('[data-test=jr-note-assume]')).toHaveCount(2);
   await page.locator('[data-test=jr-goto-10]').click();
   await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 10 من 17');
-  // progress is stored where the learner left
+  // progress is stored where the learner left (a deep link alone stores nothing: review r1 m-12)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.journey.u0')!).step)).toBe(9);
 });
 
@@ -124,27 +124,56 @@ test('reduced motion: steps cut (no flight) and the dots stand still, so the sce
   expect(await page.evaluate(() => (window as W).__journey!.frames)).toBeLessThanOrEqual(f + 1);
 });
 
-for (const w of [360, 412]) {
-  test(`phone ${w} px: no sideways scroll, no scroll trap on the stage, 48 px controls, all above the tab bar`, async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w === 360 ? 740 : 915 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+for (const w of [360, 412]) for (const lang of ['ar', 'en'] as const) {
+  test(`phone ${w} px (${lang}): no sideways scroll, no scroll trap, 48 px controls on the first screen above the bar, labels inside the stage`, async ({ browser }) => {
+    const H = w === 360 ? 740 : 915;
+    const ctx = await browser.newContext({ viewport: { width: w, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
-    await init(page, { extra: opened });
-    await page.goto('/#/journey/u0');
-    await scene(page);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    expect(await page.evaluate(() => getComputedStyle((window as W).__journey!.stage.canvas).touchAction)).toContain('pan-y');
-    for (const t of ['jr-prev', 'jr-play', 'jr-next']) {
-      const b = (await page.locator(`[data-test=${t}]`).boundingBox())!;
-      expect(b.height, t).toBeGreaterThanOrEqual(48);
-      expect(b.width, t).toBeGreaterThanOrEqual(48);
+    await init(page, { lang, extra: opened });
+    // step 12 has the longest English caption; 1 and 15 are the whole views; 16 and 17 the checks (review r1 I-1, I-3)
+    for (const s of [1, 12, 15, 16, 17]) {
+      await page.goto(`/#/journey/u0?s=${s}`);
+      await scene(page);
+      await page.waitForTimeout(700);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.evaluate(() => getComputedStyle((window as W).__journey!.stage.canvas).touchAction)).toContain('pan-y');
+      const bar = (await page.locator('.tb-items').boundingBox())!;
+      expect(bar.y, 'the navigation bar is at the bottom').toBeGreaterThan(H / 2);
+      for (const t of ['jr-prev', 'jr-play', 'jr-next']) {
+        const b = (await page.locator(`[data-test=${t}]`).boundingBox())!;
+        expect(b.height, t).toBeGreaterThanOrEqual(48);
+        expect(b.width, t).toBeGreaterThanOrEqual(48);
+        expect(b.y + b.height, `${t} above the bar (step ${s})`).toBeLessThanOrEqual(bar.y);
+        // tappable: the button itself is at its centre, not the bar or the page
+        expect(await page.evaluate(([x, y, t]) => !!document.elementFromPoint(x as number, y as number)?.closest(`[data-test=${t}]`), [b.x + b.width / 2, b.y + b.height / 2, t] as const), `${t} tappable (step ${s})`).toBe(true);
+      }
+      const st = (await page.locator('[data-test=jr-stage]').boundingBox())!;
+      for (const el of await page.locator('.jr-tag:visible, .jr-choice:visible').all()) {
+        if (await el.evaluate((e) => getComputedStyle(e).visibility === 'hidden')) continue;
+        const b = (await el.boundingBox())!;
+        expect(b.x, `label inside the stage (step ${s})`).toBeGreaterThanOrEqual(st.x - 0.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(st.x + st.width + 0.5);
+        expect(b.y).toBeGreaterThanOrEqual(st.y - 0.5);
+        expect(b.y + b.height).toBeLessThanOrEqual(st.y + st.height + 0.5);
+      }
     }
-    // the caption and the controls are in the first screen, above the navigation bar
-    const next = (await page.locator('[data-test=jr-next]').boundingBox())!;
-    const bar = await page.locator('.tb-nav').boundingBox();
-    expect(next.y + next.height).toBeLessThanOrEqual(bar ? bar.y : (w === 360 ? 740 : 915));
     await ctx.close();
   });
 }
+
+test('a weak GPU (start button): autoplay waits for the scene, then plays from the first step', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('gs.lang', 'ar'); });
+  await page.goto('/#/');
+  await expect(page).toHaveURL(/#\/journey\/u0$/);
+  await expect(page.locator('[data-test=start-3d]')).toBeVisible();
+  await expect(page.locator('.rmu-tap3d')).toContainText('الخطوات نصًا');
+  await page.waitForTimeout(9000); // longer than step 1's reading time
+  await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 1 من 17');
+  await page.locator('[data-test=start-3d]').click();
+  await scene(page);
+  await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 1 من 17');
+  await expect(page.locator('[data-test=jr-play]')).toHaveAttribute('data-playing', '1');
+});
 
 test('a 1.6.0 learner keeps every station done; the new journey is offered next; no redirect', async ({ page }) => {
   await init(page, { extra: { 'gs.tutorial': '1', 'gs.career': JSON.stringify({ xp: 30, codex: ['loop'], done: ['lesson1', 'lesson2'], incidents: [] }), 'gs.path.seen': JSON.stringify(['gallery:rmu']) } });

@@ -63,6 +63,9 @@ The generator's own voltage is not given a number (no public Saudi source in the
   `earthing-switch`, `three-pos`, `safety-rules` …). A learner who skips them would meet those terms undefined.
 - Voltage, current and power are named in unit 0 (the journey needs them to say why voltage is raised); unit 1 deepens
   them (alternating current, RMS, phase, P, Q, S, three-phase).
+- Checks close their new units: `check:3` now also needs sc, `check:5` also load and pv, `check:6` only tx (check:2 is
+  retired). Their state is derived from skill evidence, so nothing stored changes, but a 1.6.0 learner can see a check
+  that was done become open (review journey-r1 m-6; tests/unit/path.test.ts).
 - The game's lessons move to unit 4 (operating the network), as the brief says. Nothing is locked: a learner can still
   open lesson 1 at any time from the path, «استكشف» or the control room.
 
@@ -73,10 +76,10 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | id | Arabic | English | one line | prerequisites | taught at | source |
 |---|---|---|---|---|---|---|
 | `grid` | الشبكة الكهربائية | Power system | Everything between the power plant and the home: generation, then transmission, then distribution. | - | journey:u0 step 1 | - |
-| `generation` | محطة التوليد | Power plant | A place whose generators turn the energy stored in fuel or in sunlight into electricity. | `grid` | journey:u0 step 2 | - |
+| `generation` | محطة التوليد | Power plant | A place that turns the energy of fuel (with generators) or sunlight (with panels) into electricity. | `grid` | journey:u0 step 2 | - |
 | `voltage` | الجهد | Voltage | The electrical push that drives current, measured in volts (V); 1 kV = 1000 V. | - | journey:u0 step 3 | - |
 | `current` | التيار | Current | The flow of electricity in a conductor, measured in amperes (A). | `voltage` | journey:u0 step 3 | - |
-| `power-basic` | القدرة | Power | The energy electricity carries each second: voltage × current, in watts (W). | `voltage`, `current` | journey:u0 step 4 | - |
+| `power-basic` | القدرة | Power | The energy electricity carries each second, in watts (W); in the simplest case, voltage × current. | `voltage`, `current` | journey:u0 step 4 | - |
 | `transformer` | المحوّل | Transformer | A machine that changes voltage up or down. | `voltage` | journey:u0 step 5 | - |
 | `step-up` | محوّل الرفع | Step-up transformer | A transformer at the plant that raises the generator voltage to the transmission voltage. | `transformer`, `generation` | journey:u0 step 5 | - |
 | `hv-current` | جهد أعلى، تيار أقل | Higher voltage, lower current | For the same power, the higher the voltage the lower the current, because power = voltage × current. | `power-basic`, `step-up` | journey:u0 step 6 | - |
@@ -86,7 +89,7 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | `step-down` | خفض الجهد | Stepping down | A transformer lowers the voltage near where electricity is used. | `transformer`, `transmission` | journey:u0 step 9 | - |
 | `bulk` | محطة إمداد رئيسية | Bulk supply substation | Steps 380 kV down to 132 kV for the lines entering the city (Riyadh example). | `step-down` | journey:u0 step 9 | KSA-32 |
 | `substation` | محطة التحويل | Grid substation | Steps 132 kV down to 13.8 kV and sends the feeders out to the districts. | `step-down` | journey:u0 step 10 | KSA-31 |
-| `mv` | الجهد المتوسط | Medium voltage | The distribution voltage inside the districts: 13.8 kV in this app. | `substation` | journey:u0 step 10 | KSA-02 |
+| `mv` | الجهد المتوسط | Medium voltage | The distribution voltage inside the districts: 13.8 kV in this app (11, 33 and 34.5 kV are also in use in Saudi Arabia). | `substation` | journey:u0 step 10 | KSA-02, KSA-09 |
 | `cable` | الكابل الأرضي | Underground cable | Insulated conductors laid under the ground. | `current` | journey:u0 step 11 | - |
 | `feeder` | المغذّي | Feeder | A 13.8 kV cable circuit that leaves the grid substation to supply part of the city. | `mv`, `cable`, `substation` | journey:u0 step 11 | - |
 | `ring` | الحلقة | Ring | Feeders laid in a loop, so electricity can reach each point from two sides. | `feeder` | journey:u0 step 11 | KSA-02 |
@@ -106,7 +109,7 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | `phase-angle` | زاوية الطور | Phase angle | How far the current lags or leads the voltage within the cycle, in degrees. | `ac`, `frequency` | lab:power | - |
 | `resistance` | المقاومة | Resistance | What opposes current and turns energy into heat, in ohms (Ω). | `current`, `voltage` | lab:power | - |
 | `impedance` | الممانعة | Impedance | Resistance and reactance together, opposing alternating current. | `resistance`, `ac` | lab:power | - |
-| `pq` | القدرة الفعّالة وغير الفعّالة والظاهرية | Active, reactive and apparent power | P does the work, Q swaps energy back and forth, and S = voltage × current. | `power-basic`, `rms`, `phase-angle` | lab:power | - |
+| `pq` | القدرة الفعّالة وغير الفعّالة والظاهرية | Active, reactive and apparent power | The voltage × current of Unit 0 is S, in VA; P = S × power factor, in W, does the work, and Q swaps energy back and forth. | `power-basic`, `rms`, `phase-angle` | lab:power | - |
 | `pf` | معامل القدرة | Power factor | P ÷ S: the share of the power that does work. | `pq` | lab:power | - |
 | `pfc` | تحسين معامل القدرة | Power-factor correction | Capacitors supply Q locally, so the network current falls. | `pf` | lab:power | - |
 | `i2r` | خسائر I²R | I²R losses | The heat in a conductor = current squared × resistance. | `losses`, `resistance` | lab:power | - |

@@ -10,7 +10,7 @@
 .jr-tag { font: 600 14px/1.3 var(--sans); color: #fff; background: rgb(10 16 30 / 0.74); padding: 4px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid rgb(255 255 255 / 0.28); pointer-events: none; }
 .jr-tag.volt { font-family: var(--mono); color: #ffe08a; }
 .jr-tag.on { background: #ffd27a; color: #1a1205; border-color: #ffd27a; }
-.jr-choice { pointer-events: auto; display: flex; align-items: center; justify-content: center; min-block-size: 48px; min-inline-size: 48px; padding: 0 16px; margin-block-start: var(--dy, 0px); border-radius: 12px; background: #fff; color: #10203a; border: 2px solid #ffd27a; font: 700 15px/1.2 var(--sans); white-space: nowrap; box-shadow: 0 2px 12px rgb(0 0 0 / 0.4); cursor: pointer; }
+.jr-choice { pointer-events: auto; display: flex; align-items: center; justify-content: center; min-block-size: 48px; min-inline-size: 48px; padding: 0 16px; border-radius: 12px; background: #fff; color: #10203a; border: 2px solid #ffd27a; font: 700 15px/1.2 var(--sans); white-space: nowrap; box-shadow: 0 2px 12px rgb(0 0 0 / 0.4); cursor: pointer; }
 .jr-choice:focus-visible { outline: 3px solid var(--focus, #ffbf47); outline-offset: 2px; }
 .jr-choice.ok { background: #17703e; color: #fff; border-color: #17703e; }
 .jr-choice.no { background: #7a2232; color: #fff; border-color: #f08a9a; text-decoration: line-through; }
@@ -57,6 +57,12 @@
 .jr-note.assume { border: 2px dashed #b7791f; }
 
 @media (max-width: 600px) {
-  .jr-stage { inline-size: calc(100% + 2 * max(16px, var(--safe-l, 0px))); margin-inline: calc(-1 * max(16px, var(--safe-l, 0px))); border-radius: 0; block-size: clamp(240px, 50svh, 520px); }
+  /* the stage takes what is left once the app bar, the title, the panel (caption and controls) and the navigation bar
+     have their room, so Back, Play and Next are on the first screen above the bar at 360 × 740 (review r1 I-1) */
+  .jr-stage { inline-size: calc(100% + 2 * max(16px, var(--safe-l, 0px))); margin-inline: calc(-1 * max(16px, var(--safe-l, 0px))); border-radius: 0; block-size: clamp(190px, calc(100svh - var(--appbar-h, 64px) - var(--navbar-h, 80px) - 330px), 520px); }
+  .jr-page .ds-head h1 { font-size: var(--fs-4); }
+  .jr-page { gap: var(--sp-2); }
+  /* a safety net for long captions: the controls stay above the navigation bar */
+  .jr-ctl { position: sticky; inset-block-end: calc(var(--navbar-h, 80px) + 4px); z-index: 3; padding-block: 4px; background: var(--bg); }
   :root .jr-page .ds-head .ds-sub { display: none; }
 }

@@ -43,6 +43,8 @@ export interface Step {
   uses: string[];
   /** source ids of the facts in the caption (research/SOURCES.md) */
   src?: string;
+  /** the source is a search snippet, not read in full (research/sources: "snippet-only"), said in the text list */
+  snippet?: boolean;
   /** an in-scene check: tap the right part, or choose between the options shown in the scene */
   ask?: { kind: 'tap' | 'choose'; choices: Choice[] };
 }

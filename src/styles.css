@@ -1331,6 +1331,7 @@ details[open] > summary .disc, :root[dir='rtl'] details[open] > summary .disc { 
 .cx-detail p { line-height: var(--lh-text); }
 /* D-106: an entry's link back to the path station that teaches it */
 .cx-taught { margin: 0; }
+.gl-taught { display: inline-flex; align-items: center; min-block-size: 48px; font-weight: 600; color: var(--live); }
 .cx-taught a { display: inline-flex; align-items: center; gap: 4px; min-block-size: 48px; font-weight: 600; color: var(--live); }
 .cx-locked { display: flex; align-items: center; gap: var(--sp-3); margin: 0; padding: var(--sp-3) var(--sp-4); border: 1px dashed var(--line2); border-radius: var(--card-r); color: var(--muted); }
 .cx-locked > span:last-child { display: grid; gap: 2px; }

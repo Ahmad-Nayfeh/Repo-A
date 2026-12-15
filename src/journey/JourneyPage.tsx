@@ -30,8 +30,13 @@ const L = () => (lang.value === 'ar' ? 'ar' : 'en');
 const tx = (s: Text) => s[L()];
 const fill = (s: string, p: Record<string, string | number>) => Object.entries(p).reduce((r, [k, v]) => r.split(`{${k}}`).join(String(v)), s);
 
+/** WebGL 2 available? The probe context is released at once (browsers cap live contexts; review r1 m-11). */
 function glOk(): boolean {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
+  } catch { return false; }
 }
 
 export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: string) => void }) {
@@ -56,7 +61,10 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
   const lg = L();
   useEffect(() => { if (lesson) document.title = `${tx(lesson.title)} · ${lg === 'ar' ? 'تيّار' : 'Tayyar'}`; }, [lg]);
   // progress: the step shown (the home sends a new learner here only until this key exists)
-  useEffect(() => { if (lesson) saveJourney(id, i); }, [i]);
+  // a deep link (a look-up from the encyclopedia) records nothing until the learner moves on: it must not move the
+  // resume point or raise the furthest step (review r1 m-12); a normal open records the step at once
+  const moved = useRef(deep === null);
+  useEffect(() => { if (lesson && moved.current) saveJourney(id, i); moved.current = true; }, [i]);
 
   // the scene: its chunk loads at once, it is built once the page is on screen (D-084)
   useEffect(() => {
@@ -94,15 +102,17 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
 
   // autoplay: the remaining time of the step survives a pause; a question stops it
   const dur = step ? stepSeconds(step, lg) : 6;
+  const live = state === 'ok' || state === 'nogl';
   const rem = useRef(dur * 1000), t0 = useRef(0);
   useEffect(() => { rem.current = dur * 1000; }, [i, lg]);
   useEffect(() => { if (step?.ask && playing) setPlaying(false); }, [i]);
   useEffect(() => {
-    if (!playing || ended || !step || step.ask) return undefined;
+    // autoplay waits for the scene (or its text-only fallback): never behind «اعرض المجسّم» or a loading stage (r1 I-2)
+    if (!playing || !live || ended || !step || step.ask) return undefined;
     t0.current = performance.now();
     const h = setTimeout(() => next(), rem.current);
     return () => { clearTimeout(h); rem.current = Math.max(0, rem.current - (performance.now() - t0.current)); };
-  }, [playing, i, lg, ended]);
+  }, [playing, live, i, lg, ended]);
 
   useEffect(() => { if (ended) endH.current?.focus(); }, [ended]);
   const go = (k: number) => { setEnded(false); setI(Math.min(n - 1, Math.max(0, k))); };
@@ -128,7 +138,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
       <PageHead title={bidi(tx(lesson.title))} sub={bidi(tx(lesson.sub))} />
       <div class="jr-stage" dir="ltr" data-test="jr-stage">
         <div class="jr-host" ref={host} />
-        {state === 'tap' && <Tap3D onStart={() => setStart(true)} />}
+        {state === 'tap' && <Tap3D hint={J.tapHint} onStart={() => { setStart(true); if (deep === null) setPlaying(true); }} />}
         {state === 'loading' && <p class="jr-msg">{tx(J.loading)}</p>}
         {state === 'nogl' && <p class="jr-msg" data-test="jr-nogl">{tx(J.nogl)}</p>}
       </div>
@@ -146,7 +156,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
       ) : (
         <section class="jr-panel" aria-label={tx(J.controls)} data-test="jr-panel">
           <div class="jr-segs" aria-hidden="true">
-            {lesson.steps.map((x, k) => <i key={`${x.id}-${k === i ? `${i}-${lg}` : ''}`} class={k < i ? 'done' : k === i ? 'now' : ''} style={k === i ? { '--dur': `${dur}s`, '--ps': playing && !ask ? 'running' : 'paused' } : undefined} />)}
+            {lesson.steps.map((x, k) => <i key={`${x.id}-${k === i ? `${i}-${lg}` : ''}`} class={k < i ? 'done' : k === i ? 'now' : ''} style={k === i ? { '--dur': `${dur}s`, '--ps': playing && live && !ask ? 'running' : 'paused' } : undefined} />)}
           </div>
           <p class="jr-count" data-test="jr-count">{fill(tx(J.step), { n: i + 1, t: n })}</p>
           <p class="jr-cap" aria-live="polite" data-test="jr-caption">{bidi(tx(step.caption))}</p>
@@ -169,7 +179,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
         <ol>
           {lesson.steps.map((x, k) => (
             <li key={x.id} class={k === i && !ended ? 'now' : ''}>
-              <p>{bidi(tx(x.caption))}{x.src && <small class="jr-src"> ({tx(J.src)}: <bdi dir="ltr">{x.src}</bdi>)</small>}</p>
+              <p>{bidi(tx(x.caption))}{x.src && <small class="jr-src"> ({tx(J.src)}: <bdi dir="ltr">{x.src}</bdi>{x.snippet ? `${lg === 'ar' ? '، ' : ', '}${tx(J.snippet)}` : ''})</small>}</p>
               <button type="button" class="link" onClick={() => { setPlaying(false); go(k); host.current?.scrollIntoView({ block: 'nearest' }); }} data-test={`jr-goto-${k + 1}`}>{tx(J.listShow)} <span class="sr-only">{fill(tx(J.step), { n: k + 1, t: n })}</span></button>
             </li>
           ))}
