@@ -13,7 +13,7 @@
 .k-ov-syms[open] > summary::before, .k-sf-syms[open] > summary::before { transform: rotate(45deg); }
 :root[dir='rtl'] .k-ov-syms[open] > summary::before, :root[dir='rtl'] .k-sf-syms[open] > summary::before { transform: rotate(-45deg); }
 .k-topics ol, .k-howto ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
-.k-topics button { inline-size: 100%; justify-content: flex-start; text-align: start; min-height: 44px; font-weight: 600; }
+.k-topics button { inline-size: 100%; justify-content: flex-start; text-align: start; min-height: 48px; font-weight: 600; }
 .k-tn { display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; flex: none; border-radius: 50%; border: 1px solid var(--line2); font: 700 var(--fs-1) var(--mono); color: var(--muted); }
 .k-howto { border-inline-start: 4px solid var(--live); }
 .k-howto h3 { font-size: var(--fs-3); }

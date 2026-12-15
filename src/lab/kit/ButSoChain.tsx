@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lang, store } from '../../i18n/i18n';
 import { Icon } from '../../ui/icons';
-import { Rx, tx, type Text } from './teach';
+import { RxS, tx, type Text } from './teach';
 import './butso.css';
 
 /**
@@ -77,18 +77,18 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
   const note = cur?.check && pick !== null && pick !== cur.check.answer ? cur.check.notes?.[pick] : null;
   return (
     <section class="bs" aria-label={tx(labels.chain)} data-test="chain" ref={root}>
-      <div class="bs-end bs-goal"><b class="bs-k">{tx(labels.goal)}</b><p><Rx t={goal} /></p></div>
-      <div class="bs-start"><b class="bs-k">{tx(labels.startK)}</b><p><Rx t={start} /></p></div>
+      <div class="bs-end bs-goal"><b class="bs-k">{tx(labels.goal)}</b><p><RxS t={goal} /></p></div>
+      <div class="bs-start"><b class="bs-k">{tx(labels.startK)}</b><p><RxS t={start} /></p></div>
       <ol class="bs-steps">
         {steps.slice(0, n).map((s, i) => (
           <li key={s.id} class="bs-step" data-test={`bs-${s.id}`} data-bs={s.id} tabIndex={-1}>
             <span class="bs-n" aria-hidden="true">{i + 1}</span>
-            <div class="bs-but"><b class="bs-k">{tx(labels.but)}</b><p><Rx t={s.but} /></p>
-              {s.sim && onSim && <button type="button" class="bs-sim" onClick={() => onSim(s.sim!.n)}><Icon name="eye" size={16} /> <Rx t={s.sim.label} /></button>}
+            <div class="bs-but"><b class="bs-k">{tx(labels.but)}</b><p><RxS t={s.but} /></p>
+              {s.sim && onSim && <button type="button" class="bs-sim" onClick={() => onSim(s.sim!.n)}><Icon name="eye" size={16} /> <RxS t={s.sim.label} /></button>}
             </div>
             <span class="bs-arrow" aria-hidden="true"><Icon name="chev" size={18} class="flip-rtl" /></span>
-            <div class="bs-so"><b class="bs-k">{tx(labels.so)}</b><p><Rx t={s.so} /></p>
-              {s.name && <span class="bs-name"><Rx t={s.name} /></span>}
+            <div class="bs-so"><b class="bs-k">{tx(labels.so)}</b><p><RxS t={s.so} /></p>
+              {s.name && <span class="bs-name"><RxS t={s.name} /></span>}
             </div>
           </li>
         ))}
@@ -98,18 +98,18 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
           <p class="bs-prog">{prog}</p>
           {wait?.(cur) ?? (cur.check ? (
             <div class="bs-q" role="group" aria-labelledby={`bsq-${cur.id}`}>
-              <p class="bs-qh" id={`bsq-${cur.id}`}><b>{tx(labels.predict)}</b> <Rx t={cur.check.q} /></p>
+              <p class="bs-qh" id={`bsq-${cur.id}`}><b>{tx(labels.predict)}</b> <RxS t={cur.check.q} /></p>
               <div class="k-opts">
                 {cur.check.options.map((o, k) => (
                   <button key={k} type="button" data-opt={k} class={`k-opt ${answered && k === cur.check!.answer ? 'right' : ''} ${pick === k && k !== cur.check!.answer ? 'wrong' : ''}`}
-                    aria-pressed={pick === k} disabled={answered && pick !== k && k !== cur.check!.answer} onClick={() => choose(k)}><span><Rx t={o} /></span></button>
+                    aria-pressed={pick === k} disabled={answered && pick !== k && k !== cur.check!.answer} onClick={() => choose(k)}><span><RxS t={o} /></span></button>
                 ))}
               </div>
               {answered && (
                 <div class={`k-fb ${pick === cur.check.answer ? 'ok' : 'no'}`} role="status">
                   <b>{tx(pick === cur.check.answer ? labels.right : labels.wrong)}</b>
-                  {note && <p data-test="bs-note"><Rx t={note} /></p>}
-                  {cur.check.why && <p><Rx t={cur.check.why} /></p>}
+                  {note && <p data-test="bs-note"><RxS t={note} /></p>}
+                  {cur.check.why && <p><RxS t={cur.check.why} /></p>}
                   <button type="button" class="primary" onClick={reveal} data-test="bs-reveal">{tx(labels.see)}</button>
                 </div>
               )}
@@ -120,7 +120,7 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
         </div>
       )}
       {!cur && <>
-        <div class="bs-end bs-result" data-test="bs-result"><b class="bs-k">{tx(labels.result)}</b><p><Rx t={result} /></p></div>
+        <div class="bs-end bs-result" data-test="bs-result"><b class="bs-k">{tx(labels.result)}</b><p><RxS t={result} /></p></div>
         {after}
       </>}
     </section>
@@ -131,15 +131,15 @@ export function ButSoChain({ goal, start, steps, result, labels, chain, onSim, o
 export function ButSoTable({ steps, caption, cols }: { steps: ButSoStep[]; caption: Text; cols: [Text, Text, Text] }) {
   return (
     <table class="bs-sum" data-test="bs-table">
-      <caption><Rx t={caption} /></caption>
-      <thead><tr><th scope="col">#</th><th scope="col"><Rx t={cols[0]} /></th><th scope="col"><Rx t={cols[1]} /></th><th scope="col"><Rx t={cols[2]} /></th></tr></thead>
+      <caption><RxS t={caption} /></caption>
+      <thead><tr><th scope="col">#</th><th scope="col"><RxS t={cols[0]} /></th><th scope="col"><RxS t={cols[1]} /></th><th scope="col"><RxS t={cols[2]} /></th></tr></thead>
       <tbody>
         {steps.map((s, i) => (
           <tr key={s.id}>
             <td class="bs-sum-n">{i + 1}</td>
-            <td data-l={tx(cols[0])}><Rx t={s.but} /></td>
-            <td data-l={tx(cols[1])}><Rx t={s.so} /></td>
-            <td data-l={tx(cols[2])}>{s.name ? <Rx t={s.name} /> : '-'}</td>
+            <td data-l={tx(cols[0])}><RxS t={s.but} /></td>
+            <td data-l={tx(cols[1])}><RxS t={s.so} /></td>
+            <td data-l={tx(cols[2])}>{s.name ? <RxS t={s.name} /> : '-'}</td>
           </tr>
         ))}
       </tbody>

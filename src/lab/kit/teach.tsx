@@ -48,6 +48,9 @@ function symTokens(s: string, all: boolean): ComponentChildren[] {
     // in prose only clear symbols change (a subscript, a prime on one letter): words, units and single letters stay as
     // written; an apostrophe after a word («maker's», «doesn't») is not a prime (review r3)
     if (!all && !one && pr !== '' && sub0 === undefined && sup === undefined) continue;
+    // an ASCII apostrophe followed by letters is a possessive or a contraction («F's time», «o'clock»), never a prime
+    // with a subscript; ′ and ″ stay primes (review r3 I-2)
+    if (pr0.includes("'") && sub1 !== undefined) continue;
     const sym = sub0 !== undefined || (one && (pr !== '' || sub1 !== undefined)) || sup !== undefined;
     if (!all && !sym) continue;
     // a unit or word right after a digit («2.5 VA», «13.8 kV») is not a symbol
@@ -63,6 +66,8 @@ function symTokens(s: string, all: boolean): ComponentChildren[] {
   if (at < s.length) out.push(s.slice(at));
   return out;
 }
+/** exported for tests: the nodes of a prose string (strings stay strings; symbols become elements) */
+export const _symTokens = (s: string) => symTokens(s, false);
 /** A symbol or a symbolic step («I_n = S_r/(√3·U_r)»), always an LTR island. */
 export function SymText({ s, class: c }: { s: string; class?: string }) {
   return <bdi dir="ltr" class={`k-symt${c ? ` ${c}` : ''}`}>{symTokens(s, true)}</bdi>;
@@ -127,7 +132,7 @@ export function Quiz({ items, onDone, onAnswer }: { items: QuizItem[]; onDone?: 
       <p class="k-prog">{t('quiz_n', { n: i + 1, of: items.length })}</p>
       {/* the stem labels the section; a paragraph, not an h3, so the Try step (no h2) keeps its heading order (review LOAD m-11) */}
       <p class="k-qstem" id={`q-${q.id}`}><RxS t={q.stem} /></p>
-      {q.enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en">{q.enStem}</p>}
+      {q.enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en"><SymProse s={q.enStem} /></p>}
       <div class="k-opts" role="group">
         {optionOrder(q).map((o) => (
           <button key={o.id} data-opt={o.id} class={`k-opt ${pick && o.id === q.answer ? 'right' : ''} ${pick === o.id && !ok ? 'wrong' : ''}`}
@@ -173,7 +178,7 @@ export function Challenge({ prompt, enStem, answer, unit, tol = 0.02, absTol, hi
   };
   return (
     <section class="k-chal">
-      <div class="k-chal-q">{prompt}{enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en">{enStem}</p>}</div>
+      <div class="k-chal-q">{prompt}{enStem && lang.value === 'ar' && <p class="k-en-stem" dir="ltr" lang="en"><SymProse s={enStem} /></p>}</div>
       <div class="k-num-row">
         <input class="k-input" inputMode="decimal" dir="ltr" value={v} data-test={test} aria-label={t('chal_answer')} onInput={(e) => { setV((e.target as HTMLInputElement).value); setState('idle'); }}
           onKeyDown={(e) => { if (e.key === 'Enter') check(); }} />
@@ -248,7 +253,7 @@ export function FadedSteps({ title, steps, blank, tol = 0.02, onDone, inputs, in
   };
   return (
     <section class={`k-worked${inputs ? ' k-tpl' : ''}`}>
-      <h3><Rx t={title} /></h3>
+      <h3><RxS t={title} /></h3>
       {intro && <p><RxS t={intro} /></p>}
       {/* rule 4: every input first, in one format, with its usual source (D-097) */}
       {inputs && <div class="k-inputs" data-test="inputs">
@@ -261,11 +266,11 @@ export function FadedSteps({ title, steps, blank, tol = 0.02, onDone, inputs, in
           <li key={i} class={i === k ? 'k-cur' : undefined} aria-current={i === k ? 'step' : undefined}>
             <b><RxS t={s.label} /></b>{s.limit && <span class="k-limit"><Rx t={TPL.limit} /></span>}
             {s.sym && (i <= k) && <div><SymText s={s.sym} class="k-symline k-long" /></div>}
-            {i < k ? <div><span class="k-ltr">{s.formula} = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> <RxS t={s.note} /></small>}</div>
+            {i < k ? <div><span class="k-ltr"><SymProse s={s.formula} /> = {num(s.value, s.frac ?? 3)}{s.unit ? ` ${s.unit}` : ''}</span>{s.note && <small class="k-note"> <RxS t={s.note} /></small>}</div>
               : i === k && full ? <button class="ghost" onClick={() => setShown(k + 1)}>{t('fade_next')}</button>
               : i === k ? (
                 <div class="k-num-row">
-                  <span class="k-ltr">{s.formula} =</span>
+                  <span class="k-ltr"><SymProse s={s.formula} /> =</span>
                   <input class="k-input" inputMode="decimal" dir="ltr" value={v} aria-label={tx(s.label)} onInput={(e) => setV((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
                   {s.unit && <span class="k-unit">{s.unit}</span>}
                   <button class="primary" onClick={submit}>{t('chal_check')}</button>

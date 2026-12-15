@@ -11,11 +11,11 @@ import type { Sym, FormulaDef } from '../kit/template';
 const T = (ar: string, en: string): Text => ({ ar, en });
 
 export const OVERVIEW = T(
-  'كيف يُختار مقطع كابل الجهد المتوسط بثلاثة فحوص: التيار الذي يحمله باستمرار في خندقه الحقيقي (السعة المصحّحة)، وهبوط الجهد على طول المغذّي، وتحمّل حرارة القصر حتى تفصله الحماية؛ ثم مهمة تصميم تجمعها. «جرّب» يبني السلسلة ويريك كل فحص بأرقام تتوقّعها أولًا، و«افهم» يجمع المعادلات والأمثلة بعد كل شاشة، و«تحقّق» يختبرك.',
-  'How an MV cable section is chosen by three checks: the current it carries continuously in its real trench (the corrected rating), the voltage drop along the feeder, and withstanding the fault heat until the protection clears it; then a design task that joins them. «Try» builds the chain and shows each check with numbers you predict first, «Understand» gathers the formulas and worked examples after each screen, «Check» tests you.',
+  'كيف يُختار مقطع كابل الجهد المتوسط خطوة بعد خطوة: سعته في خندقه الحقيقي، ثم هبوط الجهد على طول المغذّي، ثم حرارة القصر حتى تفصله الحماية، ثم مهمة تصميم. «جرّب» يبني السلسلة ويريك كل موضوع بأرقام تتوقّعها أولًا، و«افهم» يجمع المعادلات والأمثلة بعد كل شاشة، و«تحقّق» يختبرك.',
+  'How an MV cable section is chosen, step by step: its rating in its real trench, then the voltage drop along the feeder, then the fault heat until the protection clears it, then a design task. «Try» builds the chain and shows each topic with numbers you predict first, «Understand» gathers the formulas and worked examples after each screen, «Check» tests you.',
 );
 
-const sym = (id: string, tex: string, show: string, m: Text, unit: string, how: Sym['how'], src: Sym['src'], from?: Text): Sym => ({ id, tex, show, m, unit, how, src, from });
+const sym = (id: string, tex: string, show: string, m: Text, unit: string, how: Sym['how'], src: Sym['src'], from?: Text, wait?: number): Sym => ({ id, tex, show, m, unit, how, src, from, wait });
 
 export const SYMS: Sym[] = [
   sym('I0', 'I_0', 'I_0', T('سعة الجدول: التيار المستمر في خندق الجدول المرجعي', 'Table rating: the continuous current in the table\'s reference trench'), 'A', 'given', ['datasheet'], T('جدول الكتالوج للمقطع، مع ظروفه المرجعية المكتوبة فوقه', 'the catalogue table for the section, with its reference conditions printed above it')),
@@ -26,7 +26,7 @@ export const SYMS: Sym[] = [
   sym('kt', 'k_\\theta', 'k_θ', T('معامل تصحيح حرارة التربة', 'Soil temperature correction factor'), '', 'given', ['datasheet'], T('جدول المعامل في الكتالوج نفسه عند θ_g', 'the factor table of the same catalogue at θ_g')),
   sym('kr', 'k_\\rho', 'k_ρ', T('معامل تصحيح المقاومة الحرارية للتربة', 'Soil thermal resistivity correction factor'), '', 'given', ['datasheet'], T('جدول الكتالوج نفسه عند ρ_T', 'the same catalogue\'s table at ρ_T')),
   sym('kd', 'k_d', 'k_d', T('معامل تصحيح العمق', 'Depth correction factor'), '', 'given', ['datasheet'], T('جدول الكتالوج نفسه عند h', 'the same catalogue\'s table at h')),
-  sym('kg', 'k_g', 'k_g', T('معامل التجميع للدوائر المتجاورة', 'Grouping factor for neighbouring circuits'), '', 'given', ['datasheet'], T('جدول الكتالوج نفسه بعدد الدوائر n وتباعدها؛ 1 لكابل وحده', 'the same catalogue\'s table by n and the spacing; 1 for a cable alone')),
+  sym('kg', 'k_g', 'k_g', T('معامل التجميع (جدول الكتالوج)', 'Grouping factor (catalogue table)'), '', 'given', ['datasheet'], T('جدول الكتالوج نفسه بعدد الدوائر n وتباعدها', 'the same catalogue\'s table by n and the spacing'), 1),
   sym('Iz', 'I_z', 'I_z', T('السعة المصحّحة: التيار المستمر في خندقك', 'Corrected rating: the continuous current in your trench'), 'A', 'calculated', ['lab']),
   sym('SL', 'S_L', 'S_L', T('القدرة الظاهرية للحمل في نهاية المغذّي', 'Apparent power of the load at the feeder end'), 'kVA', 'given', ['planning'], T('توقّع الحمل في دراسة التخطيط', 'the load forecast of the planning study')),
   sym('Un', 'U_n', 'U_n', T('الجهد الاسمي بين الخطوط', 'Nominal line-to-line voltage'), 'kV', 'given', ['sld']),
@@ -37,7 +37,7 @@ export const SYMS: Sym[] = [
   sym('phi', '\\varphi', 'φ', T('زاوية معامل القدرة للحمل (متأخر)', 'Load power-factor angle (lagging)'), '°', 'given', ['planning'], T('cos φ من أساس التخطيط أو من قياس الحمل', 'cos φ from the planning basis or a load measurement')),
   sym('dU', '\\Delta U', 'ΔU', T('هبوط الجهد بين الخطوط من بداية المغذّي إلى نهايته', 'Line-to-line voltage drop from the feeder start to its end'), 'V', 'calculated', ['lab']),
   sym('du', '\\Delta u', 'Δu', T('هبوط الجهد نسبةً إلى الجهد الاسمي؛ يُحسب كسرًا ويُكتب بالنسبة المئوية', 'Voltage drop relative to the nominal voltage; computed as a fraction, written in %'), '%', 'calculated', ['lab']),
-  sym('dumax', '\\Delta u_{max}', 'Δu_max', T('حصّة المغذّي الابتدائي من هبوط الجهد', 'The primary feeder\'s voltage-drop allocation'), '%', 'given', ['planning'], T('إرشاد تخطيط؛ الحدّ الملزم هو نطاق الجهد عند المشترك في الكود', 'a planning guideline; the binding limit is the voltage band at the customer in the code')),
+  sym('dumax', '\\Delta u_{max}', 'Δu_max', T('حصّة المغذّي الابتدائي من هبوط الجهد', 'The primary feeder\'s voltage-drop allocation'), '%', 'given', ['planning'], T('إرشاد تخطيط؛ الحدّ الملزم هو نطاق الجهد عند المشترك في الكود', 'a planning guideline; the binding limit is the voltage band at the customer in the code'), 2),
   sym('Ik', 'I_k', 'I_k', T('تيار العطل الذي يمرّ في الكابل', 'Fault current through the cable'), 'kA', 'calculated', ['study'], T('دراسة القصر (مختبر القصر) أو مستوى القصر التصميمي في الكود', 'the fault study (the short-circuit lab) or the design fault level in the code')),
   sym('t', 't', 't', T('مدة العطل: زمن المرحّل ثم القاطع', 'Fault duration: the relay time, then the breaker'), 's', 'calculated', ['settings'], T('من جدول ضبط المرحّل وزمن القاطع (مختبر الحماية)', 'from the relay setting sheet and the breaker time (the protection lab)')),
   sym('K', 'K', 'K', T('ثابت مادة الموصل', 'Conductor material constant'), 'A·√s/mm²', 'constant', ['standard'], T('IEC 60949 حسب مادة الموصل: 148 للألمنيوم', 'IEC 60949 by conductor material: 148 for aluminium')),
@@ -104,13 +104,13 @@ export const TOPICS = {
     case: {
       title: T('حالة: كابل في خندق غير خندق الجدول', 'Case: a cable in a trench that is not the table\'s'),
       scenario: T('كابل 13.8 kV ثلاثي القلب من الألمنيوم يُدفن في خندق تختلف تربته وعمقه عن الخندق المرجعي لجدول الكتالوج.', 'A three-core aluminium 13.8 kV cable is buried in a trench whose soil and depth differ from the catalogue table\'s reference trench.'),
-      involved: T('رقم الجدول ومعاملات التصحيح من كتالوج المصنّع نفسه، وحرارة التربة ومقاومتها الحرارية من قياسات الموقع، والعمق وعدد الدوائر من مخططات الخندق.', 'The table figure and the correction factors from the same maker\'s catalogue; the soil temperature and thermal resistivity from the site survey; the depth and the number of circuits from the trench drawings.'),
+      involved: T('جداول كتالوج المصنّع، وحرارة التربة ومقاومتها الحرارية من قياسات الموقع، والعمق وعدد الدوائر من مخططات الخندق.', 'The maker\'s catalogue tables; the soil temperature and thermal resistivity from the site survey; the depth and the number of circuits from the trench drawings.'),
       decides: T('التيار الذي يحمله الكابل باستمرار في هذا الخندق دون أن يتجاوز موصله حدّ عازله.', 'The current the cable carries continuously in this trench without its conductor passing the insulation limit.'),
     },
   },
   vd: {
     title: T('هبوط الجهد على المغذّي', 'Voltage drop along the feeder'),
-    bridge: T('عرفنا كم تيارًا يحمل الكابل دون أن يسخن فوق حدّه. السؤال التالي: ما الجهد الذي يصل إلى نهاية المغذّي بهذا التيار؟', 'We know how much current the cable carries without running too hot. Next question: what voltage reaches the feeder end at that current?'),
+    bridge: T('الموضوع التالي: الجهد على طول المغذّي.', 'Next: the voltage along the feeder.'),
     case: {
       title: T('حالة: حمل في نهاية مغذٍّ شعاعي', 'Case: a load at the end of a radial feeder'),
       scenario: T('مغذٍّ شعاعي 13.8 kV والحمل كله في نهايته.', 'A radial 13.8 kV feeder with all its load at the end.'),
@@ -120,22 +120,22 @@ export const TOPICS = {
   },
   sc: {
     title: T('حرارة القصر', 'The fault heat'),
-    bridge: T('السعة والهبوط فحصان للتشغيل اليومي. في العطل يمرّ تيار أكبر بكثير لزمن قصير؛ هل يتحمّله الموصل حتى تفصله الحماية؟', 'The rating and the drop are checks of daily operation. In a fault a far larger current flows for a short time; does the conductor take it until the protection clears it?'),
+    bridge: T('في العطل يمرّ تيار العطل لزمن قصير حتى تفصله الحماية. هل يتحمّله الموصل؟', 'In a fault the fault current flows for a short time until the protection clears it. Does the conductor take it?'),
     case: {
       title: T('حالة: عطل على المغذّي', 'Case: a fault on the feeder'),
       scenario: T('عطل ثلاثي الأطوار على كابل المغذّي، يمرّ تياره حتى يفصل المرحّل والقاطع.', 'A three-phase fault on the feeder cable; its current flows until the relay and the breaker clear it.'),
       involved: T('تيار العطل من دراسة القصر، ومدته من جدول ضبط المرحّل وزمن القاطع، وثوابت المادة والحرارتين من IEC 60949 وورقة بيانات الكابل.', 'The fault current from the fault study; its duration from the relay setting sheet and the breaker time; the material constants and the two temperatures from IEC 60949 and the cable datasheet.'),
-      decides: T('أصغر مقطع للموصل يتحمّل العطل، وهل تتحمّل الشاشة المعدنية تيار العطل الأرضي.', 'The smallest conductor section that withstands the fault, and whether the metallic screen withstands the earth-fault current.'),
+      decides: T('أصغر مقطع للموصل يتحمّل العطل.', 'The smallest conductor section that withstands the fault.'),
     },
   },
   design: {
     title: T('اختيار المقطع', 'Choosing the section'),
-    bridge: T('لكل فحص من الثلاثة حدّه الأدنى للمقطع. المقطع المختار يجتازها كلها معًا.', 'Each of the three checks gives its own minimum section. The chosen section passes all of them together.'),
+    bridge: T('الموضوعات السابقة تضع حدودًا للمقطع؛ هذا الموضوع يختاره.', 'The topics above set limits on the section; this topic chooses it.'),
     case: {
       title: T('حالة: مغذٍّ جديد', 'Case: a new feeder'),
       scenario: T('مغذٍّ جديد يحمل حملًا معلومًا إلى مسافة معلومة، في خندق يشاركه فيه مغذٍّ آخر.', 'A new feeder carries a known load over a known distance, in a trench it shares with another feeder.'),
       involved: T('الحمل ومعامل قدرته والطول من دراسة التخطيط، وظروف الخندق من قياسات الموقع ومخططاته، ومستوى القصر التصميمي من الكود، وزمن الفصل من جدول الضبط، والمقاطع وقيمها من الكتالوج.', 'The load, its power factor and the length from the planning study; the trench conditions from the site survey and drawings; the design fault level from the code; the clearing time from the setting sheet; the sections and their values from the catalogue.'),
-      decides: T('أصغر مقطع قياسي يجتاز السعة وهبوط الجهد وتحمّل القصر معًا.', 'The smallest standard section that passes the rating, the voltage drop and the fault withstand together.'),
+      decides: T('أيّ مقطع من الكتالوج يُمدّ لهذا المغذّي.', 'Which catalogue section is laid for this feeder.'),
     },
   },
 };
@@ -143,7 +143,7 @@ export const TOPICS = {
 export const NOTES = {
   oneDoc: T('الأساس I_0 والمعاملات من الوثيقة نفسها دائمًا: لكل كتالوج خندقه المرجعي، وخلط أساس وثيقة بمعاملات أخرى يعطي رقمًا لا يصحّ في أي منهما.', 'The base I_0 and the factors always come from the same document: each catalogue has its own reference trench, and mixing one document\'s base with another\'s factors gives a number valid in neither.'),
   catalogue: T('القيم في هذا المختبر من كتالوج مصنّع سعودي منشور (ص 155 و 79-81)؛ استعمل كتالوج كابلك الفعلي.', 'The values in this lab come from a published Saudi maker\'s catalogue (p. 155 and pp. 79-81); use your actual cable\'s catalogue.'),
-  load: T('الحمل في هذا المختبر تيار ثابت مركّز في نهاية المغذّي؛ حمل موزّع على الطول يعطي نصف هذا الهبوط تقريبًا لو توزّع بالتساوي.', 'The load in this lab is a constant current at the feeder end; a load spread evenly along the length gives half this drop.'),
+  load: T('الحمل في هذا المختبر تيار ثابت مركّز في نهاية المغذّي؛ حمل موزّع على الطول يعطي نصف هذا الهبوط إن توزّع بالتساوي.', 'The load in this lab is a constant current at the feeder end; a load spread evenly along the length gives half this drop.'),
   approx: T('الصيغة √3·I_B·ℓ·(R cos φ + X sin φ) تقريبية؛ الحساب الطوري الكامل يختلف عنها في مغذّيات التوزيع بأقل من 0.1 % من الجهد (الشاشة 2 تعرضهما).', 'The formula √3·I_B·ℓ·(R cos φ + X sin φ) is approximate; the full phasor result differs from it on distribution feeders by under 0.1 % of the voltage (screen 2 shows both).'),
   screen: T('تصنيف الشاشة في اللعبة 7.0 kA لمدة 1 s مستعار من ورقة بيانات كابل آخر (افتراض)؛ استعمل تصنيف شاشة كابلك.', 'The game\'s screen rating, 7.0 kA for 1 s, is borrowed from another cable\'s datasheet (an assumption); use your cable\'s screen rating.'),
   adiabatic: T('الحساب أديباتي: لا تخرج الحرارة أثناء العطل. يضيف IEC 60949 معاملًا غير أديباتي للأزمنة الطويلة والشاشات الرقيقة؛ لا يُستعمل هنا، فالنتيجة في جانب الأمان.', 'The calculation is adiabatic: no heat leaves during the fault. IEC 60949 adds a non-adiabatic factor for long times and thin screens; it is not used here, so the result is on the safe side.'),
@@ -154,8 +154,8 @@ export const NOTES = {
 export const HOWTO: Text[] = [
   T('اجمع المدخلات: I_0 والمعاملات و R و X من كتالوج المصنّع نفسه، و θ_g و ρ_T من قياسات الموقع، والعمق وعدد الدوائر من مخططات الخندق، والحمل وطول المغذّي من دراسة التخطيط، وتيار العطل ومدته من دراسة القصر وجدول الضبط.', 'Collect the inputs: I_0, the factors, R and X from the same maker\'s catalogue; θ_g and ρ_T from the site survey; the depth and the number of circuits from the trench drawings; the load and the feeder length from the planning study; the fault current and its duration from the fault study and the setting sheet.'),
   T('احسب I_B من الحمل (الموضوع 4).', 'Compute I_B from the load (topic 4).'),
-  T('لكل مقطع من الأصغر: I_z بكل المعاملات مقابل I_B (الموضوع 1)، ثم Δu مقابل Δu_max (الموضوع 2)، ثم S_min مقابل المقطع (الموضوع 3).', 'For each section from the smallest: I_z with every factor against I_B (topic 1), then Δu against Δu_max (topic 2), then S_min against the section (topic 3).'),
-  T('أول مقطع يجتاز الثلاثة هو الجواب؛ اكتب أي فحص حسمه.', 'The first section that passes all three is the answer; write down which check decided it.'),
+  T('لكل مقطع من الأصغر: افحصه بفحوص الموضوعات 1-3 بالترتيب.', 'For each section from the smallest: run the checks of topics 1-3 in order.'),
+  T('أول مقطع يجتازها هو الجواب؛ اكتب أي فحص حسمه.', 'The first section that passes them is the answer; write down which check decided it.'),
   T('اكتب كل قيمة مع مصدرها؛ وكل ما هو افتراض هنا استبدله بقيمة من مستند حقيقي قبل أن تعتمد عليه.', 'Write every value with its source; replace every assumption here with a value from a real document before you rely on it.'),
 ];
 

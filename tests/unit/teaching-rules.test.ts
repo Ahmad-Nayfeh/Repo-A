@@ -11,6 +11,9 @@ import * as SCT from '../../src/lab/sc/teach';
 import * as IDT from '../../src/lab/idmt/teach';
 import * as CAT from '../../src/lab/cable/teach';
 import * as TXT from '../../src/lab/tx/teach';
+import * as CAS from '../../src/lab/cable/strings';
+import * as TXS from '../../src/lab/tx/strings';
+import { _symTokens } from '../../src/lab/kit/teach';
 import TPF from '../../src/lab/tprot/tprot.texmap';
 import SCF from '../../src/lab/sc/sc.texmap';
 import IDF from '../../src/lab/idmt/idmt.texmap';
@@ -131,20 +134,54 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
   });
   it('idmt (keys of C1-C7 and Q3, and the word keys of C2 and Q3)', () => {
     const t = texts(IDT).join('\n');
-    for (const k of ['0.428', '0.400', '0.300', '0.073', '0.325', 'غير مضمون', 'على مدى التيارات', 'not guaranteed', 'across the range']) expect(t, k).not.toContain(k);
+    for (const k of ['0.428', '0.400', '0.300', '0.073', '0.325', 'غير مضمون', 'على مدى التيارات', 'not guaranteed', 'across the range', 'rely on the margin', 'قبل أن تعتمد الهامش', 'every current', 'كل التيارات']) expect(t, k).not.toContain(k);
   });
   // cable and tx are predict-first: their formulas and notes wait for the screens; what is open is checked here
-  const open = (m: typeof CAT | typeof TXT) => texts({ o: m.OVERVIEW, s: m.SYMS, t: m.TOPICS, h: m.HOWTO }).join('\n');
+  // what is open before the screens: the overview, the symbol rows without a `wait`, topics (titles, bridges, case cards), how-to-use
+  const open = (m: typeof CAT | typeof TXT) => texts({ o: m.OVERVIEW, s: m.SYMS.filter((x) => x.wait === undefined), t: m.TOPICS, h: m.HOWTO }).join('\n');
   it('cable (keys of C1-C10 and the remedies of Q4/Q5)', () => {
     const t = open(CAT);
-    for (const k of ['293', '234.5', '2.52', '64.4', '240 mm²', '278', 'less than 384', 'أقل من 384', 'doubles', 'يتضاعف', 'shorter feeder', 'مغذٍّ أقصر', 'faster protection', 'حماية أسرع', 'clears the fault faster', 'تفصل العطل أسرع']) expect(t, k).not.toContain(k);
+    for (const k of ['293', '234.5', '2.52', '64.4', '240 mm²', '278', 'less than 384', 'أقل من 384', 'doubles', 'يتضاعف', 'shorter feeder', 'مغذٍّ أقصر', 'faster protection', 'حماية أسرع', 'clears the fault faster', 'تفصل العطل أسرع',
+      // review r3 C-4, I-4: C6 (a voltage check of its own), C9 (the screen and the earth fault), C3 (grouping lowers)
+      'three checks', 'ثلاثة فحوص', 'checks of daily operation', 'فحصان للتشغيل', 'beside the heat', 'بجانب فحص الحرارة', 'screen withstands', 'الشاشة المعدنية', '1 for a cable alone', 'لكابل وحده']) expect(t, k).not.toContain(k);
   });
   it('tx (keys of C1-C18 and their word keys)', () => {
     const t = open(TXT);
-    for (const k of ['1443', '24.06', '3.990', '3.35', '349.6', '389.7', '33.47', '308.4', '450.1', 'ثلث القدرة', 'third', 'تتساوى', 'equal', 'انعدام الجهد', 'proved dead', 'proving', 'سعوي', 'متقدم', 'leading', 'capacitive', 'لفّات أقل', 'fewer turns', 'التتابع الصفري', 'zero-sequence', 'zero sequence']) expect(t, k).not.toContain(k);
+    for (const k of ['1443', '24.06', '3.990', '3.35', '349.6', '389.7', '33.47', '308.4', '450.1', 'ثلث القدرة', 'third', 'تتساوى', 'equal', 'انعدام الجهد', 'proved dead', 'proving', 'سعوي', 'متقدم', 'leading', 'capacitive', 'لفّات أقل', 'fewer turns', 'التتابع الصفري', 'zero-sequence', 'zero sequence',
+      // review r3 C-1, C-2, C-3, I-4: C14 (two lines), C15 (current at no load), Q6 (the conditions), Q5 (what the MV side sees)
+      'two MV lines', 'two lines', 'خطّي', 'third line', 'الثالث', 'circulat', 'الدائر', 'angle and ratio', 'الزاوية والنسبة', 'vector group and the ratio', 'مجموعة التوصيل والنسبة', 'MV side sees', 'تراه الجهة المتوسطة']) expect(t, k).not.toContain(k);
   });
+  // the chain is the oracle (review r3 I-5): a chain step that waits (`needs`, `afterItems`) holds back its fix, so no open
+  // text may say most of that fix (60 % of its words of four letters or more, in one sentence)
+  for (const [lab, chain, m] of [['cable', CAS.CHAIN_CABLE, CAT], ['tx', TXS.CHAIN_TX, TXT]] as const) {
+    it(`${lab}: no open text restates the fix of a chain step that waits`, () => {
+      const words = (x: string) => new Set(x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4));
+      const sentences = open(m).split(/(?<=[.؛;:!?])\s+|\n/);
+      for (const st of chain.filter((c) => c.needs !== undefined || c.afterItems !== undefined)) {
+        for (const lng of ['ar', 'en'] as const) {
+          const w = words(st.so[lng]);
+          if (w.size < 3) continue;
+          for (const se of sentences) {
+            const sw = words(se), hit = [...w].filter((x) => sw.has(x)).length;
+            expect(hit / w.size, `${st.id} (${lng}) in «${se}»`).toBeLessThan(0.6);
+          }
+        }
+      }
+    });
+  }
   it('sc (keys of C1-C10 and Q2, and C9\'s key word)', () => {
     const t = texts(SCT).join('\n');
     for (const k of ['7.84', '9.31', '3.88', '0.86', '855', '22.47', '36.95', '618', '0.70', 'أكبر', 'larger']) expect(t, k).not.toContain(k);
+  });
+});
+
+describe('rule 1, one printed form: the prose symbol mapper changes symbols only (review r3 I-2, I-3)', () => {
+  const nodes = (x: string) => _symTokens(x).filter((n) => typeof n === 'object' && n !== null).length;
+  it('possessives, contractions and words stay text', () => {
+    for (const x of ["F's time at I", "T's curve", "11 o'clock", "the feeder A's breaker trips", "the maker's guide", "doesn't", 'In-phase part A', 'Is the grading correct?', 'In the lab'])
+      expect(nodes(x), x).toBe(0);
+  });
+  it('symbols still change', () => {
+    for (const x of ["M'", 'S″k', "z'_L", "c'_0L", 'I_n', 'k_θ', 'M^α']) expect(nodes(x), x).toBe(1);
   });
 });

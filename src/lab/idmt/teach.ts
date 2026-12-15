@@ -145,13 +145,13 @@ export const TOPICS = {
       title: T('حالة: مرحّل تفرّع بمنحنى EI', 'Case: a tee-off relay on an EI curve'),
       scenario: T('يُضبط T على منحنى عكسي للغاية (EI)، ويبقى F على SI.', 'T is set to an extremely inverse (EI) curve, while F stays on SI.'),
       involved: T('المنحنيان وضبطاهما، وأقصى تيار عطل مارّ، وهامش التنسيق.', 'Both curves and their settings, the maximum through-fault, and the grading margin.'),
-      decides: T('TMS لمرحّل F حين يختلف شكل منحنى T.', 'The TMS of F when T\'s curve has another shape.'),
+      decides: T('هل يبقى TMS لمرحّل F من الموضوع 3 صالحًا حين يختلف شكل منحنى T.', 'Whether the TMS of F from topic 3 still holds when T\'s curve has another shape.'),
     },
   },
 };
 
 export const NOTES = {
-  cap: T('سقف المضاعف M_max اصطلاح مصنّعين وليس جزءًا من معادلة IEC؛ هذا المختبر يأخذه 20 كما يفعل كثير من المرحّلات. اقرأ قيمة مرحّلك في دليله.', 'The cap M_max is a maker convention, not part of the IEC formula; this lab takes it as 20, as many relays do. Read your relay\'s value in its manual.'),
+  cap: T('سقف المضاعف M_max اصطلاح مصنّعين وليس جزءًا من معادلة IEC؛ هذا المختبر يأخذه 20، كما في أدلة المرحّلات المذكورة في مصدره (PR-05). اقرأ قيمة مرحّلك في دليله.', 'The cap M_max is a maker convention, not part of the IEC formula; this lab takes it as 20, as the relay manuals behind its source do (PR-05). Read your relay\'s value in its manual.'),
   tcb: T('زمن فتح القاطع في هذا المختبر 0.06 s (قيمة اللعبة)؛ استعمل ورقة بيانات القاطع الفعلي.', 'The breaker opening time in this lab is 0.06 s (the game\'s value); use the actual breaker\'s datasheet.'),
   ieee: T('منحنيات IEEE (C37.112) تستعمل معادلة أخرى ومضاعفًا اسمه TD؛ لا تخلط ثوابتها بثوابت IEC (انظر «للمتقدمين»).', 'IEEE curves (C37.112) use another formula and a multiplier called TD; never mix their constants with IEC ones (see «Going further»).'),
   teeRules: T('قيم هذا المختبر لمرحّل التفرّع: m_L = 1.5، و k_inr = 12 خلال t_inr = 0.1 s، و t_LV = 0.4 s. هي قواعد شائعة لا قيم شركة توزيع بعينها؛ استبدلها بقواعدك.', 'This lab\'s tee-off rules: m_L = 1.5, k_inr = 12 for t_inr = 0.1 s, and t_LV = 0.4 s. They are common rules, not a particular utility\'s; replace them with yours.'),
@@ -166,7 +166,7 @@ export const HOWTO: Text[] = [
   T('لزمن عند تيار واحد: M ثم M′ ثم t ثم t_c = t + t_CB (الموضوع 1، الشاشة 2).', 'For the time at one current: M, then M′, then t, then t_c = t + t_CB (topic 1, screen 2).'),
   T('اضبط المرحّل الأدنى أولًا: I_s ≥ m_L·I_n، ثم TMS يترك الاندفاع ويترك t_LV لحماية الجهد المنخفض (الموضوع 2).', 'Set the lower relay first: I_s ≥ m_L·I_n, then a TMS that rides through inrush and leaves t_LV for the LV protection (topic 2).'),
   T('نسّق المرحّل الأعلى عند I_max من الحالة القصوى: TMS_F ≥ (t_T + CTI)/t_F1، مقرّبًا إلى الأعلى (الموضوع 3).', 'Grade the upper relay at I_max from the maximum case: TMS_F ≥ (t_T + CTI)/t_F1, rounded up (topic 3).'),
-  T('إذا اختلف شكل المنحنيين فاعمل الموضوع 4 قبل أن تعتمد الهامش.', 'If the two curves differ in shape, work through topic 4 before you rely on the margin.'),
+  T('لمنحنيين مختلفي الشكل، اتبع الموضوع 4.', 'For two curves of different shapes, follow topic 4.'),
   T('اكتب كل قيمة مع مصدرها؛ وكل ما هو افتراض هنا استبدله بقيمة من مستند حقيقي قبل أن تعتمد عليه.', 'Write every value with its source; replace every assumption here with a value from a real document before you rely on it.'),
 ];
 

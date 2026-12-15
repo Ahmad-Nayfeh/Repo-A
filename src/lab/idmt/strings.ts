@@ -75,11 +75,11 @@ export const S = {
   calc: T('استخدم الآلة الحاسبة في الخطوات (القوة 0.02 تحتاج دقة).', 'Use a calculator for the steps (the 0.02 power needs precision).'),
   needT: T('تحتاج هذا', 'You need this'),
   needBody: [
-    T('تيار الضبط Is: التيار الذي يبدأ عنده المرحّل العدّ (فوق تيار الحمل).', 'Setting current Is: the current above which the relay starts timing (above load current).'),
+    T('تيار الضبط I_s: التيار الذي يبدأ عنده المرحّل العدّ (فوق تيار الحمل).', 'Setting current I_s: the current above which the relay starts timing (above load current).'),
     T('TMS: مضاعف يرفع المنحنى أو يخفضه؛ بلا وحدة.', 'TMS: a multiplier that raises or lowers the curve; no unit.'),
     T('زمن إزالة العطل = زمن تشغيل المرحّل + زمن فتح القاطع (0.06 s هنا).', 'Fault clearing time = relay operating time + breaker opening time (0.06 s here).'),
   ],
-  failRule: { load: T('I_s أقل من 1.5·In: سيفصل مع الحمل.', 'I_s is below 1.5·In: it would trip on load.'), inrush: T('يفصل قبل انقضاء تيار الاندفاع.', 'It trips before the inrush current has died away.'), lv: T('لا يترك 0.4 s لحماية الجهد المنخفض.', 'It does not leave 0.4 s for the LV protection.') },
+  failRule: { load: T('I_s أقل من 1.5·I_n: سيفصل مع الحمل.', 'I_s is below 1.5·I_n: it would trip on load.'), inrush: T('يفصل قبل انقضاء تيار الاندفاع.', 'It trips before the inrush current has died away.'), lv: T('لا يترك 0.4 s لحماية الجهد المنخفض.', 'It does not leave 0.4 s for the LV protection.') },
   c4help: T('تلميح: ابدأ بـ I_s فوق 94.1 A، ثم ارفع TMS حتى يتجاوز الزمن عند 1 040 A قيمة 0.4 s (مثلًا 120 A و 0.15، أو 100 A و 0.15، أو 130 A و 0.125).', 'Hint: start with I_s above 94.1 A, then raise TMS until the time at 1 040 A exceeds 0.4 s (e.g. 120 A and 0.15, 100 A and 0.15, or 130 A and 0.125).'),
   c6ok: T('M_F = 19.3 هنا، فالسقف غير فعّال؛ لذلك يعطي 2 km و 5 km الـ TMS نفسه لسببين مختلفين.', 'M_F = 19.3 here, so the cap is not active; that is why 2 km and 5 km give the same TMS for different reasons.'),
   advMixed: T('مثال من الكتب: EI 100 A و TMS 1.0 تحت SI 300 A و TMS 0.15. عند أقصى عطل الهامش 0.343 s (ناجح)، لكن أسوأ هامش −1.707 s عند 414 A: المنحنى الأدنى أبطأ من الأعلى هناك.', 'Textbook case: EI 100 A, TMS 1.0 under SI 300 A, TMS 0.15. At the maximum fault the margin is 0.343 s (passes), but the worst margin is −1.707 s at 414 A: the lower curve is slower than the upper one there.'),

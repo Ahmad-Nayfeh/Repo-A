@@ -19,11 +19,11 @@ audit and the two pilot labs (`tprot`, `sc`). This file lists what is still to f
 
 | Lab | Formulas (stepped) | Numbers left in formulas (R3) | Worked examples without inputs block (R4) | Source chips (R5) | Overview / how-to / case cards (R10, R8) | Vague-word hits (R6) | Assumptions as prose (R11) | Phase |
 |---|---|---|---|---|---|---|---|---|
-| tprot | 11 (11) | 0 | 0 of 3 | 45 | yes / yes / 3 | 38 (mostly «نحو» with a source; review) | 2 | **done (pilot)** |
-| sc | 10 (10) | 0 (KT's two standard constants are allowed) | 0 of 9 | 0 | yes / yes / 4 | 8 | 0 | **done (pilot)**; chips in phase 2 |
-| idmt | 3 (0) | 3: `law` "M ≤ 20", `live` slots, `margin` "CTI = 0.3 s" | 2 | 5 | no / no / 0 | 13 | 1 | 2 |
-| cable | 5 (0) | 1: `dup` "100" (percent) | 3 | 17 | no / no / 0 | 10 | 3 | 2 |
-| tx | 8 (0) | 0 | 2 | 11 | no / no / 0 | 12 | 1 | 2 |
+| tprot | 11 (11) | 0 | 0 of 3 | 45 | yes / yes / 3 → 4 | 38 → 0 left without a value, tolerance or source (D-099 pass) | 2 | **done (pilot)** |
+| sc | 10 (10) → 11 (11) | 0 (KT's two standard constants are allowed) | 0 of 9 | 0 → 5 (S″k, R/X, I_N on the inputs and the NER note) | yes / yes / 4 | 8 → 0 | 0 | **done (pilot)**; leftovers done in phase 2 (D-099) |
+| idmt | 3 (0) → 9 (9) | 3 → 0 (`live` moved to screen 2 as a worked line, own texmap) | 2 → 0 of 6 | 5 → 12 | yes / yes / 4 | 13 → 0 | 1 → 0 | **done (phase 2, D-099)** |
+| cable | 5 (0) → 7 (7) | 1 → 0 (Δu as a fraction written in %) | 3 → 0 of 3 | 27 → 37 (chips in the lab file; the audit counted 17) | yes / yes / 4 | 10 → 0 | 3 → 0 | **done (phase 2, D-099)** |
+| tx | 8 (0) → 14 (14) | 0 | 2 → 0 of 2 | 13 → 24 | yes / yes / 6 | 12 → 0 | 1 → 0 | **done (phase 2, D-099)** |
 | earth | 7 (0) | 1: `rod` "4" | 3 | 34 | no / no / 0 | 19 | 8 | 3 |
 | load | 4 (0) | 1: `v` "98", "6" (IEC 60076-7 constants written as numbers) | 2 | 15 | no / no / 0 | 17 | 2 | 3 |
 | pv | 6 (0) | 0 | 3 | 37 | no / no / 0 | 27 | 10 | 3 |
@@ -52,6 +52,10 @@ Line numbers are at commit time of this audit. "All labs except pilots" findings
 | 10 | «افهم» opens on «الفكرة» and paragraphs, then formulas, then examples; no topic list, no section per topic, no how-to-use summary. | `TopicList` → `Topic` (with a `bridge` line) → `HowTo`. |
 | 11 | Assumptions are chips (`st-A`) or prose; stricter checks are plain `k-note` paragraphs that look the same as explanations. | `Note kind="assume"` / `kind="note"`. Chips stay as the source marker. |
 | Focus | No step-by-step formula; worked examples had no current-step highlight. | Highlight is now in `FadedSteps` for every lab (kit fix); `StepFormula` per lab. |
+
+Status 2026-12-14 (D-099): the phase 2 findings below (idmt, cable, tx and the pilots' leftovers) are fixed; the
+tables are kept as the record of what was found. Vague-word counts are "after" counts of hits left without a value,
+a tolerance or a source; «نحو» meaning "towards" is not a hit.
 
 ### idmt (phase 2: continues tprot)
 
@@ -143,6 +147,7 @@ Line numbers are at commit time of this audit. "All labs except pilots" findings
 | sc | 2 | Three-phase, phase-to-phase and phase-to-earth faults share one sequence-network form, I = c·U·m/(√3·|Z_path|); the lab shows them as separate formulas. | One general formula with a variants table (m and Z_path per fault type), the current formulas as its rows. |
 | tprot, sc | 6 | Vague-word hits in the older strings (`src/lab/tprot/strings.ts:41`, `:72`, `:93`; `src/lab/sc/strings.ts:62`, `:70`, `:93`). | Per hit, in the phase 2 review round. |
 | tprot, sc | 10 | «جرّب» screens keep their own intro paragraphs; only «افهم» has the topic frame. | Accepted: the screens are the simulators; the chain is the build-up (D-095 keeps it). |
+| tprot, sc | 1, 6 | Item strings printed `In`, `uk`, `Is` (review r2 M-10); S_r in kVA in tprot and MVA in sc (M-12); no case card on tprot's chain topic (M-7); sc C4's two findings shown before exploring. | **Done (D-099):** items print I_n, u_k, I_s through the symbol mapper; S_r in kVA in both, the MVA conversion written in the steps; chain case card; C4's findings after the learner moves the slider or the setting. |
 
 ## App pages
 
@@ -159,9 +164,10 @@ Line numbers are at commit time of this audit. "All labs except pilots" findings
 
 ## Phases
 
-- **Phase 2 (formula-heavy protection family):** `idmt`, `cable`, `tx`; the small pilot leftovers (sc chips, sc general
-  fault formula, vague words in tprot/sc). Each lab: `teach.ts`, stepped texmap, inputs on every worked example, case
-  cards, notes, how-to-use; removed from `LATER`; one review round per two labs.
+- **Phase 2 (formula-heavy protection family): done (D-099, 2026-12-14).** `idmt`, `cable`, `tx`; the small pilot
+  leftovers (sc chips, sc general fault formula, vague words in tprot/sc). Each lab: `teach.ts`, stepped texmap, inputs
+  on every worked example, case cards, notes, how-to-use; removed from `LATER`; independent review round r3
+  (research/REVIEW-teaching-r3.md).
 - **Phase 3 (network and thermal):** `earth`, `load`, `pv`, `power`, `3ph`.
 - **Phase 4 (operations and the app):** `rel`, `ilock`; control room model notes and grading help, gallery strings,
   field procedure cards, encyclopedia entries; the website text when the owner next edits it.

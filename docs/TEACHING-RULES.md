@@ -38,7 +38,7 @@ tested. The kit's wording lives in one file (src/lab/kit/templateText.ts) so eve
 
 1. `src/lab/<id>/teach.ts`: `OVERVIEW`, `SYMS`, `FORMULAS`, `TOPICS` (title, `bridge`, `case`), `NOTES`, `HOWTO`, `WORKED`. No digit that is an item key (METHOD M8); the unit test lists the keys.
 2. `src/lab/<id>/<id>.texmap`: every term in `\st{n}{…}`, symbols only; one `FORMULAS` entry per texmap key.
-3. Lab: `LabShell overview={<LabOverview …/>}`; «افهم» = `TopicList` → `Topic` × n (`CaseCard`, text, `StepFormula`s, `Note`s, `WorkedExample` waiting for its screen) → locked card → `HowTo`.
+3. Lab: `LabShell overview={<LabOverview …/>}`; «افهم» = `TopicList` → `Topic` × n (`CaseCard`, text, `StepFormula`s, `Note`s, `WorkedExample` waiting for its screen) → locked card → `HowTo`. A topic's prose and worked example wait for its screen (or its item); in a predict-first lab whose formulas answer a «جرّب» item outright (cable, tx), the formulas and notes wait too, and only the title, the transition line and the case card are open (D-099). The texts that are open before the screens hold no item key (unit test).
 4. Every `FadedSteps` gets `inputs` and a `sym` per step; built limits get `limit: true`.
 5. Remove the lab from `LATER` in tests/unit/teaching-rules.test.ts and add it to `PILOTS`; add it to tests/e2e/teaching.spec.ts.
 6. Arabic first; bidi test; no dash; phone rules (text ≥ 14 px, targets ≥ 44 px); axe.

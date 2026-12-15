@@ -6,7 +6,7 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { LogLog } from '../kit/LogLog';
-import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, RxS, SymProse, bidi } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, RxS, SymProse } from '../kit/teach';
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { Icon } from '../../ui/icons';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
@@ -272,13 +272,14 @@ const IN_E1: WInput[] = [
   { sym: 'I_0', value: '340', unit: 'A', src: 'datasheet', note: { ar: '(240 mm² ألمنيوم)', en: '(240 mm² aluminium)' }, chip: CB.scc },
   { sym: 'θ_g', value: '45', unit: '°C', src: 'survey' }, { sym: 'ρ_T', value: '1.5', unit: 'K·m/W', src: 'survey' },
   { sym: 'h', value: '1.25', unit: 'm', src: 'sld' }, { sym: 'n', value: '1', unit: '', src: 'sld', note: { ar: '(كابل وحده: k_g = 1)', en: '(one cable alone: k_g = 1)' } },
+  // the factors read from the same catalogue's tables at θ_g, ρ_T and h (rule 4: every input first; review r3 m-6)
+  { sym: 'k_θ', value: '0.85', unit: '', src: 'datasheet', note: { ar: '(عند 45 °C)', en: '(at 45 °C)' }, chip: CB.sccF },
+  { sym: 'k_ρ', value: '0.92', unit: '', src: 'datasheet', note: { ar: '(عند 1.5 K·m/W، 185-300 mm²)', en: '(at 1.5 K·m/W, 185-300 mm²)' } },
+  { sym: 'k_d', value: '0.96', unit: '', src: 'datasheet', note: { ar: '(عند 1.25 m)', en: '(at 1.25 m)' } },
 ];
 function e1(): NStep[] {
   const a = ampacity(240, lay(45, 1.5, 1.25));
   return [
-    { label: S.st1[0]!, sym: 'k_θ (θ_g)', formula: 'k_θ (45 °C)', value: a.ground, unit: '', frac: 2, absTol: 0.005 },
-    { label: S.st1[1]!, sym: 'k_ρ (ρ_T)', formula: 'k_ρ (1.5 K·m/W)', value: a.soil, unit: '', frac: 2, absTol: 0.005 },
-    { label: S.st1[2]!, sym: 'k_d (h)', formula: 'k_d (1.25 m)', value: a.depth, unit: '', frac: 2, absTol: 0.005 },
     { label: S.st1[3]!, sym: 'k_θ·k_ρ·k_d·k_g', formula: `${num(a.ground, 2)} × ${num(a.soil, 2)} × ${num(a.depth, 2)} × 1`, value: a.product, unit: '', frac: 4, absTol: 0.002 },
     { label: S.st1[4]!, sym: 'I_z = I_0·k_θ·k_ρ·k_d·k_g', formula: `340 × ${num(a.product, 4)}`, value: a.iz, unit: 'A', frac: 1, absTol: 0.6, limit: true },
   ];
@@ -308,8 +309,8 @@ function e3(): NStep[] {
   return [
     { label: S.st3k, sym: 'k = K·√(ln((θ_f + β)/(θ_i + β)))', formula: '148 × √(ln((250 + 228)/(90 + 228)))', value: K_AL, unit: 'A·√s/mm²', frac: 2, absTol: 0.05 },
     { label: S.st3[0]!, sym: '√t', formula: '√0.5', value: sq, unit: '', frac: 4, absTol: 0.0005 },
-    { label: S.st3[1]!, sym: 'S_min = I_k·√t/k', formula: `15 000 A × ${num(sq, 4)}/${num(K_AL, 1)}`, value: s, unit: 'mm²', frac: 1, absTol: 0.6, limit: true },
-    { label: S.st3[2]!, sym: 'S ≥ S_min', formula: `≥ ${num(s, 1)} mm²`, value: SECTIONS.find((x) => x >= s)!, unit: 'mm²', frac: 0, absTol: 0.5 },
+    { label: S.st3[1]!, sym: 'S_min = I_k·√t/k', formula: `15 000 A × ${num(sq, 4)}/${num(K_AL, 2)}`, value: s, unit: 'mm²', frac: 1, absTol: 0.6, limit: true },
+    { label: S.st3[2]!, sym: 'S ≥ S_min', formula: `S = ${tx(S.nextStd)} ≥ ${num(s, 1)} mm²`, value: SECTIONS.find((x) => x >= s)!, unit: 'mm²', frac: 0, absTol: 0.5 },
   ];
 }
 
@@ -321,7 +322,7 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<>{q.hint?.map((h, i) => <p key={i} class="k-note"><RxS t={h} /></p>)}<p>{bidi(tx(q.prompt))}</p></>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
+      <Challenge key={seed} prompt={<>{q.hint?.map((h, i) => <p key={i} class="k-note"><RxS t={h} /></p>)}<p><RxS t={q.prompt} /></p></>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
         wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > Math.max(q.tol * 1.5, 0.005) * Math.abs(q.answer))} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
       <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><RxS t={S.newQ} /></button>
     </div>
@@ -402,8 +403,7 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
         {op[0] ? <div data-test="u-rating">
           <p><RxS t={S.u[0]!} /></p>
           {sf('iz')}
-          <Note kind="assume"><p><RxS t={NOTES.catalogue} /> <SourceChip c={CB.scc} /> <SourceChip c={CB.sccF} /></p></Note>
-          <Note kind="note"><p><RxS t={NOTES.oneDoc} /> <SourceChip c={CB.dps} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.catalogue} /> <SourceChip c={CB.scc} /> <SourceChip c={CB.sccF} /></p><p><RxS t={NOTES.oneDoc} /> <SourceChip c={CB.dps} /></p></Note>
           <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1()} blank={[]} />
         </div> : lu(1)}
       </Topic>
@@ -468,5 +468,5 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
       <a class="btn ghost" href="#/play?v=1&s=6&d=normal"><RxS t={S.grid.open} /></a>
     </>
   );
-  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

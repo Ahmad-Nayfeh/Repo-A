@@ -42,6 +42,7 @@ export const TPL = {
   symCapF: T('رموز هذه المعادلة', 'Symbols in this formula'),
   symCols: [T('الرمز', 'Symbol'), T('المعنى', 'Meaning'), T('الوحدة', 'Unit'), T('كيف تحصل عليه', 'How it is obtained'), T('المصدر المعتاد', 'Usual source')] as const,
   noUnit: T('بلا وحدة', 'no unit'),
+  symWait: T('يُشرح بعد أن تجيب عن أسئلة الشاشة {n} في «جرّب».', 'Explained once you have answered the questions of screen {n} in «Try».'),
   symOpen: T('رموز هذا المختبر ومصادرها', 'Symbols of this lab and their sources'),
   // overview → topics → how to use (rule 10)
   overview: T('نظرة عامة', 'Overview'),

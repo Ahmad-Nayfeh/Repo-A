@@ -1,6 +1,6 @@
 import { ButSoChain, ButSoTable, useChain, type ButSoStep, type ButSoLabels } from './ButSoChain';
 import { Icon } from '../../ui/icons';
-import { Rx, tx, type Text } from './teach';
+import { RxS, tx, type Text } from './teach';
 import { store } from '../../i18n/i18n';
 
 /**
@@ -54,10 +54,10 @@ export function OpeningChain({ storeKey, texts, steps, screenOpen, onGo, onCheck
   };
   return (
     <>
-      <p><Rx t={texts.intro} /></p>
+      <p><RxS t={texts.intro} /></p>
       <ButSoChain goal={texts.goal} start={texts.start} steps={steps} result={texts.result} labels={lbl} chain={chain} wait={wait}
         onSim={(n) => onGo(n)}
-        after={<><p class="k-note" data-test="chain-done"><Rx t={texts.done} /></p><ButSoTable steps={steps} caption={CHAIN_UI.sumCap} cols={CHAIN_UI.cols} /></>} />
+        after={<><p class="k-note" data-test="chain-done"><RxS t={texts.done} /></p><ButSoTable steps={steps} caption={CHAIN_UI.sumCap} cols={CHAIN_UI.cols} /></>} />
       {extra}
     </>
   );

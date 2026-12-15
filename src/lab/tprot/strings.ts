@@ -123,7 +123,7 @@ export const S = {
 
   // ── screen 4: the CT ────────────────────────────────────────────────────────────────────────────────────────────
   intro4: T('المرحّل لا يرى التيار الأولي؛ يرى نسخة محوّل التيار. هذه النسخة صحيحة حتى حدّ يعتمد على النسبة والفئة والحِمل الموصول. وفي المرحّل ذاتي التغذية هي أيضًا مصدر طاقته.', 'The relay never sees the primary current; it sees the CT\'s copy. The copy is right up to a limit set by the ratio, the class and the connected burden. In a self-powered relay it is also its energy.'),
-  c5: T(`محوّل تيار 100/1، فئة 5P10، 2.5 VA، مقاومة ملفه R_CT = 0.5 Ω. الحِمل الموصول (المرحّل والأسلاك) 0.116 Ω. حتى أي تيار أولي ينسخ التيار بدقة فئته؟ ${in_('A')}`, 'A 100/1 CT, class 5P10, 2.5 VA, winding resistance R_CT = 0.5 Ω. Connected burden (relay and wires) 0.116 Ω. Up to what primary current does it copy within its class? I_n A.'),
+  c5: T(`محوّل تيار 100/1، فئة 5P10، 2.5 VA، مقاومة ملفه R_CT = 0.5 Ω. الحِمل الموصول (المرحّل والأسلاك) 0.116 Ω. حتى أي تيار أولي ينسخ التيار بدقة فئته؟ ${in_('A')}`, 'A 100/1 CT, class 5P10, 2.5 VA, winding resistance R_CT = 0.5 Ω. Connected burden (relay and wires) 0.116 Ω. Up to what primary current does it copy within its class? In A.'),
   c5w: {
     plate: T('هذا 10 × 100 من اللوحة: يفترض الحِمل المقنّن 2.5 Ω. الحِمل الحقيقي أخفّ فيرتفع الحدّ.', 'That is 10 × 100 from the plate: it assumes the rated burden 2.5 Ω. The real burden is lighter, so the limit is higher.'),
     noRct: T('نسيت R_CT في البسط والمقام؛ مقاومة الملف جزء من الحلقة دائمًا.', 'You left out R_CT above and below; the winding resistance is always part of the loop.'),

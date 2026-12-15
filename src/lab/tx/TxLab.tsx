@@ -8,7 +8,7 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Phasors, type Arrow } from '../kit/Phasors';
-import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, RxS, SymProse, bidi } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, RxS, SymProse } from '../kit/teach';
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
@@ -292,14 +292,19 @@ function inReg(kva: number, k: number, pf: number): WInput[] {
   ];
 }
 function steps(kva: number, k: number, pf: number): NStep[] {
-  const w = regSteps(kva, k, pf), d = w.d;
-  const f = (x: number) => num(x, 4);
+  // each step is computed from the rounded numbers it prints, so a learner who redoes a line gets the printed result
+  // (review r3 m-2); the results differ from the engine's by under 0.0002 %
+  const d = regSteps(kva, k, pf).d;
+  const r4 = (x: number) => Math.round(x * 1e4) / 1e4, f = (x: number) => num(x, 4);
+  const ur = r4(d.ur), ux = r4(Math.sqrt(d.uk * d.uk - ur * ur)), sn = r4(Math.sqrt(1 - pf * pf));
+  const a = r4(k * (ur * pf + ux * sn)), b = r4(k * (ux * pf - ur * sn));
+  const du = (Math.hypot(1 + a / 100, b / 100) - 1) * 100;
   return [
-    { label: S.st[0]!, sym: 'u_R = P_k/S_r', formula: `${num(d.pkkW, 1)} kW/${kva} kVA`, value: d.ur, unit: '%', frac: 4, absTol: 0.002 },
-    { label: S.st[1]!, sym: 'u_X = √(u_k² − u_R²)', formula: `√(${num(d.uk, 0)}² − ${f(d.ur)}²)`, value: d.ux, unit: '%', frac: 4, absTol: 0.002 },
-    { label: S.st[2]!, sym: 'A = k(u_R cos φ + u_X sin φ)', formula: `${num(k, 2)} × (${f(d.ur)} × ${num(pf, 2, 2)} + ${f(d.ux)} × ${f(w.sin)})`, value: w.a, unit: '%', frac: 4, absTol: 0.005 },
-    { label: S.st[3]!, sym: 'B = k(u_X cos φ − u_R sin φ)', formula: `${num(k, 2)} × (${f(d.ux)} × ${num(pf, 2, 2)} − ${f(d.ur)} × ${f(w.sin)})`, value: w.b, unit: '%', frac: 4, absTol: 0.005 },
-    { label: S.st[4]!, sym: 'Δu = |1 + A + jB| − 1', formula: `|1 + ${num(w.a / 100, 6)} + j${num(w.b / 100, 6)}| − 1`, value: w.exact, unit: '%', frac: 4, absTol: 0.005 },
+    { label: S.st[0]!, sym: 'u_R = P_k/S_r', formula: `${num(d.pkkW, 1)} kW/${kva} kVA`, value: ur, unit: '%', frac: 4, absTol: 0.002 },
+    { label: S.st[1]!, sym: 'u_X = √(u_k² − u_R²)', formula: `√(${num(d.uk, 0)}² − ${f(ur)}²)`, value: ux, unit: '%', frac: 4, absTol: 0.002 },
+    { label: S.st[2]!, sym: 'A = k(u_R cos φ + u_X sin φ)', formula: `${num(k, 2)} × (${f(ur)} × ${num(pf, 2, 2)} + ${f(ux)} × ${f(sn)})`, value: a, unit: '%', frac: 4, absTol: 0.005 },
+    { label: S.st[3]!, sym: 'B = k(u_X cos φ − u_R sin φ)', formula: `${num(k, 2)} × (${f(ux)} × ${num(pf, 2, 2)} − ${f(ur)} × ${f(sn)})`, value: b, unit: '%', frac: 4, absTol: 0.005 },
+    { label: S.st[4]!, sym: 'Δu = |1 + A + jB| − 1', formula: `|1 + ${num(a / 100, 6)} + j${num(b / 100, 6)}| − 1`, value: du, unit: '%', frac: 4, absTol: 0.005 },
   ];
 }
 
@@ -311,7 +316,7 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<p>{bidi(tx(q.prompt))}</p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
+      <Challenge key={seed} prompt={<p><RxS t={q.prompt} /></p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
         wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > Math.max(q.tol * 1.5, 0.005) * Math.abs(q.answer))} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
       <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><RxS t={S.newQ} /></button>
     </div>
@@ -453,6 +458,6 @@ export default function TxLab({ go, screen }: LabProps) {
       <p class="k-note"><RxS t={S.grid.note} /></p>
     </>
   );
-  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }
 export { C14, C14W, C17Q };

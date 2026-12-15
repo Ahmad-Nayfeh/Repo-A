@@ -140,6 +140,7 @@ export const S = {
   E3: T('مثال ثالث: عطل 15 kA يُفصل في 0.5 s، ألمنيوم XLPE - أكمل الخطوة الأخيرة', 'Third example: a 15 kA fault cleared in 0.5 s, aluminium XLPE - complete the last step'),
   st1: [T('معامل حرارة التربة 45 °C', 'Soil temperature factor 45 °C'), T('معامل المقاومة الحرارية 1.5 K·m/W', 'Thermal resistivity factor 1.5 K·m/W'), T('معامل العمق 1.25 m', 'Depth factor 1.25 m'), T('حاصل المعاملات', 'Product of factors'), T('I_z', 'I_z')],
   st2: [T('sinφ', 'sinφ'), T('R cosφ + X sinφ', 'R cosφ + X sinφ'), T('ΔU', 'ΔU'), T('Δu نسبةً إلى 13.8 kV', 'Δu relative to 13.8 kV')],
+  nextStd: T('أصغر مقطع قياسي', 'the next standard section'),
   st3k: T('الثابت k للألمنيوم و XLPE', 'The constant k for aluminium and XLPE'),
   st3: [T('√t', '√t'), T('S = I·√t/k', 'S = I·√t/k'), T('أصغر مقطع قياسي يكفي', 'Smallest standard section that is enough')],
   // check

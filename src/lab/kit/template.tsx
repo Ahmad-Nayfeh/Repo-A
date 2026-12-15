@@ -29,6 +29,9 @@ export interface Sym {
   src: Doc[];
   /** where exactly: the formula that gives it, the standard clause, the nameplate field */
   from?: Text;
+  /** the screen whose items its meaning would answer: until that screen is open, the overview prints «explained after
+   *  screen n» in place of the meaning (predict first beats rule 1 there; review r3 C-2) */
+  wait?: number;
 }
 /** A formula as data (rule 3: symbols only). `id` is its key in the lab's texmap; each step adds one symbol. */
 export interface FormulaDef { id: string; name: Text; syms: string[]; steps: { sym: string; say: Text }[] }
@@ -41,7 +44,7 @@ const docs = (src: Doc[]) => src.map((d) => tx(DOC[d])).join(lang.value === 'ar'
  * (symbol and meaning, then unit · how · source; review r2). The roles are explicit so a screen reader keeps the table
  * when the phone layout changes its display.
  */
-export function SymbolTable({ syms, ids, hl, caption = TPL.symCap, test }: { syms: Sym[]; ids?: string[]; hl?: string; caption?: Text; test?: string }) {
+export function SymbolTable({ syms, ids, hl, caption = TPL.symCap, test, open }: { syms: Sym[]; ids?: string[]; hl?: string; caption?: Text; test?: string; open?: (n: number) => boolean }) {
   const rows = ids ? ids.map((i) => syms.find((s) => s.id === i)).filter((s): s is Sym => !!s) : syms;
   const c = TPL.symCols;
   return (
@@ -49,15 +52,15 @@ export function SymbolTable({ syms, ids, hl, caption = TPL.symCap, test }: { sym
       <caption><Rx t={caption} /></caption>
       <thead role="rowgroup"><tr role="row">{c.map((h, i) => <th key={i} scope="col" role="columnheader"><Rx t={h} /></th>)}</tr></thead>
       <tbody role="rowgroup">
-        {rows.map((s) => (
-          <tr key={s.id} role="row" class={s.id === hl ? 'k-hl-row' : undefined} aria-current={s.id === hl ? 'true' : undefined} data-sym={s.id}>
+        {rows.map((s) => { const hide = s.wait !== undefined && open !== undefined && !open(s.wait); return (
+          <tr key={s.id} role="row" class={s.id === hl ? 'k-hl-row' : undefined} aria-current={s.id === hl ? 'true' : undefined} data-sym={s.id} data-wait={hide ? s.wait : undefined}>
             <th scope="row" role="rowheader"><SymText s={s.show} class="k-sym" /></th>
-            <td role="cell" class="k-c-m"><RxS t={s.m} /></td>
+            <td role="cell" class="k-c-m">{hide ? <span class="k-note">{fill(TPL.symWait, { n: s.wait! })}</span> : <RxS t={s.m} />}</td>
             <td role="cell" class="k-c-u">{s.unit ? <bdi dir="ltr">{s.unit}</bdi> : <Rx t={TPL.noUnit} />}</td>
-            <td role="cell" class="k-c-h"><Rx t={HOW[s.how]} />{s.from && <span class="k-sym-from"><RxS t={s.from} /></span>}</td>
+            <td role="cell" class="k-c-h"><Rx t={HOW[s.how]} />{s.from && !hide && <span class="k-sym-from"><RxS t={s.from} /></span>}</td>
             <td role="cell" class="k-c-s">{docs(s.src)}</td>
           </tr>
-        ))}
+        ); })}
       </tbody>
     </table>
   );
@@ -144,14 +147,14 @@ export function Note({ kind, children, test }: { kind: 'assume' | 'note'; childr
 }
 
 /** Rule 10, part 1: what the lab is about, its topics, and every symbol with its source (closed until asked for). */
-export function LabOverview({ what, syms }: { what: Text; syms: Sym[] }) {
+export function LabOverview({ what, syms, open }: { what: Text; syms: Sym[]; open?: (n: number) => boolean }) {
   return (
     <section class="k-overview" data-test="overview" aria-label={tx(TPL.overview)}>
       <p class="k-ov-k"><Rx t={TPL.overview} /></p>
       <p><RxS t={what} /></p>
       <details class="k-ov-syms" data-test="overview-syms">
         <summary><Rx t={TPL.symOpen} /> <bdi dir="ltr">({syms.length})</bdi></summary>
-        <SymbolTable syms={syms} test="lab-syms" />
+        <SymbolTable syms={syms} test="lab-syms" open={open} />
       </details>
     </section>
   );
@@ -184,7 +187,7 @@ export function Topic({ id, n, title, bridge, children }: { id: string; n: numbe
 export function VariantTable({ caption, head, rows, test }: { caption: Text; head: string[]; rows: { name: Text; v: string[] }[]; test?: string }) {
   return (
     <table class="k-var" data-test={test}>
-      <caption><Rx t={caption} /></caption>
+      <caption><RxS t={caption} /></caption>
       <thead><tr><th scope="col"><Rx t={TPL.variant} /></th>{head.map((h) => <th key={h} scope="col"><SymText s={h} /></th>)}</tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i}><th scope="row"><RxS t={r.name} /></th>{r.v.map((x, j) => <td key={j}><SymText s={x} /></td>)}</tr>)}</tbody>
     </table>

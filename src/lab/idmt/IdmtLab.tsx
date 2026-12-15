@@ -195,8 +195,8 @@ function Chain({ onSim }: { onSim: (n: number) => void }) {
 
 /**
  * The lab's two «جرّب» screens as the locked card counts them: 1 the chain (complete), 2 the curve screen (each of its
- * items, C1, C3 and C2, has had its first attempt). «افهم»'s topic prose and its worked example wait for screen 2: the
- * prose states the cap and the start condition those items ask about (review r2 C-1 rule, D-099).
+ * items, C1, C3 and C2, has had its first attempt). «افهم»'s topic 1 prose and its worked example wait for screen 2:
+ * S.u[2] states the start condition 1.1·I_s, the reasoning of C2 (review r2 C-1 rule, D-099; r3 m-10).
  */
 export const screenOpen = (n: number) => (n === 1 ? Number(store.get('gs.labidmt.chain')) >= CHAIN_IDMT.length : ['idmt.c1', 'idmt.c3', 'idmt.c2'].every(itemTried));
 
@@ -275,7 +275,7 @@ export default function IdmtLab({ go, payload, whyCase, back, screen }: LabProps
   const sf = (key: string) => <StepFormula f={FORMULAS[key]!} math={F} syms={SYMS} />;
   const goScr = (n: number) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); };
   // teaching template (rule 10, D-099): topics, one section each, then how to use. Topic 1's prose and worked example
-  // wait for screen 2 (they state what its items ask); topics 2-4 hold the lab's grading exercises, whose method is open;
+  // wait for screen 2 (S.u[2] states C2's reasoning); topics 2-4 hold the lab's grading exercises, whose method is open;
   // topic 4's prose states C7a's key and waits for C7a's first attempt
   const understand = (
     <>
