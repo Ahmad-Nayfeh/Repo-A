@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { lang, t } from '../i18n/i18n';
 import { bidi } from '../lab/kit/teach';
 import { Icon } from '../ui/icons';
-import { sheetDrag } from '../ui/sheetDrag';
+import { useSheetDrag } from '../ui/sheetDrag';
 import { Tap3D } from './Tap3D';
 import { tourStep, TOUR_OFF, type Text, type Tour, type TourAction, type TourState, type TourStop } from './tour';
 
@@ -187,7 +187,7 @@ export function usePhone(): boolean {
  * browser returns focus to the control that opened it). */
 function Sheet({ title, onClose, back, children }: { title: string; onClose: () => void; back?: string; children: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const drag = sheetDrag(() => close());
+  const drag = useSheetDrag(() => close());
   // the control that opened the sheet (a pin or a parts-list button) gets the focus back when it closes (review 3d-r1 I-5)
   const opener = useRef<HTMLElement | null>(typeof document !== 'undefined' ? document.activeElement as HTMLElement | null : null);
   useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal?.(); }, []);

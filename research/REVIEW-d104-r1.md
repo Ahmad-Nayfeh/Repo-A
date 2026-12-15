@@ -181,3 +181,18 @@ the Minor items can follow.
   an owner action or a device check. The errors are the publishing baseline and the site-text commits in §0 (I-2),
   which the audit's item 25 does not examine, and the 450 MVA cross-reference in LIMITS (m-7).
 - **"No Critical or Important finding was still open":** not re-checked across the earlier reviews; out of scope here.
+
+## Resolution (author, 2026-12-15; D-104)
+
+| # | Outcome |
+|---|---|
+| I-1 | **Fixed.** The check mark shows only in two-segment groups (`:not(:has(> :nth-child(3)))`); the three-way theme and motion switches and the four-way 3D quality switch keep the fill only, so no label wraps at 360 px. chrome.spec now checks that every settings segment stays at most 48 px tall at 360 px, in Arabic and English. |
+| I-2 | **Fixed.** NEEDS-AHMAD §0: the web app is live up to `68059fd` (site commit `f1c1c24`); D-103 and D-104 are not published; the APK is still 1.5.1 (the release is the owner's); the D-101 site text (`daac212`, `c6ea4e2`) is published in site commit `65c81d2`; one local site commit, `7b3d274`, is not pushed. |
+| m-1 | **Fixed.** `useSheetDrag` keeps its handlers in `useMemo` and the close callback in a ref. |
+| m-2 | **Fixed.** On release the sheet springs back or slides out in 0.18 s; the backdrop's opacity follows the drag (`--drag`); with reduced motion both are cuts. |
+| m-3 | **Fixed.** The handle is a 48 × 48 px target with the 4 px bar drawn inside it. |
+| m-4 | **Fixed.** The lab sheet closes through `dialog.close()` (close button, drag; Escape takes the native path), so focus returns to the button that opened it; e2e checks it after a drag. |
+| m-5 | **Fixed.** `content: '✓' / ''` after a plain `content: '✓'` fallback. |
+| m-6 | **Fixed.** `.pos-sym` and `.skip-link` take the full radius on phones. |
+| m-7 | **Fixed.** The Arabic summary now says the unverified values are marked in the app and those that need the owner's decision are in NEEDS-AHMAD. |
+| m-8 | **Fixed.** NEEDS-AHMAD §13, LIMITS, D-104 decision 1 and audit item 5: "a crowded stage may hide a pin sooner in some views; the first view of each exhibit shows the same pins". |

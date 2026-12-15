@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n/i18n';
 import { Icon } from '../../ui/icons';
-import { sheetDrag } from '../../ui/sheetDrag';
+import { useSheetDrag } from '../../ui/sheetDrag';
 import { PageHead } from '../../ui/PageHead';
 import { tx } from './teach';
 import { FS } from './FromShift';
@@ -69,12 +69,15 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
 /** Bottom sheet (modal dialog). */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const drag = sheetDrag(() => onClose());
+  // close through the native dialog, which hands the focus back to the control that opened it, then unmount on its
+  // `close` event (review d104-r1 m-4; Escape and the Android back button take the same path)
+  const shut = () => { const d = ref.current; if (d?.open) d.close(); else onClose(); };
+  const drag = useSheetDrag(shut);
   useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal?.(); }, []);
   return (
-    <dialog ref={ref} class="sheet" onClose={onClose} onCancel={onClose} aria-label={title}>
+    <dialog ref={ref} class="sheet" onClose={onClose} aria-label={title}>
       <span class="sheet-grab" aria-hidden="true" {...drag} />
-      <div class="sheet-head" {...drag}><h2>{title}</h2><button class="ghost" onClick={onClose} aria-label={t('close')}><Icon name="x" size={18} /></button></div>
+      <div class="sheet-head" {...drag}><h2>{title}</h2><button class="ghost" onClick={shut} aria-label={t('close')}><Icon name="x" size={18} /></button></div>
       <div class="sheet-body">{children}</div>
     </dialog>
   );

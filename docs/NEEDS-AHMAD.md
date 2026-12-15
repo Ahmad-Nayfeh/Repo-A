@@ -6,10 +6,11 @@ account. Nothing here asks for data (D-004a). Pruned in D-104 (2026-12-15): fini
 Where a default is in use, the app runs on it until you say otherwise.
 
 ## 0. Publishing
-- **The build:** nothing after `68059fd` is published. Say «انشر» in a session; publishing is `scripts/deploy-site.sh`
-  (docs/site-move.md). The Android release (signing, version, APK) is yours, separately.
-- **The site text:** one local commit in the site repository, not pushed: `7b3d274` (the exploded views and the sc lab's
-  fault-current path, D-102). Push it with the next publish.
+- **The web app** is live up to `68059fd` (D-102 and its review fixes; site commit `f1c1c24`). D-103 and D-104 are built
+  but not published. The **APK** is still 1.5.1; the Android release (version, signing, APK) is yours, separately.
+  Publishing the web app is `scripts/deploy-site.sh` (docs/site-move.md).
+- **The site text:** the D-101 text (`daac212`, `c6ea4e2`) is published (site commit `65c81d2`). One local commit is not
+  pushed: `7b3d274` (the exploded views and the sc lab's fault-current path). Push it with the next publish.
 
 ## 2. Repository (optional)
 - A `main` branch does not exist; the working branch is the default. Create `main` from it in GitHub if you want one.
@@ -48,8 +49,9 @@ Where a default is in use, the app runs on it until you say otherwise.
 - Install a debug build on Android 11+ (and Android 15 if you have one) and check: status bar icons readable before and
   after scrolling in both themes; nothing under the status or gesture bar; a lab number field stays above the keyboard;
   back closes a sheet, the game's confirm dialog, then goes back, and leaves the app only from «المسار».
-- New in D-104: drag a sheet's header down to close it; the 3D part pins are now 48 px (a crowded stage shows a pin
-  fewer); a check mark on the selected segment. Say if you want any of these back.
+- New in D-104: drag a sheet's handle or header down to close it; the 3D part pins are now 48 px (a crowded stage may
+  hide a pin sooner in some views; at the first view of each exhibit nothing changed); a check mark on the selected
+  segment of two-choice switches. Say if you want any of these back.
 - The splash follows the device's night mode, not the theme chosen in the app (accepted; needs a device to change).
 - The layout choices made for you are in docs/DECISIONS.md D-098 and D-104; say which you want changed.
 

@@ -167,9 +167,10 @@
     background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text); box-shadow: none; font-weight: 700;
   }
 
-  /* M3: the selected segment also carries a check mark, so the choice does not rest on the fill alone (D-104); with four or
-     more segments there is no room for it at 360 px (M3 drops it where space is tight) */
-  :root :is(.ds-seg, .seg):not(:has(> :nth-child(4))) button:is(.on, [aria-pressed='true'])::before { content: '✓'; margin-inline-end: var(--sp-1); font-weight: 700; }
+  /* M3: the selected segment also carries a check mark, so the choice does not rest on the fill alone (D-104); only in
+     two-segment groups: with three or more a 360 px row has no room for it and the label would wrap (review d104-r1 I-1;
+     M3 drops the mark where space is tight). The mark is decoration: empty alternative text (review m-5). */
+  :root :is(.ds-seg, .seg):not(:has(> :nth-child(3))) button:is(.on, [aria-pressed='true'])::before { content: '✓'; content: '✓' / ''; margin-inline-end: var(--sp-1); font-weight: 700; }
   :root :is(.ds-seg, .seg, .lab-steps, .tabs2, .ring-tabs) button:focus-visible { outline-offset: -3px; }
 
   /* ---------- chips: 48 px targets, full radius, no outline when filled ---------- */
@@ -195,7 +196,10 @@
   /* it slides up without fading, so its text is never half-transparent (axe reads it mid-animation otherwise) */
   :root dialog.sheet { animation: d098-sheet .25s var(--ease); }
   :root[data-motion='reduce'] dialog.sheet { animation: none; }
-  :root .sheet-grab { display: block; inline-size: 32px; block-size: 4px; border-radius: 2px; margin: var(--sp-4) auto var(--sp-1); background: color-mix(in srgb, var(--text) 40%, transparent); }
+  /* the handle: a 4 px bar drawn in a 48 px tall target (M3; review d104-r1 m-3) */
+  :root .sheet-grab { display: block; inline-size: 48px; block-size: 48px; margin: 0 auto calc(-1 * var(--sp-3)); background: none; border-radius: 0; position: relative; }
+  :root .sheet-grab::before { content: ''; position: absolute; inset-inline: 8px; inset-block-start: 22px; block-size: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 40%, transparent); }
+  :root dialog.sheet::backdrop { opacity: calc(1 - var(--drag, 0)); }
   :root .sheet-head { background: var(--el-1); border-bottom: 0; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--gutter); padding-inline: var(--gutter) var(--sp-2); }
   :root .sheet-head h2 { font-size: var(--fs-4); }
   /* the handle and the header drag the sheet down to close it (src/ui/sheetDrag.ts); the page does not scroll under the finger */
@@ -234,6 +238,7 @@
   :root .defects li, :root .alarms li { border-radius: var(--rad-card); }
   :root .grading .failcount, :root .toggle { min-block-size: 48px; }
   :root .icon-only { min-inline-size: 48px; }
+  :root .pos-sym, :root .skip-link { border-radius: var(--rad-full); } /* review d104-r1 m-6 */
 
   /* ---------- page transition: a short fade on the shared Y axis; none with reduced motion or the app's setting ---------- */
   :root[data-motion='full'] .ds-page { animation: d098-in .22s var(--ease) backwards; }

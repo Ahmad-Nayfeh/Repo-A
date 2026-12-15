@@ -110,10 +110,20 @@ test('app chrome: drag a sheet down to close it; a check mark on the selected se
   await expect(page.locator('dialog.sheet')).toBeVisible();
   await drag(120);
   await expect(page.locator('dialog.sheet')).toHaveCount(0);
+  // the focus goes back to the button that opened the sheet (review d104-r1 m-4)
+  expect(await page.evaluate(() => !!document.activeElement?.closest('.lab-foot'))).toBe(true);
 
   await page.goto('/#/settings');
   const on = page.locator('.ds-seg button[aria-pressed="true"], .seg button[aria-pressed="true"], .ds-seg button.on, .seg button.on').first();
   await expect(on).toBeVisible({ timeout: 20_000 });
-  expect(await on.evaluate((e) => getComputedStyle(e, '::before').content)).toBe('"✓"');
+  expect(await on.evaluate((e) => getComputedStyle(e, '::before').content)).toMatch(/^"✓"/);
+  // the mark never makes a segment wrap (review d104-r1 I-1): at 360 px every segment of every group stays one 48 px row
+  for (const l of ['ar', 'en']) {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.evaluate((x) => localStorage.setItem('gs.lang', x), l); await page.reload();
+    await expect(on).toBeVisible({ timeout: 20_000 });
+    const tall = await page.locator('.ds-seg button, .seg button').evaluateAll((bs) => bs.filter((b) => b.getBoundingClientRect().height > 48.5).map((b) => b.textContent));
+    expect(tall, l).toEqual([]);
+  }
   await ctx.close();
 });
