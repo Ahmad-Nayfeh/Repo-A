@@ -60,6 +60,6 @@ No third-party requests at runtime (2026-12-11): the built `dist/` holds no http
 - [ ] Listed in the simplified / unverified / left-out list (docs/LIMITS.md).
 
 ## APK
-- [ ] `scripts/build-apk.sh` with the release keystore (kept outside the repository).
+- [ ] `scripts/build-apk.sh` with the release keystore (kept outside the repository). From 1.6.0 (D-105) the signing certificate SHA-256 must be `7C:37:51:66:85:E8:87:65:CC:69:1C:99:98:78:0B:0F:C1:6E:B4:DE:1F:09:DA:AB:95:18:0C:90:0A:E9:12:4B` (`apksigner verify --print-certs`).
 - [ ] Install over the previous version on a real phone: progress kept, app opens offline.
 - [ ] Upload to the GitHub Release and to the site.
