@@ -11,6 +11,7 @@ Automated gates run with `node scripts/gates.mjs`; `scripts/deploy-site.sh` refu
 - [ ] Arabic read-through of every new or changed screen: terms match `docs/terms.md`, Western digits for quantities, Latin units.
 - [ ] 390 px phone width: no horizontal scroll, tab bar on one row, touch targets ≥ 44 px.
 - [ ] No old address in the build (deploy-site.sh also refuses).
+- [ ] `INDEX.md` and `AGENTS.md` match the tree (D-103; `tests/unit/catalogue.test.ts` checks paths and coverage, a person checks the descriptions of changed rows).
 
 ### Lighthouse after D-098 (2026-12-14: phone tokens, app bar, navigation bar)
 Same method (Lighthouse 12.8.2, headless Chromium 1243, `vite preview`, mobile defaults, Arabic via `--lang=ar`), 3 runs: home `#/` AR 98 / 98 / 98, EN 98 / 99 / 98 (median 98 both); accessibility 100 in every run.

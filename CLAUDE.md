@@ -1,5 +1,12 @@
 # Notes for Claude Code sessions
 
+> **Maintenance rule (D-103).** Every commit that adds, changes the purpose of, moves or deletes a file updates
+> `INDEX.md` in the same commit; if a folder rule or naming pattern changes, it updates `AGENTS.md` too.
+> `tests/unit/catalogue.test.ts` fails when they drift from the tree.
+
+**Read `AGENTS.md` (how the repository is organised and named) and `INDEX.md` (the catalogue of files) after
+`docs/STATUS.md`, before searching the tree.**
+
 ## Site move (2026-11-20): read `docs/site-move.md`
 
 Grid Shift moved from the old hub (the owner's github.io address, folder `grid-shift/`) to the owner's own domain:
