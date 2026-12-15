@@ -1,0 +1,35 @@
+import { store } from '../i18n/i18n';
+
+/**
+ * Progress of the 3D lessons (D-106): `gs.journey.<id>` = JSON { step, max, done, updatedAt }. Additive (no older key
+ * changes); merged on import by "furthest wins" (src/career/merge.ts). No three.js: the path and the entry read it.
+ *   step   the step shown last (0-based), where the lesson reopens
+ *   max    the furthest step reached
+ *   done   the last step was finished
+ */
+export interface JourneyProgress { step: number; max: number; done: boolean; updatedAt: number }
+
+/** The 3D lessons that exist, their titles (for the path) and their step counts (checked against the data by a test). */
+export const JOURNEYS: Record<string, { title: { ar: string; en: string }; steps: number; unit: number }> = {
+  u0: { title: { ar: 'رحلة الكهرباء', en: 'The journey of electricity' }, steps: 17, unit: 0 },
+};
+
+export function readJourney(id: string): JourneyProgress | null {
+  try {
+    const v = JSON.parse(store.get(`gs.journey.${id}`) ?? 'null') as Partial<JourneyProgress> | null;
+    if (!v || typeof v !== 'object') return null;
+    const step = Math.max(0, Math.floor(Number(v.step) || 0)), max = Math.max(step, Math.floor(Number(v.max) || 0));
+    return { step, max, done: v.done === true, updatedAt: Number(v.updatedAt) || 0 };
+  } catch { return null; }
+}
+
+/** Record the step shown; `done` once the last step is finished. Never lowers `max` or clears `done`. */
+export function saveJourney(id: string, step: number, done = false) {
+  const p = readJourney(id);
+  const v: JourneyProgress = { step, max: Math.max(step, p?.max ?? 0), done: done || !!p?.done, updatedAt: Date.now() };
+  store.set(`gs.journey.${id}`, JSON.stringify(v));
+}
+
+export const journeysDone = (): string[] => Object.keys(JOURNEYS).filter((id) => readJourney(id)?.done);
+/** Opened at least once (the home sends a new learner to Unit 0 only until then). */
+export const journeyOpened = (id: string) => readJourney(id) !== null;

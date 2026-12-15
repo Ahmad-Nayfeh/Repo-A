@@ -11,6 +11,7 @@
  *   gs.tutorial            "1" if either is "1"
  *   gs.career              union of done / codex; XP = max; open incidents from the imported profile
  *   gs.lab.* / gs.skills.* JSON with `updatedAt` (ms): newest wins
+ *   gs.journey.<id>        3D lesson progress (D-106): furthest wins (finished, then the furthest step reached)
  *   everything else        settings and unknown keys: the imported value (the user chose to import it)
  */
 export type Keys = Record<string, string>;
@@ -37,6 +38,11 @@ function newest(a: string, b: string): string {
   return t(b) > t(a) ? b : a;
 }
 
+function furthest(a: string, b: string): string {
+  const k = (s: string) => { try { const v = JSON.parse(s) as { done?: unknown; max?: unknown }; return (v.done === true ? 1e6 : 0) + (Number(v.max) || 0); } catch { return -1; } };
+  return k(b) > k(a) ? b : a;
+}
+
 export function mergeValue(key: string, local: string | undefined, imported: string | undefined): string | undefined {
   if (imported === undefined) return local;
   if (local === undefined) return imported;
@@ -46,6 +52,7 @@ export function mergeValue(key: string, local: string | undefined, imported: str
   if (key === 'gs.tutorial') return local === '1' || imported === '1' ? '1' : imported;
   if (key === 'gs.career') return mergeCareer(local, imported);
   if (/^gs\.(lab|skills)\./.test(key)) return newest(local, imported);
+  if (/^gs\.journey\./.test(key)) return furthest(local, imported);
   return imported;
 }
 

@@ -1,45 +1,56 @@
 /**
- * «المسار» — one guided learning path (D-095, research/PROPOSAL-identity-3d.md §C). Everyone starts at lesson 1 and
- * walks the same ordered units; nothing is locked (a later station opens when tapped), but only one station is offered
- * as the next step.
+ * «المسار» — one guided learning path (D-095; reordered by the concept map in D-106, docs/CONCEPT-MAP.md). Everyone
+ * starts with Unit 0, the 3D journey «رحلة الكهرباء», and walks the same ordered units: the big picture, the basics,
+ * the parts up close, when things go wrong, operating the network, planning and growth. Nothing is locked (a later
+ * station opens when tapped), but only one station is offered as the next step.
  *
  * Pure data and pure functions. The state of every station is DERIVED from what the app already stores, so no learner
- * loses progress and nothing is migrated:
+ * loses progress and nothing is migrated (D-106 reordered the stations and kept every id; tests/unit/path.test.ts):
+ *   journey        `gs.journey.<id>` has `done` (the one new key of D-106; additive)
  *   lesson N       `gs.career` done list has `lessonN` (lesson 1 also `gs.tutorial = 1`)
  *   lab            every objective of the lab has at least one recorded attempt (`gs.skills.<skill>.n > 0`); a passed
  *                  skip test marks the skills known, which records them, so a skipped lab counts as done
  *   check          every objective of the unit's labs is proficient (streak ≥ 3: practice or a passed check/skip test)
  *   design review  any `sld:*` in the done list · inspection: any `inspect:*`
- *   gallery, field the station was opened (`gs.path.seen`, the one new key; additive). These stations are optional:
- *                  they are offered as the next step only while the learner has not gone past them.
+ *   gallery, field the station was opened (`gs.path.seen`, additive, D-095). Since D-106 they teach concepts that later
+ *                  stations use (the concept map), so they are required stations; `optional` stays for later use.
  */
-export type StationKind = 'lesson' | 'lab' | 'gallery' | 'field' | 'check' | 'review' | 'inspect';
+export type StationKind = 'journey' | 'lesson' | 'lab' | 'gallery' | 'field' | 'check' | 'review' | 'inspect';
 export interface Station {
   id: string;
   kind: StationKind;
-  /** lab id, lesson number (as text), exhibit id, field route or unit number */
+  /** journey id, lab id, lesson number (as text), exhibit id, field route or the unit number a check closes */
   ref: string;
   /** optional stations never hold back the next step once a later required station is done */
   optional?: boolean;
 }
 export interface Unit { n: number; id: string; stations: Station[] }
 
+const journey = (id: string): Station => ({ id: `journey:${id}`, kind: 'journey', ref: id });
 const lesson = (n: number): Station => ({ id: `lesson${n}`, kind: 'lesson', ref: String(n) });
 const lab = (id: string): Station => ({ id: `lab:${id}`, kind: 'lab', ref: id });
-const gallery = (id: string): Station => ({ id: `gallery:${id}`, kind: 'gallery', ref: id, optional: true });
-const check = (n: number): Station => ({ id: `check:${n}`, kind: 'check', ref: String(n) });
+const gallery = (id: string): Station => ({ id: `gallery:${id}`, kind: 'gallery', ref: id });
+/**
+ * A unit's check. D-106 kept the D-095 ids where the check covers the labs it covered before (check:7 the basics,
+ * check:4 safety) or most of them (check:3 protection, now with sc; check:5 cables, now with load and pv; check:6 the
+ * transformer); `ref` is the unit it now closes. check:2 (sc alone) is retired: sc is in unit 3's check. A check's state
+ * is derived from skill evidence, so no stored data names these ids.
+ */
+const check = (id: number, unit: number): Station => ({ id: `check:${id}`, kind: 'check', ref: String(unit) });
 
-/** The path. A lab that is not open in this build (not ready, no developer flag) is left out, so a new lab such as
- * `ilock` appears in its unit the day it is released. */
+/** The path, in the concept map's order. A lab that is not open in this build (not ready, no developer flag) is left
+ * out, so a new lab appears in its unit the day it is released. */
 export const UNITS: Unit[] = [
-  { n: 1, id: 'shift', stations: [lesson(1), lesson(2), gallery('rmu')] },
-  { n: 2, id: 'fault', stations: [lab('sc'), lesson(3), check(2)] },
-  { n: 3, id: 'protection', stations: [lab('idmt'), lab('tprot'), gallery('tx'), check(3)] },
-  { n: 4, id: 'safety', stations: [{ id: 'field:isolate', kind: 'field', ref: 'isolate', optional: true }, lab('ilock'), lab('earth'), lesson(4), gallery('substation'), check(4)] },
-  { n: 5, id: 'cable', stations: [lab('cable'), gallery('cable'), lab('rel'), { id: 'review', kind: 'review', ref: 'c1' }, { id: 'inspect', kind: 'inspect', ref: 'R1-1' }, check(5)] },
-  { n: 6, id: 'tx', stations: [lab('tx'), lab('load'), lab('pv'), check(6)] },
-  { n: 7, id: 'basics', stations: [lab('3ph'), lab('power'), check(7)] },
+  { n: 0, id: 'picture', stations: [journey('u0')] },
+  { n: 1, id: 'basics', stations: [lab('power'), lab('3ph'), check(7, 1)] },
+  { n: 2, id: 'parts', stations: [gallery('substation'), gallery('rmu'), gallery('tx'), lab('tx'), gallery('cable'), check(6, 2)] },
+  { n: 3, id: 'fault', stations: [lab('sc'), lab('idmt'), lab('tprot'), check(3, 3)] },
+  { n: 4, id: 'operate', stations: [lesson(1), lesson(2), lesson(3), { id: 'field:isolate', kind: 'field', ref: 'isolate' }, lesson(4), lab('ilock'), lab('earth'), { id: 'inspect', kind: 'inspect', ref: 'R1-1' }, check(4, 4)] },
+  { n: 5, id: 'plan', stations: [lab('cable'), lab('load'), lab('pv'), lab('rel'), { id: 'review', kind: 'review', ref: 'c1' }, check(5, 5)] },
 ];
+
+/** Units that have a 3D lesson; the others are marked «درسها ثلاثي الأبعاد قيد البناء» on the path (D-106). */
+export const has3d = (u: Unit) => u.stations.some((s) => s.kind === 'journey');
 
 /** What the path needs to know. Injected, so the logic is testable without storage. */
 export interface PathCtx {
@@ -50,6 +61,8 @@ export interface PathCtx {
   done: readonly string[];
   tutorial: boolean;
   seen: readonly string[];
+  /** finished 3D lessons (journey ids) */
+  journeys: readonly string[];
 }
 
 export const PROFICIENT = 3;
@@ -70,6 +83,7 @@ export function unitLabs(c: PathCtx, n: number): string[] {
 
 export function stationDone(s: Station, c: PathCtx): boolean {
   switch (s.kind) {
+    case 'journey': return c.journeys.includes(s.ref);
     case 'lesson': return c.done.includes(s.id) || (s.ref === '1' && c.tutorial);
     case 'lab': { const k = c.skills(s.ref); return k.length > 0 && k.every((x) => c.tries(x) > 0); }
     case 'check': { const k = unitLabs(c, Number(s.ref)).flatMap((l) => c.skills(l)); return k.length > 0 && k.every((x) => c.streak(x) >= PROFICIENT); }
@@ -114,6 +128,7 @@ export function pathState(c: PathCtx): PathState {
 /** Where a station opens. Labs and checks can be skipped with a short test (`#/recall?skip=lab:<id>` / `unit:<n>`). */
 export function stationHref(s: Station): string {
   switch (s.kind) {
+    case 'journey': return `#/journey/${s.ref}`;
     case 'lesson': return s.ref === '1' ? '#/tutorial' : `#/training?t=${Number(s.ref) - 2}`;
     case 'lab': return `#/lab/${s.ref}`;
     case 'gallery': return `#/gallery/${s.ref}`;
@@ -133,3 +148,6 @@ export function seenIdOf(path: string): string | null {
 export function addSeen(list: readonly string[], id: string): string[] {
   return list.includes(id) ? [...list] : [...list, id].slice(-50);
 }
+
+/** A learner with nothing done yet: the path offers Unit 0's journey as the start (and the home opens it, D-106). */
+export const isFresh = (st: PathState) => st.next?.id === 'journey:u0' && st.done.size === 0;

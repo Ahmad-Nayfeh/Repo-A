@@ -9,7 +9,7 @@ import { profile, certsOf, CERTS } from '../career/store';
 import { CODEX } from '../career/codex';
 import { visiblePlaces, progress, placeSkills, PROFICIENT, type PlaceCtx, type PlaceId, type Place } from './places';
 import { reviewable } from '../review/schedule';
-import { pathState, stationHref } from '../path/path';
+import { isFresh, pathState, stationHref } from '../path/path';
 import { livePathCtx } from '../path/live';
 import { stationTitle, placeOfStation, nextLabel } from '../path/titles';
 import { P } from '../path/strings';
@@ -107,7 +107,7 @@ export function MapPage() {
         <h2>{bidi(goTitle)}</h2>
         <p class="muted">{bidi(nx ? `${tx(P.kinds[nx.kind])} · ${tx(P.unitN, { n: fmt(ps.unit), t: fmt(ps.units.length) })}` : tx(M.why_daily, { len: t('lesson1_len') }))}</p>
       </div>
-      <a class="ds-btn primary mp-go" href={goHref} data-test="map-next-go"><span>{nx ? nextLabel(nx, nx.id === 'lesson1' && ps.done.size === 0) : tx(M.go)}<span class="sr-only">: {goTitle}</span></span><Icon name="chev" size={18} class="flip-rtl" /></a>
+      <a class="ds-btn primary mp-go" href={goHref} data-test="map-next-go"><span>{nx ? nextLabel(nx, isFresh(ps)) : tx(M.go)}<span class="sr-only">: {goTitle}</span></span><Icon name="chev" size={18} class="flip-rtl" /></a>
       {desk && all && (
         <div class="mp-today" data-test="map-today">
           <p class="ds-kicker muted-k">{t('home_today')}</p>

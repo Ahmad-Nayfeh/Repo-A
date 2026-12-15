@@ -4,6 +4,7 @@ import { getEvidence } from '../lab/kit/evidence';
 import { labOpen, type LabId } from '../lab/registry';
 import { LAB_SKILLS } from '../map/places';
 import { addSeen, type PathCtx } from './path';
+import { journeysDone } from '../journey/progress';
 
 /** `gs.path.seen`: stations opened that leave no other trace (gallery exhibits, field procedures). Additive (D-095). */
 export function readSeen(): string[] {
@@ -23,5 +24,6 @@ export function livePathCtx(): PathCtx {
     done: p.done,
     tutorial: store.get('gs.tutorial') === '1',
     seen: readSeen(),
+    journeys: journeysDone(),
   };
 }

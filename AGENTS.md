@@ -27,6 +27,7 @@ Capacitor.
 | `src/ui/` | Game screens and app-wide UI: nav bar, settings, glossary, model notes, motion, history. |
 | `src/i18n/` | Main dictionaries (`ar.ts`, `en.ts`) and `i18n.ts` (language, `store`). |
 | `src/path/`, `src/map/`, `src/review/`, `src/why/`, `src/career/` | Home «المسار», the «استكشف» map, spaced review `#/recall`, «لماذا؟» links from the game to a lab, control room and codex. |
+| `src/journey/` | The 3D lessons (D-106): the concept map (`concepts.ts`), the lesson player (`JourneyPage.tsx`), its world (`journeyScene.ts`, lazy, the only file here that imports three.js) and one data file per lesson (`u<n>.ts`). |
 | `src/assets/` | Self-hosted fonts (binary; not indexed file by file). |
 | `tests/unit/` | Vitest, one file per feature. |
 | `tests/e2e/` | Playwright, one spec per feature. |
@@ -50,6 +51,8 @@ Capacitor.
 - **Sources:** ids such as `KSA-01`, `SC-03` (prefix per topic file in `research/sources/`), merged into
   `research/SOURCES.md` by `scripts/merge_sources.py`. Simplification ids `S-Fx-nn` in `docs/design/FIDELITY.md` and
   `src/ui/notes.ts` (checked both ways).
+- **3D lessons:** one per unit of the concept map, id `u<n>` (`u0` = Unit 0), data `src/journey/u<n>.ts`, route
+  `#/journey/u<n>[?s=<step>]`, path station `journey:u<n>`; every step lists the concept ids it teaches and uses.
 - **Labs:** twelve short lowercase ids (`LabId` in `src/lab/registry.ts`; list in INDEX.md), route `#/lab/<id>`. Every
   lab has `src/lab/<id>/<Name>Lab.tsx` (the page), `strings.ts` (its text, both languages), `teach.ts` (template data:
   symbols, formulas, worked examples), `<id>.texmap` (TeX turned into MathML at build), the spec `docs/labs/<id>.md`
@@ -63,7 +66,7 @@ Capacitor.
   exhibit; the app's glossary data is `src/ui/glossary.ts`.
 - **Storage:** every localStorage key starts with `gs.` (transfer and merge in `src/career/` rely on it): lab progress
   `gs.lab<id>.open.<n>`, `gs.lab<id>.done.<n>`, `gs.lab<id>.chain` (the power lab uses `gs.labpow`); evidence
-  `gs.skills.<skill>` and `gs.evItems`; settings `gs.lang`, `gs.theme`, `gs.motion`, `gs.digits`, `gs.q3d`; game
+  `gs.skills.<skill>` and `gs.evItems`; 3D lessons `gs.journey.<id>`; path visits `gs.path.seen`; settings `gs.lang`, `gs.theme`, `gs.motion`, `gs.digits`, `gs.q3d`; game
   `gs.best.<difficulty>`, `gs.daily.<date>`, `gs.training.<n>`, `gs.grading.<seed>`; developer flag `gs.dev.labs`.
 - **Tests:** `tests/unit/<feature>.test.ts` and `tests/e2e/<feature>.spec.ts` share the feature name: a lab is
   `<id>-lab`, a 3D exhibit `<exhibit>3d` (`tx3d`, `sub3d`, `cable3d`, `explode3d`).
@@ -78,6 +81,7 @@ Capacitor.
 | change app text | `src/i18n/ar.ts` and `src/i18n/en.ts`, or the area's own `strings.ts` |
 | change the physics | `src/engine/<topic>.ts`, its cross-check `validation/check_<topic>.py`, `tests/golden/` |
 | change a canonical value | `src/data/constants.ts` (with source ids); bibliography `research/sources/` |
+| add a 3D lesson or a concept | `docs/CONCEPT-MAP.md`, `src/journey/concepts.ts` (the concept and where it is taught), `src/journey/u<n>.ts` + `lessons.ts` + `JOURNEYS` in `progress.ts`, the station in `src/path/path.ts`; `tests/unit/concepts.test.ts` checks the order |
 | add or change a 3D model | `src/three/<exhibit>/` (`model.ts` facts, scene file), page `src/rmu/<Name>Page.tsx`, text `src/rmu/<exhibit>Strings.ts`, tours `src/rmu/tours.ts` |
 | add a glossary term | `docs/terms.md` (decision row), then `src/ui/glossary.ts` |
 | record a decision | `docs/DECISIONS.md` (next `D-NNN`), one line in `docs/STATUS.md` |

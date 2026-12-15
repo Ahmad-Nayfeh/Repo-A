@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { UNITS, units, pathState, stationDone, stationHref, skipHref, seenIdOf, addSeen, unitLabs, type PathCtx } from '../../src/path/path';
+import { UNITS, units, pathState, stationDone, stationHref, skipHref, seenIdOf, addSeen, unitLabs, isFresh, has3d, type PathCtx } from '../../src/path/path';
 import { LAB_SKILLS } from '../../src/map/places';
 import { LABS } from '../../src/lab/registry';
 import { EXHIBITS } from '../../src/rmu/places';
@@ -16,17 +16,19 @@ const ctx = (o: Partial<PathCtx> & { ev?: Ev; openAll?: boolean } = {}): PathCtx
     done: o.done ?? [],
     tutorial: o.tutorial ?? false,
     seen: o.seen ?? [],
+    journeys: o.journeys ?? [],
   };
 };
 const tried = (lab: string, streak = 1): Ev => Object.fromEntries((LAB_SKILLS[lab] ?? []).map((k) => [k, { streak, n: Math.max(1, streak) }]));
 
-describe('path (D-095): one ordered path, derived from existing progress keys', () => {
-  it('a fresh learner starts at lesson 1 and nothing is done', () => {
+describe('path (D-095, reordered by the concept map in D-106): one ordered path, derived from existing progress keys', () => {
+  it('a fresh learner starts with Unit 0, the 3D journey, and nothing is done', () => {
     const s = pathState(ctx());
-    expect(s.next?.id).toBe('lesson1');
-    expect(stationHref(s.next!)).toBe('#/tutorial');
+    expect(s.next?.id).toBe('journey:u0');
+    expect(stationHref(s.next!)).toBe('#/journey/u0');
+    expect(isFresh(s)).toBe(true);
     expect(s.done.size).toBe(0);
-    expect(s.unit).toBe(1);
+    expect(s.unit).toBe(0);
     expect(s.count.done).toBe(0);
     expect(s.count.total).toBeGreaterThan(15);
   });
@@ -37,63 +39,73 @@ describe('path (D-095): one ordered path, derived from existing progress keys', 
     for (const s of UNITS.flatMap((u) => u.stations).filter((x) => x.kind === 'gallery')) expect(EXHIBITS.some((e) => e.id === s.ref)).toBe(true);
     const ids = UNITS.flatMap((u) => u.stations).map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+    // the concept map's order (docs/CONCEPT-MAP.md)
+    expect(UNITS.map((u) => u.id)).toEqual(['picture', 'basics', 'parts', 'fault', 'operate', 'plan']);
+    expect(UNITS.map((u) => has3d(u))).toEqual([true, false, false, false, false, false]);
   });
 
-  it('a lab that is not open in the build (e.g. ilock before release) is left out; its unit keeps the rest', () => {
+  it('a lab that is not open in the build is left out; its unit keeps the rest', () => {
     const closed = units(ctx({ open: (l) => l !== 'ilock' && l !== 'earth' && l in LAB_SKILLS }));
     const u4 = closed.find((u) => u.n === 4)!;
     expect(u4.stations.map((s) => s.id)).not.toContain('lab:ilock');
     expect(u4.stations.map((s) => s.id)).not.toContain('lab:earth');
     expect(u4.stations.map((s) => s.id)).toContain('field:isolate');
-    // once open (and with objectives), ilock sits right after the field procedure
     const open = units(ctx({ open: () => true, skills: (l) => (l === 'ilock' ? ['ilock.a'] : LAB_SKILLS[l] ?? []) })).find((u) => u.n === 4)!;
     const ids = open.stations.map((s) => s.id);
-    expect(ids.indexOf('lab:ilock')).toBe(ids.indexOf('field:isolate') + 1);
+    expect(ids.indexOf('lab:ilock')).toBe(ids.indexOf('lesson4') + 1);
   });
 
-  it('a returning learner keeps everything: lesson 1 from gs.tutorial alone, lessons from the career list, labs from evidence', () => {
-    const c = ctx({ tutorial: true, done: ['lesson2', 'lesson3', 'sld:c1', 'inspect:R1-1'], ev: { ...tried('sc'), ...tried('idmt') } });
+  it('migration (D-106): a 1.6.0 learner keeps every station done, under the same ids; the new journey is the next step', () => {
+    // a typical stored set of 1.6.0: lessons 1-3, design review, inspection, sc, idmt and tprot tried, two exhibits seen
+    const c = ctx({ tutorial: true, done: ['lesson2', 'lesson3', 'sld:c1', 'inspect:R1-1'], ev: { ...tried('sc'), ...tried('idmt'), ...tried('tprot') }, seen: ['gallery:rmu', 'field:isolate'] });
     const s = pathState(c);
-    for (const id of ['lesson1', 'lesson2', 'lesson3', 'lab:sc', 'lab:idmt', 'review', 'inspect']) expect(s.done.has(id), id).toBe(true);
-    // the RMU exhibit (optional) and the unit-2 check (not yet proficient) were passed by: next is the first required gap
-    expect(s.done.has('gallery:rmu')).toBe(false);
-    expect(s.next?.id).toBe('check:2');
+    const before = ['lesson1', 'lesson2', 'lesson3', 'lab:sc', 'lab:idmt', 'lab:tprot', 'review', 'inspect', 'gallery:rmu', 'field:isolate'];
+    for (const id of before) expect(s.done.has(id), id).toBe(true);
+    expect(s.count.done).toBe(before.length);
+    expect(s.next?.id).toBe('journey:u0');
+    expect(isFresh(s)).toBe(false);
+    // once the journey is finished, the first gap in the new order: the basics
+    expect(pathState({ ...c, journeys: ['u0'] }).next?.id).toBe('lab:power');
   });
 
-  it('optional stations (exhibits, field) are offered in order, but never send a learner back', () => {
-    const inOrder = pathState(ctx({ tutorial: true, done: ['lesson1', 'lesson2'] }));
-    expect(inOrder.next?.id).toBe('gallery:rmu');
-    expect(stationHref(inOrder.next!)).toBe('#/gallery/rmu');
-    const seen = pathState(ctx({ tutorial: true, done: ['lesson1', 'lesson2'], seen: ['gallery:rmu'] }));
-    expect(seen.next?.id).toBe('lab:sc');
-    const ahead = pathState(ctx({ tutorial: true, done: ['lesson1', 'lesson2'], ev: tried('sc') }));
-    expect(ahead.next?.id).toBe('lesson3');
+  it('since D-106 the exhibits and the field procedure are required stations (they teach what later stations use)', () => {
+    const all = UNITS.flatMap((u) => u.stations);
+    expect(all.filter((s) => s.optional)).toEqual([]);
+    const afterBasics = pathState(ctx({ journeys: ['u0'], ev: { ...tried('power', 3), ...tried('3ph', 3) } }));
+    expect(afterBasics.next?.id).toBe('gallery:substation');
+    expect(stationHref(afterBasics.next!)).toBe('#/gallery/substation');
+    const seen = pathState(ctx({ journeys: ['u0'], ev: { ...tried('power', 3), ...tried('3ph', 3) }, seen: ['gallery:substation'] }));
+    expect(seen.next?.id).toBe('gallery:rmu');
   });
 
-  it('skip tests: a passed lab skip (skills known, streak 3) marks the lab done; the unit check needs every unit skill proficient', () => {
+  it('skip tests: a passed lab skip marks the lab done; a unit check needs every lab of its new unit proficient', () => {
     const lab = ctx({ ev: tried('sc', 3) });
-    expect(stationDone(UNITS[1]!.stations.find((s) => s.id === 'lab:sc')!, lab)).toBe(true);
-    expect(stationDone(UNITS[1]!.stations.find((s) => s.id === 'check:2')!, lab)).toBe(true);
-    const part = ctx({ ev: { ...tried('idmt', 3), ...tried('tprot', 1) } });
-    const check3 = UNITS[2]!.stations.find((s) => s.id === 'check:3')!;
-    expect(stationDone(check3, part)).toBe(false);
-    expect(stationDone(check3, ctx({ ev: { ...tried('idmt', 3), ...tried('tprot', 3) } }))).toBe(true);
-    expect(unitLabs(ctx(), 3)).toEqual(['idmt', 'tprot']);
-    expect(skipHref(UNITS[1]!.stations[0]!)).toBe('#/recall?skip=lab:sc');
+    const u3 = UNITS.find((u) => u.n === 3)!;
+    expect(stationDone(u3.stations.find((s) => s.id === 'lab:sc')!, lab)).toBe(true);
+    const check3 = u3.stations.find((s) => s.id === 'check:3')!;
+    expect(check3.ref).toBe('3');
+    expect(stationDone(check3, lab)).toBe(false);
+    expect(stationDone(check3, ctx({ ev: { ...tried('sc', 3), ...tried('idmt', 3), ...tried('tprot', 3) } }))).toBe(true);
+    expect(unitLabs(ctx(), 3)).toEqual(['sc', 'idmt', 'tprot']);
+    expect(unitLabs(ctx(), 1)).toEqual(['power', '3ph']);
+    // the basics check keeps its D-095 id and labs
+    expect(UNITS[1]!.stations.find((s) => s.kind === 'check')!.id).toBe('check:7');
+    expect(skipHref(u3.stations[0]!)).toBe('#/recall?skip=lab:sc');
     expect(stationHref(check3)).toBe('#/recall?skip=unit:3');
   });
 
   it('everything done: no next station, the last unit', () => {
     const ev: Ev = Object.assign({}, ...Object.keys(LAB_SKILLS).map((l) => tried(l, 3)));
-    const seen = UNITS.flatMap((u) => u.stations).filter((s) => s.optional).map((s) => s.id);
-    const s = pathState(ctx({ tutorial: true, done: ['lesson1', 'lesson2', 'lesson3', 'lesson4', 'sld:c1', 'inspect:R1-1'], ev, seen }));
+    const seen = UNITS.flatMap((u) => u.stations).filter((s) => s.kind === 'gallery' || s.kind === 'field').map((s) => s.id);
+    const s = pathState(ctx({ tutorial: true, done: ['lesson1', 'lesson2', 'lesson3', 'lesson4', 'sld:c1', 'inspect:R1-1'], ev, seen, journeys: ['u0'] }));
     expect(s.next).toBeNull();
     expect(s.count.done).toBe(s.count.total);
+    expect(s.unit).toBe(5);
   });
 
   it('routes: deep links of every station exist; gallery and field pages record a visit', () => {
     const hrefs = UNITS.flatMap((u) => u.stations).map(stationHref);
-    for (const h of hrefs) expect(h).toMatch(/^#\/(tutorial|training\?t=[0-2]|lab\/[a-z0-9]+|gallery\/[a-z]+|field\/isolate|recall\?skip=unit:\d|review\?c=c1|inspect\?s=R1-1)$/);
+    for (const h of hrefs) expect(h).toMatch(/^#\/(journey\/u0|tutorial|training\?t=[0-2]|lab\/[a-z0-9]+|gallery\/[a-z]+|field\/isolate|recall\?skip=unit:\d|review\?c=c1|inspect\?s=R1-1)$/);
     expect(seenIdOf('/gallery/substation')).toBe('gallery:substation');
     expect(seenIdOf('/field/isolate')).toBe('field:isolate');
     expect(seenIdOf('/gallery')).toBe('gallery:rmu');

@@ -172,6 +172,12 @@ Lab ids (`src/lab/registry.ts`): idmt, sc, 3ph, power, tx, rel, load, cable, pv,
 | path | `src/path/PathHome.tsx` | Home «المسار» |
 | path | `src/path/path.ts` | The learning path: units and stations |
 | path | `src/path/titles.ts` | A station's visible name |
+| journey | `src/journey/layout.ts` | Where each part stands, camera views, flow and label ids (pure data) |
+| journey | `src/journey/lesson.ts` | Types of a 3D lesson (steps, checks) and the autoplay time of a step |
+| journey | `src/journey/lessons.ts` | The 3D lessons by id |
+| journey | `src/journey/u0.ts` | Unit 0 «رحلة الكهرباء»: the journey of electricity, 17 steps |
+| journey | `src/journey/concepts.ts` | The concept map: concepts, prerequisites, units, what each station teaches and uses |
+| journey | `src/journey/progress.ts` | Progress `gs.journey.<id>`, the lessons' titles and step counts for the path |
 | map | `src/map/MapPage.tsx` | «استكشف» map page `#/explore` |
 | map | `src/map/Art.tsx` | Illustrated district (SVG) |
 | map | `src/map/artTokens.ts` | Colour tokens of the illustration |
@@ -230,6 +236,7 @@ Lab ids (`src/lab/registry.ts`): idmt, sc, 3ph, power, tx, rel, load, cable, pv,
 | docs | `docs/VALIDATION.md` | Engine results against published references |
 | docs | `docs/TEACHING-RULES.md` | How every page teaches (12 rules, D-097) |
 | docs | `docs/METHOD-but-so.md` | The "but… so…" chain method |
+| docs | `docs/CONCEPT-MAP.md` | The concept map: units 0-5, concepts and prerequisites, where each station, lab and exhibit sits (D-106) |
 | docs | `docs/terms.md` | Arabic term decisions `T01…` |
 | docs | `docs/site-move.md` | The move to the owner's site; how to publish |
 | docs | `docs/LICENSES-DEPENDENCIES.md` | Dependency licences |

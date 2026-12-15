@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { lang, fmt } from '../i18n/i18n';
 import { Icon, LAB_ICON } from '../ui/icons';
 import { bidi } from '../lab/kit/bidi';
 import { isNativeApp, SITE_PAGE } from '../native';
 import { reviewCount } from '../review/live';
-import { pathState, stationHref, skipHref, type Station, type Unit } from './path';
+import { has3d, isFresh, pathState, stationHref, skipHref, type Station, type Unit } from './path';
+import { journeyOpened } from '../journey/progress';
 import { livePathCtx } from './live';
 import { stationTitle, px, nextLabel } from './titles';
 import { markSeen } from './live';
@@ -12,7 +13,7 @@ import { useState } from 'preact/hooks';
 import { P } from './strings';
 import './path.css';
 
-const KIND_ICON: Record<Station['kind'], string> = { lesson: 'play', lab: 'flask', gallery: 'cube', field: 'rmu', check: 'check', review: 'permit', inspect: 'eye' };
+const KIND_ICON: Record<Station['kind'], string> = { journey: 'cube', lesson: 'play', lab: 'flask', gallery: 'cube', field: 'rmu', check: 'check', review: 'permit', inspect: 'eye' };
 const icon = (s: Station) => (s.kind === 'lab' ? LAB_ICON[s.ref] ?? 'flask' : KIND_ICON[s.kind]);
 
 /**
@@ -25,7 +26,15 @@ export function PathHome() {
   const [tick, setTick] = useState(0); // re-read storage after «تخطَّها»
   void tick;
   const st = pathState(livePathCtx());
-  const fresh = st.next?.id === 'lesson1' && st.done.size === 0;
+  const fresh = isFresh(st);
+  // D-106: the first launch goes straight into Unit 0's 3D journey, with no question first. Only until the journey has
+  // been opened once, so the home is never a trap; the address is replaced, so Back does not bounce.
+  const toJourney = fresh && !journeyOpened('u0');
+  useLayoutEffect(() => {
+    if (!toJourney) return;
+    history.replaceState(history.state, '', '#/journey/u0');
+    dispatchEvent(new HashChangeEvent('hashchange'));
+  }, [toJourney]);
   const due = reviewCount();
   const h = useRef<HTMLHeadingElement>(null);
   useEffect(() => { document.title = `${px(P.title)} · ${lang.value === 'ar' ? 'تيّار' : 'Tayyar'}`; }, [lang.value]);
@@ -46,6 +55,7 @@ export function PathHome() {
     );
   };
 
+  if (toJourney) return null;
   return (
     <div class="path-page ds-page screen">
       <header class="ds-head pt-head">
@@ -86,6 +96,7 @@ export function PathHome() {
             <span class="pt-uh">
               <span class="pt-un">{px(P.unitShort, { n: fmt(u.n) })} · {unitName(u)}</span>
               <small>{d === req.length ? px(P.done) : d === 0 && u.n > st.unit ? px(P.notStarted, { n: fmt(req.length) }) : px(P.unitDone, { d: fmt(d), t: fmt(req.length) })}</small>
+              {!has3d(u) && <small class="pt-soon" data-test={`soon3d-${u.n}`}><Icon name="cube" size={14} /> {px(P.soon3d)}</small>}
             </span>
           );
           return (

@@ -4,6 +4,7 @@ import type { PlaceId } from '../map/places';
 import { placeOfLab } from '../map/places';
 import type { Station } from './path';
 import { P } from './strings';
+import { JOURNEYS } from '../journey/progress';
 
 export const px = (s: { ar: string; en: string }, p: Record<string, string | number> = {}) => {
   let r = lang.value === 'ar' ? s.ar : s.en;
@@ -14,6 +15,7 @@ export const px = (s: { ar: string; en: string }, p: Record<string, string | num
 /** A station's visible name. */
 export function stationTitle(s: Station): string {
   switch (s.kind) {
+    case 'journey': { const j = JOURNEYS[s.ref]; return j ? px(j.title) : s.ref; }
     case 'lesson': return s.ref === '1' ? t('lesson1') : `${t('lessonN', { n: s.ref })} · ${t(`trDesc${Number(s.ref) - 2}`)}`;
     case 'lab': return t(`lab_${s.ref}`);
     case 'gallery': { const e = EXHIBITS.find((x) => x.id === s.ref); return e ? px(e) : s.ref; }
