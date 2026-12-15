@@ -1,6 +1,6 @@
 # STATUS — read this first
 
-_Last updated: 2026-12-15 (D-106 the learning journey in 3D; version 1.6.0 published, D-105)_
+_Last updated: 2026-12-16 (version 1.7.0: the 3D journey Unit 0 and the concept-map path D-106; web and APK published)_
 
 **Teaching rules: every page follows docs/TEACHING-RULES.md (D-097).** Read it before writing any lab text.
 
