@@ -116,8 +116,7 @@ test('lesson 1: following the highlighted step restores every home (AR), no cons
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('gs.lang', 'ar'));
-  await page.goto('/#/');
-  await page.locator('[data-test=path-go]').click(); // the path's first station is lesson 1 for a new player (D-095)
+  await page.goto('/#/tutorial'); // D-106: lesson 1 is in unit 4 now; a first launch opens the 3D journey (journey.spec)
   await expect(page.locator('.guide')).toBeVisible();
   for (let i = 0; i < 10 && !(await page.locator('.guide.win').count()); i++) {
     const spot = page.locator('button.spot').first();

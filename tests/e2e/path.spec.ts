@@ -10,12 +10,13 @@ for (const lang of ['ar', 'en'] as const) {
   test(`path home (${lang}): one start for a new learner, axe clean, four tabs`, async ({ page }) => {
     const errs: string[] = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await init(page, lang);
+    // D-106: a first launch opens the 3D journey (tests/e2e/journey.spec.ts); once it was opened, the home shows the path
+    await init(page, lang, { 'gs.journey.u0': '{"step":0,"max":0,"done":false,"updatedAt":1}' });
     await page.goto('/#/');
     await expect(page.locator('[data-test=path-hero]')).toBeVisible();
-    await expect(page.locator('[data-test=path-go]')).toHaveAttribute('href', '#/tutorial');
+    await expect(page.locator('[data-test=path-go]')).toHaveAttribute('href', '#/journey/u0');
     await expect(page.locator('.pt-hero .primary')).toHaveCount(1); // one primary action
-    await expect(page.locator('[data-test=station-lesson1]')).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('[data-test=station-journey\\:u0]')).toHaveAttribute('aria-current', 'step');
     const nav = page.getByRole('navigation', { name: lang === 'ar' ? 'التنقل الرئيسي' : 'Main navigation' });
     await expect(nav.getByRole('link')).toHaveText(lang === 'ar' ? [/تيّار/, 'المسار', 'استكشف', 'الموسوعة', 'الإعدادات'] : [/Tayyar/, 'Path', 'Explore', 'Codex', 'Settings']);
     await expect(nav.getByRole('link', { name: lang === 'ar' ? 'المسار' : 'Path' })).toHaveAttribute('aria-current', 'page');
@@ -29,14 +30,15 @@ for (const lang of ['ar', 'en'] as const) {
 }
 
 test('path home: a returning learner continues where the stored progress says, with a skip link on a lab', async ({ page }) => {
-  await init(page, 'en', { 'gs.tutorial': '1', 'gs.career': JSON.stringify({ xp: 20, codex: [], done: ['lesson1', 'lesson2'], incidents: [] }), 'gs.path.seen': '["gallery:rmu"]' });
+  // D-106 order: after the journey, the basics (the first lab of unit 1); lessons 1-2 stay done in unit 4
+  await init(page, 'en', { 'gs.tutorial': '1', 'gs.career': JSON.stringify({ xp: 20, codex: [], done: ['lesson1', 'lesson2'], incidents: [] }), 'gs.path.seen': '["gallery:rmu"]', 'gs.journey.u0': '{"step":16,"max":16,"done":true,"updatedAt":1}' });
   await page.goto('/#/');
-  await expect(page.locator('[data-test=path-go]')).toHaveAttribute('href', '#/lab/sc');
-  await expect(page.locator('[data-test=path-skip]')).toHaveAttribute('href', '#/recall?skip=lab:sc');
+  await expect(page.locator('[data-test=path-go]')).toHaveAttribute('href', '#/lab/power');
+  await expect(page.locator('[data-test=path-skip]')).toHaveAttribute('href', '#/recall?skip=lab:power');
   await expect(page.locator('[data-test=station-lesson1]')).toContainText('Done');
   // the lab skip test opens with the lab's name
   await page.locator('[data-test=path-skip]').click();
-  await expect(page.locator('h1')).toContainText('Short-circuit');
+  await expect(page.locator('h1')).toContainText('AC power');
   // visiting an exhibit is recorded for the path
   await page.goto('/#/gallery/tx');
   await expect(page.locator('.rmu-page')).toBeVisible();

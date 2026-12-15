@@ -165,13 +165,15 @@ Lab ids (`src/lab/registry.ts`): idmt, sc, 3ph, power, tx, rel, load, cable, pv,
 | ui | `src/ui/colour.ts` | Status bar and theme-color helpers |
 | ui | `src/ui/icons.tsx` | Icon set |
 | ui | `src/ui/seam.ts` | Bot runs for the test seam |
-| areas | `src/*/strings.ts` | Lazy strings of an area (map, path, review, rmu, three) |
+| areas | `src/*/strings.ts` | Lazy strings of an area (map, path, review, rmu, three, journey) |
 | areas | `src/*/live.ts` | An area's context from device storage (path, review, ui) |
 | areas | `src/*/route.tsx` | An area's lazy route (review, rmu, why) |
-| areas | `src/*/*.css` | An area's styles (map, path, review, rmu) |
+| areas | `src/*/*.css` | An area's styles (map, path, review, rmu, journey) |
 | path | `src/path/PathHome.tsx` | Home «المسار» |
 | path | `src/path/path.ts` | The learning path: units and stations |
 | path | `src/path/titles.ts` | A station's visible name |
+| journey | `src/journey/JourneyPage.tsx` | The 3D lesson player `#/journey/<id>` (D-106): play, pause, back, next, checks, text list |
+| journey | `src/journey/journeyScene.ts` | The 3D world of the journeys: plant to houses, flights, highlights, flows, labels (lazy, three.js) |
 | journey | `src/journey/layout.ts` | Where each part stands, camera views, flow and label ids (pure data) |
 | journey | `src/journey/lesson.ts` | Types of a 3D lesson (steps, checks) and the autoplay time of a step |
 | journey | `src/journey/lessons.ts` | The 3D lessons by id |

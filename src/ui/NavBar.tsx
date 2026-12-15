@@ -14,7 +14,7 @@ export const NAV_ROUTES: Record<string, Tab> = {
   '/': 'path', '/explore': 'explore', '/map': 'explore', '/control': 'explore', '/lab': 'explore', '/review': 'path', '/inspect': 'path', '/recall': 'path', '/codex': 'codex', '/workshop': 'codex', '/settings': 'settings', '/notes': 'settings', '/glossary': 'settings', '/about': 'settings',
 };
 /** D-095: four tabs, «المسار · استكشف · الموسوعة · الإعدادات». Stations of the path (labs, exhibits, field) sit under «المسار». */
-export const navTab = (path: string): Tab | undefined => NAV_ROUTES[path] ?? (/^\/(lab|gallery|field)(\/|$)/.test(path) ? 'path' : undefined);
+export const navTab = (path: string): Tab | undefined => NAV_ROUTES[path] ?? (/^\/(lab|gallery|field|journey)(\/|$)/.test(path) ? 'path' : undefined);
 
 /** The four tab roots: no back arrow in the phone app bar there. */
 const ROOTS = new Set(['/', '/explore', '/map', '/codex', '/workshop', '/settings']);

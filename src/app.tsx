@@ -36,6 +36,8 @@ const review = () => import('./career/Review').then((m) => m.Review);
 const inspect = () => import('./career/Inspect').then((m) => m.Inspect);
 const pathHome = () => import('./path/PathHome').then((m) => m.PathHome);
 const settings = () => import('./ui/Settings').then((m) => m.Settings);
+// D-106: the 3D lesson player (Unit 0 «رحلة الكهرباء»); its scene is a second lazy chunk, three.js never in the entry
+const journeyPage = () => import('./journey/JourneyPage').then((m) => m.JourneyPage);
 
 /** #/lab, the catalogue, loads its own chunk too (D-078: keeps the entry inside its budget). */
 function CatalogueRoute() {
@@ -46,7 +48,7 @@ function CatalogueRoute() {
 
 /** Which section's identity a route wears (src/sections.css, D-095). */
 export function sectionOf(path: string): string {
-  if (path === '/' || path === '/explore') return 'home';
+  if (path === '/' || path === '/explore' || path.startsWith('/journey/')) return 'home';
   if (path === '/recall') return 'recall';
   if (path === '/lab' || path.startsWith('/lab/')) return 'lab';
   if (path === '/gallery' || path.startsWith('/gallery/')) return 'gallery';
@@ -123,6 +125,7 @@ export function App() {
       {nav && <NavBar path={route.path} />}
       {inGame && <Lazy load={gameRoute} props={{ path: route.path, q: route.q, go }} />}
       {route.path === '/' && <Lazy key="path" load={pathHome} props={{}} />}
+      {route.path.startsWith('/journey/') && <Lazy key={`journey-${route.path}-${route.q.get('s') ?? ''}`} load={journeyPage} props={{ id: route.path.slice(9), s: route.q.get('s'), go }} />}
       {route.path === '/explore' && <MapRoute />}
       {route.path === '/control' && <Lazy key="control" load={control} props={{ go }} />}
       {route.path === '/grading' && <Lazy key={route.q.get('s') ?? '1'} load={grading} props={{ seed: Number(route.q.get('s') ?? 1) >>> 0, initial: route.q.get('r'), onExit: () => go('#/control') }} />}

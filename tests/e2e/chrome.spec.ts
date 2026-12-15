@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 for (const lang of ['ar', 'en'] as const) {
   test(`app chrome (${lang}, 412 px): app bar, navigation bar, back arrow`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true });
-    await ctx.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); }, lang);
+    await ctx.addInitScript((l) => { localStorage.setItem('gs.lang', l); localStorage.setItem('gs.view', '2d'); localStorage.setItem('gs.journey.u0', '{"step":0}'); }, lang); // the journey was opened (D-106), so the home shows the path
     const page = await ctx.newPage();
 
     // a tab root: the brand, no back arrow

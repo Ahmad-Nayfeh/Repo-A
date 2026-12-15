@@ -65,6 +65,14 @@ try {
   const subScene = readdirSync(dir).filter((f) => /^subScene-[\w-]+\.js$/.test(f));
   if (subScene.length !== 1) bad.push(`subScene chunk: expected one, found ${subScene.length}`);
   for (const f of subScene) if (gz(f) > 40 * 1024) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 40 KB`);
+  // the 3D lesson player (#/journey/<id>, D-106) likewise: its page chunk ≤ 32 KB, its scene chunk
+  // (src/journey/journeyScene.ts) ≤ 40 KB
+  const jPage = readdirSync(dir).filter((f) => /^JourneyPage-[\w-]+\.js$/.test(f));
+  if (jPage.length !== 1) bad.push(`JourneyPage chunk: expected one, found ${jPage.length}`);
+  for (const f of jPage) if (gz(f) > BUDGET.rmu) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 32 KB`);
+  const jScene = readdirSync(dir).filter((f) => /^journeyScene-[\w-]+\.js$/.test(f));
+  if (jScene.length !== 1) bad.push(`journeyScene chunk: expected one, found ${jScene.length}`);
+  for (const f of jScene) if (gz(f) > 40 * 1024) bad.push(`${f} ${(gz(f) / 1024).toFixed(1)} KB > 40 KB`);
   results.push(['bundle budgets', bad.length === 0, bad.join('\n')]);
 } catch (e) { results.push(['bundle budgets', false, String(e)]); }
 

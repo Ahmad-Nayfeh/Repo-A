@@ -127,17 +127,17 @@ test('map: developer flag opens labs not yet released, as the catalogue does', a
 test('map: next-step card is the path\'s next station (D-095), never locks', async ({ page }) => {
   await init(page, 'en');
   await page.goto('/#/explore');
-  // a new learner: lesson 1, as on the path home
-  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/tutorial');
+  // a new learner: Unit 0's journey, as on the path home (D-106)
+  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/journey/u0');
   await expect(page.locator('[data-test=map-mode-engineer]')).toHaveCount(0); // no start-mode picker any more
-  // lessons 1 and 2 done: the RMU exhibit comes next (an optional station, offered in order)
-  await page.evaluate(() => { localStorage.setItem('gs.tutorial', '1'); localStorage.setItem('gs.career', JSON.stringify({ xp: 20, codex: [], done: ['lesson1', 'lesson2'], incidents: [] })); });
+  // the journey finished: the basics come next, in the concept map's order
+  await page.evaluate(() => { localStorage.setItem('gs.journey.u0', JSON.stringify({ step: 16, max: 16, done: true, updatedAt: 1 })); });
   await page.reload();
-  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/gallery/rmu');
-  // a learner who already worked through the sc lab is not sent back to the exhibit
-  await page.evaluate(() => { for (const k of ['sc.ik3', 'sc.earth', 'sc.pu', 'sc.lv']) localStorage.setItem(`gs.skills.${k}`, JSON.stringify({ streak: 1, ok: 1, n: 1, updatedAt: 1 })); });
+  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/lab/power');
+  // both basics labs tried: the unit's check comes next (a station, not a lock)
+  await page.evaluate(() => { for (const k of ['power.ac', 'power.pq', 'power.cable', 'power.pfc', '3ph.yd', '3ph.neutral', '3ph.power']) localStorage.setItem(`gs.skills.${k}`, JSON.stringify({ streak: 1, ok: 1, n: 1, updatedAt: 1 })); });
   await page.reload();
-  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/training?t=1');
+  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/recall?skip=unit:1');
   // every place stays a link
   const all = await page.locator('.mp-list [data-test^="place-"]').count();
   await expect(page.locator('.mp-list a[data-test^="place-"]')).toHaveCount(all);
