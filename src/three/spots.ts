@@ -6,7 +6,7 @@ import { declutter, PIN_GAP } from './declutter';
  * - main parts only by default (about five, `main`), every part with «كل الأجزاء» (`all`); the selected part and the
  *   tour's part always show;
  * - the scene decides first whether a pin can show at all (on stage, not cut away, not behind the model);
- * - the declutter rule (src/three/declutter.ts) keeps every shown target ≥ 46 px from every other: a crowded pin moves to
+ * - the declutter rule (src/three/declutter.ts) keeps every shown target ≥ 50 px (48 px pins, D-104) from every other: a crowded pin moves to
  *   a free point with a leader line back to its anchor, or hides (the parts list still lists it).
  * A hidden pin is `visibility: hidden` and blurred, so Tab never lands on a pin that is not drawn.
  */

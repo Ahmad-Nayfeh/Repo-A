@@ -161,6 +161,7 @@ Lab ids (`src/lab/registry.ts`): idmt, sc, 3ph, power, tx, rel, load, cable, pv,
 | ui | `src/ui/notes.ts` | Model notes, simplification ids `S-Fx-nn` |
 | ui | `src/ui/motion.ts` | Motion setting `gs.motion` |
 | ui | `src/ui/history.ts` | In-app back versus up |
+| ui | `src/ui/sheetDrag.ts` | Drag a bottom sheet down to close it (D-104) |
 | ui | `src/ui/colour.ts` | Status bar and theme-color helpers |
 | ui | `src/ui/icons.tsx` | Icon set |
 | ui | `src/ui/seam.ts` | Bot runs for the test seam |

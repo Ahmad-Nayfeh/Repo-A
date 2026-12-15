@@ -56,6 +56,7 @@
   .bs-sum, .bs-sum tbody, .bs-sum tr, .bs-sum td { display: block; }
   .bs-sum thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .bs-sum { border: 0; background: none; }
+  .bs-sum caption { display: block; inline-size: auto; } /* stacked: the caption spans the width (review ilock-r1 m-12, D-104) */
   .bs-sum tbody { display: grid; gap: var(--sp-2); }
   .bs-sum tr { border: 1px solid var(--card-line); border-radius: var(--btn-r); background: var(--card-bg); padding: var(--sp-2) var(--sp-3); }
   .bs-sum td { border: 0; padding: var(--sp-1) 0; }

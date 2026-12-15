@@ -205,12 +205,12 @@ test.describe('RMU gallery and field', () => {
         // open every <details>, the state table included (review RMU-I3)
         await page.evaluate(() => document.querySelectorAll('.rmu-page details').forEach((d) => { (d as HTMLDetailsElement).open = true; }));
         await expect(page.locator('.rmu-table-wrap table'), at).toBeVisible();
-        // review RMU m-12: on the field pages the unit pins keep 44 px targets that neither overlap each other nor leave the stage
+        // review RMU m-12: on the field pages the unit pins keep 48 px targets (D-104) that neither overlap each other nor leave the stage
         if (url.includes('field')) {
           const boxes = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.rmu-spot-unit')].filter((e) => e.style.visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
           const st = await page.locator('.rmu-stage').boundingBox();
           expect(boxes.length, at).toBeGreaterThan(0);
-          for (const b of boxes) { expect(b.w, at).toBeGreaterThanOrEqual(43.9); /* sub-pixel rounding of a 44 px pin */ expect(b.x, at).toBeGreaterThanOrEqual(st!.x - 0.5); expect(b.x + b.w, at).toBeLessThanOrEqual(st!.x + st!.width + 0.5); }
+          for (const b of boxes) { expect(b.w, at).toBeGreaterThanOrEqual(47.9); /* sub-pixel rounding of a 48 px pin (D-104) */ expect(b.x, at).toBeGreaterThanOrEqual(st!.x - 0.5); expect(b.x + b.w, at).toBeLessThanOrEqual(st!.x + st!.width + 0.5); }
           for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
             const a = boxes[i]!, c = boxes[j]!;
             expect(a.x + a.w <= c.x + 0.5 || c.x + c.w <= a.x + 0.5 || a.y + a.h <= c.y + 0.5 || c.y + c.h <= a.y + 0.5, `${at} pins ${i} ${j} overlap`).toBe(true);

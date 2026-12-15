@@ -16,8 +16,8 @@
 .rmu-host canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .rmu-stage-msg { position: absolute; inset: auto 16px 16px; color: #c9d3e0; margin: 0; text-align: center; }
 
-/* hotspots (HTML overlay, research/X2 §2.6–2.7): 44 px targets, numbered pins with a solid background */
-.rmu-spot { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+/* hotspots (HTML overlay, research/X2 §2.6–2.7): 48 px targets (D-104; 44 px before), numbered pins with a solid background */
+.rmu-spot { pointer-events: auto; width: 48px; height: 48px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
 .rmu-spot .n {
   min-width: 26px; height: 26px; padding: 0 6px; display: grid; place-items: center; border-radius: 13px;
   background: #f4b740; color: #1a1203; font: 700 13px/1 var(--sans); box-shadow: 0 0 0 2px rgba(13, 19, 28, .85), 0 4px 12px rgba(0, 0, 0, .5);

@@ -159,7 +159,7 @@ test.describe('3D stage on phones (D-096)', () => {
       expect(rects.length, route).toBeGreaterThan(4);
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
         const a = rects[i]!, b = rects[j]!;
-        expect(Math.hypot(a.x - b.x, a.y - b.y), `${route}: ${a.id} × ${b.id}`).toBeGreaterThanOrEqual(44);
+        expect(Math.hypot(a.x - b.x, a.y - b.y), `${route}: ${a.id} × ${b.id}`).toBeGreaterThanOrEqual(48);
       }
     }
   });

@@ -89,3 +89,31 @@ test('app chrome: page transition only with motion; desktop keeps breadcrumbs an
   expect(await page.locator('.tb-ico svg').first().evaluate((e) => e.getBoundingClientRect().width)).toBe(20);
   await ctx.close();
 });
+
+// D-104 (review mobile-d098-r1 M-8 and the upgrade list): a lab sheet closes when its header is dragged down more than
+// 80 px by touch and stays open after a short drag; the selected segment of a segmented button carries a check mark.
+test('app chrome: drag a sheet down to close it; a check mark on the selected segment', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await ctx.addInitScript(() => { localStorage.setItem('gs.lang', 'en'); localStorage.setItem('gs.view', '2d'); });
+  const page = await ctx.newPage();
+  await page.goto('/#/lab/idmt');
+  await page.locator('.lab-foot button.ghost').first().click();
+  const head = page.locator('dialog.sheet .sheet-head');
+  await expect(head).toBeVisible();
+  const drag = (dy: number) => head.evaluate((h, d) => {
+    const o = { pointerId: 7, pointerType: 'touch', bubbles: true, clientX: 100 };
+    h.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientY: 200 }));
+    h.dispatchEvent(new PointerEvent('pointermove', { ...o, clientY: 200 + d / 2 }));
+    h.dispatchEvent(new PointerEvent('pointerup', { ...o, clientY: 200 + d }));
+  }, dy);
+  await drag(40);
+  await expect(page.locator('dialog.sheet')).toBeVisible();
+  await drag(120);
+  await expect(page.locator('dialog.sheet')).toHaveCount(0);
+
+  await page.goto('/#/settings');
+  const on = page.locator('.ds-seg button[aria-pressed="true"], .seg button[aria-pressed="true"], .ds-seg button.on, .seg button.on').first();
+  await expect(on).toBeVisible({ timeout: 20_000 });
+  expect(await on.evaluate((e) => getComputedStyle(e, '::before').content)).toBe('"✓"');
+  await ctx.close();
+});

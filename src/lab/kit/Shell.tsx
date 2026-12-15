@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n/i18n';
 import { Icon } from '../../ui/icons';
+import { sheetDrag } from '../../ui/sheetDrag';
 import { PageHead } from '../../ui/PageHead';
 import { tx } from './teach';
 import { FS } from './FromShift';
@@ -68,11 +69,12 @@ export function LabShell({ title, fromGame, step, onStep, steps, advanced, inGri
 /** Bottom sheet (modal dialog). */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const drag = sheetDrag(() => onClose());
   useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal?.(); }, []);
   return (
     <dialog ref={ref} class="sheet" onClose={onClose} onCancel={onClose} aria-label={title}>
-      <span class="sheet-grab" aria-hidden="true" />
-      <div class="sheet-head"><h2>{title}</h2><button class="ghost" onClick={onClose} aria-label={t('close')}><Icon name="x" size={18} /></button></div>
+      <span class="sheet-grab" aria-hidden="true" {...drag} />
+      <div class="sheet-head" {...drag}><h2>{title}</h2><button class="ghost" onClick={onClose} aria-label={t('close')}><Icon name="x" size={18} /></button></div>
       <div class="sheet-body">{children}</div>
     </dialog>
   );

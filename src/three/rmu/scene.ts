@@ -7,6 +7,7 @@ import { Overlay, TextAlt } from '../overlay';
 import type { Tier } from '../tiers';
 import { museumLights } from '../museum';
 import { SpotLayer, setShown } from '../spots';
+import { PIN_GAP } from '../declutter';
 import type { TourStop } from '../../rmu/tour';
 import { buildGround, buildRmu, makeMats, BUSH, FRONT, FX, LAY, PANEL, PIVOT, TANK, W, type Mats, type RmuParts } from './parts';
 import { cutZ, type SceneView } from './pose';
@@ -388,8 +389,8 @@ export class RmuScene {
   }
   /**
    * Review RMU m-12: on a narrow stage the unit pins (A1…B3) sat on the mimic, VPIS lamps and indicators, and their 44 px
-   * targets overlapped. When two visible unit pins are closer than 46 px, each pin moves to a row along the stage's
-   * bottom edge (46 px apart, kept inside the stage) with a leader line back to its function; otherwise pins sit on
+   * targets overlapped. When two visible unit pins are closer than PIN_GAP (50 px for 48 px pins, D-104), each pin moves to a
+   * row along the stage's bottom edge (PIN_GAP apart, kept inside the stage) with a leader line back to its function; otherwise pins sit on
    * their anchors as before.
    */
   private layoutCallouts() {
@@ -397,16 +398,16 @@ export class RmuScene {
     const units = this.spots.filter((s) => s.def.kind === 'unit' && s.el.dataset.hidden !== '1')
       .map((s) => { const p = this.ndc.copy(s.world).project(this.camera); return { s, x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; })
       .sort((a, b) => a.x - b.x);
-    const GAP = 46;
+    const GAP = PIN_GAP;
     const tight = units.some((u, i) => i > 0 && Math.hypot(u.x - units[i - 1]!.x, u.y - units[i - 1]!.y) < GAP);
     const xs = units.map((u) => u.x);
     if (tight) {
       for (let i = 1; i < xs.length; i++) xs[i] = Math.max(xs[i]!, xs[i - 1]! + GAP);
-      const over = xs.length ? xs[xs.length - 1]! - (W - 24) : 0;
+      const over = xs.length ? xs[xs.length - 1]! - (W - 26) : 0;
       if (over > 0) for (let i = 0; i < xs.length; i++) xs[i] = xs[i]! - over;
-      for (let i = 0; i < xs.length; i++) xs[i] = Math.max(xs[i]!, 24 + i * GAP);
+      for (let i = 0; i < xs.length; i++) xs[i] = Math.max(xs[i]!, 26 + i * GAP);
     }
-    const rowY = H - 26;
+    const rowY = H - 28;
     units.forEach((u, i) => {
       const el = u.s.el, dx = tight ? xs[i]! - u.x : 0, dy = tight ? rowY - u.y : 0;
       el.style.marginLeft = tight ? `${dx}px` : ''; el.style.marginTop = tight ? `${dy}px` : '';

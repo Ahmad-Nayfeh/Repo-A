@@ -7,13 +7,14 @@ import AxeBuilder from '@axe-core/playwright';
 const ROUTES = [
   '/', '/explore', '/control', '/lab', '/lab/idmt', '/lab/tprot', '/lab/pv', '/lab/idmt?s=2', '/lab/cable', '/lab/earth', '/lab/sc', '/lab/tx', '/lab/rel', '/lab/ilock', '/codex', '/settings', '/notes', '/glossary', '/about',
   '/review?c=c1', '/inspect?s=R1-1', '/recall', '/gallery/rmu', '/gallery/tx', '/gallery/cable', '/gallery/substation', '/field/isolate',
+  // D-104 sweep: the routes the guard had not visited
+  '/grading?s=1', '/lab/3ph', '/lab/power', '/lab/load', '/field/restore',
 ];
 const WIDTHS = [360, 390, 412, 1280] as const;
 
 /**
  * Phone rules (D-095, D-098): no text under 14 px and no tap target under 48 × 48 px (the Android standard; D-095 had
- * 44). The 3D exhibits' part pins (.rmu-spot) keep D-096's 44 px: the declutter spaces them 46 px apart on the stage and
- * every part is also a 48 px row in the parts list. Exempt: SVG text (plots, diagrams),
+ * 44). The 3D exhibits' part pins (.rmu-spot) are 48 px too since D-104 (the declutter spaces them 50 px apart). Exempt: SVG text (plots, diagrams),
  * the 3D city's floating labels (.c3-label: every action they offer is also in the site panel, ≥ 44 px), visually
  * hidden text, links inside running text (WCAG 2.5.8 inline exception); a checkbox or radio inside a label is
  * measured by its label.
@@ -40,7 +41,7 @@ async function phoneRules(page: Page): Promise<string[]> {
       if (e.tagName === 'A' && s.display === 'inline') continue;
       const box = (e.tagName === 'INPUT' && e.closest('label')) ? e.closest('label')! : e;
       const r = box.getBoundingClientRect();
-      const min = e.closest('.rmu-spot') ? 43.5 : MIN;
+      const min = MIN;
       if (r.width < min || r.height < min) out.push(`target < ${Math.ceil(min)} px: ${name(box)} ${Math.round(r.width)}×${Math.round(r.height)} «${(box.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)}»`);
     }
     return [...new Set(out)];
@@ -248,7 +249,7 @@ for (const lang of ['ar', 'en'] as const) for (const width of WIDTHS) {
     const found: string[] = [];
     for (const r of ROUTES) {
       await page.goto(`/#${r}`);
-      await expect(page.locator('main h1').first()).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator('main h1, main .grading .hud').first()).toBeVisible({ timeout: 20_000 }); // grading opens on its HUD, no h1
       await page.waitForTimeout(400); // the screen's entry animation
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
       if (sw > width) found.push(`${r}: page scrolls sideways (${sw} px)`);

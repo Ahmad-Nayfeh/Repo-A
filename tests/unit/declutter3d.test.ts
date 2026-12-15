@@ -12,7 +12,7 @@ function minGap(ps: { x: number; y: number }[]) {
 function rng(seed: number) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; }
 
 describe('hotspot declutter', () => {
-  it('a 44 px target plus a margin: the gap is 46 px', () => { expect(PIN_GAP).toBeGreaterThanOrEqual(46); });
+  it('a 48 px target plus a margin: the gap is 50 px', () => { expect(PIN_GAP).toBeGreaterThanOrEqual(50); });
 
   it('pins that do not crowd stay on their anchors', () => {
     const pins: Pin[] = [{ id: 'a', x: 60, y: 60, pri: 1 }, { id: 'b', x: 200, y: 60, pri: 1 }, { id: 'c', x: 120, y: 250, pri: 2 }];
@@ -21,7 +21,7 @@ describe('hotspot declutter', () => {
     for (const p of placed) { expect(p.moved).toBe(false); expect([p.x, p.y]).toEqual([p.ax, p.ay]); }
   });
 
-  it('RMU spots 10 and 13 at 360 px (review M-1): a few pixels apart → the later one moves ≥ 46 px away, with its anchor kept for the leader line', () => {
+  it('RMU spots 10 and 13 at 360 px (review M-1): a few pixels apart → the later one moves ≥ 50 px away, with its anchor kept for the leader line', () => {
     const pins: Pin[] = [{ id: 'cable', x: 120, y: 236, pri: 1 }, { id: 'earthBar', x: 128, y: 246, pri: 2 }];
     const { placed, hidden } = declutter(pins, { w: 328, h: 328 });
     expect(hidden).toEqual([]);
