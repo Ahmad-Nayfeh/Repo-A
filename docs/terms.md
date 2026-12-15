@@ -324,7 +324,7 @@ Proposed with the sc lab's fault-current path and the exploded views of the tran
 | T201 | **المنظر المفكوك** | exploded view | — | «المنظر المنفجر» (calque of *exploded*) | [P] | owner sign-off pending |
 | T202 | **خزان المحوّل** | transformer tank | — | «جسم المحوّل» (vague) | [P]; IEC 60076-1 | owner sign-off pending |
 | T203 | **الملفّ** (ملفّ الجهد المنخفض / المتوسط) | winding (LV / MV) | — | «الكويل» (spoken loan) | [P]; IEC 60076-1 | owner sign-off pending |
-| T204 | **مبدّل الجهد بلا حمل** | off-load (de-energised) tap changer | DETC | «مغيّر التفريعات» (literal) | [P]; IEC 60076-1 | owner sign-off pending |
+| T204 | **مبدّل الجهد بلا حمل** | off-circuit (de-energised) tap changer; also called off-load | DETC | «مغيّر التفريعات» (literal) | [P]; IEC 60214-1 (review D-102 r1 m-4) | owner sign-off pending |
 | T205 | **قضيب التوزيع** (الباسبار) | busbar | — | «العمود» (also a core limb) | [P]; as in §B10 | owner sign-off pending |
 | T206 | **مصهر الجهد المتوسط**؛ **مفتاح بمصهر** | MV fuse; fuse-switch combination | — | «الفيوز» (spoken loan) | [P]; IEC 62271-105 | owner sign-off pending |
 | T207 | **قاطع التفريغ** | vacuum interrupter | VI | «قنينة الفاكيوم» (spoken) | [P] | owner sign-off pending |

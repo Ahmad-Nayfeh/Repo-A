@@ -15,7 +15,7 @@ import { PATH, PATH_UI as U, waitScreen, type PathStep, type Seg } from './path'
  * - Steps go forward with «الخطوة التالية»; «شغّل المسار» walks them by itself (1.8 s a step) with dashes moving along
  *   the new parts; with reduced motion there is no play button and nothing moves (static steps).
  * - Every step is also written in an ordered list under the drawing (the current one marked), and the caption is
- *   announced in a polite live region: the drawing itself is decorative (aria-hidden).
+ *   announced as a polite live region: the drawing itself is decorative (aria-hidden).
  * - A step that states an item's key waits for that item (src/lab/sc/path.ts): its caption is the waiting line and its
  *   new parts are not drawn.
  */
@@ -65,6 +65,7 @@ export function FaultPath({ screen, km }: { screen: 1 | 2 | 3; km: number }) {
   for (let k = i; k >= 0; k--) if (isOpen(P.steps[k]!)) { shown = P.steps[k]!; break; }
   const lit = new Set<Seg>(shown?.on ?? []);
   const back = new Set<Seg>(shown?.back ?? []);
+  const pend = new Set<Seg>(shown?.pend ?? []);
   const flow = new Set<Seg>(shown === st && !reduce ? [...st.add, ...(st.back ?? [])] : []);
   // a gated part is drawn once a step that lists it is open (the LV star point's direct earth states C9's reason)
   const drawn = (s: Seg) => !P.gated?.includes(s) || P.steps.some((q) => isOpen(q) && [...q.on, ...(q.back ?? [])].includes(s));
@@ -87,7 +88,7 @@ export function FaultPath({ screen, km }: { screen: 1 | 2 | 3; km: number }) {
   const y = lvSide ? 350 : Math.round(166 + (Math.min(7.5, Math.max(0, km)) / 7.5) * 120);
   const g = geom(lvSide, y);
   const H = lvSide ? 400 : y + 64;
-  const cls = (s: Seg) => `fp-c${lit.has(s) ? ' fp-on' : ''}${back.has(s) ? ' fp-back' : ''}`;
+  const cls = (s: Seg) => `fp-c${lit.has(s) ? ' fp-on' : ''}${back.has(s) ? ' fp-back' : ''}${pend.has(s) ? ' fp-pend' : ''}`;
   const seg = (s: Seg) => drawn(s) ? (
     <g key={s} data-seg={s} class={lit.has(s) || back.has(s) ? 'fp-lit' : ''}>
       <path d={g[s]} class={cls(s)} />
@@ -98,7 +99,7 @@ export function FaultPath({ screen, km }: { screen: 1 | 2 | 3; km: number }) {
   const label = (t: Text, x: number, yy: number) => (
     <text x={x} y={yy} class="fp-lbl">{svgText(tx(t))}</text>
   );
-  const on = (s: Seg) => (lit.has(s) ? ' on' : '');
+  const on = (s: Seg) => (lit.has(s) ? ' on' : pend.has(s) ? ' pend' : '');
   const caption = open ? st.text : fill(U.wait, { n: waitScreen(st) });
   const segs: Seg[] = lvSide
     ? ['grid', 'stx', 'bus', 'cabA', 'cabB', 'cabC', 'rmu', 'dtx', 'lv', 'lvBC', 'lvf3', 'lvf1', 'lvRet', 'lvStar', 'ner']
@@ -134,9 +135,9 @@ export function FaultPath({ screen, km }: { screen: 1 | 2 | 3; km: number }) {
         {!lvSide && screen === 2 && label(U.lbl.earth, 60, y + 54)}
       </svg>
       {/* each key stays on the line of its own label when the legend wraps on a phone */}
-      <p class="fp-legend small"><span class="fp-lg"><span class="fp-key fwd" aria-hidden="true" /> <RxS t={U.legendFwd} /></span> <span class="fp-lg"><span class="fp-key bk" aria-hidden="true" /> <RxS t={U.legendBack} /></span></p>
-      <p class="fp-cap" data-test="fp-caption"><b>{tx(fill(U.stepOf, { n: i + 1, of: n }))}</b>{' · '}<RxS t={caption} /></p>
-      <span class="sr-only" aria-live="polite">{`${tx(fill(U.stepOf, { n: i + 1, of: n }))}. ${tx(caption)}`}</span>
+      <p class="fp-legend small"><span class="fp-lg"><span class="fp-key fwd" aria-hidden="true" /> <RxS t={U.legendFwd} /></span> <span class="fp-lg"><span class="fp-key bk" aria-hidden="true" /> <RxS t={U.legendBack} /></span>{P.steps.some((q) => q.pend) && <> <span class="fp-lg"><span class="fp-key pd" aria-hidden="true" /> <RxS t={U.legendPend} /></span></>}</p>
+      {/* the visible caption is the live region: read once, with the symbols as drawn (review r1 m-9) */}
+      <p class="fp-cap" data-test="fp-caption" aria-live="polite"><b>{tx(fill(U.stepOf, { n: i + 1, of: n }))}</b>{' · '}<RxS t={caption} /></p>
       <div class="fp-ctl">
         <button type="button" class="ghost" aria-disabled={i <= 0 ? 'true' : undefined} onClick={() => i > 0 && go(i - 1)} data-test="fp-prev"><RxS t={U.prev} /></button>
         <button type="button" ref={nextB} class="primary" aria-disabled={i >= n - 1 ? 'true' : undefined} onClick={() => i < n - 1 && go(i + 1)} data-test="fp-next"><RxS t={U.next} /></button>

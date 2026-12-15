@@ -195,3 +195,6 @@
 .rmu-ex-cap { margin: 8px 0 0; }
 .rmu-ex-list { margin: 4px 0 0; padding-inline-start: 24px; }
 .rmu-ex-list li { padding: 2px 0; }
+
+/* the exploded view's glossary link stands alone: a full touch target (D-102 review r1 I-3) */
+.rmu-ex-gl a { display: inline-flex; align-items: center; min-height: var(--tap, 48px); }

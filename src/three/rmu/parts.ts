@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { FnId, FnKind } from '../../engine/switchgear';
-import type { RmuExGroup } from './explode';
+import { RMU_GAUGE_DZ, type RmuExGroup } from './explode';
 
 /**
  * Procedural parts of the generic RMU (research/X2 §2.5): built in code from boxes, lathes and tubes. No vendor
@@ -337,8 +337,9 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
   const root = new THREE.Group();
   // housing = closed solids only (the cutaway caps them by stencil counting); decor = open surfaces on the housing.
   // Static parts are merged per material within each exploded-view group (D-102): `G` is the group being built.
-  let G: RmuExGroup = 'shell';
-  const batches = new Map<RmuExGroup, { h: Batch; d: Batch; i: Batch }>();
+  // 'gauge' is the SF6 gauge: its own object in the tank's group, with the extra move RMU_GAUGE_DZ (review r1 I-2)
+  let G: RmuExGroup | 'gauge' = 'shell';
+  const batches = new Map<RmuExGroup | 'gauge', { h: Batch; d: Batch; i: Batch }>();
   const bat = () => { let b = batches.get(G); if (!b) { b = { h: new Batch(), d: new Batch(), i: new Batch() }; batches.set(G, b); } return b; };
   const H_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => bat().h.add(m, g, M(x, y, z, rx, ry, rz));
   const D_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => bat().d.add(m, g, M(x, y, z, rx, ry, rz));
@@ -363,10 +364,12 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
   for (const x of [-0.2, 0.2]) H_(M_.paint, box(0.012, 0.56, 0.28), x, 0.36, 0.26); // compartment dividers
   H_(M_.frame, box(W - 0.04, 0.012, 0.28), 0, 0.086, 0.26); // gland plate
   H_(M_.paint, box(W - 0.04, 0.22, 0.012), 0, 0.19, 0.12); // back plate below the tank
-  G = 'shell';
-  // gas gauge (top centre) and plates
+  G = 'gauge';
+  // gas gauge (top centre): on the SF6 tank, seen through the fascia
   D_(M_.chrome, lathe([[0.0, -0.012], [0.056, -0.012], [0.058, -0.004], [0.054, 0.006], [0.05, 0.004]], 32), 0, 1.31, FRONT + 0.01, Math.PI / 2, 0, 0);
   D_(M_.gauge, new THREE.CircleGeometry(0.05, 40), 0, 1.31, FRONT + 0.0145);
+  G = 'shell';
+  // plates on the fascia
   D_(M_.name, new THREE.PlaneGeometry(0.2, 0.075), 0.4, 1.31, FRONT + 0.002);
   D_(M_.warn, new THREE.PlaneGeometry(0.07, 0.061), -0.4, 1.31, FRONT + 0.002);
 
@@ -443,7 +446,8 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
 
   const housingMeshes: THREE.Mesh[] = [], innerMeshes: THREE.Mesh[] = [];
   for (const [g, b] of batches) {
-    const grp = ex(new THREE.Group(), g); grp.name = `ex-${g}`; root.add(grp);
+    const grp = ex(new THREE.Group(), g === 'gauge' ? 'tank' : g); grp.name = `ex-${g}`; root.add(grp);
+    if (g === 'gauge') grp.userData.exDz = RMU_GAUGE_DZ;
     const hm = b.h.flush(grp);
     housingMeshes.push(...hm);
     for (const m of [...hm, ...b.d.flush(grp)]) m.userData.housing = true;
@@ -541,7 +545,7 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
   const needle = new THREE.Group(); needle.position.set(0, 1.31, FRONT + 0.017);
   const nd = new THREE.Mesh(box(0.003, 0.04, 0.002), M_.black); nd.position.y = 0.018; needle.add(nd);
   const cap = new THREE.Mesh(cyl(0.005, 0.005, 0.004, 12).rotateX(Math.PI / 2), M_.black); needle.add(cap);
-  root.add(ex(needle, 'shell'));
+  root.add(ex(needle, 'tank')); needle.userData.exDz = RMU_GAUGE_DZ;
   // everything else on the unit's front (mimic panels, indicators, lamps, sockets, shutters, padlocks, tag) moves with
   // the front panel and the mechanism
   for (const c of root.children) if (!c.userData.ex) ex(c, 'front');

@@ -13,6 +13,7 @@ const all = (o: unknown, out: string[] = []): string[] => {
 const NUM_KEYS = ['7.84', '9.31', '3.88', '0.86', '855', '22.47', '36.95', '618', '0.70', 'larger', 'أكبر'];
 /** Per item: the words of its key or of its reason as the waiting steps state them. */
 const WORDS: Record<string, string[]> = {
+  'sc.c1': ['|Z_Q + Z_L|', 'does not halve', 'لا تنصّف'],
   'sc.c6': ['3I₀ = 0', 'other two phases', 'الطورين الآخرين', 'does not see', 'لا يرى', 'no current flows in the earth', 'لا يمرّ تيار في الأرض'],
   'sc.c5': ['enters Z_0 and limits', 'وتحدّ التيار', '3R_N', 'earth grid', 'شبكة التأريض', 'closes the loop', 'تُغلق الدائرة'],
   'sc.c9': ['directly', 'مباشرة', 'zero-sequence path', 'مسار التتابع الصفري', 'outside this path', 'خارج هذا المسار'],
@@ -29,10 +30,10 @@ describe('sc fault-current path (D-102)', () => {
 
   it('waiting steps: screen 1 return waits for C6; screen 2 earth return for C5; screen 3 LV earth for C9, the 13.8 kV side for C9 and C10', () => {
     const w = (n: 1 | 2 | 3) => PATH[n].steps.filter((s) => s.wait).map((s) => `${s.id}:${s.wait!.join('+')}`);
-    expect(w(1)).toEqual(['return:sc.c6']);
+    expect(w(1)).toEqual(['limit:sc.c1', 'return:sc.c6']);
     expect(w(2)).toEqual(['earth:sc.c5', 'ner:sc.c5']);
     expect(w(3)).toEqual(['lv1:sc.c9', 'mv:sc.c9+sc.c10']);
-    expect(PATH[1].steps.map((s) => waitScreen(s))).toEqual([0, 0, 0, 0, 2]);
+    expect(PATH[1].steps.map((s) => waitScreen(s))).toEqual([0, 0, 0, 0, 1, 2]);
     expect(PATH[3].steps.map((s) => waitScreen(s)).slice(-2)).toEqual([3, 3]);
   });
 
@@ -58,6 +59,11 @@ describe('sc fault-current path (D-102)', () => {
     }
     // the LV earth fault's 13.8 kV side lights two phases (C10's key, after C10)
     const mv = PATH[3].steps.find((s) => s.id === 'mv')!;
+    // review r1 I-1: after the LV three-phase step the source side stays drawn (lit, or dotted as "next step"), and the
+    // dotted parts name all three cable phases or none, so they state no key of C10
+    const i3 = PATH[3].steps.findIndex((s) => s.id === 'lv3');
+    for (const s of PATH[3].steps.slice(i3)) for (const g of ['grid', 'stx', 'bus', 'rmu'] as Seg[]) expect([...s.on, ...(s.pend ?? [])], `${s.id} keeps ${g}`).toContain(g);
+    for (const s of Object.values(PATH).flatMap((p) => p.steps)) if (s.pend) expect([0, 3]).toContain(s.pend.filter((x) => x.startsWith('cab')).length);
     expect(mv.on.filter((x) => x.startsWith('cab')).sort()).toEqual(['cabA', 'cabB']);
   });
 });

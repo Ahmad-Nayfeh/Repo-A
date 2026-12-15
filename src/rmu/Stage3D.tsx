@@ -44,7 +44,7 @@ export const STAGE_UI = {
   exSayOff: T('تعود الأجزاء الآن إلى أماكنها.', 'The parts are going back into place.'),
   exList: T('الأجزاء بترتيبها حين تتباعد', 'The parts in their order when apart'),
   exNums: T('على المجسّم', 'on the model'),
-  exGloss: T('تعريف كل جزء في المسرد', 'Each part is defined in the glossary'),
+  exGloss: T('تعريف الأجزاء الرئيسية في المسرد', 'The main parts are defined in the glossary'),
 };
 export const fmtN = (s: string, n: number, of: number) => s.replace('{n}', String(n)).replace('{of}', String(of));
 
@@ -245,7 +245,7 @@ export function ExplodePanel({ on, onToggle, axis, items, disabled }: { on: bool
       <ol class="rmu-ex-list" data-test="ex-list">
         {items.map((it) => <li key={it.id} data-ex={it.id}>{bidi(tx(it.name))}{it.nums.length > 0 && <span class="muted"> ({bidi(`${tx(STAGE_UI.exNums)}: ${it.nums.join(', ')}`)})</span>}</li>)}
       </ol>
-      <p class="small"><a href="#/glossary" data-test="ex-gloss">{bidi(tx(STAGE_UI.exGloss))}</a></p>
+      <p class="small rmu-ex-gl"><a href="#/glossary" data-test="ex-gloss">{bidi(tx(STAGE_UI.exGloss))}</a></p>
     </section>
   );
 }

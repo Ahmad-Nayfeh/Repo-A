@@ -12,7 +12,7 @@ import { Challenge, Quiz, FadedSteps, SourceChip, tx, type NStep, type Text, typ
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable, TPL } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
-import { FromShift, FromShiftNone, itemTried } from '../kit/FromShift';
+import { FromShift, FromShiftNone, itemTried, useRecheck } from '../kit/FromShift';
 import { num } from '../kit/format';
 import F from './sc.texmap';
 import { S, S2, C5, C6, C9, C10, Q2, CHS, CHAIN_SC } from './strings';
@@ -196,6 +196,11 @@ function Screen2() {
   const i1 = ik1(km, { earthing: earth }), i3 = ik3(km);
   const te = elementTime(EARTH, i1);
   const yMax = earth === 'ner' ? 1.2 : 20;
+  // predict first (review r1 I-4, D-102): the phase-to-earth current (plot, readout, examples) states C5's key, so it
+  // waits for C5's first attempt; answering on the page opens it without a reload
+  useRecheck();
+  const t5 = itemTried('sc.c5');
+  const W = tx(S2.waitVal);
   return (
     <>
       <p><RxS t={S.s2intro} /></p>
@@ -203,17 +208,20 @@ function Screen2() {
       {/* the earth return through the NER is C5's reason: those steps wait for C5 (D-102) */}
       <FaultPath screen={2} km={km} />
       <OneLine km={km} />
-      <LinPlot x={[0, 7.5]} y={[0, yMax]} xStep={1} yStep={earth === 'ner' ? 0.2 : 5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot2)} desc={`${num(km, 2)} km → ${kAf(i1)}`}
+      {t5 ? <LinPlot x={[0, 7.5]} y={[0, yMax]} xStep={1} yStep={earth === 'ner' ? 0.2 : 5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot2)} desc={`${num(km, 2)} km → ${kAf(i1)}`}
         series={[{ id: 's', pts: slg, cls: 'c2', label: tx(S.slg) }, ...(earth === 'solid' ? [{ id: 't', pts: tph, cls: 'c1', label: tx(S.tph), dash: true }] : [])]}
         markers={[{ x: km, cls: 'c3', label: `${num(km, 2)} km` }]} dots={[{ x: km, y: i1 / 1000, cls: 'c2' }]} />
+        : <p class="k-note" data-test="sc2-wait"><RxS t={S2.waitPlot} /></p>}
       <Slider label={tx(S.dist)} value={km} min={0} max={7.5} step={0.05} unit="km" frac={2} onChange={setKm} test="km2" />
       <div class="k-field"><span class="k-lbl"><RxS t={S2.earthL} /></span>
         <Choices name="earth" value={earth} options={[{ id: 'ner', label: tx(S.earthing.ner) }, { id: 'solid', label: tx(S.earthing.solid) }]} onChange={(v) => setEarth(v as Earthing)} /></div>
-      <Readout rows={[[S.slg, kAf(i1)], [S.tph, kAf(i3)], [S2.earthT, Number.isFinite(te) ? `${num(te, 3)} s` : tx(S2.noTrip)]]} />
+      <Readout rows={[[S.slg, t5 ? kAf(i1) : W], [S.tph, kAf(i3)], [S2.earthT, !t5 ? W : Number.isFinite(te) ? `${num(te, 3)} s` : tx(S2.noTrip)]]} />
       {earth === 'solid' && <p class="k-note"><RxS t={S2.slgNote} /></p>}
-      <FadedSteps title={S.E1b} inputs={inSLG(2)} steps={s2Steps(2)} blank={[]} />
-      <p class="k-note"><RxS t={S.earthEl} /></p>
-      <FadedSteps title={S.E2b} inputs={inSLG(0)} steps={s2Steps(0)} blank={[3]} tol={0.03} onDone={(ok) => recordEvidence('sc.earth', ok, 'sc.e2b')} />
+      {t5 && <>
+        <FadedSteps title={S.E1b} inputs={inSLG(2)} steps={s2Steps(2)} blank={[]} />
+        <p class="k-note"><RxS t={S.earthEl} /></p>
+        <FadedSteps title={S.E2b} inputs={inSLG(0)} steps={s2Steps(0)} blank={[3]} tol={0.03} onDone={(ok) => recordEvidence('sc.earth', ok, 'sc.e2b')} />
+      </>}
       <Quiz items={[C6]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
     </>
   );
@@ -225,6 +233,11 @@ function Screen3() {
   const p = puChain(kva, km);
   const v = lvIec(kva, km);
   const mv = [...v.mv1].sort((a, b) => b - a);
+  // predict first (review r1 I-4, D-102): the LV phase-to-earth current states C9's key, what the 13.8 kV relay sees
+  // for it states C10's; each waits for its item's first attempt
+  useRecheck();
+  const t9 = itemTried('sc.c9'), t10 = itemTried('sc.c10');
+  const W = tx(S2.waitVal);
   return (
     <>
       <p><RxS t={S.s3intro} /></p>
@@ -237,8 +250,8 @@ function Screen3() {
       <div class="k-field"><span class="k-lbl"><RxS t={S2.kvaL} /></span>
         <Choices name="kva" value={String(kva)} options={[500, 1000, 1500].map((k) => ({ id: String(k), label: `${k} kVA` }))} onChange={(x) => setKva(Number(x) as Kva)} /></div>
       <Readout rows={[[S2.rmuIk, kAf(p.iRmu)], [S2.puRes, kAf(p.iLv)], ]} />
-      <Readout rows={[[S.iec, `I″k3 ${kAf(v.ik3)}`], [S.slg, `I″k1 ${kAf(v.ik1)}`]]} />
-      <Readout rows={[[S.mvSees, `3PH ${num(v.mv3[0]!, 0)} A`], [S.slg, `${num(mv[0]!, 0)} / ${num(mv[1]!, 0)} / ${num(mv[2]!, 0)} A`], [S2.earthT, tx(S2.noTrip)]]} />
+      <Readout rows={[[S.iec, `I″k3 ${kAf(v.ik3)}`], [S.slg, t9 ? `I″k1 ${kAf(v.ik1)}` : W]]} />
+      <Readout rows={[[S.mvSees, `3PH ${num(v.mv3[0]!, 0)} A`], [S.slg, t10 ? `${num(mv[0]!, 0)} / ${num(mv[1]!, 0)} / ${num(mv[2]!, 0)} A` : W], [S2.earthT, t10 ? tx(S2.noTrip) : W]]} />
       <p class="k-note"><RxS t={S.atTerm} /></p>
       <FadedSteps title={S.E1c} inputs={inPU(1500, 2)} steps={puSteps(1500, 2)} blank={[]} />
       <p class="k-note"><RxS t={S2.e2steps} /></p>

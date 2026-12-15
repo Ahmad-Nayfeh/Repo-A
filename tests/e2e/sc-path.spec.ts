@@ -10,8 +10,8 @@ import AxeBuilder from '@axe-core/playwright';
  * the caption is announced. Phone 360 and 412 px: no sideways scroll; axe clean.
  */
 const WORDS: Record<'ar' | 'en', string[]> = {
-  en: ['3I₀ = 0', 'other two phases', 'does not see', 'and limits the current', 'earth grid', 'closes the loop', 'directly', 'zero-sequence path', 'outside this path', 'two phases', 'delta ring', '7.84', '9.31', '855', '0.86', '36.95', '618'],
-  ar: ['3I₀ = 0', 'الطورين الآخرين', 'لا يرى', 'وتحدّ التيار', 'شبكة التأريض', 'تُغلق الدائرة', 'مباشرة', 'مسار التتابع الصفري', 'خارج هذا المسار', 'طورين', 'حلقة الدلتا', '7.84', '9.31', '855', '0.86', '36.95', '618'],
+  en: ['|Z_Q + Z_L|', 'does not halve', '3I₀ = 0', 'other two phases', 'does not see', 'and limits the current', 'earth grid', 'closes the loop', 'directly', 'zero-sequence path', 'outside this path', 'two phases', 'delta ring', '7.84', '9.31', '855', '0.86', '36.95', '618'],
+  ar: ['لا تنصّف', '3I₀ = 0', 'الطورين الآخرين', 'لا يرى', 'وتحدّ التيار', 'شبكة التأريض', 'تُغلق الدائرة', 'مباشرة', 'مسار التتابع الصفري', 'خارج هذا المسار', 'طورين', 'حلقة الدلتا', '7.84', '9.31', '855', '0.86', '36.95', '618'],
 };
 async function init(page: Page, lng: 'ar' | 'en', items: string[] = [], motion?: 'reduce' | 'full') {
   await page.addInitScript(([l, it, m]) => {
@@ -35,6 +35,9 @@ async function walk(page: Page, scr: 1 | 2 | 3) {
     await nb.click();
   }
   t += `\n${await fp.evaluate((e) => e.textContent ?? '')}`;
+  // the whole screen, not only the path (review r1 I-4): readouts, plots, examples, notes, closed parts included; the
+  // quiz items themselves are left out (their options hold the keys by design)
+  t += `\n${await page.locator('.lab-body:not([hidden])').evaluate((e) => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('.k-quiz').forEach((q) => q.remove()); return c.textContent ?? ''; })}`;
   return { t, backs, fp };
 }
 
@@ -43,7 +46,8 @@ for (const lng of ['ar', 'en'] as const) {
     await init(page, lng);
     for (const scr of [1, 2, 3] as const) {
       const { t, backs, fp } = await walk(page, scr);
-      for (const k of WORDS[lng]) expect(t, `screen ${scr}: ${k}`).not.toContain(k);
+      // 9.31 kA is C2's key (screen 1); screen 3 gives it as an input of C8's stem and its example, after screen 1
+      for (const k of WORDS[lng].filter((w) => !(scr === 3 && w === '9.31'))) expect(t, `screen ${scr}: ${k}`).not.toContain(k);
       expect([...backs], `screen ${scr}: no return drawn`).toEqual([]);
       // parts whose presence states a reason are not drawn at all: the LV star point's direct earth (C9), the earth rail to the NER (C5)
       await expect(fp.locator('[data-seg=lvStar], [data-seg=lvRet], [data-seg=ret]')).toHaveCount(0);
@@ -78,7 +82,8 @@ test('sc path: answering C5 on the page opens its steps without a reload; keyboa
   for (let k = 0; k < 5; k++) await page.keyboard.press('Enter');
   await expect(fp.locator('[data-test=fp-next]')).toBeFocused();
   await expect(fp.locator('[data-test=fp-next]')).toHaveAttribute('aria-disabled', 'true');
-  await expect(fp.locator('.sr-only[aria-live=polite]')).toContainText('Step 6 of 6');
+  await expect(fp.locator('[data-test=fp-caption][aria-live=polite]')).toContainText('Step 6 of 6');
+  await expect(fp.locator('.sr-only[aria-live]')).toHaveCount(0); // one live region, the visible caption (review r1 m-9)
   await expect(fp.locator('[data-test=fp-li-ner]')).toHaveAttribute('aria-current', 'step');
   expect(await fp.locator('svg .fp-back').count()).toBeGreaterThan(0);
 });
@@ -90,16 +95,16 @@ test('sc path: reduced motion shows static steps; with motion the path plays and
   await expect(fp.locator('[data-test=fp-play]')).toHaveCount(0);
   await fp.locator('[data-test=fp-next]').click();
   await expect(fp.locator('.fp-flow')).toHaveCount(0);
-  await expect(fp.locator('[data-test=fp-caption]')).toContainText('Step 2 of 5');
+  await expect(fp.locator('[data-test=fp-caption]')).toContainText('Step 2 of 6');
   await page.addInitScript(() => localStorage.setItem('gs.motion', 'full'));
   await page.goto('./#/lab/sc?s=1'); await page.reload();
   fp = page.locator('[data-test=fault-path-1]');
   await expect(fp.locator('.fp-flow').first()).toBeAttached();
   await fp.locator('[data-test=fp-play]').click();
-  await expect(fp.locator('[data-test=fp-caption]')).toContainText('Step 4 of 5', { timeout: 10_000 });
-  // it stops before the step that waits for C6
+  await expect(fp.locator('[data-test=fp-caption]')).toContainText('Step 4 of 6', { timeout: 10_000 });
+  // it stops before the step that waits for C1 (review r1 m-1)
   await page.waitForTimeout(2500);
-  await expect(fp.locator('[data-test=fp-caption]')).toContainText('Step 4 of 5');
+  await expect(fp.locator('[data-test=fp-caption]')).toContainText('Step 4 of 6');
   await expect(fp.locator('[data-test=fp-play]')).toHaveAttribute('aria-pressed', 'false');
 });
 
@@ -118,3 +123,27 @@ for (const w of [360, 412]) for (const lng of ['ar', 'en'] as const) {
     }
   });
 }
+
+test('sc screens 2 and 3 (review r1 I-4): the values that answer C5, C9 and C10 wait for them; answering opens them in place', async ({ page }) => {
+  await init(page, 'en');
+  await page.goto('./#/lab/sc?s=2'); await page.reload();
+  const body = page.locator('.lab-body:not([hidden])');
+  await expect(body.locator('[data-test=sc2-wait]')).toBeVisible();
+  await expect(body).not.toContainText('0.86 kA');
+  await body.locator('.k-quiz').first().locator('.k-opt').first().click();
+  await expect(body.locator('[data-test=sc2-wait]')).toHaveCount(0);
+  await expect(body).toContainText('0.86 kA');
+  // no stored key changes: the item still records under its own id
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.evItems') || '[]') as string[])).toContain('sc.c5');
+  await page.goto('./#/lab/sc?s=3'); await page.reload();
+  await expect(body).not.toContainText('36.95');
+  await expect(body).not.toContainText('618');
+  await body.locator('.k-quiz').first().locator('.k-opt').first().click(); // C9
+  await expect(body).toContainText('36.95');
+  await expect(body).not.toContainText('618');
+  await body.locator('.k-quiz button.primary').first().click(); // on to C10
+  await body.locator('.k-quiz .k-opt').first().click();
+  await expect(body).toContainText('618');
+  const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('gs.evItems') || '[]') as string[]);
+  expect(ev).toEqual(expect.arrayContaining(['sc.c9', 'sc.c10']));
+});

@@ -11,7 +11,7 @@ import type { TourStop } from '../../rmu/tour';
 import { buildGround, buildRmu, makeMats, BUSH, FRONT, FX, LAY, PANEL, PIVOT, TANK, W, type Mats, type RmuParts } from './parts';
 import { cutZ, type SceneView } from './pose';
 import { RmuRig } from './rig';
-import { RMU_EX_MAIN, RMU_EX_OFF, RMU_EX_OUT, RMU_PART_EX, type RmuExGroup } from './explode';
+import { RMU_EX_MAIN, RMU_EX_OFF, RMU_EX_OUT, RMU_PART_DZ, RMU_PART_EX, type RmuExGroup } from './explode';
 
 /**
  * 3D ring main unit for «المعرض» (explorer) and «الميدان» (field procedures). Render layer only: it shows the
@@ -286,11 +286,11 @@ export class RmuScene {
   private poseExplode(k: number) {
     const was = this.exK > 0;
     this.exK = k;
-    for (const r of this.rmus) for (const o of r.ex) o.position.z = (o.userData.ex0 as number) + RMU_EX_OFF[o.userData.ex as RmuExGroup] * k;
+    for (const r of this.rmus) for (const o of r.ex) o.position.z = (o.userData.ex0 as number) + (RMU_EX_OFF[o.userData.ex as RmuExGroup] + ((o.userData.exDz as number | undefined) ?? 0)) * k;
     for (const s of this.spots) {
       const g = (s.def.kind ?? 'part') === 'part' ? RMU_PART_EX[s.def.id] : undefined;
       if (!g) continue;
-      s.world.z = s.def.at[2] + RMU_EX_OFF[g] * k;
+      s.world.z = s.def.at[2] + (RMU_EX_OFF[g] + (RMU_PART_DZ[s.def.id] ?? 0)) * k;
       this.overlay.move(s.id, s.world);
     }
     this.layer.setMain(k > 0.5 ? new Set(RMU_EX_MAIN) : this.opts.main ? new Set(this.opts.main) : null);

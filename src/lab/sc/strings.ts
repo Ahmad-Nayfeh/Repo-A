@@ -139,6 +139,9 @@ export const S2 = {
   cL: T('معامل الجهد c', 'Voltage factor c'),
   slgNote: T('مع التأريض المباشر يقترب عطل طور-أرض من الثلاثي قرب المحطة.', 'With solid earthing the phase-to-earth fault approaches the three-phase value near the station.'),
   rmuIk: T('تيار القصر عند RMU', 'Fault current at the RMU'),
+  // predict first (D-102 review r1 I-4): values that answer a question above wait for its first attempt
+  waitVal: T('بعد السؤال أعلاه', 'after the question above'),
+  waitPlot: T('يظهر الرسم والمثالان بعد أن تجيب عن السؤال أعلاه.', 'The plot and the two examples show once you have answered the question above.'),
 };
 
 // ── the opening "but… so…" chain (D-091; docs/METHOD-but-so.md) ──────────────────────────────────────────────────

@@ -33,7 +33,7 @@ export const UI = {
   view: { front: T('أمامي', 'Front'), cut: T('مقطع', 'Cutaway'), panel: T('اللوحة', 'Panel'), cable: T('الكابلات', 'Cables'), both: T('الوحدتان', 'Both units'), A: T('الوحدة A', 'RMU A'), B: T('الوحدة B', 'RMU B') },
   cut: T('القطع: أزِل الغلاف لترى الداخل', 'Cutaway: remove the housing to see inside'),
   // exploded view (D-102)
-  exAxis: T('تتباعد الأجزاء الرئيسية على محور العمق، من الخلف إلى الأمام كما تقع في الوحدة: الغلاف إلى الخلف، ثم خزان الغاز، فقضبان التوزيع، فنقاط التأريض، فالمفتاح ثلاثي الأوضاع، فالمصاهر، فحجرة الكابلات، وفي الأمام لوحة التشغيل وآليتها. المقطع يعود مغلقًا ما دامت الأجزاء متباعدة.', 'The main parts move apart along the depth axis, back to front as they sit in the unit: the enclosure to the back, then the gas tank, the busbars, the earthing contacts, the 3-position switch, the fuses, the cable compartment and, in front, the operating panel with its mechanism. The cutaway closes while the parts are apart.'),
+  exAxis: T('تتباعد الأجزاء الرئيسية على محور العمق، من الخلف إلى الأمام كما تقع في الوحدة: الغلاف إلى الخلف، ثم خزان الغاز ومقياس ضغطه، فقضبان التوزيع، فنقاط التأريض، فالمفتاح ثلاثي الأوضاع، فالمصاهر، فحجرة الكابلات، وفي الأمام لوحة التشغيل وآليتها. المقطع يعود مغلقًا ما دامت الأجزاء متباعدة.', 'The main parts move apart along the depth axis, back to front as they sit in the unit: the enclosure to the back, then the gas tank with its pressure gauge, the busbars, the earthing contacts, the 3-position switch, the fuses, the cable compartment and, in front, the operating panel with its mechanism. The cutaway closes while the parts are apart.'),
   parts: T('الأجزاء', 'Parts'),
   partsHint: T('اختر جزءًا لترى شرحه. الأرقام نفسها على المجسّم.', 'Pick a part to read about it. The same numbers are on the model.'),
   operate: T('شغّل الوحدة', 'Operate a unit'),
@@ -267,8 +267,8 @@ export function exNames(tee: 'fuse' | 'cb'): Record<'front' | 'cable' | 'fuse' |
     switch: T('المفتاح ثلاثي الأوضاع (المحور وشفرات الأطوار الثلاثة)', 'The 3-position switch (shaft and the blades of the three phases)'),
     earthing: T('نقاط التأريض وقضيب التأريض الداخلي', 'Earthing contacts and the internal earth bar'),
     busbar: T('قضبان التوزيع (الباسبار)', 'Busbars'),
-    tank: T('خزان غاز SF6', 'SF6 gas tank'),
-    shell: T('الغلاف الخارجي ومقياس ضغط الغاز', 'Enclosure and the gas pressure gauge'),
+    tank: T('خزان غاز SF6 ومقياس ضغطه', 'SF6 gas tank and its pressure gauge'),
+    shell: T('الغلاف الخارجي', 'Enclosure'),
   };
 }
 

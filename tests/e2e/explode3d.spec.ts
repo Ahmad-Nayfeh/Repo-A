@@ -33,7 +33,10 @@ for (const P of PAGES) {
       await page.waitForFunction((h) => !!(window as W)[h], P.handle, { timeout: 60_000 });
       const panel = page.locator('[data-test=explode-panel]');
       await expect(panel.locator('[data-test=ex-list] li')).toHaveCount(P.groups);
-      for (const li of await panel.locator('[data-test=ex-list] li').all()) await expect(li).toContainText('(');
+      // every group carries its numbers on the model, except the RMU's enclosure, which has no listed part of its own (review r1 I-2)
+      const lis = panel.locator('[data-test=ex-list] li');
+      for (const li of await lis.all()) if ((await li.getAttribute('data-ex')) !== 'shell') await expect(li).toContainText('(');
+      if (P.id === 'rmu') { await expect(lis.filter({ hasText: '(' })).toHaveCount(P.groups - 1); await expect(panel.locator('li[data-ex=tank]')).toContainText(/gauge|مقياس/); }
       // the cutaway first, then apart: the cut goes back to 0
       await page.locator(`[data-test=${P.id}-cut]`).fill('60');
       await page.locator(`[data-test=${P.id}-cut]`).dispatchEvent('input');
@@ -76,6 +79,9 @@ for (const P of PAGES) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       const b = (await page.locator('[data-test=explode]').boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(47.5);
+      // the glossary link stands alone: a full touch target too (review r1 I-3)
+      const gl = (await page.locator('[data-test=ex-gloss]').boundingBox())!;
+      expect(gl.height).toBeGreaterThanOrEqual(47.5);
       const r = await new AxeBuilder({ page } as never).include('[data-test=explode-panel]').analyze();
       expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
     });
@@ -99,6 +105,6 @@ test('rmu: taking the unit apart ends a running switching sequence; a sequence p
 test('glossary: the exploded views\' part names are defined', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('gs.lang', 'en'));
   await page.goto('/#/glossary');
-  for (const t of ['Exploded view', 'Conservator', 'Off-load tap changer', 'Three-position switch', 'Cable compartment', 'Fault-current path', 'Star point (neutral point)']) await expect(page.locator('dl.glossary dt', { hasText: t }).first()).toBeVisible();
+  for (const t of ['Exploded view', 'Conservator', 'Off-circuit tap changer (de-energised, DETC)', 'Voltage presence indicating system (VPIS)', 'Earth bar', 'Three-position switch', 'Cable compartment', 'Fault-current path', 'Star point (neutral point)']) await expect(page.locator('dl.glossary dt', { hasText: t }).first()).toBeVisible();
   expect(await page.locator('body').innerText()).not.toMatch(/[–—]/);
 });
