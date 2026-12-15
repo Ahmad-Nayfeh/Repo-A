@@ -40,6 +40,18 @@ export const TX_UI = {
   labs: T('في المختبر', 'In the lab'),
   sources: T('المصادر', 'Sources'),
   back: T('رجوع', 'Back'),
+  // exploded view (D-102)
+  exAxis: T('ترتفع الأجزاء الرئيسية على المحور الرأسي كما يُرفع الجزء الفعّال من الخزان: القلب، ثم الملفّان ينزلقان عن أعمدة القلب، ثم الغطاء بعوازله ومبدّل الجهد، ثم خزان التمدّد. المقطع يعود مغلقًا ما دامت الأجزاء متباعدة.', 'The main parts rise along the vertical axis, as the active part is lifted out of the tank: the core, then the two windings slide up off the core limbs, then the cover with its bushings and the tap changer, then the conservator. The cutaway closes while the parts are apart.'),
+};
+
+/** The exploded view's groups, top to bottom when apart (names as in the glossary; D-102). */
+export const TX_EX_NAMES: Record<'conservator' | 'cover' | 'hvWinding' | 'lvWinding' | 'core' | 'tank', Text> = {
+  conservator: T('خزان التمدّد', 'Conservator'),
+  cover: T('الغطاء مع العوازل (bushings) ومبدّل الجهد بلا حمل', 'Cover with the bushings and the off-load tap changer'),
+  hvWinding: T('ملفّ الجهد المتوسط (الملفّ الخارجي)', 'Medium-voltage winding (the outer winding)'),
+  lvWinding: T('ملفّ الجهد المنخفض (الملفّ الداخلي)', 'Low-voltage winding (the inner winding)'),
+  core: T('القلب ذو الأعمدة الثلاثة', 'Three-limb core'),
+  tank: T('الخزان بزعانفه، والزيت فيه، ولوحة البيانات وطرف التأريض', 'Tank with its fins, the oil in it, the rating plate and the earthing terminal'),
 };
 
 export type LabLink = { href: string; label: Text };

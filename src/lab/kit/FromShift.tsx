@@ -44,7 +44,7 @@ export function itemTried(item: string): boolean {
 type Row = [Text, string] | [Text, string, false];
 
 /** Re-read gates after any click or key press: the lab's own gate opens inside its screen, not in this card's parent. */
-function useRecheck() {
+export function useRecheck() {
   const [, set] = useState(0);
   useEffect(() => {
     const on = () => window.setTimeout(() => set((n) => n + 1), 0);

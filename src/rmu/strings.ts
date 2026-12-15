@@ -32,6 +32,8 @@ export const UI = {
   views: T('المناظر', 'Views'),
   view: { front: T('أمامي', 'Front'), cut: T('مقطع', 'Cutaway'), panel: T('اللوحة', 'Panel'), cable: T('الكابلات', 'Cables'), both: T('الوحدتان', 'Both units'), A: T('الوحدة A', 'RMU A'), B: T('الوحدة B', 'RMU B') },
   cut: T('القطع: أزِل الغلاف لترى الداخل', 'Cutaway: remove the housing to see inside'),
+  // exploded view (D-102)
+  exAxis: T('تتباعد الأجزاء الرئيسية على محور العمق، من الخلف إلى الأمام كما تقع في الوحدة: الغلاف إلى الخلف، ثم خزان الغاز، فقضبان التوزيع، فنقاط التأريض، فالمفتاح ثلاثي الأوضاع، فالمصاهر، فحجرة الكابلات، وفي الأمام لوحة التشغيل وآليتها. المقطع يعود مغلقًا ما دامت الأجزاء متباعدة.', 'The main parts move apart along the depth axis, back to front as they sit in the unit: the enclosure to the back, then the gas tank, the busbars, the earthing contacts, the 3-position switch, the fuses, the cable compartment and, in front, the operating panel with its mechanism. The cutaway closes while the parts are apart.'),
   parts: T('الأجزاء', 'Parts'),
   partsHint: T('اختر جزءًا لترى شرحه. الأرقام نفسها على المجسّم.', 'Pick a part to read about it. The same numbers are on the model.'),
   operate: T('شغّل الوحدة', 'Operate a unit'),
@@ -254,6 +256,20 @@ export function parts(tee: 'fuse' | 'cb'): Part[] {
     { id: 'earthBar', title: T('مجمّع التأريض', 'Earth bar'), body: T('أرضيّة الوحدة الرئيسية في أسفل حجرات الكابلات. إليه تُربط أغلفة الكابلات وجسم الوحدة، ومنه إلى شبكة أرضيّة المحطة.', 'The unit\'s main earth at the bottom of the cable compartments. Cable screens and the enclosure connect to it, and it connects to the substation earth grid.') },
     { id: 'test', title: T('منفذ اختبار الكابل', 'Cable test access'), body: T('يسمح باختبار الكابل دون فكّ نهاياته. لا يُفتح إلا والوحدة مؤرَّضة، والاختبار يتمّ وفق إجراء اختبار معتمد ومن أشخاص مخوَّلين.', 'Lets the cable be tested without removing its terminations. It opens only when the unit is earthed; testing follows an approved test procedure by authorised persons.') },
   ];
+}
+
+/** The exploded view's groups, front to back when apart (names as in the glossary; D-102). `fuse` names the CB tee too. */
+export function exNames(tee: 'fuse' | 'cb'): Record<'front' | 'cable' | 'fuse' | 'switch' | 'earthing' | 'busbar' | 'tank' | 'shell', Text> {
+  return {
+    front: T('لوحة التشغيل والآلية (المخطط التمثيلي، فتحتا الذراع، مصابيح VPIS، نابض تخزين الطاقة)', 'Operating panel and mechanism (mimic, lever sockets, VPIS lamps, the stored-energy spring)'),
+    cable: T('حجرة الكابلات (الغطاء، العوازل ونهايات الكابل، مجمّع التأريض)', 'Cable compartment (cover, bushings and cable connectors, earth bar)'),
+    fuse: tee === 'fuse' ? T('المصاهر في أنابيبها', 'The fuses in their canisters') : T('قاطع الدائرة (قواطع التفريغ)', 'The circuit-breaker (vacuum interrupters)'),
+    switch: T('المفتاح ثلاثي الأوضاع (المحور وشفرات الأطوار الثلاثة)', 'The 3-position switch (shaft and the blades of the three phases)'),
+    earthing: T('نقاط التأريض وقضيب التأريض الداخلي', 'Earthing contacts and the internal earth bar'),
+    busbar: T('قضبان التوزيع (الباسبار)', 'Busbars'),
+    tank: T('خزان غاز SF6', 'SF6 gas tank'),
+    shell: T('الغلاف الخارجي ومقياس ضغط الغاز', 'Enclosure and the gas pressure gauge'),
+  };
 }
 
 /** Public sources shown on both pages (research/15, research/07, research/X1). */

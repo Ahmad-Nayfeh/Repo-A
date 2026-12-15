@@ -36,6 +36,15 @@ export const STAGE_UI = {
   end: T('أغلق الجولة', 'Close the tour'),
   tools: T('أدوات المجسّم', 'Model controls'),
   close: T('أغلق', 'Close'),
+  // exploded view (D-102)
+  exHead: T('المنظر المفكوك', 'Exploded view'),
+  exOn: T('فكّ الأجزاء', 'Take apart'),
+  exOff: T('أعد التركيب', 'Put back together'),
+  exSayOn: T('تتباعد الأجزاء الرئيسية الآن. الأرقام على المجسّم هي أرقام قائمة الأجزاء.', 'The main parts are moving apart. The numbers on the model are those of the parts list.'),
+  exSayOff: T('تعود الأجزاء الآن إلى أماكنها.', 'The parts are going back into place.'),
+  exList: T('الأجزاء بترتيبها حين تتباعد', 'The parts in their order when apart'),
+  exNums: T('على المجسّم', 'on the model'),
+  exGloss: T('تعريف كل جزء في المسرد', 'Each part is defined in the glossary'),
 };
 export const fmtN = (s: string, n: number, of: number) => s.replace('{n}', String(n)).replace('{of}', String(of));
 
@@ -202,4 +211,41 @@ function Sheet({ title, onClose, back, children }: { title: string; onClose: () 
 export function PartCard({ phone, title, onClose, back, children, cls = '' }: { phone: boolean; title: string; onClose: () => void; back?: string; children: ComponentChildren; cls?: string }) {
   if (phone) return <Sheet title={title} onClose={onClose} back={back}><div class={`rmu-card rmu-card-sheet ${cls}`} data-test="part-card">{children}</div></Sheet>;
   return <div class={`rmu-card ${cls}`} data-test="part-card">{children}</div>;
+}
+
+/**
+ * Bring the stage back on screen when a control below it changes the model (the exploded view, D-102): the stage draws
+ * only while it is visible, so a learner who pressed the button far below it would otherwise miss the motion.
+ */
+export function showStage(host: HTMLElement | null) {
+  const stage = host?.closest('.rmu-stage') as HTMLElement | null;
+  if (!stage || typeof innerHeight !== 'number') return;
+  const r = stage.getBoundingClientRect();
+  if (r.top >= -r.height / 3 && r.bottom <= innerHeight + r.height / 3) return;
+  const reduce = document.documentElement.dataset.motion === 'reduce';
+  scrollTo({ top: Math.max(0, r.top + scrollY - 72), behavior: reduce ? 'instant' : 'smooth' });
+}
+
+/** One part group of an exploded view: its name, the numbers of the listed parts that move with it, its glossary term. */
+export interface ExItem { id: string; name: Text; nums: number[] }
+
+/**
+ * The exploded view's control and its text equivalent (D-102): one button that takes the main parts apart along the
+ * exhibit's axis and puts them back, and the ordered list of the groups as they stand when apart, each with the
+ * numbers it carries on the model. The list is always in the page, so a keyboard or screen-reader user meets the same
+ * parts in the same order; the glossary defines each name.
+ */
+export function ExplodePanel({ on, onToggle, axis, items, disabled }: { on: boolean; onToggle: () => void; axis: Text; items: ExItem[]; disabled?: boolean }) {
+  return (
+    <section class="rmu-ex" aria-labelledby="rmu-ex-h" data-test="explode-panel">
+      <h3 id="rmu-ex-h">{bidi(tx(STAGE_UI.exHead))}</h3>
+      <p class="small">{bidi(tx(axis))}</p>
+      <button type="button" class={on ? 'on' : ''} aria-pressed={on} onClick={onToggle} disabled={disabled} data-test="explode">{bidi(tx(on ? STAGE_UI.exOff : STAGE_UI.exOn))}</button>
+      <p class="small muted rmu-ex-cap">{bidi(tx(STAGE_UI.exList))}</p>
+      <ol class="rmu-ex-list" data-test="ex-list">
+        {items.map((it) => <li key={it.id} data-ex={it.id}>{bidi(tx(it.name))}{it.nums.length > 0 && <span class="muted"> ({bidi(`${tx(STAGE_UI.exNums)}: ${it.nums.join(', ')}`)})</span>}</li>)}
+      </ol>
+      <p class="small"><a href="#/glossary" data-test="ex-gloss">{bidi(tx(STAGE_UI.exGloss))}</a></p>
+    </section>
+  );
 }

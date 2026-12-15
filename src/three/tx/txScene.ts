@@ -7,7 +7,7 @@ import type { Tier } from '../tiers';
 import { museumLights } from '../museum';
 import { SpotLayer } from '../spots';
 import type { TourStop } from '../../rmu/tour';
-import { CONS, CORE, EARTH, HV_X, HV_Z, INSIDE_K, LV_X, LV_Z, OIL_Y, PLATE, TANK, TAP, WIND, cutZ, type TxPartId, type TxViewId } from './model';
+import { CONS, CORE, EARTH, HV_X, HV_Z, INSIDE_K, LV_X, LV_Z, OIL_Y, PLATE, TANK, TAP, TX_EX_MAIN, TX_EX_OFF, TX_EX_OUT, TX_PART_EX, WIND, cutZ, type TxExGroup, type TxPartId, type TxViewId } from './model';
 
 /**
  * 3D distribution-transformer cutaway for «المعرض» (#/gallery/tx). Procedural geometry only (no downloaded model):
@@ -20,6 +20,10 @@ import { CONS, CORE, EARTH, HV_X, HV_Z, INSIDE_K, LV_X, LV_Z, OIL_Y, PLATE, TANK
  * the windings; the cover and everything on it stays. Cut solids are capped with stencil caps on the medium and high
  * tiers and shown in a flat section colour (back faces) on the low tier, as in the RMU scene. Nothing moves on its
  * own: frames are drawn only for input, a view change or a cut change.
+ *
+ * Exploded view (D-102): `setExplode(1)` moves the main parts apart along y (src/three/tx/model.ts `TX_EX_OFF`) over
+ * 1.2 s and `setExplode(0)` puts them back; under reduced motion each is a cut. The page keeps the cutaway at 0 while
+ * the parts are apart (one clipping plane is for the assembled unit).
  */
 export interface TxSpot { id: TxPartId; at: readonly [number, number, number]; inside?: boolean; label: string; text: string }
 export interface TxSceneOpts {
@@ -147,12 +151,19 @@ export class TxScene {
   private down: { x: number; y: number } | null = null;
   private ray = new THREE.Raycaster();
   private viewNow: TxViewId = 'front';
+  private exK = 0;
+  private exTo = 0;
+  private exMeshes: THREE.Object3D[] = [];
+  private leads: THREE.Object3D[] = [];
 
   get tier(): Tier { return this.stage.tier; }
   get reduced() { return this.stage.reduced; }
   get frames() { return this.stage.frames; }
   get disposed() { return this.stage.disposed; }
   get cut() { return this.cutK; }
+  /** explode now (0…1) and the value it is moving to */
+  get explode() { return this.exK; }
+  get explodeTarget() { return this.exTo; }
   get flying() { return this.rig.flying; }
   get spinning() { return this.rig.spinning; }
   get touchRotate() { return this.rig.touchRotate; }
@@ -192,7 +203,8 @@ export class TxScene {
     this.view('front', true);
 
     this.stage.draw = () => { this.renderer.render(this.scene, this.camera); this.overlay.render(this.scene, this.camera); this.updateSpots(); };
-    this.stage.onResize = (w, h) => { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.overlay.setSize(w, h); this.view(this.viewNow, true); };
+    this.stage.onResize = (w, h) => { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.overlay.setSize(w, h); if (this.exTo > 0) this.frameExplode(true); else this.view(this.viewNow, true); };
+    this.stage.onFrame(this.tick);
     const cv = this.renderer.domElement;
     cv.addEventListener('keydown', this.onKey);
     cv.addEventListener('pointerdown', this.onDown);
@@ -210,9 +222,11 @@ export class TxScene {
     const porcelain = std(0x6e3a24, 0.22, 0.05), brass = std(0xc9a24a, 0.3, 0.9), dark = std(0x30353b, 0.5, 0.4), gel = std(0xd9862b, 0.6, 0);
     const oil = std(0xd9a13b, 0.15, 0, { transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
     const T = TANK, top = T.y1;
-    const add = (g: THREE.BufferGeometry, m: THREE.Material, part: TxPartId, o: { clip?: boolean; cap?: boolean; shadow?: boolean } = {}) => {
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, part: TxPartId, o: { clip?: boolean; cap?: boolean; shadow?: boolean; ex?: TxExGroup; lead?: boolean } = {}) => {
       const mesh = new THREE.Mesh(g, m);
       mesh.userData.part = part; mesh.userData.clip = !!o.clip;
+      this.exTag(mesh, o.ex ?? TX_PART_EX[part]);
+      if (o.lead) this.leads.push(mesh);
       if (!low && o.shadow !== false) { mesh.castShadow = true; mesh.receiveShadow = true; }
       if (o.cap) this.capped.push(mesh);
       this.pickables.push(mesh);
@@ -234,7 +248,7 @@ export class TxScene {
     for (let z = T.z0 + 0.05; z < T.z1 - 0.03; z += T.pitch) hs.push(box(T.fin, fh, fw, [T.x0 - T.fin / 2, (fy0 + fy1) / 2, z]));
     add(merge(hs), paint, 'tank', { clip: true, cap: true });
     // cover (not cut) with its rim, and two lifting lugs
-    add(merge([span(T.x0 - 0.03, T.x1 + 0.03, top, top + 0.03, T.z0 - 0.03, T.z1 + 0.03), box(0.012, 0.06, 0.05, [T.x0 + 0.06, top + 0.06, 0]), box(0.012, 0.06, 0.05, [T.x1 - 0.06, top + 0.06, 0])]), paint, 'tank');
+    add(merge([span(T.x0 - 0.03, T.x1 + 0.03, top, top + 0.03, T.z0 - 0.03, T.z1 + 0.03), box(0.012, 0.06, 0.05, [T.x0 + 0.06, top + 0.06, 0]), box(0.012, 0.06, 0.05, [T.x1 - 0.06, top + 0.06, 0])]), paint, 'tank', { ex: 'cover' });
 
     // core: three octagonal limbs (stepped section) and two yokes
     const C = CORE, ly0 = C.y0 + C.yoke, ly1 = C.y1 - C.yoke, yx = C.limbs[2] + C.r + 0.02;
@@ -247,7 +261,7 @@ export class TxScene {
     add(merge(C.limbs.map((x) => ring(WIND.hv[0], WIND.hv[1], WIND.y0 + 0.02, WIND.y1 - 0.02, x, 0))), paper, 'hvWinding', { clip: true, cap: true });
     // leads from the windings up to the bushings (cut with the tank, not capped: thin)
     const hvR = (WIND.hv[0] + WIND.hv[1]) / 2, lvR = (WIND.lv[0] + WIND.lv[1]) / 2;
-    add(merge([...HV_X.map((x) => cyl(0.006, WIND.y1 - 0.02, top, x, Math.min(hvR, HV_Z), 6)), ...LV_X.map((x) => cyl(0.008, WIND.y1, top, x, Math.max(-lvR, LV_Z), 6))]), copper, 'lvWinding', { clip: true, shadow: false });
+    add(merge([...HV_X.map((x) => cyl(0.006, WIND.y1 - 0.02, top, x, Math.min(hvR, HV_Z), 6)), ...LV_X.map((x) => cyl(0.008, WIND.y1, top, x, Math.max(-lvR, LV_Z), 6))]), copper, 'lvWinding', { clip: true, shadow: false, lead: true });
     // oil surface just under the cover
     add(new THREE.PlaneGeometry(T.x1 - T.x0 - 2 * t, T.z1 - T.z0 - 2 * t).rotateX(-Math.PI / 2).translate(0, OIL_Y, 0), oil, 'oil', { clip: true, shadow: false });
 
@@ -267,20 +281,20 @@ export class TxScene {
     ]), paint, 'conservator');
     add(cyl(0.032, 0.86, 1.02, T.x1 + 0.06, K.z, 14), gel, 'conservator');
     const gauge = new THREE.Mesh(new THREE.CircleGeometry(0.045, 32), new THREE.MeshStandardMaterial({ map: dialTex('oil'), roughness: 0.4 }));
-    gauge.position.set(0.27, K.y, K.z + K.r + 0.003); gauge.userData.part = 'conservator'; this.scene.add(gauge); this.pickables.push(gauge);
+    gauge.position.set(0.27, K.y, K.z + K.r + 0.003); gauge.userData.part = 'conservator'; this.exTag(gauge, 'conservator'); this.scene.add(gauge); this.pickables.push(gauge);
 
     // off-load tap-changer head: boss, dial, handle with its pointer and the locking pin
     add(cyl(0.05, top + 0.03, top + 0.07, TAP.x, TAP.z, 24), dark, 'tap');
     const dial = new THREE.Mesh(new THREE.CircleGeometry(0.048, 32).rotateX(-Math.PI / 2).translate(TAP.x, top + 0.0705, TAP.z), new THREE.MeshStandardMaterial({ map: dialTex('tap'), roughness: 0.4 }));
-    dial.userData.part = 'tap'; this.scene.add(dial); this.pickables.push(dial);
+    dial.userData.part = 'tap'; this.exTag(dial, 'cover'); this.scene.add(dial); this.pickables.push(dial);
     add(merge([box(0.016, 0.03, 0.075, [TAP.x, top + 0.088, TAP.z - 0.01]), cyl(0.006, top + 0.07, top + 0.1, TAP.x + 0.035, TAP.z - 0.02, 8)]), new THREE.MeshStandardMaterial({ color: 0xd8c021, roughness: 0.45 }), 'tap');
 
     // rating plate and earthing terminal on the right wall (no fins there)
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.w, PLATE.h).rotateY(Math.PI / 2).translate(T.x1 + 0.003, PLATE.y, PLATE.z), new THREE.MeshStandardMaterial({ map: plateTex(), roughness: 0.35, metalness: 0.2 }));
-    plate.userData.part = 'plate'; plate.userData.clip = true; this.scene.add(plate); this.pickables.push(plate);
+    plate.userData.part = 'plate'; plate.userData.clip = true; this.exTag(plate, 'tank'); this.scene.add(plate); this.pickables.push(plate);
     add(merge([new THREE.CylinderGeometry(0.022, 0.022, 0.03, 16).rotateZ(Math.PI / 2).translate(T.x1 + 0.015, EARTH.y, EARTH.z), new THREE.CylinderGeometry(0.008, 0.008, 0.05, 10).rotateZ(Math.PI / 2).translate(T.x1 + 0.04, EARTH.y, EARTH.z)]), brass, 'earth');
     const sym = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.05).rotateY(Math.PI / 2).translate(T.x1 + 0.003, EARTH.y + 0.06, EARTH.z), new THREE.MeshStandardMaterial({ map: dialTex('earth'), roughness: 0.5 }));
-    sym.userData.part = 'earth'; this.scene.add(sym); this.pickables.push(sym);
+    sym.userData.part = 'earth'; this.exTag(sym, 'tank'); this.scene.add(sym); this.pickables.push(sym);
 
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: floorTex(), roughness: 0.95 }));
     floor.receiveShadow = !low; this.scene.add(floor);
@@ -294,13 +308,13 @@ export class TxScene {
     });
     if (low) {
       const sec = new THREE.MeshBasicMaterial({ color: SECTION, side: THREE.BackSide, clippingPlanes: [this.plane] });
-      for (const m of this.capped) { const b = new THREE.Mesh(m.geometry, sec); b.name = 'section'; this.scene.add(b); }
+      for (const m of this.capped) { const b = new THREE.Mesh(m.geometry, sec); b.name = 'section'; this.exTag(b, m.userData.ex as TxExGroup); this.scene.add(b); }
     } else {
       // stencil caps (three.js webgl_clipping_stencil): back faces +1, front faces −1, a cap plane where ≠ 0
       const base = { depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, clippingPlanes: [this.plane] };
       const back = new THREE.MeshBasicMaterial({ ...base, side: THREE.BackSide, stencilFail: THREE.IncrementWrapStencilOp, stencilZFail: THREE.IncrementWrapStencilOp, stencilZPass: THREE.IncrementWrapStencilOp });
       const front = new THREE.MeshBasicMaterial({ ...base, side: THREE.FrontSide, stencilFail: THREE.DecrementWrapStencilOp, stencilZFail: THREE.DecrementWrapStencilOp, stencilZPass: THREE.DecrementWrapStencilOp });
-      for (const m of this.capped) for (const mat of [back, front]) { const s = new THREE.Mesh(m.geometry, mat); s.renderOrder = 1; s.name = 'stencil'; s.userData.noReflect = true; this.scene.add(s); }
+      for (const m of this.capped) for (const mat of [back, front]) { const s = new THREE.Mesh(m.geometry, mat); s.renderOrder = 1; s.name = 'stencil'; s.userData.noReflect = true; this.exTag(s, m.userData.ex as TxExGroup); this.scene.add(s); }
       const capMat = new THREE.MeshStandardMaterial({ color: SECTION, roughness: 0.7, metalness: 0, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp });
       this.capPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), capMat);
       this.capPlane.position.y = 0.75;
@@ -321,6 +335,48 @@ export class TxScene {
     this.renderer.shadowMap.needsUpdate = true;
     this.stage.invalidate();
   }
+
+  // ------------------------------------------------------------------------------------------------ exploded view
+  private exTag(o: THREE.Object3D, g: TxExGroup) { o.userData.ex = g; this.exMeshes.push(o); }
+  /** Move the parts apart (1) or together (0): eased over 1.2 s, a cut under reduced motion; the camera frames them. */
+  setExplode(k: number) {
+    const to = k > 0.5 ? 1 : 0;
+    if (to === this.exTo && to === this.exLin) return;
+    this.exTo = to;
+    if (this.stage.reduced) { this.exLin = to; this.poseExplode(to); }
+    this.controls.maxDistance = to ? 16 : 8;
+    if (to) this.frameExplode(this.stage.reduced); else this.view(this.viewNow === 'cut' ? 'front' : this.viewNow, this.stage.reduced);
+    this.stage.wake();
+  }
+  /** Back together without moving the camera (a tour stop moves it). */
+  private assemble() {
+    if (!this.exTo && !this.exLin) return;
+    this.exTo = 0; this.controls.maxDistance = 8;
+    if (this.stage.reduced) { this.exLin = 0; this.poseExplode(0); }
+    this.stage.wake();
+  }
+  private frameExplode(cut: boolean) {
+    const k = Math.min(2.3, Math.max(1, 1.3 / (this.camera.aspect || 1.5)));
+    this.rig.aim([0.5, 0.22, 0.84], 8.6 * k, [0, 2.15, 0], cut);
+  }
+  private poseExplode(k: number) {
+    this.exK = k;
+    for (const o of this.exMeshes) o.position.y = TX_EX_OFF[o.userData.ex as TxExGroup] * k;
+    for (const o of this.leads) o.visible = k < 0.02;
+    for (const s of this.spots) { s.world.set(s.def.at[0], s.def.at[1] + TX_EX_OFF[TX_PART_EX[s.def.id]] * k, s.def.at[2]); this.overlay.move(s.id, s.world); }
+    this.layer.setMain(k > 0.5 ? new Set(TX_EX_MAIN) : this.opts.main ? new Set(this.opts.main) : null);
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+  /** The linear clock of the move (0…1); the pose follows its smoothstep, so the parts start and stop gently. */
+  private exLin = 0;
+  private tick = (f: { dt: number; reduced: boolean }) => {
+    if (this.exLin === this.exTo) return false;
+    const step = f.reduced ? 1 : f.dt / 1.2;
+    this.exLin = this.exTo > this.exLin ? Math.min(this.exTo, this.exLin + step) : Math.max(this.exTo, this.exLin - step);
+    const u = this.exLin;
+    this.poseExplode(u * u * (3 - 2 * u));
+    return this.exLin !== this.exTo;
+  };
 
   // ------------------------------------------------------------------------------------------------ camera
   /** Preset views; the distance grows on narrow (portrait) screens so the unit stays in frame. */
@@ -344,13 +400,14 @@ export class TxScene {
   tourTo(s: TourStop | null) {
     this.layer.tour = s?.part ?? null;
     if (!s) { this.stage.invalidate(); return; }
+    this.assemble(); // a stop shows the assembled unit
     if (s.cut !== undefined) this.setCut(s.cut);
     const k = Math.min(2.3, Math.max(1, 1.3 / (this.camera.aspect || 1.5)));
     this.rig.aim(s.cam.dir, s.cam.d * k, s.cam.at);
   }
   /** On-stage buttons (D-096 B1): zoom (factor < 1 is closer), back to the first view, touch rotation, all parts. */
   zoom(f: number) { this.rig.dolly(f); }
-  reset() { this.view('front'); }
+  reset() { if (this.exTo) this.frameExplode(false); else this.view('front'); }
   setTouchRotate(on: boolean) { this.rig.setTouchRotate(on); }
   showAll(on: boolean) { this.layer.all = on; this.stage.invalidate(); }
   select(id: string | null) { this.layer.selected = id; this.stage.invalidate(); }
@@ -386,7 +443,8 @@ export class TxScene {
       // off-stage: hidden so Tab never lands on an invisible hotspot
       const p = this.ndc.copy(s.world).project(this.camera);
       if (p.x < -0.98 || p.x > 0.98 || p.y < -0.98 || p.y > 0.98 || p.z > 1) return false;
-      if (s.def.inside && this.cutK < INSIDE_K) return false;
+      // an inside part shows through the cutaway, or once the exploded view has lifted it out of the tank (D-102)
+      if (s.def.inside && this.cutK < INSIDE_K && !(TX_PART_EX[s.def.id] !== 'tank' && this.exK >= TX_EX_OUT)) return false;
       return cam.z >= s.world.z - 0.2; // not behind the unit
     });
   }

@@ -957,6 +957,32 @@ button.wide { width: 100%; }
 .k-oneline .ol-rmu { fill: var(--panel2); stroke: var(--text); stroke-width: 1.5; }
 .k-oneline .ol-flt { fill: none; stroke: var(--warn); stroke-width: 2.5; }
 .k-oneline .tick { fill: var(--muted); font-size: 10px; }
+/* fault-current path of the sc lab (D-102): conductors grey until a step lights them; forward solid, return dashed */
+.fp { margin: 16px 0; }
+.fp-h { margin: 0 0 4px; }
+.fp-svg { direction: ltr; width: 100%; max-width: 420px; height: auto; display: block; margin: 8px auto; background: var(--panel2); border-radius: var(--r-sm); }
+.fp-svg .fp-c { fill: none; stroke: var(--line2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fp-svg .fp-c.fp-on { stroke: var(--live); stroke-width: 3.5; }
+.fp-svg .fp-c.fp-back { stroke: var(--earth); stroke-width: 3.5; stroke-dasharray: 7 5; }
+.fp-svg .fp-flow { fill: none; stroke: var(--panel2); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 3 11; animation: fp-flow .9s linear infinite; }
+.fp-svg .fp-sym { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; }
+.fp-svg .fp-sym.on { stroke: var(--live); stroke-width: 2.2; }
+.fp-svg .fp-sym.back { stroke: var(--earth); stroke-width: 2.2; }
+.fp-svg .fp-bolt { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linejoin: round; }
+.fp-svg .fp-bolt.on { stroke: var(--off); }
+.fp-svg .fp-lbl { fill: var(--text); font-size: 14px; }
+.fp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.fp-key { display: inline-block; width: 24px; height: 0; border-top: 3px solid var(--live); }
+.fp-key.bk { border-top: 3px dashed var(--earth); }
+.fp-cap { min-height: 4.5em; }
+.fp-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-list { padding-inline-start: 24px; }
+.fp-list li { padding: 4px 8px; border-radius: var(--r-sm); }
+.fp-list li.cur { background: var(--accent-soft); font-weight: 600; }
+.fp-src { margin-top: 8px; }
+@keyframes fp-flow { to { stroke-dashoffset: -14; } }
+.fp-svg .fp-flow.fp-rev { animation-direction: reverse; }
+:root[data-motion='reduce'] .fp-flow { display: none; }
 .k-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
 .k-need { margin: 8px 0; padding: 6px 10px; border: 1px dashed var(--line); border-radius: var(--r-sm); }
 .k-need summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }

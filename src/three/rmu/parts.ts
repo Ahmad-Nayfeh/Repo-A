@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { FnId, FnKind } from '../../engine/switchgear';
+import type { RmuExGroup } from './explode';
 
 /**
  * Procedural parts of the generic RMU (research/X2 §2.5): built in code from boxes, lathes and tubes. No vendor
@@ -314,7 +315,8 @@ export interface FnParts {
   alertMain: THREE.Object3D;
   alertEarth: THREE.Object3D;
 }
-export interface RmuParts { root: THREE.Group; fns: Record<FnId, FnParts>; needle: THREE.Object3D; housing: THREE.Mesh[]; inner: THREE.Mesh[] }
+/** `ex`: every object that moves in the exploded view (D-102), each with `userData.ex` = its group (src/three/rmu/explode.ts). */
+export interface RmuParts { root: THREE.Group; fns: Record<FnId, FnParts>; needle: THREE.Object3D; housing: THREE.Mesh[]; inner: THREE.Mesh[]; ex: THREE.Object3D[] }
 
 const panelAt = (fn: FnId, u: number, v: number, dz = 0) => new THREE.Vector3(FX[fn] + u, PANEL.y0 + v, FRONT + 0.004 + dz);
 
@@ -333,11 +335,16 @@ function padlock(M_: Mats): THREE.Group {
  */
 export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
   const root = new THREE.Group();
-  // housing = closed solids only (the cutaway caps them by stencil counting); decor = open surfaces on the housing
-  const housing = new Batch(), decor = new Batch(), inner = new Batch();
-  const H_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => housing.add(m, g, M(x, y, z, rx, ry, rz));
-  const D_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => decor.add(m, g, M(x, y, z, rx, ry, rz));
-  const I_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => inner.add(m, g, M(x, y, z, rx, ry, rz));
+  // housing = closed solids only (the cutaway caps them by stencil counting); decor = open surfaces on the housing.
+  // Static parts are merged per material within each exploded-view group (D-102): `G` is the group being built.
+  let G: RmuExGroup = 'shell';
+  const batches = new Map<RmuExGroup, { h: Batch; d: Batch; i: Batch }>();
+  const bat = () => { let b = batches.get(G); if (!b) { b = { h: new Batch(), d: new Batch(), i: new Batch() }; batches.set(G, b); } return b; };
+  const H_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => bat().h.add(m, g, M(x, y, z, rx, ry, rz));
+  const D_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => bat().d.add(m, g, M(x, y, z, rx, ry, rz));
+  const I_ = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => bat().i.add(m, g, M(x, y, z, rx, ry, rz));
+  /** a moving object's group (it stays a child of the RMU root, so the scene's poses keep working) */
+  const ex = <O extends THREE.Object3D>(o: O, g: RmuExGroup): O => { o.userData.ex = g; return o; };
 
   // ---- enclosure (housing: cut by the cutaway plane)
   H_(M_.frame, box(W, 0.08, D - 0.02), 0, 0.04, 0);
@@ -346,14 +353,17 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
   H_(M_.paint, box(W - 0.04, H - 0.08, 0.02), 0, 0.08 + (H - 0.08) / 2, -D / 2 + 0.01);
   H_(M_.paint, rbox(W + 0.02, 0.03, D + 0.02, 0.01), 0, H + 0.005, 0);
   H_(M_.paint, box(W - 0.04, 0.16, 0.02), 0, 1.32, FRONT - 0.01); // top fascia (gauge, nameplate)
+  for (const x of [-0.56, 0.56]) for (const z of [-0.33, 0.33]) D_(M_.chrome, new THREE.TorusGeometry(0.022, 0.006, 8, 16, Math.PI), x * 0.92, H + 0.02, z, 0, Math.PI / 2, 0); // lifting lugs
+  G = 'front';
   H_(M_.paintDark, box(W - 0.04, PANEL.h + 0.02, 0.02), 0, PANEL.y0 + PANEL.h / 2, FRONT - 0.012); // mechanism front plate
+  // seams between the three units on the front
+  for (const x of [-0.6 + 0.005, -0.2, 0.2, 0.6 - 0.005]) H_(M_.frame, box(0.006, PANEL.h, 0.004), x, PANEL.y0 + PANEL.h / 2, FRONT + 0.001);
+  G = 'cable';
   H_(M_.paint, box(W - 0.04, 0.02, 0.28), 0, 0.655, 0.26); // shelf between mechanism and cable compartments
   for (const x of [-0.2, 0.2]) H_(M_.paint, box(0.012, 0.56, 0.28), x, 0.36, 0.26); // compartment dividers
   H_(M_.frame, box(W - 0.04, 0.012, 0.28), 0, 0.086, 0.26); // gland plate
   H_(M_.paint, box(W - 0.04, 0.22, 0.012), 0, 0.19, 0.12); // back plate below the tank
-  for (const x of [-0.56, 0.56]) for (const z of [-0.33, 0.33]) D_(M_.chrome, new THREE.TorusGeometry(0.022, 0.006, 8, 16, Math.PI), x * 0.92, H + 0.02, z, 0, Math.PI / 2, 0); // lifting lugs
-  // seams between the three units on the front
-  for (const x of [-0.6 + 0.005, -0.2, 0.2, 0.6 - 0.005]) H_(M_.frame, box(0.006, PANEL.h, 0.004), x, PANEL.y0 + PANEL.h / 2, FRONT + 0.001);
+  G = 'shell';
   // gas gauge (top centre) and plates
   D_(M_.chrome, lathe([[0.0, -0.012], [0.056, -0.012], [0.058, -0.004], [0.054, 0.006], [0.05, 0.004]], 32), 0, 1.31, FRONT + 0.01, Math.PI / 2, 0, 0);
   D_(M_.gauge, new THREE.CircleGeometry(0.05, 40), 0, 1.31, FRONT + 0.0145);
@@ -361,6 +371,7 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
   D_(M_.warn, new THREE.PlaneGeometry(0.07, 0.061), -0.4, 1.31, FRONT + 0.002);
 
   // ---- gas tank (stainless, welded): six walls (closed solids, so the cutaway can cap them)
+  G = 'tank';
   const T = TANK, tw = 0.008, tx = T.x * 2, ty = T.y1 - T.y0, tz = T.z1 - T.z0, cy = (T.y0 + T.y1) / 2, cz = (T.z0 + T.z1) / 2;
   H_(M_.tank, box(tx, ty, tw), 0, cy, T.z1 - tw / 2);
   H_(M_.tank, box(tx, ty, tw), 0, cy, T.z0 + tw / 2);
@@ -372,30 +383,39 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
 
   // ---- inside the tank (not cut): busbars, fixed contacts, earth bar, conductors, bushings
   const bz = [-0.24, -0.12, 0.0], by = 1.17, top = PIVOT.y + PIVOT.len;
+  G = 'busbar';
   for (let k = 0; k < 3; k++) I_(M_.copper, cyl(0.012, 0.012, 1.06, 14), 0, by, bz[k]!, 0, 0, Math.PI / 2);
   const earthY = PIVOT.y + PIVOT.len * Math.sin((7 * Math.PI) / 6), earthZ = PIVOT.z + PIVOT.len * Math.cos((7 * Math.PI) / 6);
+  G = 'earthing';
   I_(M_.copper, box(1.06, 0.02, 0.008), 0, earthY - 0.022, earthZ - 0.01); // internal earth bar
   for (const fn of ['r1', 't', 'r2'] as FnId[]) {
     const kind = fn === 't' ? tee : 'ring';
     for (let k = 0; k < 3; k++) {
       const x = FX[fn] + PX[k]!;
       // busbar dropper → fixed contact above the switch
+      G = 'busbar';
       I_(M_.copper, box(0.016, by - 1.1, 0.016), x, (by + 1.1) / 2, bz[k]!);
       I_(M_.copper, box(0.016, 0.016, Math.abs(bz[k]! - PIVOT.z) + 0.016), x, 1.1, (bz[k]! + PIVOT.z) / 2);
       if (kind === 'cb') { // a vacuum interrupter in the line between busbar and switch (generic)
+        G = 'fuse';
         I_(M_.porcelain, lathe([[0, 0], [0.026, 0], [0.028, 0.006], [0.028, 0.04], [0.026, 0.044], [0.028, 0.05], [0.028, 0.084], [0.026, 0.09], [0, 0.09]], 18), x, 0.995, PIVOT.z);
       }
+      G = 'busbar';
       I_(M_.silver, box(0.026, 0.03, 0.03), x, top + 0.012, PIVOT.z); // busbar-side contact jaw
+      G = 'earthing';
       I_(M_.silver, box(0.026, 0.026, 0.026), x, earthY - 0.006, earthZ - 0.006); // earthing contact
       // pivot down to the bushing
+      G = 'switch';
       I_(M_.copper, cyl(0.009, 0.009, PIVOT.y - BUSH.y, 10), x, (PIVOT.y + BUSH.y) / 2, PIVOT.z);
       I_(M_.copper, cyl(0.009, 0.009, BUSH.z - PIVOT.z, 10), x, BUSH.y, (BUSH.z + PIVOT.z) / 2, Math.PI / 2);
       if (kind === 'fuse') { // fuse canister: horizontal epoxy tube from inside the tank into the compartment
+        G = 'fuse';
         I_(M_.epoxy, cyl(0.027, 0.027, 0.32, 20), x, 0.56, 0.04, Math.PI / 2);
         I_(M_.white, cyl(0.02, 0.02, 0.3, 16), x, 0.56, 0.045, Math.PI / 2);
         I_(M_.rubber, cyl(0.031, 0.031, 0.03, 20), x, 0.56, 0.2, Math.PI / 2);
       }
       // outer-cone bushing on the tank front and the screened T-connector with its cable
+      G = 'cable';
       I_(M_.epoxy, lathe([[0.034, 0], [0.034, 0.012], [0.026, 0.02], [0.02, 0.06], [0.016, 0.075], [0, 0.075]], 20), x, BUSH.y, BUSH.z, Math.PI / 2);
       I_(M_.rubber, lathe([[0, 0], [0.03, 0], [0.034, 0.02], [0.034, 0.13], [0.03, 0.15], [0, 0.15]], 20), x, BUSH.y, BUSH.z + 0.02, Math.PI / 2);
       I_(M_.rubber, lathe([[0.032, 0], [0.032, 0.05], [0.026, 0.07], [0.024, 0.16], [0.019, 0.17]], 20), x, BUSH.y - 0.005, BUSH.z + 0.11, Math.PI, 0, 0);
@@ -404,8 +424,10 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
       I_(M_.earth, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(x + 0.02, 0.2, BUSH.z + 0.11), new THREE.Vector3(x + 0.04, 0.16, BUSH.z + 0.16), new THREE.Vector3(x + 0.03, 0.115, 0.33)]), 8, 0.004, 6), 0, 0, 0);
     }
     // cable clamp bar
+    G = 'cable';
     I_(M_.mech, box(0.34, 0.025, 0.03), FX[fn], 0.22, BUSH.z + 0.11 - 0.03);
     // operating mechanism behind the front plate: frame and two springs (the stored-energy drive)
+    G = 'front';
     I_(M_.mech, box(0.3, 0.46, 0.02), FX[fn], 0.95, T.z1 + 0.03);
     for (const dx of [-0.07, 0.07]) {
       const pts: THREE.Vector3[] = [];
@@ -415,12 +437,18 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
     I_(M_.chrome, cyl(0.008, 0.008, 0.26, 10), FX[fn] + LAY.main.u, PANEL.y0 + LAY.main.v, T.z1 + 0.14, Math.PI / 2);
     I_(M_.chrome, cyl(0.008, 0.008, 0.26, 10), FX[fn] + LAY.earth.u, PANEL.y0 + LAY.earth.v, T.z1 + 0.14, Math.PI / 2);
   }
+  G = 'cable';
   I_(M_.copper, box(1.12, 0.01, 0.04), 0, 0.105, 0.33); // main earth bar in the cable compartments
   I_(M_.earth, box(0.06, 0.012, 0.045), -0.5, 0.105, 0.33);
 
-  const housingMeshes = housing.flush(root);
-  for (const m of [...housingMeshes, ...decor.flush(root)]) m.userData.housing = true;
-  const innerMeshes = inner.flush(root);
+  const housingMeshes: THREE.Mesh[] = [], innerMeshes: THREE.Mesh[] = [];
+  for (const [g, b] of batches) {
+    const grp = ex(new THREE.Group(), g); grp.name = `ex-${g}`; root.add(grp);
+    const hm = b.h.flush(grp);
+    housingMeshes.push(...hm);
+    for (const m of [...hm, ...b.d.flush(grp)]) m.userData.housing = true;
+    innerMeshes.push(...b.i.flush(grp));
+  }
 
   // ---- moving parts per unit
   const fns = {} as Record<FnId, FnParts>;
@@ -439,7 +467,7 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
       sb.add(M_.copper, cyl(0.022, 0.022, 0.03, 16), M(PX[k]!, 0, 0, 0, 0, Math.PI / 2));
     }
     sb.flush(shaft);
-    root.add(shaft);
+    root.add(ex(shaft, 'switch'));
     // indicator bar, flags, lamps on the panel
     const bar = new THREE.Group(); bar.position.copy(panelAt(fn, LAY.pivot.u, LAY.pivot.v, 0.004));
     const barMesh = new THREE.Mesh(rbox(LAY.bar + 0.012, 0.014, 0.006, 0.003), M_.white); barMesh.position.x = LAY.bar / 2 - 0.004;
@@ -482,13 +510,13 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
     const notice = new THREE.Group();
     const np = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.137), M_.notice); notice.add(np);
     const chain = new THREE.Mesh(cyl(0.002, 0.002, 0.3, 4).rotateZ(Math.PI / 2), M_.red); chain.position.y = 0.075; notice.add(chain);
-    notice.position.set(FX[fn], 0.47, FRONT + 0.03); notice.visible = false; root.add(notice);
+    notice.position.set(FX[fn], 0.47, FRONT + 0.03); notice.visible = false; root.add(ex(notice, 'cable'));
     // fuse-blown indicator and strikers
     let fuseInd: THREE.Mesh | null = null;
     const strikers: THREE.Object3D[] = [];
     if (kind === 'fuse') {
       fuseInd = new THREE.Mesh(cyl(0.011, 0.011, 0.006, 20).rotateX(Math.PI / 2), M_.fuseOk); fuseInd.position.copy(panelAt(fn, LAY.fuseInd.u, LAY.fuseInd.v, 0.003)); root.add(fuseInd);
-      for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(cyl(0.005, 0.005, 0.04, 8).rotateX(Math.PI / 2), M_.red); s.position.set(FX[fn] + PX[k]!, 0.56, 0.23); s.visible = false; root.add(s); strikers.push(s); }
+      for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(cyl(0.005, 0.005, 0.04, 8).rotateX(Math.PI / 2), M_.red); s.position.set(FX[fn] + PX[k]!, 0.56, 0.23); s.visible = false; root.add(ex(s, 'fuse')); strikers.push(s); }
     }
     // cable compartment cover, hinged on its left edge, with handle, warning sticker and the test access flap
     const cover = new THREE.Group(); cover.position.set(FX[fn] - 0.19, 0, FRONT + 0.006);
@@ -505,7 +533,7 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
     const tb = new Batch(); tb.add(M_.paintDark, rbox(0.2, 0.05, 0.008, 0.004), M(0, -0.025, 0)); tb.add(M_.black, box(0.04, 0.006, 0.004), M(0, -0.04, 0.005)); tb.flush(test);
     for (const c of test.children) c.userData.housing = true;
     cover.add(test);
-    root.add(cover);
+    root.add(ex(cover, 'cable'));
     fns[fn] = { shaft, bar, flags, cbFlags, lamps, cover, test, shutMain: sm.shut, shutEarth: se.shut, lockMain: sm.lock, lockEarth: se.lock, tag, notice, fuseInd, strikers, alertMain: sm.al, alertEarth: se.al };
   });
 
@@ -513,9 +541,13 @@ export function buildRmu(M_: Mats, tee: 'fuse' | 'cb', n0 = 1): RmuParts {
   const needle = new THREE.Group(); needle.position.set(0, 1.31, FRONT + 0.017);
   const nd = new THREE.Mesh(box(0.003, 0.04, 0.002), M_.black); nd.position.y = 0.018; needle.add(nd);
   const cap = new THREE.Mesh(cyl(0.005, 0.005, 0.004, 12).rotateX(Math.PI / 2), M_.black); needle.add(cap);
-  root.add(needle);
+  root.add(ex(needle, 'shell'));
+  // everything else on the unit's front (mimic panels, indicators, lamps, sockets, shutters, padlocks, tag) moves with
+  // the front panel and the mechanism
+  for (const c of root.children) if (!c.userData.ex) ex(c, 'front');
+  for (const c of root.children) c.userData.ex0 = c.position.z;
 
-  return { root, fns, needle, housing: housingMeshes, inner: innerMeshes };
+  return { root, fns, needle, housing: housingMeshes, inner: innerMeshes, ex: [...root.children] };
 }
 
 /** Floor, contact shadow and (optionally) the cable trench between two RMUs. */

@@ -17,6 +17,7 @@ import { num } from '../kit/format';
 import F from './sc.texmap';
 import { S, S2, C5, C6, C9, C10, Q2, CHS, CHAIN_SC } from './strings';
 import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
+import { FaultPath } from './FaultPath';
 import { fault, ik3, ik1, zParts, distanceFor, puChain, lvIec, type Calc, type Earthing } from './model';
 import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED, VARIANTS } from './teach';
 
@@ -149,6 +150,8 @@ function Screen1() {
       <p class="k-note"><RxS t={S2.cDef} /></p>
       <Challenge prompt={<p><RxS t={S.c1} /></p>} enStem={S.c1.en} answer={ik3(4) / 1000} tol={0.1} unit="kA" skill="sc.ik3" item="sc.c1" test="c1" onSolved={() => setShown(true)}
         wrongMap={[{ value: ik3(2) / 2000, why: S.c1w }]} solution={<p class="k-ltr"><SymProse s={`I″k3(4 km) = ${kAf(ik3(4))}; |Z_Q| = ${num(abs(zParts(4).ZQ), 4)} Ω, |Z_Q + Z_L(4 km)| = ${num(abs(zParts(4).Z), 4)} Ω`} /></p>} />
+      {/* the fault-current path of this screen (D-102); its return through the other phases waits for C6 */}
+      <FaultPath screen={1} km={km} />
       <OneLine km={km} />
       <LinPlot x={[0, 7.5]} y={[0, 20]} xStep={1} yStep={5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot1)} desc={`${num(km, 2)} km → ${kAf(iNow)}`}
         series={[{ id: 'g', pts: cut(g), cls: 'c1', label: tx(S.calc.game) }, { id: 'm', pts: cut(m), cls: 'c2', label: tx(S.calc.max), dash: true }]}
@@ -197,6 +200,8 @@ function Screen2() {
     <>
       <p><RxS t={S.s2intro} /></p>
       <Quiz items={[C5]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} />
+      {/* the earth return through the NER is C5's reason: those steps wait for C5 (D-102) */}
+      <FaultPath screen={2} km={km} />
       <OneLine km={km} />
       <LinPlot x={[0, 7.5]} y={[0, yMax]} xStep={1} yStep={earth === 'ner' ? 0.2 : 5} xLabel={tx(S.xKm)} yLabel={tx(S.yKA)} title={tx(S.plot2)} desc={`${num(km, 2)} km → ${kAf(i1)}`}
         series={[{ id: 's', pts: slg, cls: 'c2', label: tx(S.slg) }, ...(earth === 'solid' ? [{ id: 't', pts: tph, cls: 'c1', label: tx(S.tph), dash: true }] : [])]}
@@ -225,6 +230,8 @@ function Screen3() {
       <p><RxS t={S.s3intro} /></p>
       <details class="k-need"><summary><RxS t={S2.need} /></summary>{S2.puNeed.map((b, i) => <p key={i}><RxS t={b} /></p>)}</details>
       <Quiz items={[C9, C10]} onAnswer={(id, ok) => recordEvidence('sc.lv', ok, `sc.${id}`)} />
+      {/* the LV earth return (C9's reason) and the two-phase current on 13.8 kV (C10's key) wait for those items (D-102) */}
+      <FaultPath screen={3} km={km} />
       <OneLine km={km} lv />
       <Slider label={tx(S.rmuKm)} value={km} min={0.5} max={7.5} step={0.5} unit="km" frac={1} onChange={setKm} test="km3" />
       <div class="k-field"><span class="k-lbl"><RxS t={S2.kvaL} /></span>

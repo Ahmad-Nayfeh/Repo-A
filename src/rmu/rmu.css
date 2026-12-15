@@ -187,3 +187,11 @@
   :root .rmu-page > .ds-head::after { display: none; }
 }
 .rmu-seq-why summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+/* exploded view (D-102): the toggle and its ordered text equivalent */
+.rmu-ex { margin-top: 12px; }
+.rmu-ex h3 { margin: 0 0 4px; font-size: var(--fs-3, 1.05rem); }
+.rmu-ex button { min-height: var(--tap, 48px); padding: 4px 20px; }
+.rmu-ex button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.rmu-ex-cap { margin: 8px 0 0; }
+.rmu-ex-list { margin: 4px 0 0; padding-inline-start: 24px; }
+.rmu-ex-list li { padding: 2px 0; }

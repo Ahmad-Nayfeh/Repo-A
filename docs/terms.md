@@ -311,6 +311,27 @@ Proposed with the `ilock` lab (D-094). **Pending owner sign-off**; the lab uses 
 | T195 | **الإشراف على الإغلاق على قضبان ميتة** | dead-bus close supervision | — | «إغلاق القضبان الميتة» (says the act, not the check) | [P] | owner sign-off pending |
 | T196 | **حجرة محكومة بالتعشيق** / **حجرة محكومة بالإجراء** | interlock-controlled / procedure-based accessible compartment | — | — | [P]; IEC 62271-200 3.107 | owner sign-off pending |
 
+### B17. Fault-current path and exploded views (D-102)
+
+Proposed with the sc lab's fault-current path and the exploded views of the transformer and RMU galleries (D-102). **Pending owner sign-off**; the app uses these terms meanwhile and defines each in the glossary («المسرد», src/ui/glossary.ts). Earlier rows are reused: T142 «خزان التمدّد», T146 «القلب ذو الأعمدة الثلاثة», T147 «العوازل», T118 «المفتاح ثلاثي الأوضاع», T119 «مفتاح التأريض», T106 «الشاشة المعدنية» (the cable screen).
+
+| # | Arabic choice | English | Acronym / symbol | Rejected alternatives (why) | Justification | Status |
+|---|---|---|---|---|---|---|
+| T197 | **مسار تيار العطل** | fault-current path | — | «دائرة العطل» (also the faulted circuit itself) | [P]; IEC 60909-0 | owner sign-off pending |
+| T198 | **طريق العودة** | return path | — | «مسار الرجوع» (accepted synonym; one term kept) | [P] | owner sign-off pending |
+| T199 | **نقطة النجمة** (نقطة التعادل) | star point (neutral point) | n, N | «النيوترال» (spoken loan) | [P]; IEC 60076-1 | owner sign-off pending |
+| T200 | **ملفّ الدلتا** | delta winding | D, d | «المثلث» (the symbol, not the winding) | [P]; IEC 60076-1 | owner sign-off pending |
+| T201 | **المنظر المفكوك** | exploded view | — | «المنظر المنفجر» (calque of *exploded*) | [P] | owner sign-off pending |
+| T202 | **خزان المحوّل** | transformer tank | — | «جسم المحوّل» (vague) | [P]; IEC 60076-1 | owner sign-off pending |
+| T203 | **الملفّ** (ملفّ الجهد المنخفض / المتوسط) | winding (LV / MV) | — | «الكويل» (spoken loan) | [P]; IEC 60076-1 | owner sign-off pending |
+| T204 | **مبدّل الجهد بلا حمل** | off-load (de-energised) tap changer | DETC | «مغيّر التفريعات» (literal) | [P]; IEC 60076-1 | owner sign-off pending |
+| T205 | **قضيب التوزيع** (الباسبار) | busbar | — | «العمود» (also a core limb) | [P]; as in §B10 | owner sign-off pending |
+| T206 | **مصهر الجهد المتوسط**؛ **مفتاح بمصهر** | MV fuse; fuse-switch combination | — | «الفيوز» (spoken loan) | [P]; IEC 62271-105 | owner sign-off pending |
+| T207 | **قاطع التفريغ** | vacuum interrupter | VI | «قنينة الفاكيوم» (spoken) | [P] | owner sign-off pending |
+| T208 | **حجرة الكابلات** | cable compartment | — | «صندوق الكابل» (also a joint box) | [P]; IEC 62271-200 | owner sign-off pending |
+| T209 | **آلية التشغيل** | operating mechanism | — | «الميكانيزم» (spoken loan) | [P] | owner sign-off pending |
+| T210 | **الغلاف الخارجي** | enclosure | — | «الكابينة» (also a kiosk) | [P]; IEC 62271-200 | owner sign-off pending |
+
 ## C. Game strings that break these rules (for the platform round, D-034)
 
 Found on this branch (`src/i18n/ar.ts`, `src/ui/Pages.tsx`). These are string changes only; no physics.

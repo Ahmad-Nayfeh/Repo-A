@@ -56,3 +56,31 @@ export const TX_SPOTS: readonly { id: TxPartId; at: readonly [number, number, nu
   { id: 'plate', at: [TANK.x1 + 0.02, PLATE.y, PLATE.z] },
   { id: 'earth', at: [TANK.x1 + 0.05, EARTH.y, EARTH.z] },
 ];
+
+/**
+ * Exploded view (D-102): the main parts move apart along the vertical axis (y), as when the active part is lifted out
+ * of the tank, and back together. At explode k (0…1) a part of group g moves up by `TX_EX_OFF[g] · k` metres. The
+ * offsets keep a clear gap of at least `TX_EX_GAP` between neighbouring groups at k = 1 (tests/unit/tx3d.test.ts):
+ * tank at the bottom, then the core, the LV winding, the HV winding (the windings slide up off the core limbs), the
+ * cover with its bushings and the tap-changer head, and the conservator on top. The leads from the windings to the
+ * bushings are hidden while the parts are apart.
+ */
+export type TxExGroup = 'tank' | 'core' | 'lvWinding' | 'hvWinding' | 'cover' | 'conservator';
+export const TX_EX_GAP = 0.1;
+export const TX_EX_OFF: Record<TxExGroup, number> = { tank: 0, core: 1.03, lvWinding: 1.79, hvWinding: 2.39, cover: 2.22, conservator: 2.72 };
+/** Vertical extent of each group at k = 0 (metres), for the gap check and the camera. */
+export const TX_EX_SPAN: Record<TxExGroup, readonly [number, number]> = {
+  tank: [0, TANK.y1], core: [CORE.y0, CORE.y1], lvWinding: [WIND.y0, WIND.y1], hvWinding: [WIND.y0 + 0.02, WIND.y1 - 0.02],
+  cover: [TANK.y1, TANK.y1 + 0.03 + 0.32 + 0.06], conservator: [TANK.y1 + 0.03, CONS.y + CONS.r],
+};
+/** Bottom-to-top order of the groups when apart (the legend lists them top to bottom). */
+export const TX_EX_ORDER: readonly TxExGroup[] = ['tank', 'core', 'lvWinding', 'hvWinding', 'cover', 'conservator'];
+/** The group each listed part moves with (the oil stays in the tank; plate and earthing terminal are on the tank wall). */
+export const TX_PART_EX: Record<TxPartId, TxExGroup> = {
+  tank: 'tank', conservator: 'conservator', oil: 'tank', hv: 'cover', lv: 'cover', tap: 'cover', core: 'core',
+  lvWinding: 'lvWinding', hvWinding: 'hvWinding', plate: 'tank', earth: 'tank',
+};
+/** Parts pinned while the view is exploded: one per group (with both bushing rows and the tap changer on the cover). */
+export const TX_EX_MAIN = ['tank', 'core', 'lvWinding', 'hvWinding', 'hv', 'tap', 'conservator'];
+/** Explode at which the parts inside the tank (core, windings) are out of it and their pins may show. */
+export const TX_EX_OUT = 0.8;

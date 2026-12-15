@@ -3,12 +3,12 @@ import { lang, store, t } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
 import { Icon } from '../ui/icons';
 import { PageHead } from '../ui/PageHead';
-import { INSIDE_K, SHOW_K, TX_SPOTS, TX_VIEWS, type TxPartId, type TxViewId } from '../three/tx/model';
+import { INSIDE_K, SHOW_K, TX_EX_ORDER, TX_PART_EX, TX_SPOTS, TX_VIEWS, type TxPartId, type TxViewId } from '../three/tx/model';
 import type { TxScene } from '../three/tx/txScene';
-import { TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
+import { TX_EX_NAMES, TX_PARTS, TX_SOURCES, TX_UI as UI, type Text } from './txStrings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
-import { PhoneIntro, PartCard, StageBox, useExhibit, usePhone } from './Stage3D';
+import { ExplodePanel, showStage, PhoneIntro, PartCard, StageBox, STAGE_UI, useExhibit, usePhone, type ExItem } from './Stage3D';
 import { TX_MAIN, TX_TOUR } from './tours';
 import './rmu.css';
 
@@ -34,6 +34,9 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
   const [start, setStart] = useState(() => start3d() !== 'tap'); // software renderer or weak GPU: starts on a tap (D-084)
   const [state, setState] = useState<'loading' | 'ok' | 'nogl' | 'tap'>('loading');
   const [all, setAll] = useState(false);
+  const [ex, setEx] = useState(false);
+  const exRef = useRef(false);
+  exRef.current = ex;
   const phone = usePhone();
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
@@ -45,7 +48,8 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
   const pick = (id: TxPartId, focusCard: boolean) => {
     const i = TX_PARTS.findIndex((p) => p.id === id), p = TX_PARTS[i]!;
     setPart(id);
-    if (TX_SPOTS[i]?.inside && cutRef.current < INSIDE_K) setCut(SHOW_K);
+    // an inside part shows through the cutaway; in the exploded view the core and the windings are already out (D-102)
+    if (TX_SPOTS[i]?.inside && cutRef.current < INSIDE_K && !(exRef.current && TX_PART_EX[id] !== 'tank')) { setEx(false); setCut(SHOW_K); }
     say(`${i + 1}. ${tx(p.title)}`);
     if (focusCard) setTimeout(() => cardRef.current?.focus(), 0);
   };
@@ -82,8 +86,13 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
   const rows = TX_PARTS.map((p, i) => [`${i + 1}. ${tx(p.title)}`, tx(p.body)]);
   useEffect(() => { scene?.table(UI.head.map(tx), rows); }, [scene, lang.value]);
   useEffect(() => { scene?.setCut(cut); }, [scene, cut]);
+  useEffect(() => { scene?.setExplode(ex ? 1 : 0); }, [scene, ex]);
   useEffect(() => { scene?.showAll(all); }, [scene, all]);
-  const ex = useExhibit(scene, (s) => { if (s?.cut !== undefined) setCut(s.cut); });
+  // a tour stop shows the assembled unit (its cutaway and camera)
+  const exh = useExhibit(scene, (s) => { if (s) setEx(false); if (s?.cut !== undefined) setCut(s.cut); });
+  const toggleEx = () => { const on = !ex; setEx(on); if (on) setCut(0); showStage(host.current); say(tx(on ? STAGE_UI.exSayOn : STAGE_UI.exSayOff)); };
+  // the groups top to bottom when apart, each with the numbers of the listed parts that move with it
+  const exItems: ExItem[] = [...TX_EX_ORDER].reverse().map((g) => ({ id: g, name: TX_EX_NAMES[g], nums: TX_PARTS.map((p, i) => (TX_PART_EX[p.id] === g ? i + 1 : 0)).filter(Boolean) }));
   useEffect(() => { scene?.select(part); }, [scene, part]);
 
   const pv = (v: TxViewId) => { setView(v); scene?.view(v); say(`${tx(UI.viewSay)}: ${tx(UI.view[v])}`); };
@@ -107,7 +116,7 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
       </nav>
       <div class="rmu-grid">
         <div class="rmu-main">
-          <StageBox host={host} state={state} label={tx(UI.caption)} onStart={() => setStart(true)} scene={state === 'ok' ? ex : null} tour={TX_TOUR} all={all} onAll={setAll}>
+          <StageBox host={host} state={state} label={tx(UI.caption)} onStart={() => setStart(true)} scene={state === 'ok' ? exh : null} tour={TX_TOUR} all={all} onAll={setAll}>
             {state === 'loading' && <p class="rmu-stage-msg" dir="auto">{tx(UI.loading3d)}</p>}
             {state === 'nogl' && <p class="rmu-stage-msg" dir="auto" data-test="tx-nogl">{tx(UI.noGl)}</p>}
           </StageBox>
@@ -115,16 +124,17 @@ export function TxPage(_p: { path: string; go: (h: string) => void }) {
           <div class="rmu-tools">
             <div class="rmu-seg" role="group" aria-label={tx(UI.views)}>
               {TX_VIEWS.map((v) => (
-                <button type="button" aria-pressed={v === view} class={v === view ? 'on' : ''} onClick={() => { pv(v); if (v === 'cut' && cut < INSIDE_K) setCut(SHOW_K); }} data-test={`view-${v}`}>{B(UI.view[v])}</button>
+                <button type="button" aria-pressed={v === view} class={v === view ? 'on' : ''} onClick={() => { if (ex) setEx(false); pv(v); if (v === 'cut' && cut < INSIDE_K) setCut(SHOW_K); }} data-test={`view-${v}`}>{B(UI.view[v])}</button>
               ))}
             </div>
             <label class="rmu-cut">
               <span>{B(UI.cut)}</span>
               <input type="range" min={0} max={100} step={5} value={Math.round(cut * 100)} data-test="tx-cut"
-                onInput={(e) => setCut(Number((e.target as HTMLInputElement).value) / 100)}
+                onInput={(e) => { const v = Number((e.target as HTMLInputElement).value) / 100; if (v > 0 && ex) setEx(false); setCut(v); }}
                 onChange={(e) => say(`${tx(UI.cutSay)}: ${(e.target as HTMLInputElement).value} %`)} />
             </label>
           </div>
+          <ExplodePanel on={ex} onToggle={toggleEx} axis={UI.exAxis} items={exItems} disabled={state !== 'ok'} />
           <p class="rmu-live" ref={liveRef} role="status" aria-live="polite" hidden={state === 'ok'} />
           <details class="rmu-table">
             <summary>{B(UI.table)}</summary>

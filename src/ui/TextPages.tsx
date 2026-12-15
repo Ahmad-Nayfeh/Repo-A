@@ -5,6 +5,7 @@ import { ENGINE_VERSION } from '../engine/version';
 import { PageHead } from './PageHead';
 import { bidi } from '../lab/kit/bidi';
 import { Note } from '../lab/kit/template';
+import { GLOSSARY } from './glossary';
 
 // HEAD = the repository's default branch (today claude/new-session-k41b2n; `main` once it exists). See docs/site-move.md.
 /** Project documents are published with the game (scripts/build_docs.mjs, D-022); the source repository is private. */
@@ -52,25 +53,6 @@ export function ModelNotes(_p: { go: (h: string) => void }) {
   );
 }
 
-const GLOSSARY: { en: string; ar: string; def_en: string; def_ar: string }[] = [
-  { en: 'Grid station (132/13.8 kV)', ar: 'محطة تحويل (132/13.8 kV)', def_en: 'Substation that transforms transmission voltage to the 13.8 kV distribution voltage and feeds the MV feeders through circuit breakers.', def_ar: 'محطة تخفض جهد النقل إلى جهد التوزيع 13.8 kV وتغذي مغذّيات الجهد المتوسط عبر قواطع.' },
-  { en: 'Open ring (open loop)', ar: 'حلقة مفتوحة', def_en: 'Two feeders from two grid stations joined through a normally open point, operated radially. SEC\'s preferred configuration.', def_ar: 'مغذّيان من محطتَي تحويل يلتقيان عند نقطة فتح طبيعية ويُشغَّلان شعاعيًا. الترتيب المفضل لدى الشركة السعودية للكهرباء.' },
-  { en: 'Ring main unit (RMU)', ar: 'وحدة الحلقة الرئيسية', def_en: 'Compact MV switchgear with two ring load-break switches and a tee-off (fuse-switch or breaker) feeding a transformer.', def_ar: 'لوحة جهد متوسط مدمجة فيها مفتاحا حلقة لفصل الحمل وتفرع (مفتاح بمصهر أو قاطع) يغذي محولًا.' },
-  { en: 'Normally open point (NOP)', ar: 'نقطة الفتح الطبيعية', def_en: 'The ring switch left open in normal operation; closing it backfeeds part of the ring from the other grid station.', def_ar: 'مفتاح الحلقة المتروك مفتوحًا في التشغيل العادي؛ غلقه يغذي جزءًا من الحلقة عكسيًا من محطة التحويل الأخرى.' },
-  { en: 'Fault passage indicator (FPI)', ar: 'مؤشر مرور العطل', def_en: 'Device that flags when fault current passed its sensor. All indicators between the source and the fault flag.', def_ar: 'جهاز يُؤشِّر عند مرور تيار عطل عبر حساسه. تُؤشِّر كل المؤشرات بين المصدر والعطل.' },
-  { en: 'Earth-only FPI', ar: 'مؤشر أرضي فقط', def_en: 'An FPI that only detects residual (earth) current. It cannot see a fault with no earth current, so "not flagged" proves nothing.', def_ar: 'مؤشر يكشف التيار المتبقي (الأرضي) فقط، فلا يرى عطلًا بلا تيار أرضي؛ لذا عدم تأشيره لا يثبت شيئًا.' },
-  { en: 'Residual current (3I₀)', ar: 'التيار المتبقي (3I₀)', def_en: 'Sum of the three phase currents; non-zero when current returns through earth.', def_ar: 'مجموع تيارات الأطوار الثلاثة؛ لا يساوي صفرًا عندما يعود التيار عبر الأرض.' },
-  { en: 'Neutral earthing resistor (NER)', ar: 'مقاومة تأريض التعادل (NER)', def_en: 'Resistor between the transformer star point and earth that limits earth-fault current.', def_ar: 'مقاومة بين نقطة نجمة المحول والأرض تحد من تيار العطل الأرضي.' },
-  { en: 'Backfeed', ar: 'التغذية العكسية', def_en: 'Supplying a section from the other end of the ring by closing the NOP. Check capacity and voltage first.', def_ar: 'تغذية جزء من الطرف الآخر للحلقة بغلق نقطة الفتح الطبيعية. تحقَّق من السعة والجهد أولًا.' },
-  { en: 'Trial close', ar: 'الإغلاق التجريبي', def_en: 'Re-energising a possibly faulted section to see whether the fault is there - a control-room decision with delays and safety checks.', def_ar: 'إعادة تغذية جزء قد يكون معطوبًا لمعرفة إن كان العطل فيه - قرار من غرفة التحكم مع مهلة وفحوص سلامة.' },
-  { en: 'Isolate, secure, prove dead, earth', ar: 'اعزل، أمِّن، تحقَّق من انعدام الجهد، أرِّض', def_en: 'The safe sequence before work: open all sources, lock & tag, verify absence of voltage with an approved device, then earth.', def_ar: 'التسلسل الآمن قبل العمل: افتح كل مصادر التغذية، اقفل وعلِّق بطاقة، تحقَّق من انعدام الجهد بجهاز معتمد، ثم أرِّض.' },
-  { en: 'Interlock', ar: 'التعشيق', def_en: 'A means that makes a wrong operation impossible, or refuses it. The Interlocking lab builds its four kinds one at a time, each when its reason has been seen.', def_ar: 'وسيلة تجعل التشغيل الخطأ مستحيلًا أو ترفضه. يبني مختبر التعشيق أنواعه الأربعة واحدًا بعد آخر، كلٌّ منها بعد أن يظهر سببه.' },
-  { en: 'Reverse blocking', ar: 'الحجب العكسي', def_en: 'Busbar protection in which a feeder relay that sees a fault sends a blocking signal to the incomer relay; with no signal, the incomer trips after a short delay.', def_ar: 'حماية للقضبان يرسل فيها مرحّل المغذّي الذي يرى العطل إشارة حجب إلى المرحّل الوارد؛ إن لم تصله إشارة فصل بعد تأخير قصير.' },
-  { en: 'Permit to work', ar: 'تصريح عمل', def_en: 'Safety document issued only when a section is isolated, secured and earthed; nothing may energise it while the permit is open.', def_ar: 'وثيقة سلامة لا تصدر إلا بعد عزل الجزء وتأمينه وتأريضه؛ ولا يجوز تكهربه ما دام التصريح قائمًا.' },
-  { en: 'Customer minutes lost (CML)', ar: 'دقائق انقطاع المشتركين', def_en: 'Sum over customers of interruption minutes. UK Ofgem counts interruptions of 3 minutes or more; IEEE 1366 counts more than 5 minutes.', def_ar: 'مجموع دقائق الانقطاع لكل المشتركين. تحتسب Ofgem الانقطاعات من 3 دقائق فأكثر، ويحتسب IEEE 1366 ما زاد على 5 دقائق.' },
-  { en: 'Cold-load pickup', ar: 'التقاط الحمل البارد', def_en: 'Higher-than-normal demand when supply returns after an outage (e.g., air-conditioners restarting together).', def_ar: 'طلب أعلى من المعتاد عند عودة التغذية بعد انقطاع (مثل إعادة تشغيل المكيفات معًا).' },
-  { en: 'IDMT relay', ar: 'مرحّل IDMT', def_en: 'Overcurrent relay whose operating time falls as current rises (IEC 60255-151 curves).', def_ar: 'مرحّل زيادة تيار يقل زمن تشغيله كلما زاد التيار (منحنيات IEC 60255-151).' },
-];
 
 export function Glossary(_p: { go: (h: string) => void }) {
   return (

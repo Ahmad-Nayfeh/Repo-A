@@ -21,6 +21,8 @@ export class SpotLayer {
   private ndc = new THREE.Vector3();
 
   constructor(private camera: THREE.Camera, private canvas: HTMLCanvasElement, private main: ReadonlySet<string> | null) {}
+  /** The pinned set changes with the exhibit's state (the exploded view pins one part per moved group, D-102). */
+  setMain(main: ReadonlySet<string> | null) { this.main = main; }
 
   /** Place the pins for this frame; `can` says whether the scene would draw a pin at all. */
   place<P extends Pinned>(items: readonly P[], can: (p: P) => boolean) {

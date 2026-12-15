@@ -13,11 +13,12 @@ import {
 import { act, fieldKey, pending, rulesDone, PROCS, type FieldOp, type FieldState, type ProcCode, type ProcId, type Rule } from '../engine/switching';
 import { viewOf, type SceneView } from '../three/rmu/pose';
 import type { RmuScene, SpotDef, ViewId } from '../three/rmu/scene';
-import { FN_NAME, FIELD_CASE, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
+import { FN_NAME, FIELD_CASE, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, exNames, fmt, opText, parts, portName, type Text } from './strings';
+import { RMU_EX_ORDER, RMU_PART_EX } from '../three/rmu/explode';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { labOpen } from '../lab/registry';
-import { PhoneIntro, PartCard, StageBox, useExhibit, usePhone, type Exhibit3D } from './Stage3D';
+import { ExplodePanel, showStage, PhoneIntro, PartCard, StageBox, STAGE_UI, useExhibit, usePhone, type Exhibit3D, type ExItem } from './Stage3D';
 import { SeqPanel } from './SeqPanel';
 import { leverFor, runSeq, RMU_SEQ, type SeqRun } from './sequence';
 import { RMU_MAIN, RMU_TOUR } from './tours';
@@ -209,6 +210,7 @@ function Gallery(_p: { go: (h: string) => void }) {
   const [view, setView] = useState<ViewId>('front');
   const [all, setAll] = useState(false);
   const [seq, setSeq] = useState<SeqRun | null>(null);
+  const [exOn, setExOn] = useState(false);
   const phone = usePhone();
   const host = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLHeadingElement>(null);
@@ -226,9 +228,10 @@ function Gallery(_p: { go: (h: string) => void }) {
   useEffect(() => { scene?.showAll(all); }, [scene, all]);
   useEffect(() => { scene?.select(part); }, [scene, part]);
   // a rebuilt scene (tee, language) starts the sequence over
-  useEffect(() => { setSeq(null); }, [scene]);
+  useEffect(() => { setSeq(null); setExOn(false); }, [scene]);
+  useEffect(() => { scene?.setExplode(exOn ? 1 : 0); }, [scene, exOn]);
   useEffect(() => { scene?.showPins(!seq); }, [scene, !!seq]);
-  const ex = useExhibit(scene, (s) => { if (s?.cut !== undefined) setCut(s.cut); if (s) { setSeq(null); scene?.lever(null); } });
+  const ex = useExhibit(scene, (s) => { if (s?.cut !== undefined) setCut(s.cut); if (s) { setSeq(null); setExOn(false); scene?.lever(null); } });
 
   const port = `A.${fn}`;
   const f = getFn(net, port)!;
@@ -237,6 +240,7 @@ function Gallery(_p: { go: (h: string) => void }) {
   const operate = (o: Op) => {
     // a manual operation ends a running sequence (review 3d-r1 M-4)
     if (seq) { setSeq(null); scene?.lever(null); scene?.slow(false); }
+    if (exOn) setExOn(false); // the unit operates assembled
     if (o.op === 'cb' && o.to === 'closed' && f.tripped) {
       // a relay trip is not reset by reclosing (review m-3): find the cause first, on control's instruction
       const t: Feedback = { kind: 'safety', text: tx(UI.reclose) };
@@ -263,6 +267,7 @@ function Gallery(_p: { go: (h: string) => void }) {
   const seqAct = (a: 'start' | 'next' | 'prev' | 'end') => {
     // «إنهاء» returns the unit to service on both exhibits (review 3d-r1 M-5)
     if (a === 'end') { setSeq(null); scene?.lever(null); scene?.slow(false); setNet(singleNet(tee)); setFb(null); setCut(0); return; }
+    setExOn(false);
     const i = a === 'start' ? 0 : a === 'next' ? (seq?.i ?? -1) + 1 : Math.max(0, (seq?.i ?? 0) - 1);
     const before = i > 0 ? runSeq(RMU_SEQ, i - 1, tee).net : singleNet(tee);
     const run = runSeq(RMU_SEQ, i, tee), step = RMU_SEQ.steps[run.i]!;
@@ -280,6 +285,14 @@ function Gallery(_p: { go: (h: string) => void }) {
     say(`${tx(step.caption)}${last && !last.ok ? ` ${tx(UI.refusedInterlock)}: ${tx(REFUSAL[last.code])}` : ''}`);
   };
   const pv = (v: ViewId) => { setView(v); scene?.view(v); };
+  /** «المنظر المفكوك» (D-102): a running sequence ends, the cutaway closes, the parts move apart */
+  const toggleEx = () => {
+    const on = !exOn;
+    if (on) { if (seq) { setSeq(null); scene?.slow(false); setNet(singleNet(tee)); } scene?.lever(null); setCut(0); }
+    setExOn(on); showStage(host.current); say(tx(on ? STAGE_UI.exSayOn : STAGE_UI.exSayOff));
+  };
+  const exN = exNames(tee);
+  const exItems: ExItem[] = [...RMU_EX_ORDER].reverse().map((g) => ({ id: g, name: exN[g], nums: plist.map((p, i) => (RMU_PART_EX[p.id] === g ? i + 1 : 0)).filter(Boolean) }));
   const sel = plist.find((p) => p.id === part);
   const two = false;
   const selLinks = sel ? openLabLinks(sel.labs, store.get('gs.dev.labs') === '1') : [];
@@ -302,12 +315,13 @@ function Gallery(_p: { go: (h: string) => void }) {
             after={<SeqPanel seq={RMU_SEQ} run={seq} onAct={seqAct} />} />
           <PhoneIntro>{B(UI.galleryIntro)}</PhoneIntro>
           <div class="rmu-tools">
-            <Seg label={tx(UI.views)} value={view} test="view" items={(['front', 'cut', 'panel', 'cable'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'front']) }))} onPick={(v) => { pv(v); if (v === 'cut' && cut < 0.5) setCut(0.75); }} />
+            <Seg label={tx(UI.views)} value={view} test="view" items={(['front', 'cut', 'panel', 'cable'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'front']) }))} onPick={(v) => { if (exOn) setExOn(false); pv(v); if (v === 'cut' && cut < 0.5) setCut(0.75); }} />
             <label class="rmu-cut">
               <span>{B(UI.cut)}</span>
-              <input type="range" min={0} max={100} step={5} value={Math.round(cut * 100)} onInput={(e) => setCut(Number((e.target as HTMLInputElement).value) / 100)} data-test="rmu-cut" />
+              <input type="range" min={0} max={100} step={5} value={Math.round(cut * 100)} onInput={(e) => { const v = Number((e.target as HTMLInputElement).value) / 100; if (v > 0 && exOn) setExOn(false); setCut(v); }} data-test="rmu-cut" />
             </label>
           </div>
+          <ExplodePanel on={exOn} onToggle={toggleEx} axis={UI.exAxis} items={exItems} disabled={state !== 'ok'} />
           <p class="rmu-live" ref={liveRef} role="status" aria-live="polite" hidden={state === 'ok'} />
           <FeedbackBox fb={fb} />
           <StateTable net={net} two={two} />
@@ -343,7 +357,7 @@ function Gallery(_p: { go: (h: string) => void }) {
             <ol class="rmu-plist">
               {plist.map((p, i) => (
                 <li><button class={part === p.id ? 'on' : ''} aria-pressed={part === p.id} data-test={`part-${p.id}`}
-                  onClick={() => { setPart(p.id); if (p.inside && cut < 0.3) { setCut(0.75); pv('cut'); } }}>
+                  onClick={() => { setPart(p.id); if (p.inside && cut < 0.3 && !exOn) { setCut(0.75); pv('cut'); } }}>
                   <span class="n" aria-hidden="true">{i + 1}</span> {B(p.title)}
                 </button></li>
               ))}

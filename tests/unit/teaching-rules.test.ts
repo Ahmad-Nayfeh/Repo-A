@@ -8,6 +8,7 @@ import { TPL, HOW, DOC } from '../../src/lab/kit/templateText';
 import type { Sym, FormulaDef } from '../../src/lab/kit/template';
 import * as TPT from '../../src/lab/tprot/teach';
 import * as SCT from '../../src/lab/sc/teach';
+import { PATH as SC_PATH, PATH_UI as SC_PATH_UI } from '../../src/lab/sc/path';
 import * as IDT from '../../src/lab/idmt/teach';
 import * as CAT from '../../src/lab/cable/teach';
 import * as TXT from '../../src/lab/tx/teach';
@@ -246,7 +247,9 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
     });
   }
   it('sc (keys of C1-C10 and Q2, and C9\'s key word)', () => {
-    const t = `${texts(SCT).join('\n')}\n${sub('sc')}`;
+    // with the fault-current path's open steps and labels (D-102; its waiting steps are checked in sc-path.test.ts)
+    const path = texts({ u: SC_PATH_UI, s: Object.values(SC_PATH).flatMap((p) => p.steps.filter((x) => !x.wait).map((x) => x.text)) });
+    const t = `${texts(SCT).join('\n')}\n${sub('sc')}\n${path.join('\n')}`;
     for (const k of ['7.84', '9.31', '3.88', '0.86', '855', '22.47', '36.95', '618', '0.70', 'أكبر', 'larger']) expect(t, k).not.toContain(k);
   });
 });

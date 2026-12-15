@@ -48,6 +48,8 @@ export class Overlay {
     return el;
   }
   get(id: string): HTMLElement | undefined { return this.spots.get(id)?.el; }
+  /** Move a hotspot's anchor (a part that moves, such as an exploded view's groups, D-102). */
+  move(id: string, at: THREE.Vector3) { this.spots.get(id)?.obj.position.copy(at); }
 
   render(scene: THREE.Scene, camera: THREE.Camera) { this.css.render(scene, camera); }
   setSize(w: number, h: number) { this.css.setSize(w, h); }

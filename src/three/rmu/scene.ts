@@ -11,6 +11,7 @@ import type { TourStop } from '../../rmu/tour';
 import { buildGround, buildRmu, makeMats, BUSH, FRONT, FX, LAY, PANEL, PIVOT, TANK, W, type Mats, type RmuParts } from './parts';
 import { cutZ, type SceneView } from './pose';
 import { RmuRig } from './rig';
+import { RMU_EX_MAIN, RMU_EX_OFF, RMU_EX_OUT, RMU_PART_EX, type RmuExGroup } from './explode';
 
 /**
  * 3D ring main unit for «المعرض» (explorer) and «الميدان» (field procedures). Render layer only: it shows the
@@ -24,6 +25,9 @@ import { RmuRig } from './rig';
  * Cutaway: one clipping plane (z = c) cuts the housing (enclosure, front, tank) but not the live parts inside; the cut
  * walls are capped with stencil caps on the medium and high tiers and shown in a flat section colour (back faces) on
  * the low tier. Motion (switch shafts, indicators, covers) eases; under reduced motion it cuts to the end state.
+ * Exploded view (gallery, D-102): `setExplode(1)` pulls the groups of src/three/rmu/explode.ts apart along the depth (z)
+ * over 1.2 s and `setExplode(0)` puts them back (a cut under reduced motion); the clipping plane is moved out of the way
+ * while the parts are apart, and the page keeps the cutaway at 0.
  */
 export interface SpotDef {
   id: string;
@@ -84,12 +88,17 @@ export class RmuScene {
   private down: { x: number; y: number } | null = null;
   private viewNow: ViewId;
   private ray = new THREE.Raycaster();
+  private exK = 0;
+  private exLin = 0;
+  private exTo = 0;
 
   get tier(): Tier { return this.stage.tier; }
   get reduced() { return this.stage.reduced; }
   get frames() { return this.stage.frames; }
   get disposed() { return this.stage.disposed; }
   get cut() { return this.cutK; }
+  get explode() { return this.exK; }
+  get explodeTarget() { return this.exTo; }
   get flying() { return this.rig.flying; }
   get spinning() { return this.rig.spinning; }
   get touchRotate() { return this.rig.touchRotate; }
@@ -196,9 +205,11 @@ export class RmuScene {
     if (this.capPlane) { this.capPlane.position.set(0, 1, -this.plane.constant * this.plane.normal.z); this.capPlane.lookAt(0, 1, this.capPlane.position.z + 1); }
   }
   /** Cutaway 0 (closed) … 1 (cut to the switch shafts). */
+  /** The clipping plane's z: the cutaway's, or far in front while the parts are apart (nothing is cut then). */
+  private cz() { return this.exK > 0 ? 50 : cutZ(this.cutK); }
   setCut(k: number) {
     this.cutK = Math.min(1, Math.max(0, k));
-    this.plane.constant = -cutZ(this.cutK) * this.plane.normal.z; // plane z = c: keep points with z < c
+    this.plane.constant = -this.cz() * this.plane.normal.z; // plane z = c: keep points with z < c
     const on = this.cutK > 0.001;
     for (const r of this.rigs) r.hideLever = this.cutK > 0.2;
     this.scene.traverse((o) => { if (o.name === 'section' || o.name === 'stencil') o.visible = on; });
@@ -239,9 +250,53 @@ export class RmuScene {
   private tick = (f: { dt: number; now: number; reduced: boolean }) => {
     let busy = false;
     for (const r of this.rigs) if (r.tick(f.dt, f.now, f.reduced)) busy = true;
+    if (this.exLin !== this.exTo) {
+      const step = f.reduced ? 1 : f.dt / 1.2;
+      this.exLin = this.exTo > this.exLin ? Math.min(this.exTo, this.exLin + step) : Math.max(this.exTo, this.exLin - step);
+      const u = this.exLin;
+      this.poseExplode(u * u * (3 - 2 * u)); // smoothstep: the parts start and stop gently
+      if (this.exLin !== this.exTo) busy = true;
+    }
     if (busy) this.renderer.shadowMap.needsUpdate = true;
     return busy;
   };
+
+  // ------------------------------------------------------------------------------------------------ exploded view
+  /** Pull the groups apart (1) or put them back (0); the camera frames them. */
+  setExplode(k: number) {
+    const to = k > 0.5 ? 1 : 0;
+    if (to === this.exTo && to === this.exLin) return;
+    this.exTo = to;
+    if (to) for (const r of this.rigs) r.setLever(null, 'main');
+    if (this.stage.reduced) { this.exLin = to; this.poseExplode(to); }
+    this.controls.maxDistance = to ? 14 : 7;
+    if (to) this.frameExplode(this.stage.reduced); else this.view(this.viewNow === 'cut' ? this.home() : this.viewNow, this.stage.reduced);
+    this.stage.wake();
+  }
+  private frameExplode(cut: boolean) {
+    const k = Math.min(2.2, Math.max(1, 1.3 / (this.camera.aspect || 1.5)));
+    this.rig.aim([0.78, 0.36, 0.51], 6.2 * k, [0, 0.62, 0.0], cut);
+  }
+  private assemble() {
+    if (!this.exTo && !this.exLin) return;
+    this.exTo = 0; this.controls.maxDistance = 7;
+    if (this.stage.reduced) { this.exLin = 0; this.poseExplode(0); }
+    this.stage.wake();
+  }
+  private poseExplode(k: number) {
+    const was = this.exK > 0;
+    this.exK = k;
+    for (const r of this.rmus) for (const o of r.ex) o.position.z = (o.userData.ex0 as number) + RMU_EX_OFF[o.userData.ex as RmuExGroup] * k;
+    for (const s of this.spots) {
+      const g = (s.def.kind ?? 'part') === 'part' ? RMU_PART_EX[s.def.id] : undefined;
+      if (!g) continue;
+      s.world.z = s.def.at[2] + RMU_EX_OFF[g] * k;
+      this.overlay.move(s.id, s.world);
+    }
+    this.layer.setMain(k > 0.5 ? new Set(RMU_EX_MAIN) : this.opts.main ? new Set(this.opts.main) : null);
+    if (was !== k > 0) this.setCut(this.cutK); // the clipping plane steps aside while apart
+    this.renderer.shadowMap.needsUpdate = true;
+  }
 
   // ------------------------------------------------------------------------------------------------ camera
   /** Preset views; the distance grows on narrow (portrait) screens so the unit stays in frame. */
@@ -272,13 +327,14 @@ export class RmuScene {
   tourTo(s: TourStop | null) {
     this.layer.tour = s?.part ?? null;
     if (!s) { this.stage.invalidate(); return; }
+    this.assemble(); // a stop (or a sequence step) shows the assembled unit
     if (s.cut !== undefined) this.setCut(s.cut);
     const k = Math.min(2.2, Math.max(1, 1.3 / (this.camera.aspect || 1.5)));
     this.rig.aim(s.cam.dir, s.cam.d * k, s.cam.at);
   }
   /** On-stage buttons (D-096 B1): zoom (factor < 1 is closer), back to the first view, touch rotation, all parts. */
   zoom(f: number) { this.rig.dolly(f); }
-  reset() { this.view(this.home()); }
+  reset() { if (this.exTo) this.frameExplode(false); else this.view(this.home()); }
   setTouchRotate(on: boolean) { this.rig.setTouchRotate(on); }
   showAll(on: boolean) { this.layer.all = on; this.stage.invalidate(); }
   /** Part pins off while a switching sequence runs (review 3d-r2 M-2). */
@@ -319,8 +375,9 @@ export class RmuScene {
       // off-stage (clipped by the stage box): hidden so Tab never lands on an invisible hotspot (review m-7)
       const p = this.ndc.copy(s.world).project(this.camera);
       if (p.x < -0.98 || p.x > 0.98 || p.y < -0.98 || p.y > 0.98 || p.z > 1) return false;
-      if (s.def.inside && this.cutK < 0.3) return false;
-      if (!s.def.inside && s.world.z > cutZ(this.cutK) + 0.005) return false; // the part is cut away
+      // an inside part shows through the cutaway, or once the exploded view has pulled it out (D-102)
+      if (s.def.inside && this.cutK < 0.3 && this.exK < RMU_EX_OUT) return false;
+      if (!s.def.inside && s.world.z > this.cz() + 0.005) return false; // the part is cut away
       if (s.def.front !== false && cam.z < s.world.z - 0.2) return false; // behind the unit
       return true;
     };
