@@ -387,14 +387,14 @@ function Screen5() {
 
 // ── «افهم» worked examples (spec §4; teaching rule 4, D-100: inputs first with their usual source, steps in symbols) ─
 const f6 = (x: number) => num(x, 6);
-const inRT: WInput = { sym: 'R_T', value: f6(RT), unit: 'Ω', src: 'test', chip: TR.losses };
+const inRT: WInput = { sym: 'R_T', value: f6(RT), unit: 'Ω', src: 'test', note: { ar: '(من P_k الأعلى في مواصفة SEC)', en: '(from the SEC maximum P_k)' }, chip: TR.losses };
 const inR: WInput = { sym: 'r', value: num(R_KM, 3, 3), unit: 'Ω/km', src: 'datasheet', chip: PF.lvR };
 export const IN_E1: WInput[] = [inRT, inR, { sym: 'ℓ', value: '0.3', unit: 'km', src: 'sld' }, { sym: 'P_g', value: '80', unit: 'kW', src: 'planning', note: { ar: '(معامل قدرة 1)', en: '(power factor 1)' } }, { sym: 'U', value: '400', unit: 'V', src: 'sld' }];
 export function e1Steps(): NStep[] {
   return [
     { label: S.st.r, sym: 'R = R_T + r·ℓ', formula: `R = ${f6(RT)} + ${num(R_KM, 3)} × 0.3`, value: E1.R, unit: 'Ω', frac: 6, absTol: 0.0002 },
-    { label: S.st.pr, sym: 'ΔU_rise ≈ P_g·R/U', formula: `ΔU = 80000 × ${f6(E1.R)} / 400`, value: E1.pr, unit: 'V', frac: 2, note: S.noteE1 },
-    { label: S.st.pct, sym: 'ΔU_rise/U', formula: `${num(E1.pr, 2)} / 400 × 100`, value: (E1.pr / U_N) * 100, unit: '%', frac: 2 },
+    { label: S.st.pr, sym: 'ΔU_g ≈ P_g·R/U', formula: `ΔU = 80000 × ${f6(E1.R)} / 400`, value: E1.pr, unit: 'V', frac: 2, note: S.noteE1 },
+    { label: S.st.pct, sym: 'ΔU_g/U', formula: `${num(E1.pr, 2)} / 400 × 100`, value: (E1.pr / U_N) * 100, unit: '%', frac: 2 },
   ];
 }
 export const IN_E2: WInput[] = [
@@ -409,7 +409,7 @@ export function e2Steps(): NStep[] {
     { label: S.st.x, sym: 'X = X_T + x·ℓ', formula: `X = ${f6(XT)} + ${num(X_KM, 3)} × 0.5`, value: E2.X, unit: 'Ω', frac: 6, absTol: 0.0002 },
     { label: S.st.pr, sym: 'P_g·R/U', formula: `100000 × ${f6(E2.R)} / 400`, value: E2.pr, unit: 'V', frac: 2 },
     { label: S.st.qx, sym: 'Q_abs·X/U', formula: `${num(E2.q * 1000, 0)} × ${f6(E2.X)} / 400`, value: E2.qx, unit: 'V', frac: 2 },
-    { label: S.st.du, sym: 'ΔU_rise ≈ (P_g·R − Q_abs·X)/U', formula: `ΔU = ${num(E2.pr, 2)} − ${num(E2.qx, 2)}`, value: E2.approx, unit: 'V', frac: 2, note: S.noteE2 },
+    { label: S.st.du, sym: 'ΔU_g ≈ (P_g·R − Q_abs·X)/U', formula: `ΔU = ${num(E2.pr, 2)} − ${num(E2.qx, 2)}`, value: E2.approx, unit: 'V', frac: 2, note: S.noteE2 },
   ];
 }
 export const IN_E3: WInput[] = [
@@ -467,7 +467,7 @@ export default function PvLab({ go, screen }: LabProps) {
       {scr === 4 && <Screen5 />}
     </>
   );
-  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
   // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (

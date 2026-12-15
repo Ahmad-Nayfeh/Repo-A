@@ -7,7 +7,7 @@ import type { Sym, FormulaDef } from '../kit/template';
  * transformer power C7/C8, the absorbing rise C11, the line current C12, Q/P = r/x C14), so a topic's formulas, notes,
  * prose and worked examples wait for its screen (topic 4 also for screen 1, as before: it states C1's key). What is open
  * before the screens (overview, symbol table, topic titles, transition lines, case cards, how-to-use) holds no key; the
- * meanings of ΔU_rise, ΔU_max and P_net wait for their screens (`wait`). Inverter reactive power is «يمتص / يُنتج».
+ * meanings of ΔU_g (the export rise), ΔU_max and P_net wait for their screens (`wait`). Inverter reactive power is «يمتص / يُنتج».
  */
 const T = (ar: string, en: string): Text => ({ ar, en });
 
@@ -24,7 +24,7 @@ export const SYMS: Sym[] = [
   sym('U', 'U', 'U', T('جهد الخط الاسمي؛ الصيغ التقريبية تستعمل القيمة الاسمية', 'Nominal line voltage; the approximate formulas use the nominal value'), 'V', 'given', ['sld']),
   sym('Ubus', 'U_{bus}', 'U_bus', T('جهد قضبان المحطة دون حمل، يحدّده مبدّل الجهد', 'No-load busbar voltage at the substation, set by the tap changer'), 'V', 'given', ['nameplate'], T('وضع مبدّل الجهد في جدول لوحة البيانات (مختبر المحوّل، الشاشة 4)', 'the tap position in the nameplate tap table (the transformer lab, screen 4)')),
   sym('Ulim', 'U_{lim}', 'U_lim', T('الحدّ الأعلى لجهد التغذية عند أي مشترك', 'Upper limit of the supply voltage at any customer'), 'V', 'given', ['planning'], T('معايير ربط الأنظمة الشمسية لدى SEC وكود التوزيع (400 V + 5 %)', 'SEC\'s PV connection standard and the Distribution Code (400 V + 5 %)')),
-  sym('dUmax', '\\Delta U_{max}', 'ΔU_max', T('هامش الجهد المتاح للارتفاع: من جهد القضبان حتى الحدّ', 'Voltage headroom for the rise: from the busbar voltage up to the limit'), 'V', 'calculated', ['lab'], T('من U_lim و U_bus (الموضوع 2)', 'from U_lim and U_bus (topic 2)'), 2),
+  sym('dUmax', '\\Delta U_{max}', 'ΔU_max', T('هامش الجهد: من جهد القضبان دون حمل حتى الحدّ', 'Voltage headroom: from the no-load busbar voltage up to the limit'), 'V', 'calculated', ['lab'], T('من U_lim و U_bus (الموضوع 2)', 'from U_lim and U_bus (topic 2)'), 2),
   sym('P', 'P', 'P', T('القدرة الفعّالة لحمل البيوت في آخر المغذّي، للأطوار الثلاثة', 'Active power of the house load at the feeder end, three phases'), 'kW', 'given', ['planning'], T('دراسة الأحمال', 'the load study')),
   sym('Q', 'Q', 'Q', T('القدرة غير الفعّالة لذلك الحمل', 'Reactive power of that load'), 'kvar', 'calculated', ['lab'], T('P·tan φ من معامل قدرة الحمل', 'P·tan φ from the load\'s power factor')),
   sym('Pg', 'P_g', 'P_g', T('القدرة الفعّالة التي تُصدِّرها الألواح في آخر المغذّي، للأطوار الثلاثة', 'Active power the PV exports at the feeder end, three phases'), 'kW', 'given', ['planning'], APPS),
@@ -37,9 +37,11 @@ export const SYMS: Sym[] = [
   sym('x', 'x', 'x', T('مفاعلة الكابل لكل كيلومتر، لكل طور', 'Cable reactance per kilometre, per phase'), 'Ω/km', 'given', ['datasheet', 'planning'], DPS),
   sym('l', '\\ell', 'ℓ', T('طول المغذّي حتى البيوت', 'Feeder length to the houses'), 'km', 'given', ['sld']),
   sym('dU', '\\Delta U', 'ΔU', T('هبوط الجهد من القضبان حتى آخر المغذّي حين يأخذ الحمل قدرة', 'Voltage drop from the busbar to the feeder end when the load takes power'), 'V', 'calculated', ['lab'], T('الموضوع 1', 'topic 1')),
-  sym('dUr', '\\Delta U_{rise}', 'ΔU_rise', T('ارتفاع الجهد من القضبان حتى آخر المغذّي حين تُصدِّر البيوت', 'Voltage rise from the busbar to the feeder end when the houses export'), 'V', 'calculated', ['lab'], T('الموضوعان 1 و 4', 'topics 1 and 4'), 1),
+  // a neutral name: «ΔU_rise» in the open table gave C1's direction away (review r4 C-1)
+  sym('dUr', '\\Delta U_{g}', 'ΔU_g', T('ارتفاع الجهد من القضبان حتى آخر المغذّي حين تُصدِّر البيوت', 'Voltage rise from the busbar to the feeder end when the houses export'), 'V', 'calculated', ['lab'], T('الموضوعان 1 و 4', 'topics 1 and 4'), 1),
   sym('Phost', 'P_{host}', 'P_host', T('السعة الاستيعابية: أقصى قدرة شمسية يأخذها المغذّي دون تجاوز حدوده', 'Hosting capacity: the most PV the feeder takes without passing its limits'), 'kW', 'calculated', ['lab'], T('الموضوع 2؛ والموزّع ينشر السعة المتاحة', 'topic 2; the distributor publishes the available capacity')),
-  sym('I', 'I', 'I', T('تيار الخط من العاكس', 'Line current from the inverter'), 'A', 'calculated', ['lab'], T('من P_g و U ومعامل القدرة (الموضوع 4)', 'from P_g, U and the power factor (topic 4)')),
+  sym('I', 'I', 'I', T('تيار الخط من العاكس', 'Line current from the inverter'), 'A', 'calculated', ['lab'], T('الموضوع 4', 'topic 4')),
+  sym('phi', '\\varphi', 'φ', T('زاوية معامل القدرة: cos φ = PF (للحمل أو للعاكس)', 'Power-factor angle: cos φ = PF (of the load or of the inverter)'), '°', 'calculated', ['lab'], T('من معامل القدرة', 'from the power factor')),
   sym('PF', '\\mathrm{PF}', 'PF', T('معامل قدرة العاكس', 'Power factor of the inverter'), '', 'chosen', ['planning'], T('إعداد القدرة غير الفعّالة في العاكس، تختاره SEC (معايير الربط)', 'the inverter\'s reactive-power setting, chosen by SEC (connection standard)')),
   sym('G', 'G', 'G', T('الإشعاع الشمسي على سطح الألواح', 'Solar irradiance on the panel surface'), 'W/m²', 'measured', ['survey'], T('محطة رصد، أو بيانات PVGIS بالساعة للموقع', 'a weather station, or PVGIS hourly data for the site')),
   sym('Gref', 'G_{ref}', 'G_ref', T('الإشعاع المرجعي لقدرة الألواح المقنّنة (ظروف الاختبار القياسية)', 'Reference irradiance of the panel rating (standard test conditions)'), 'W/m²', 'constant', ['standard'], T('1000 W/m² (IEC 61215)', '1000 W/m² (IEC 61215)')),

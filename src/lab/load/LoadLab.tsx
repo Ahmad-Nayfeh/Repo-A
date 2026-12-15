@@ -6,7 +6,7 @@ import { lossOfLifeHours, withEvKVA, SEC_RISE } from '../../engine/loading';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
-import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, bidi } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, SymProse } from '../kit/teach';
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
@@ -74,9 +74,9 @@ function Screen1() {
       <p class="k-note" data-test="honest"><Rx t={S.honest} /></p>
       <Predict>
         <Quiz items={[C1]} onAnswer={mcqAns('load.hs', g.mark)} />
-        {g.done('c1') && <Challenge prompt={<p><Rx t={S.c2} /></p>} enStem={S.c2.en} answer={C2} absTol={0.3} unit="°C" skill="load.hs" item="load.c2" test="c2" onTry={() => g.mark('c2')}
+        {g.done('c1') && <Challenge prompt={<p><RxS t={S.c2} /></p>} enStem={S.c2.en} answer={C2} absTol={0.3} unit="°C" skill="load.hs" item="load.c2" test="c2" onTry={() => g.mark('c2')}
           wrongMap={[{ value: C2W.rated, why: S.w2rated, absTol: 0.3 }, { value: C2W.noGrad, why: S.w2grad, absTol: 0.3 }, { value: C2W.addRated, why: S.w2add, absTol: 0.3 }, { value: C2W.iecRef, why: S.w2iec, absTol: 0.3 }]}
-          solution={<p><Rx t={S.c2s} /> <SourceChip c={LD.riyadh} /></p>} />}
+          solution={<p><RxS t={S.c2s} /> <SourceChip c={LD.riyadh} /></p>} />}
       </Predict>
       {!g.open ? <Locked /> : <>
         <Slider label={tx(S.kL)} value={K} min={0} max={1.5} step={0.05} unit="" frac={2} onChange={(v) => setK(Math.round(v * 100) / 100)} test="k1" />
@@ -109,10 +109,10 @@ function Screen2() {
       <p class="k-note" data-test="honest"><Rx t={S.honest} /></p>
       <Predict>
         <Quiz items={[C3]} onAnswer={mcqAns('load.age', g.mark)} />
-        {g.done('c3') && <Challenge prompt={<p><Rx t={S.c4} /></p>} enStem={S.c4.en} answer={C4} tol={0.02} unit="" skill="load.age" item="load.c4" test="c4" onTry={() => g.mark('c4')}
-          wrongMap={[{ value: C4W.lin, why: S.w4lin }, { value: C4W.ratio, why: S.w4ratio }, { value: C4W.up, why: S.w4up }, { value: C4W.ten, why: S.w4ten }]} solution={<p><Rx t={S.c4s} /></p>} />}
-        {g.done('c4') && <Challenge prompt={<p><Rx t={S.c5} /></p>} enStem={S.c5.en} answer={C5} tol={0.02} unit="h" skill="load.age" item="load.c5" test="c5" onTry={() => g.mark('c5')}
-          wrongMap={[{ value: C5W.avg, why: S.w5avg }, { value: C5W.day, why: S.w5day }, { value: C5W.peakOnly, why: S.w5peak }]} solution={<p><Rx t={S.c5s} /></p>} />}
+        {g.done('c3') && <Challenge prompt={<p><RxS t={S.c4} /></p>} enStem={S.c4.en} answer={C4} tol={0.02} unit="" skill="load.age" item="load.c4" test="c4" onTry={() => g.mark('c4')}
+          wrongMap={[{ value: C4W.lin, why: S.w4lin }, { value: C4W.ratio, why: S.w4ratio }, { value: C4W.up, why: S.w4up }, { value: C4W.ten, why: S.w4ten }]} solution={<p><RxS t={S.c4s} /></p>} />}
+        {g.done('c4') && <Challenge prompt={<p><RxS t={S.c5} /></p>} enStem={S.c5.en} answer={C5} tol={0.02} unit="h" skill="load.age" item="load.c5" test="c5" onTry={() => g.mark('c5')}
+          wrongMap={[{ value: C5W.avg, why: S.w5avg }, { value: C5W.day, why: S.w5day }, { value: C5W.peakOnly, why: S.w5peak }]} solution={<p><RxS t={S.c5s} /></p>} />}
       </Predict>
       {!g.open ? <Locked /> : <>
         <Slider label={tx(S.thL)} value={th} min={80} max={128} step={1} unit="°C" frac={0} onChange={setTh} test="th2" />
@@ -189,8 +189,8 @@ function Screen4() {
       <p><Rx t={S.intro4} /> <SourceChip c={LD.ev} /> <SourceChip c={LD.evDay} /></p>
       <p class="k-note" data-test="honest"><Rx t={S.honest} /></p>
       <Predict>
-        <Challenge prompt={<p><Rx t={S.c8} /></p>} enStem={S.c8.en} answer={C8} tol={0.01} unit="kVA" skill="load.ev" item="load.c8" test="c8" onTry={() => g.mark('c8')}
-          wrongMap={[{ value: C8W.arith, why: S.w8arith }, { value: C8W.slow, why: S.w8slow }, { value: C8W.kvaArith74, why: S.w8slow }]} solution={<p><Rx t={S.c8s} /></p>} />
+        <Challenge prompt={<p><RxS t={S.c8} /></p>} enStem={S.c8.en} answer={C8} tol={0.01} unit="kVA" skill="load.ev" item="load.c8" test="c8" onTry={() => g.mark('c8')}
+          wrongMap={[{ value: C8W.arith, why: S.w8arith }, { value: C8W.slow, why: S.w8slow }, { value: C8W.kvaArith74, why: S.w8slow }]} solution={<p><RxS t={S.c8s} /></p>} />
         {g.done('c8') && <Quiz items={[C9]} onAnswer={mcqAns('load.ev', g.mark)} />}
         {g.done('c9') && <Quiz items={[C10]} onAnswer={mcqAns('load.ev', g.mark)} />}
       </Predict>
@@ -218,7 +218,7 @@ function Screen4() {
 const rd = (x: number, f: number) => Number(num(x, f, f).replace('−', '-'));
 const inSteady = (K: number, a: number): WInput[] => [
   { sym: 'K', value: num(K, 1, 1), unit: '', src: 'survey' }, { sym: 'θ_a', value: num(a, 0), unit: '°C', src: 'survey' },
-  { sym: 'P_0', value: '0.75', unit: 'kW', src: 'test', chip: LD.secRise }, { sym: 'P_k', value: '4.7', unit: 'kW', src: 'test' },
+  { sym: 'P_0', value: '0.75', unit: 'kW', src: 'test', note: { ar: '(الحدّ الأعلى في مواصفة SEC)', en: '(SEC maximum)' }, chip: LD.secRise }, { sym: 'P_k', value: '4.7', unit: 'kW', src: 'test', note: { ar: '(الحدّ الأعلى في مواصفة SEC)', en: '(SEC maximum)' } },
   { sym: 'Δθ_or', value: String(SEC_RISE.dThetaOr), unit: 'K', src: 'planning' }, { sym: 'Δθ_hr', value: String(SEC_RISE.dThetaHr), unit: 'K', src: 'planning' },
   { sym: 'x', value: '0.8', unit: '', src: 'standard', chip: LD.onan }, { sym: 'y', value: '1.6', unit: '', src: 'standard' },
   { sym: 'θ_ref', value: '98', unit: '°C', src: 'standard', chip: LD.ageing }, { sym: 'Δθ_d', value: '6', unit: 'K', src: 'standard' },
@@ -257,8 +257,8 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<p>{bidi(tx(q.prompt))}</p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
-        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > Math.max(q.tol * 1.5, 0.005) * Math.abs(q.answer))} solution={<p class="k-ltr">{q.solution}</p>} />
+      <Challenge key={seed} prompt={<p><RxS t={q.prompt} /></p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={q.tol} skill={q.skill} item={`${id}:${seed}`}
+        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > Math.max(q.tol * 1.5, 0.005) * Math.abs(q.answer))} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
       <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><Rx t={S.newQ} /></button>
     </div>
   );
@@ -272,7 +272,7 @@ export function q1(r: () => number): Made {
   const rise = SEC_RISE.dThetaOr + (kiosk ? KIOSK : 0) + SEC_RISE.dThetaHr, ans = a + rise;
   return { prompt: S.q1(a, kiosk), answer: ans, skill: 'load.hs', unit: '°C', tol: 0.002,
     wrong: [{ value: 98, why: S.w2rated }, { value: a + SEC_RISE.dThetaOr + (kiosk ? KIOSK : 0), why: S.w2grad }, { value: 98 + a, why: S.w2add }],
-    solution: `θh = ${num(a, 1)} + ${num(SEC_RISE.dThetaOr + (kiosk ? KIOSK : 0), 1)} + ${SEC_RISE.dThetaHr} = ${num(ans, 1)} °C` };
+    solution: `θ_h = ${num(a, 1)} + ${num(SEC_RISE.dThetaOr + (kiosk ? KIOSK : 0), 1)} + ${SEC_RISE.dThetaHr} = ${num(ans, 1)} °C` };
 }
 export function q2(r: () => number): Made {
   // 86…130 °C without 97–99 and 103–105, where the linear or 10-degree model lands within 3 % of the key (review LOAD m-2)
@@ -322,7 +322,7 @@ export default function LoadLab({ go, screen }: LabProps) {
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
   const lu = mkLater(), lc = mkLater();
   const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
-  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
   // are open; the prose, formulas, notes and worked examples of a topic wait for its screen. E1 ends in V, the key of
   // C3/C4, so it waits for screen 2 as well (review LOAD m-3)
@@ -336,7 +336,7 @@ export default function LoadLab({ go, screen }: LabProps) {
           {sf('r')}{sf('hs')}
           <Note kind="assume"><p><RxS t={S.honest} /> <SourceChip c={LD.secRise} /></p></Note>
           <Note kind="note"><p><RxS t={S.kioskNote} /> <SourceChip c={LD.kiosk} /></p><p><RxS t={S.limNote} /> <SourceChip c={LD.limits} /></p></Note>
-          {op[1] ? <WorkedExample title={S.E1} intro={WORKED.e1} inputs={inSteady(0.8, 40)} steps={steps(0.8, 40)} blank={[]} /> : lu(2)}
+          {op[1] ? <WorkedExample title={S.E1} intro={WORKED.e1} inputs={inSteady(0.7, 35)} steps={steps(0.7, 35)} blank={[]} /> : lu(2)}
         </div> : lu(1)}
       </Topic>
       <Topic id="age" n={2} title={TOPICS.age.title} bridge={TOPICS.age.bridge}>
@@ -384,7 +384,7 @@ export default function LoadLab({ go, screen }: LabProps) {
   const advanced = (
     <>
       <p><Rx t={S.adv.onan} /></p>
-      {o(3) && <p><Rx t={S.adv.tau} /> <SourceChip c={LD.onan} /></p>}
+      {o(3) && <p><RxS t={S.adv.tau} /> <SourceChip c={LD.onan} /></p>}
       <p><Rx t={S.adv.method} /></p>
       {o(2) && <p><Rx t={S.adv.paper} /> <SourceChip c={LD.ageing} /></p>}
       {o(1) && <p><Rx t={S.adv.sec} /> <SourceChip c={LD.secRise} /></p>}

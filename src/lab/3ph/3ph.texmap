@@ -2,7 +2,7 @@
   "ull": "\\st{1}{U_{LL}}=\\sqrt{3}\\,\\st{2}{U_{ph}}",
   "ibr": "\\st{1}{I_{br}}=\\frac{\\st{2}{U_{br}}}{\\left|\\st{3}{Z}\\right|}",
   "il": "\\st{1}{I_L}=\\sqrt{3}\\,\\st{2}{I_{br}}",
-  "in": "\\st{1}{I_N}=\\st{2}{I_a}+\\st{3}{I_b}+\\st{4}{I_c}",
+  "in": "\\left|\\st{1}{I_N}\\right|=\\left|\\st{2}{\\underline{I}_a}+\\st{3}{\\underline{I}_b}+\\st{4}{\\underline{I}_c}\\right|",
   "psum": "\\st{1}{P}=\\st{2}{U_{ph}}\\left(\\st{3}{I_a}+\\st{4}{I_b}+\\st{5}{I_c}\\right)\\cos\\st{6}{\\varphi}",
   "p": "\\st{1}{P}=\\sqrt{3}\\,\\st{2}{U_{LL}}\\,\\st{3}{I_L}\\cos\\st{4}{\\varphi}"
 }

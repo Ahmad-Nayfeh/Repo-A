@@ -70,6 +70,8 @@ export const TPL = {
   steps: T('الحساب خطوة بخطوة', 'The calculation, step by step'),
   limit: T('حدّ مبني', 'Built limit'),
   now: T('الخطوة الحالية', 'Current step'),
+  // «للمتقدمين» parts that wait for the screens (review r4 C-3/C-4)
+  advLater: T('تظهر ملاحظات أخرى هنا بعد أن تجيب عن أسئلة الشاشات في «جرّب».', 'More notes appear here once you have answered the screens\' questions in «Try».'),
   // variants of one general formula (rule 2)
   variant: T('الحالة', 'Variant'),
 };

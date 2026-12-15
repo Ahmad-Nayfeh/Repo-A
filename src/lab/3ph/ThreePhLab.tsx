@@ -7,7 +7,7 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Phasors, type Arrow } from '../kit/Phasors';
-import { Challenge, Quiz, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, bidi } from '../kit/teach';
+import { Challenge, Quiz, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, SymProse } from '../kit/teach';
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
@@ -111,8 +111,8 @@ function Screen2() {
       <p><Rx t={S.intro2} /></p>
       <Predict>
         <Quiz items={[C4]} onAnswer={(id, ok) => { recordEvidence('3ph.neutral', ok, `3ph.${id}`); g.mark('c4'); }} />
-        <Challenge prompt={<p><Rx t={S.c5} /></p>} enStem={S.c5.en} answer={abs(neutral(100, 80, 60).n)} tol={0.02} unit="A" skill="3ph.neutral" item="3ph.c5" test="c5" onTry={() => g.mark('c5')}
-          wrongMap={[{ value: 240, why: S.w01 }, { value: 40, why: S.w02 }, { value: 0, why: S.w03, absTol: 0.5 }]} solution={<p><Rx t={S.c5s} /></p>} />
+        <Challenge prompt={<p><RxS t={S.c5} /></p>} enStem={S.c5.en} answer={abs(neutral(100, 80, 60).n)} tol={0.02} unit="A" skill="3ph.neutral" item="3ph.c5" test="c5" onTry={() => g.mark('c5')}
+          wrongMap={[{ value: 240, why: S.w01 }, { value: 40, why: S.w02 }, { value: 0, why: S.w03, absTol: 0.5 }]} solution={<p><RxS t={S.c5s} /></p>} />
       </Predict>
       {!g.open ? <Locked /> : <>
       <Phasors items={arrows} max={max * 1.05} title={tx(S.diag)} desc={`Ia ${ia} A, Ib ${ib} A, Ic ${ic} A → In ${pol(abs(r.n), ang(r.n), 'A')}`}>
@@ -211,8 +211,8 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => { prompt
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<p>{bidi(tx(q.prompt))}</p>} enStem={q.prompt.en} answer={q.answer} unit="A" tol={0.02} skill={q.skill} item={`${id}:${seed}`}
-        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > 0.03 * Math.max(q.answer, 1))} solution={<p class="k-ltr">{q.solution}</p>} />
+      <Challenge key={seed} prompt={<p><RxS t={q.prompt} /></p>} enStem={q.prompt.en} answer={q.answer} unit="A" tol={0.02} skill={q.skill} item={`${id}:${seed}`}
+        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > 0.03 * Math.max(q.answer, 1))} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
       <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><Rx t={S.newQ} /></button>
     </div>
   );
@@ -227,7 +227,7 @@ export function q1(r: () => number) {
   const re = a - 0.5 * b - 0.5 * cc, im = 0.8660254037844386 * (cc - b);
   return { prompt: S.q1(a, b, cc), answer: abs(n), skill: '3ph.neutral',
     wrong: [{ value: a + b + cc, why: S.w01 }, { value: Math.max(a, b, cc) - Math.min(a, b, cc), why: S.w02 }, { value: 0, why: S.w03, absTol: 0.5 }],
-    solution: `Re = ${a} − 0.5·${b} − 0.5·${cc} = ${num(re, 2)};  Im = 0.866·(${cc} − ${b}) = ${num(im, 2)};  |In| = ${num(abs(n), 2)} A` };
+    solution: `Re = ${a} − 0.5·${b} − 0.5·${cc} = ${num(re, 2)};  Im = 0.866·(${cc} − ${b}) = ${num(im, 2)};  |I_N| = ${num(abs(n), 2)} A` };
 }
 export function q3(r: () => number) {
   const u = ([380, 400, 13800] as const)[Math.floor(r() * 3)]!;
@@ -254,7 +254,7 @@ export default function ThreePhLab({ go, screen }: LabProps) {
     </>
   );
   const y = deltaToStar(c(30), c(30), c(30))[0];
-  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
   // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (
@@ -274,7 +274,8 @@ export default function ThreePhLab({ go, screen }: LabProps) {
       </Topic>
       <Topic id="neutral" n={2} title={TOPICS.neutral.title} bridge={TOPICS.neutral.bridge}>
         <CaseCard {...TOPICS.neutral.case} test="case-neutral" />
-        {op[1] ? <div data-test="u-neutral">
+        {/* topics 2 and 3 print 400 V and 34.64 A, keys of screen 1, so they wait for it too (review r4, cross-screen test) */}
+        {op[1] && !op[0] ? lu(1) : op[1] ? <div data-test="u-neutral">
           <p><RxS t={S.u[2]} /></p>
           {sf('in')}
           <Note kind="note"><p><RxS t={NOTES.phasor} /></p><p><RxS t={NOTES.limits} /></p></Note>
@@ -283,7 +284,7 @@ export default function ThreePhLab({ go, screen }: LabProps) {
       </Topic>
       <Topic id="power" n={3} title={TOPICS.power.title} bridge={TOPICS.power.bridge}>
         <CaseCard {...TOPICS.power.case} test="case-power" />
-        {op[2] ? <div data-test="u-power">
+        {op[2] && !op[0] ? lu(1) : op[2] ? <div data-test="u-power">
           <p><RxS t={S.u[3]} /></p>
           {sf('psum')}{sf('p')}
           <VariantTable {...VARIANTS.p} test="variants-p" />
@@ -295,22 +296,35 @@ export default function ThreePhLab({ go, screen }: LabProps) {
       <HowTo items={HOWTO} />
     </>
   );
-  const check = (<><SeededQ id="3ph.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('3ph.power', ok, `3ph.${id}`)} /><SeededQ id="3ph.q3" make={q3} /></>);
+  // «تحقّق» and «للمتقدمين» wait for the screens whose keys they print (review r4 C-3): Q1 and Q2 state 400/230 V (C1)
+  // and the neutral and power methods (C4/C5, C6/C7); Q3 the delta line current (C2)
+  const lc = mkLater();
+  const o = (n: number) => screenOpen(n);
+  const ck = [1, 2, 3].map((n) => step !== 'try' && o(n));
+  const check = (
+    <>
+      {ck[0] && ck[1] ? <SeededQ id="3ph.q1" make={q1} /> : lc(ck[0] ? 2 : 1)}
+      {ck[0] && ck[2] ? <Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('3ph.power', ok, `3ph.${id}`)} /> : lc(ck[0] ? 3 : 1)}
+      {ck[0] ? <SeededQ id="3ph.q3" make={q3} /> : lc(1)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
+    </>
+  );
   const sq = neutral(100, 80, 60);
   const advanced = (
     <>
-      <p><Rx t={S.adv.seq} /></p>
-      <p class="k-ltr">I0 = {pol(abs(sq.s.s0), ang(sq.s.s0), 'A')} · I1 = {pol(abs(sq.s.s1), ang(sq.s.s1), 'A')} · I2 = {pol(abs(sq.s.s2), ang(sq.s.s2), 'A')} · |I2|/|I1| = {num(sq.unb * 100, 2)} %</p>
-      <p><Rx t={S.adv.limit} /></p>
-      <p><Rx t={S.adv.acb} /></p>
-      <p><Rx t={S.adv.harm} /></p>
-      <p><Rx t={S.adv.volt} /></p>
+      {o(1) && o(2) && <><p><RxS t={S.adv.seq} /></p>
+        <p class="k-ltr"><SymProse s={`I_0 = ${pol(abs(sq.s.s0), ang(sq.s.s0), 'A')} · I_1 = ${pol(abs(sq.s.s1), ang(sq.s.s1), 'A')} · I_2 = ${pol(abs(sq.s.s2), ang(sq.s.s2), 'A')} · |I_2|/|I_1| = ${num(sq.unb * 100, 2)} %`} /></p>
+        <p><RxS t={S.adv.limit} /></p>
+        <p><RxS t={S.adv.harm} /></p></>}
+      {o(1) && o(2) && <p><RxS t={S.adv.acb} /></p>}
+      {o(1) && <p><RxS t={S.adv.volt} /></p>}
+      {!(o(1) && o(2)) && <p class="k-note" data-test="adv-later"><RxS t={S.adv.later} /></p>}
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g1} /></p><a class="btn ghost" href="#/play?v=1&s=28&d=normal"><Rx t={S.grid.open} /></a>
-      <p class="k-note"><Rx t={S.grid.note} /></p>
+      <p><RxS t={S.grid.g1} /></p><a class="btn ghost" href="#/play?v=1&s=28&d=normal"><RxS t={S.grid.open} /></a>
+      <p class="k-note"><RxS t={S.grid.note} /></p>
     </>
   );
   return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;

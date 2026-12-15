@@ -167,3 +167,73 @@ test('step-by-step formula under reduced motion: no transition on the highlight'
   const tr = await f.locator('.formula .k-hl').first().evaluate((e) => getComputedStyle(e).transitionDuration);
   expect(tr.split(',').every((x) => parseFloat(x) === 0)).toBe(true);
 });
+
+/**
+ * Review r4 (D-100): keys must not show anywhere before their screen. (1) With empty storage, «تحقّق», «للمتقدمين» and
+ * «في الشبكة» hold no key of any screen (C-3, C-4: 3ph and power opened them at once). (2) With every screen answered
+ * but one, no part of «افهم», «تحقّق» or the sheets states a key of the missing screen (C-2: a topic 3 note answered
+ * screen 4). Keys are per screen: numbers and the words of the right options.
+ */
+const SCREEN_KEYS: Record<string, { store: string; keys: Record<'ar' | 'en', string[][]> }> = {
+  '3ph': { store: '3ph', keys: {
+    en: [['400 V', '400/230', '34.64', '11.547'], ['cancel'], ['6400', 'constant']],
+    ar: [['400 V', '400/230', '34.64', '11.547'], ['يلغي'], ['6400', 'ثابتة']] } },
+  power: { store: 'pow', keys: {
+    en: [['325', '10.78', 'lags the voltage'], ['1150', '10 kVA', 'back and forth'], ['270.6', '1.43', '2.04', '28.4 A'], ['247.4', '0.952', 'stays the same when']],
+    ar: [['325', '10.78', 'يتأخر عن الجهد'], ['1150', '10 kVA', 'يذهب ويعود'], ['270.6', '1.43', '2.04', '28.4 A'], ['247.4', '0.952', 'لا تتغيّر حين']] } },
+  load: { store: 'load', keys: {
+    en: [['106.4'], ['2.83', '19 h', '6 K'], ['16:43', '1.78'], ['496.9', '7.1 times', 'cooler hours']],
+    ar: [['106.4'], ['2.83', '19 h', '6 K'], ['16:43', '1.78'], ['496.9', '7.1 مرة', 'ساعات أبرد']] } },
+  earth: { store: 'earth', keys: {
+    en: [['2785', '6130'], ['886.5', '666 V', '81 V'], ['40.39', '12.03', '56 %'], []],
+    ar: [['2785', '6130'], ['886.5', '666 V', '81 V'], ['40.39', '12.03', '56 %'], []] } },
+  pv: { store: 'pv', keys: {
+    en: [['15.6', '19.5', 'higher than the busbar'], ['98.7', '98.8', '51.1'], ['61.3'], ['175.7', '1.30'], ['sympathetic']],
+    ar: [['15.6', '19.5', 'أعلى من جهد القضبان'], ['98.7', '98.8', '51.1'], ['61.3'], ['175.7', '1.30'], ['الفصل الخاطئ']] } },
+};
+const sheetsText = async (page: Page) => {
+  let t = '';
+  for (const k of [0, 1]) {
+    const b = page.locator('.lab-foot button.ghost').nth(k);
+    if (!(await b.count())) continue;
+    await b.click(); t += `\n${await page.locator('dialog.sheet').innerText()}`;
+    await page.locator('dialog.sheet .sheet-head button').click();
+  }
+  return t;
+};
+for (const lng of ['ar', 'en'] as const) for (const [lab, L] of Object.entries(SCREEN_KEYS)) {
+  test(`${lab} (${lng}): «تحقّق» and the sheets hold no key before the screens (review r4 C-3, C-4)`, async ({ page }) => {
+    await init(page, lng, false);
+    await page.goto(`./#/lab/${lab}?s=1`);
+    await page.locator('.lab-step').nth(2).click();
+    const t = `${await body(page).innerText()}\n${await sheetsText(page)}`;
+    for (const k of L.keys[lng].flat()) expect(t, k).not.toContain(k);
+  });
+  test(`${lab} (${lng}): one screen unanswered, nothing else states its keys (review r4 C-2)`, async ({ page }) => {
+    const n = L.keys[lng].length;
+    for (let miss = 1; miss <= n; miss++) {
+      await page.addInitScript(([s, m, c, l]) => {
+        localStorage.clear(); localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', l as string); localStorage.setItem('gs.mode', 'engineer');
+        for (let k = 1; k <= (c as number); k++) if (k !== m) localStorage.setItem(`gs.lab${s}.open.${k}`, '1');
+      }, [L.store, miss, n, lng] as const);
+      await page.goto(`./#/lab/${lab}?s=1`);
+      await page.reload();
+      let t = '';
+      for (const s of [1, 2]) { await page.locator('.lab-step').nth(s).click(); t += `\n${await body(page).innerText()}`; }
+      t += await sheetsText(page);
+      for (const k of L.keys[lng][miss - 1]!) expect(t, `screen ${miss} unanswered: ${k}`).not.toContain(k);
+    }
+  });
+}
+/** The same leak class in the phase 2 labs (D-100): their «تحقّق» and «للمتقدمين» now wait for the screens too. */
+const OLD_KEYS: Record<string, string[]> = { tx: ['1443', '24.06', '349.6', '33.47', '308.4', '450.1'], sc: ['7.84', '9.31', '855', '22.47', '36.95'], idmt: ['0.428', '0.400', '0.073', '0.325'] };
+for (const lng of ['ar', 'en'] as const) for (const [lab, keys] of Object.entries(OLD_KEYS)) {
+  test(`${lab} (${lng}): «تحقّق» and the sheets hold no key before the screens`, async ({ page }) => {
+    await init(page, lng, false);
+    await page.goto(`./#/lab/${lab}?s=1`);
+    await page.locator('.lab-step').nth(2).click();
+    await expect(body(page).locator('[data-test=locked-card]')).toHaveCount(1);
+    const t = `${await body(page).innerText()}\n${await sheetsText(page)}`;
+    for (const k of keys) expect(t, k).not.toContain(k);
+  });
+}

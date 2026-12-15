@@ -317,7 +317,16 @@ export default function IdmtLab({ go, payload, whyCase, back, screen }: LabProps
     </>
   );
 
-  const check = (<><SeededQ id="idmt.q1" make={q1} /><SeededQ id="idmt.q2" make={q2} /><Quiz items={[Q3]} onAnswer={(id, ok) => recordEvidence('idmt.curve', ok, `idmt.${id}`)} /></>);
+  // «تحقّق» waits for screen 2 (its time and grading items), and Q3 also for C7a, whose reasoning it asks (D-100)
+  const lc = mkLater();
+  const check = (
+    <>
+      {op2 ? <><SeededQ id="idmt.q1" make={q1} /><SeededQ id="idmt.q2" make={q2} /></> : lc(2)}
+      {op2 && c7 ? <Quiz items={[Q3]} onAnswer={(id, ok) => recordEvidence('idmt.curve', ok, `idmt.${id}`)} /> : lc(2)}
+      {op2 && !c7 && <p class="k-note" data-test="q3-later"><RxS t={S.q3later} /></p>}
+      <LockedCard need={lc} screens={CH.scr} done={screenOpen} onGo={goScr} />
+    </>
+  );
 
   const fam: CurveId[] = ieee ? ['IEEE_MI', 'IEEE_VI', 'IEEE_EI'] : ['IEC_SI', 'IEC_VI', 'IEC_EI', 'IEC_LTI'];
   const famSeries: Series[] = fam.map((c, i) => ({ id: c, pts: xs.map((x) => [x, elementTime({ curve: c, pickupA: 400, tms: ieee ? 1 : 0.1 }, x)]), cls: `c${(i % 4) + 1}`, label: tx(S.curve[c as keyof typeof S.curve]) }));

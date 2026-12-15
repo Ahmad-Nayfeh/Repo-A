@@ -9,7 +9,7 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Challenge, Quiz, FadedSteps, SourceChip, tx, type NStep, type Text, type WrongEntry, type WInput, RxS, SymProse } from '../kit/teach';
-import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable, TPL } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { FromShift, FromShiftNone, itemTried } from '../kit/FromShift';
@@ -381,8 +381,17 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
       <HowTo items={HOWTO} />
     </>
   );
-  const check = (<><SeededQ id="sc.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} /><SeededQ id="sc.q3" make={q3} /></>);
-  const advanced = (
+  // «تحقّق» and «للمتقدمين» wait for the screens they test or cue (D-100, the leak class of review r4 C-3/C-4)
+  const lc = mkLater();
+  const check = (
+    <>
+      {op[0] ? <SeededQ id="sc.q1" make={q1} /> : lc(1)}
+      {op[1] ? <Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('sc.earth', ok, `sc.${id}`)} /> : lc(2)}
+      {op[2] ? <SeededQ id="sc.q3" make={q3} /> : lc(3)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
+    </>
+  );
+  const advanced = ![1, 2, 3].every(screenOpen) ? <p class="k-note" data-test="adv-later"><RxS t={TPL.advLater} /></p> : (
     <>
       <p><RxS t={S.adv.kappa} /></p>
       <p><RxS t={S.adv.ith} /></p>

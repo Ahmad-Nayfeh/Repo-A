@@ -35,7 +35,7 @@ export function Rx({ t: s }: { t: Text }) { return <>{bidi(tx(s))}</>; }
  * «S″_k» an italic S″ with k, «M^α» M with α raised; a name of several letters (ALF, TMS, max) stays upright. Never an
  * underscore on screen. `symSay` is the same symbol for a screen reader's live region («I tf»).
  */
-const TOK = /([A-Za-zα-ωΑ-Ωℓ]+)([″′']*)(?:_(\{[^}]*\}|[A-Za-z0-9α-ω]+)|(?<=[″′'])([a-z0-9]+))?(?:\^(\{[^}]*\}|[A-Za-z0-9α-ω]+|²))?/g;
+const TOK = /([A-Za-zα-ωΑ-Ωℓ]+)([″′'\u0332]*)(?:_(\{[^}]*\}|[A-Za-z0-9α-ω]+)|(?<=[″′'])([a-z0-9]+))?(?:\^(\{[^}]*\}|[A-Za-z0-9α-ω]+|²))?/g;
 const unbrace = (x: string) => x.replace(/^\{|\}$/g, '');
 function symTokens(s: string, all: boolean): ComponentChildren[] {
   const out: ComponentChildren[] = [];
@@ -73,7 +73,7 @@ export function SymText({ s, class: c }: { s: string; class?: string }) {
   return <bdi dir="ltr" class={`k-symt${c ? ` ${c}` : ''}`}>{symTokens(s, true)}</bdi>;
 }
 /** The same symbol as plain words for a screen reader («I_tf» → «I tf», «S″_k» → «S″ k»). */
-export const symSay = (s: string) => s.replace(/[{}]/g, '').replace(/_/g, ' ').replace(/\^/g, ' ');
+export const symSay = (s: string) => s.replace(/[{}\u0332]/g, '').replace(/_/g, ' ').replace(/\^/g, ' ');
 /** Prose with its symbols printed like the formulas (step captions, template notes). */
 export function RxS({ t: s }: { t: Text }) { return <>{bidi(tx(s), (r) => symTokens(r, false))}</>; }
 /** A plain LTR string (a worked solution line) with its symbols printed like the formulas: «I_n = …» → I with n below. */

@@ -7,7 +7,7 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Phasors, type Arrow } from '../kit/Phasors';
-import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, bidi } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, SymProse } from '../kit/teach';
 import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
@@ -81,7 +81,7 @@ function Screen1() {
       <Predict>
         <Quiz items={[C1]} onAnswer={(id, ok) => { recordEvidence('power.ac', ok, `power.${id}`); g.mark('c1'); }} />
         {g.done('c1') && <Quiz items={[C2]} onAnswer={(id, ok) => { recordEvidence('power.ac', ok, `power.${id}`); g.mark('c2'); }} />}
-        {g.done('c2') && <Challenge prompt={<p><Rx t={S.c3} /></p>} enStem={S.c3.en} answer={key} tol={0.01} unit="A" skill="power.ac" item="power.c3" test="c3" onTry={() => g.mark('c3')}
+        {g.done('c2') && <Challenge prompt={<p><RxS t={S.c3} /></p>} enStem={S.c3.en} answer={key} tol={0.01} unit="A" skill="power.ac" item="power.c3" test="c3" onTry={() => g.mark('c3')}
           wrongMap={[{ value: 230 / (10 + 18.84955592153876), why: S.w02 }, { value: 23, why: S.w03r }, { value: 230 / 18.84955592153876, why: S.w03x, tol: 0.005 }, { value: key * Math.SQRT2, why: S.w04 }, { value: 230 / z50, why: S.w05, tol: 0.005 }]}
           solution={<p class="k-ltr">X = 2π·60·0.05 = 18.85 Ω; |Z| = √(10² + 18.85²) = {num(abs(seriesZ(10, 0.05)), 3)} Ω; I = 230/{num(abs(seriesZ(10, 0.05)), 3)} = {num(key, 3)} A</p>} />}
       </Predict>
@@ -130,8 +130,8 @@ function Screen2() {
       <Predict>
         <Quiz items={[C4]} onAnswer={(id, ok) => { recordEvidence('power.pq', ok, `power.${id}`); g.mark('c4'); }} />
         {g.done('c4') && <Quiz items={[C5]} onAnswer={(id, ok) => { recordEvidence('power.pq', ok, `power.${id}`); g.mark('c5'); }} />}
-        {g.done('c5') && <Challenge prompt={<p><Rx t={S.c6} /></p>} enStem={S.c6.en} answer={10} tol={0.01} unit="kVA" skill="power.pq" item="power.c6" test="c6" onTry={() => g.mark('c6')}
-          wrongMap={[{ value: 14, why: S.w09a }, { value: 2, why: S.w09b }]} solution={<p><Rx t={S.c6s} /></p>} />}
+        {g.done('c5') && <Challenge prompt={<p><RxS t={S.c6} /></p>} enStem={S.c6.en} answer={10} tol={0.01} unit="kVA" skill="power.pq" item="power.c6" test="c6" onTry={() => g.mark('c6')}
+          wrongMap={[{ value: 14, why: S.w09a }, { value: 2, why: S.w09b }]} solution={<p><RxS t={S.c6s} /></p>} />}
       </Predict>
       {!g.open ? <Locked /> : <>
         <Slider label={tx(S.phiL)} value={phi} min={-90} max={90} step={5} unit="°" frac={0} onChange={setPhi} test="phi" />
@@ -164,10 +164,10 @@ function Screen3() {
       <p><Rx t={S.intro3} /> <SourceChip c={PF.lvR} /></p>
       <Predict>
         <Quiz items={[C7]} onAnswer={(id, ok) => { recordEvidence('power.cable', ok, `power.${id}`); g.mark('c7'); }} />
-        {g.done('c7') && <Challenge prompt={<p><Rx t={S.c8} /></p>} enStem={S.c8.en} answer={key8} tol={0.01} unit="A" skill="power.cable" item="power.c8" test="c8" onTry={() => g.mark('c8')}
-          wrongMap={[{ value: cableCase(1).i, why: S.w10 }, { value: CAB.p / (CAB.u * 0.8), why: S.w11 }, { value: cableCase(1).i * 0.8, why: S.w12 }]} solution={<p><Rx t={S.c8s} /></p>} />}
-        {g.done('c8') && <Challenge prompt={<p><Rx t={S.c9} /></p>} enStem={S.c9.en} answer={keyR} tol={0.02} unit="×" skill="power.cable" item="power.c9" test="c9" onTry={() => g.mark('c9')}
-          wrongMap={[{ value: 1 / 0.7, why: S.w13 }]} solution={<p><Rx t={S.c9s} /></p>} />}
+        {g.done('c7') && <Challenge prompt={<p><RxS t={S.c8} /></p>} enStem={S.c8.en} answer={key8} tol={0.01} unit="A" skill="power.cable" item="power.c8" test="c8" onTry={() => g.mark('c8')}
+          wrongMap={[{ value: cableCase(1).i, why: S.w10 }, { value: CAB.p / (CAB.u * 0.8), why: S.w11 }, { value: cableCase(1).i * 0.8, why: S.w12 }]} solution={<p><RxS t={S.c8s} /></p>} />}
+        {g.done('c8') && <Challenge prompt={<p><RxS t={S.c9} /></p>} enStem={S.c9.en} answer={keyR} tol={0.02} unit="×" skill="power.cable" item="power.c9" test="c9" onTry={() => g.mark('c9')}
+          wrongMap={[{ value: 1 / 0.7, why: S.w13 }]} solution={<p><RxS t={S.c9s} /></p>} />}
       </Predict>
       {!g.open ? <Locked /> : <>
         <Slider label={tx(S.pfS)} value={pf} min={0.6} max={1} step={0.05} unit="" frac={2} onChange={(v) => setPf(Math.round(v * 100) / 100)} test="pf" />
@@ -195,8 +195,8 @@ function Screen4() {
       <p><Rx t={S.intro4} /></p>
       <Predict>
         <Quiz items={[C10]} onAnswer={(id, ok) => { recordEvidence('power.pfc', ok, `power.${id}`); g.mark('c10'); }} />
-        {g.done('c10') && <Challenge prompt={<p><Rx t={S.c11} /></p>} enStem={S.c11.en} answer={QC95} tol={0.02} unit="kvar" skill="power.pfc" item="power.c11" test="c11" onTry={() => g.mark('c11')}
-          wrongMap={[{ value: P4 * tanPhi(0.95), why: S.w15 }, { value: Q4KVAR, why: S.w16 }, { value: w17(P4, 0.85), why: S.w17 }, { value: 1000 * (0.95 - 0.85), why: S.w18 }]} solution={<p><Rx t={S.c11s} /></p>} />}
+        {g.done('c10') && <Challenge prompt={<p><RxS t={S.c11} /></p>} enStem={S.c11.en} answer={QC95} tol={0.02} unit="kvar" skill="power.pfc" item="power.c11" test="c11" onTry={() => g.mark('c11')}
+          wrongMap={[{ value: P4 * tanPhi(0.95), why: S.w15 }, { value: Q4KVAR, why: S.w16 }, { value: w17(P4, 0.85), why: S.w17 }, { value: 1000 * (0.95 - 0.85), why: S.w18 }]} solution={<p><RxS t={S.c11s} /></p>} />}
         {g.done('c11') && <Quiz items={[C12]} onAnswer={(id, ok) => { recordEvidence('power.pfc', ok, `power.${id}`); g.mark('c12'); }} />}
       </Predict>
       {!g.open ? <Locked /> : <>
@@ -299,8 +299,8 @@ function SeededQ({ id, make }: { id: string; make: (r: () => number) => Made }) 
   const q = make(() => g() / 4294967296);
   return (
     <div>
-      <Challenge key={seed} prompt={<p>{bidi(tx(q.prompt))}</p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={0.02} skill={q.skill} item={`${id}:${seed}`}
-        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > 0.03 * Math.max(q.answer, 1))} solution={<p class="k-ltr">{q.solution}</p>} />
+      <Challenge key={seed} prompt={<p><RxS t={q.prompt} /></p>} enStem={q.prompt.en} answer={q.answer} unit={q.unit} tol={0.02} skill={q.skill} item={`${id}:${seed}`}
+        wrongMap={q.wrong.filter((w) => Math.abs(w.value - q.answer) > 0.03 * Math.max(q.answer, 1))} solution={<p class="k-ltr"><SymProse s={q.solution} /></p>} />
       <button class="ghost" onClick={() => setSeed(itemSeed(id, true))}><Rx t={S.newQ} /></button>
     </div>
   );
@@ -312,7 +312,7 @@ export function q1(r: () => number): Made {
   const qc = qcFor(p, pf, 0.95), t1 = tanPhi(pf), t2 = tanPhi(0.95);
   return { prompt: S.q1(p, pf), answer: qc, skill: 'power.pfc', unit: 'kvar',
     wrong: [{ value: p * t2, why: S.w15 }, { value: p * t1, why: S.w16 }, { value: w17(p, pf), why: S.w17 }],
-    solution: `tanφ1 = ${num(t1, 4)};  tanφ2 = ${num(t2, 4)};  Qc = ${p} × (${num(t1, 4)} − ${num(t2, 4)}) = ${num(qc, 1)} kvar` };
+    solution: `tan φ_1 = ${num(t1, 4)};  tan φ_2 = ${num(t2, 4)};  Q_c = ${p} × (${num(t1, 4)} − ${num(t2, 4)}) = ${num(qc, 1)} kvar` };
 }
 export function q3(r: () => number): Made {
   // X must dominate enough that a 50 Hz answer falls outside the 2 % tolerance (≥ 8 % apart; review P1 m: 50 Hz was accepted on 4 of 54 seeds)
@@ -340,7 +340,7 @@ export default function PowerLab({ go, screen }: LabProps) {
       {scr === 3 && <Screen4 />}
     </>
   );
-  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
   // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (
@@ -380,6 +380,7 @@ export default function PowerLab({ go, screen }: LabProps) {
         {op[3] ? <div data-test="u-pfc">
           <p><RxS t={S.u[4]!} /></p>
           {sf('tan')}{sf('qc')}{sf('s2')}
+          <Note kind="note"><p><RxS t={NOTES.bank} /></p></Note>
           <Note kind="note"><p><RxS t={S.ruleTxt} /> <SourceChip c={PF.req} /></p><p><RxS t={S.ruleLab} /></p></Note>
           <WorkedExample title={S.E1} intro={WORKED.e1} inputs={inPfc(1500, 0.8)} steps={steps(1500, 0.8)} blank={[]} />
           <WorkedExample title={S.E2} intro={WORKED.e2} inputs={inPfc(500, 0.75)} steps={steps(500, 0.75)} blank={[4, 5]} tol={0.02} onDone={(ok) => recordEvidence('power.pfc', ok, 'power.e2')} />
@@ -391,22 +392,36 @@ export default function PowerLab({ go, screen }: LabProps) {
       <HowTo items={HOWTO} />
     </>
   );
-  const check = (<><SeededQ id="power.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('power.cable', ok, `power.${id}`)} /><SeededQ id="power.q3" make={q3} /><Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('power.pq', ok, `power.${id}`)} /></>);
+  // «تحقّق», «للمتقدمين» and «في الشبكة» wait for the screens whose keys they hold (review r4 C-4): Q3 the coil current
+  // (screen 1), Q4 the power triangle (2), Q2 losses ∝ 1/PF² (3), Q1 the bank size (4); g1 states C7's direction
+  const lc = mkLater();
+  const o = (n: number) => screenOpen(n);
+  const ck = [1, 2, 3, 4].map((n) => step !== 'try' && o(n));
+  const check = (
+    <>
+      {ck[0] ? <SeededQ id="power.q3" make={q3} /> : lc(1)}
+      {ck[1] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('power.pq', ok, `power.${id}`)} /> : lc(2)}
+      {ck[2] ? <Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('power.cable', ok, `power.${id}`)} /> : lc(3)}
+      {ck[3] ? <SeededQ id="power.q1" make={q1} /> : lc(4)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
+    </>
+  );
   const advanced = (
     <>
-      <p><Rx t={S.adv.thd} /></p>
-      <p><Rx t={S.adv.res} /></p>
-      <p><Rx t={S.adv.yd} /></p>
-      <p><Rx t={S.adv.safe} /> <SourceChip c={PF.discharge} /></p>
-      <p><Rx t={S.adv.hist} /> <SourceChip c={PF.dps2004} /> <SourceChip c={PF.gridCode} /> <SourceChip c={PF.req} /></p>
+      <p><RxS t={S.adv.safe} /> <SourceChip c={PF.discharge} /></p>
+      {o(2) && o(3) && o(4) && <><p><RxS t={S.adv.thd} /></p>
+        <p><RxS t={S.adv.res} /></p>
+        <p><RxS t={S.adv.yd} /></p>
+        <p><RxS t={S.adv.hist} /> <SourceChip c={PF.dps2004} /> <SourceChip c={PF.gridCode} /> <SourceChip c={PF.req} /></p></>}
+      {!(o(2) && o(3) && o(4)) && <p class="k-note" data-test="adv-later"><RxS t={S.adv.later} /></p>}
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g1} /> <SourceChip c={PF.gameLoad} /></p>
-      <p><Rx t={S.grid.g2} /></p>
+      {o(3) ? <p><RxS t={S.grid.g1} /> <SourceChip c={PF.gameLoad} /></p> : <p class="k-note" data-test="grid-later"><RxS t={S.grid.later} /></p>}
+      <p><RxS t={S.grid.g2} /></p>
       <a class="btn ghost" href="#/play?v=1&s=6&d=normal"><Rx t={S.grid.open} /></a>
-      <p class="k-note"><Rx t={S.grid.note} /></p>
+      <p class="k-note"><RxS t={S.grid.note} /></p>
     </>
   );
   return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;

@@ -399,12 +399,14 @@ export const IN_E2: WInput[] = [
   { sym: 'r', value: '3', unit: 'm', src: 'choice' }, { sym: 'd', value: '1', unit: 'm', src: 'standard' },
 ];
 export function e2Steps(): NStep[] {
-  const r0 = rd(50 / (2 * Math.PI * 4), 3);
+  const r0 = rd(50 / (2 * Math.PI * 4), 3), v3 = rd((50 * 500) / (2 * Math.PI * 3), 1);
   return [
     { label: S.st.r0, sym: 'r_0 = ρ/(2π·R_E)', formula: '50 / (2π × 4)', value: r0, unit: 'm', frac: 3 },
     { label: S.st.epr, sym: 'EPR = I_E·R_E', formula: '500 × 4', value: 2000, unit: 'V', frac: 0 },
-    { label: S.st.v3, sym: 'V(r) = ρ·I_E/(2π·r)', formula: 'V(3) = 50 × 500 / (2π × 3)', value: (50 * 500) / (2 * Math.PI * 3), unit: 'V', frac: 1 },
+    { label: S.st.v3, sym: 'V(r) = ρ·I_E/(2π·r)', formula: 'V(3) = 50 × 500 / (2π × 3)', value: v3, unit: 'V', frac: 1 },
     { label: S.st.touch, sym: 'U_T = EPR − V(r_0 + d) = EPR·(1 − r_0/(r_0 + d))', formula: `U_T = 2000 × (1 − ${num(r0, 3)} / ${num(r0 + 1, 3)})`, value: 2000 * (1 - r0 / (r0 + 1)), unit: 'V', frac: 1 },
+    // r is used: the step voltage at r = 3 m (review r4 M-4); added after the typed step, so its blank and evidence stay
+    { label: S.st.us, sym: 'U_S = V(r) − V(r + d)', formula: `U_S = ${num(v3, 1)} − 50 × 500 / (2π × 4)`, value: v3 - (50 * 500) / (2 * Math.PI * 4), unit: 'V', frac: 1 },
   ];
 }
 export const IN_E3: WInput[] = [
@@ -455,7 +457,7 @@ export default function EarthLab({ go, screen }: LabProps) {
       {scr === 3 && <Screen4 net={net} />}
     </>
   );
-  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
   // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (

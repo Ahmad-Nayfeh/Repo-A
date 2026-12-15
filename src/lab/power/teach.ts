@@ -33,7 +33,7 @@ export const SYMS: Sym[] = [
   sym('S', 'S', 'S', T('القدرة الظاهرية؛ في المعادلات مقدارها |S|', 'Apparent power; the formulas use its magnitude |S|'), 'VA, kVA', 'calculated', ['lab'], T('الموضوع 2، أو يقرؤها عدّاد القدرة', 'topic 2, or read on a power meter')),
   sym('PF', '\\mathrm{PF}', 'PF', T('معامل القدرة: P مقسومة على |S|', 'Power factor: P divided by |S|'), '', 'calculated', ['lab'], METER),
   sym('ULL', 'U_{LL}', 'U_LL', T('جهد الخط لتغذية ثلاثية الأطوار', 'Line voltage of a three-phase supply'), 'V', 'given', ['sld'], T('الجهد الاسمي في المخطط أحادي الخط', 'the nominal voltage on the single-line diagram')),
-  sym('IL', 'I_L', 'I_L', T('تيار الخط لحمل ثلاثي الأطوار متوازن', 'Line current of a balanced three-phase load'), 'A', 'calculated', ['lab'], T('من P و U_LL و PF (الموضوع 3)', 'from P, U_LL and PF (topic 3)')),
+  sym('IL', 'I_L', 'I_L', T('تيار الخط لحمل ثلاثي الأطوار متوازن', 'Line current of a balanced three-phase load'), 'A', 'calculated', ['lab'], T('الموضوع 3', 'topic 3')),
   sym('r', 'r', 'r', T('مقاومة موصل طور واحد من الكابل لكل كيلومتر', 'Resistance of one phase conductor of the cable per kilometre'), 'Ω/km', 'given', ['datasheet', 'planning'], T('ورقة بيانات الكابل أو معايير التخطيط (SEC DPS)', 'the cable datasheet or the planning standard (SEC DPS)')),
   sym('l', '\\ell', 'ℓ', T('طول الكابل', 'Cable length'), 'km', 'given', ['sld']),
   sym('Rc', 'R_c', 'R_c', T('مقاومة موصل طور واحد على طول الكابل', 'Resistance of one phase conductor over the cable length'), 'Ω', 'calculated', ['lab'], T('من r و ℓ (الموضوع 3)', 'from r and ℓ (topic 3)')),
@@ -172,7 +172,9 @@ export const NOTES = {
   ideal: T('المكوّنات مثالية: الملف محاثة L مع المقاومة R على التوالي، والمكثّف بلا مفاقيد، والجهد والتيار موجتان جيبيتان (التوافقيات في «للمتقدمين»).', 'The components are ideal: the coil is the inductance L in series with the resistance R, the capacitor has no losses, and voltage and current are sine waves (harmonics: «Going further»).'),
   sine: T('PF = cos φ للموجات الجيبية فقط؛ مع التوافقيات يكون معامل القدرة الحقيقي أقل («للمتقدمين»).', 'PF = cos φ holds for sine waves only; with harmonics the true power factor is lower («Going further»).'),
   cable: T('كابل الشاشة 3: 0.2 km من 4×300 Al، و r = 0.130 Ω/km لكل طور، وحمل متوازن 150 kW على 400 V.', 'The cable of screen 3: 0.2 km of 4×300 Al, r = 0.130 Ω/km per phase, and a balanced 150 kW load at 400 V.'),
-  same: T('في الموضوعين 3 و 4 تبقى القدرة الفعّالة للحمل ثابتة؛ ما يتغيّر هو معامل القدرة.', 'In topics 3 and 4 the load\'s active power stays fixed; what changes is the power factor.'),
+  // one note per topic: a topic 3 note about topic 4 answered C10 before screen 4 (review r4 C-2)
+  same: T('في هذا الموضوع تبقى القدرة الفعّالة للحمل ثابتة؛ ما يتغيّر هو معامل القدرة.', 'In this topic the load\'s active power stays fixed; what changes is the power factor.'),
+  bank: T('المكثّف المثالي لا يأخذ قدرة فعّالة، فالقدرة الفعّالة للحمل P لا تتغيّر حين تُضاف المجموعة؛ ما ينقص هو Q الذي تنقله الشبكة.', 'An ideal capacitor takes no active power, so the load\'s active power P stays the same when the bank is added; what falls is the Q the network carries.'),
 };
 
 export const HOWTO: Text[] = [

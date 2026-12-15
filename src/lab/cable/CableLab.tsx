@@ -392,7 +392,7 @@ export default function CableLab({ go, screen, payload, shiftCase, back }: LabPr
       {scr === 3 && <Screen4 />}
     </>
   );
-  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   // teaching template (rule 10, D-099): topics, one section each, then how to use. Titles and case cards are open; the
   // prose, formulas, notes and worked example of a topic wait for its screen (each formula answers a «جرّب» item)
   const understand = (

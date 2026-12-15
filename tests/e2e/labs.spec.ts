@@ -28,8 +28,9 @@ for (const lang of ['ar', 'en'] as const) {
       const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
     }
-    await page.locator('.lab-body:not([hidden]) .k-opt').first().click();
-    await expect(page.locator('.lab-body:not([hidden]) .k-quiz .k-fb')).toBeVisible();
+    // «تحقّق» waits for screen 2 (D-100: its items print the screen's keys): only C3 was tried, so the locked card shows
+    await expect(page.locator('.lab-body:not([hidden]) [data-test=locked-card]')).toBeVisible();
+    await expect(page.locator('.lab-body:not([hidden]) .k-quiz')).toHaveCount(0);
     // no template leaks, raw floats or duplicate ids anywhere in the lab (review R-1, R-2, I-5)
     for (const k of [0, 1, 2]) {
       await page.locator('.lab-step').nth(k).click();

@@ -72,7 +72,8 @@ export function SymbolTable({ syms, ids, hl, caption = TPL.symCap, test, open }:
  * table. Buttons keep their place and focus (aria-disabled, never removed under the pointer); the caption of each step
  * is a polite live region, so a screen reader hears what was added. No animation: works the same under reduced motion.
  */
-export function StepFormula({ f, math, syms }: { f: FormulaDef; math: Record<string, string>; syms: Sym[] }) {
+/** `open` is the lab's screenOpen: a symbol whose meaning waits stays hidden in the formula's own table too (review r4 M-3) */
+export function StepFormula({ f, math, syms, open }: { f: FormulaDef; math: Record<string, string>; syms: Sym[]; open?: (n: number) => boolean }) {
   const [k, setK] = useState(0);
   const n = f.steps.length;
   const go = useRef<HTMLButtonElement>(null);
@@ -107,8 +108,8 @@ export function StepFormula({ f, math, syms }: { f: FormulaDef; math: Record<str
       </div>
       {/* the formula's own symbols: open while it is built (the new symbol's row is highlighted), one tap away otherwise */}
       {k > 0
-        ? <SymbolTable syms={syms} ids={f.syms} hl={st?.sym} caption={TPL.symCapF} test={`sf-syms-${f.id}`} />
-        : <details class="k-sf-syms"><summary><Rx t={TPL.symCapF} /> <bdi dir="ltr">({f.syms.length})</bdi></summary><SymbolTable syms={syms} ids={f.syms} caption={TPL.symCapF} test={`sf-syms-${f.id}`} /></details>}
+        ? <SymbolTable syms={syms} ids={f.syms} hl={st?.sym} caption={TPL.symCapF} test={`sf-syms-${f.id}`} open={open} />
+        : <details class="k-sf-syms"><summary><Rx t={TPL.symCapF} /> <bdi dir="ltr">({f.syms.length})</bdi></summary><SymbolTable syms={syms} ids={f.syms} caption={TPL.symCapF} test={`sf-syms-${f.id}`} open={open} /></details>}
     </figure>
   );
 }

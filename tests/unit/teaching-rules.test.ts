@@ -63,11 +63,13 @@ const ALLOWED_CMDS = new Set(['frac', 'sqrt', 'left', 'right', 'cdot', 'times', 
  * constants of a formula: √3, √2 (the peak of a sine), 2π, a square, 1, 2 as the base of a doubling (IEC 60076-7 ageing), the
  * 4 of Dwight's ln(4L/a), the IEC 60909 constants of K_T, and the imaginary unit j
  */
-const CONSTANTS = ['\\sqrt{3}', '\\sqrt{2}', '2\\pi', '^2', '-1', '1+', '1-', '2^', '2\\,', '3\\,', '4\\,', '0.95', '0.6', '\\mathrm{j}'];
-function residue(tex: Tex): string {
+const CONSTANTS = ['\\sqrt{3}', '\\sqrt{2}', '2\\pi', '^2', '-1', '1+', '2\\,', '3\\,', '0.95', '0.6', '\\mathrm{j}'];
+/** constants allowed in one formula only (review r4 I-6): Dwight's 4, the base 2 of the ageing doubling, 1 − PF² */
+const ONLY: Record<string, string[]> = { 'earth/rod': ['4\\,'], 'load/v': ['2^'], 'power/tan': ['1-'] };
+function residue(tex: Tex, extra: string[] = []): string {
   let r = tex;
   for (const [a, b] of [...(stTerms(tex) as [number, number, number, string][])].reverse()) r = r.slice(0, a) + r.slice(b);
-  for (const c of CONSTANTS) r = r.split(c).join(' ');
+  for (const c of [...extra, ...CONSTANTS]) r = r.split(c).join(' ');
   return r.replace(/\\([A-Za-z]+)/g, (m, name: string) => (ALLOWED_CMDS.has(name) ? ' ' : m)).replace(/\\[,;! ]/g, ' ');
 }
 
@@ -107,7 +109,7 @@ describe('rules 1 and 3: every formula symbol is defined, with its source; formu
         }
         for (const st of f.steps) expect(st.say.ar && st.say.en, `${id}: screen-reader text per step`).toBeTruthy();
         // nothing but constants and layout outside the symbols (rule 3)
-        const r = residue(tex);
+        const r = residue(tex, ONLY[`${lab}/${id}`]);
         expect(r, `${id}: ${r}`).not.toMatch(/[A-Za-z]|\d/);
         expect(fullTex(tex)).not.toContain('\\st');
       }
@@ -158,7 +160,8 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
   });
   // cable and tx are predict-first: their formulas and notes wait for the screens; what is open is checked here
   // what is open before the screens: the overview, the symbol rows without a `wait`, topics (titles, bridges, case cards), how-to-use
-  const open = (m: { OVERVIEW: unknown; SYMS: Sym[]; TOPICS: unknown; HOWTO: unknown }) => texts({ o: m.OVERVIEW, s: m.SYMS.filter((x) => x.wait === undefined), t: m.TOPICS, h: m.HOWTO }).join('\n');
+  // a waiting row still prints its symbol, unit, how and source (review r4 C-1, I-6): those are open too
+  const open = (m: { OVERVIEW: unknown; SYMS: Sym[]; TOPICS: unknown; HOWTO: unknown }) => [texts({ o: m.OVERVIEW, s: m.SYMS.filter((x) => x.wait === undefined), t: m.TOPICS, h: m.HOWTO }), m.SYMS.map((x) => x.show)].flat().join('\n');
   it('cable (keys of C1-C10 and the remedies of Q4/Q5)', () => {
     const t = open(CAT);
     for (const k of ['293', '234.5', '2.52', '64.4', '240 mm²', '278', 'less than 384', 'أقل من 384', 'doubles', 'يتضاعف', 'shorter feeder', 'مغذٍّ أقصر', 'faster protection', 'حماية أسرع', 'clears the fault faster', 'تفصل العطل أسرع',
@@ -174,11 +177,11 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
   // phase 3 (D-100): every lab is predict-first; numbers and word keys of each «جرّب» and «تحقّق» item
   it('3ph (keys of C1-C8 and Q2: √3, the delta current, the neutral, constant power)', () => {
     const t = open(P3T);
-    for (const k of ['400', '√3', '34.6', '11.5', '6400', '55.4', '10 Ω', '0 A', 'phasor', 'متّجه', 'cancel', 'يلغي', 'arithmetic', 'حسابي', 'constant', 'ثابتة', 'three times', 'ثلاث مرات']) expect(t, k).not.toContain(k);
+    for (const k of ['400', '√3', '34.6', '11.5', '6400', '55.4', '10 Ω', '0 A', 'phasor', 'متّجه', 'cancel', 'يلغي', 'arithmetic', 'حسابي', 'constant', 'ثابتة', 'three times', 'ثلاث مرات', 'from U_LL and the connection', 'من U_LL وطريقة التوصيل']) expect(t, k).not.toContain(k);
   });
   it('power (keys of C1-C13 and Q2/Q4: √2, lag, net zero, P unchanged, 1/PF)', () => {
     const t = open(POT);
-    for (const k of ['325', '10.78', '1150', '1992', '10 kVA', '270.6', '1.43', '2.04', '247.4', '247.9', '0.952', '62 %', '72 kvar', '√2', 'lag', 'متأخر', 'leading', 'متقدم', 'back and forth', 'يذهب ويعود', 'net zero', 'صافيها صفر', 'does not change', 'stays the same', 'لا تتغيّر', 'square', 'مربّع', '1/PF', 'rises', 'يزيد']) expect(t, k).not.toContain(k);
+    for (const k of ['325', '10.78', '1150', '1992', '10 kVA', '270.6', '1.43', '2.04', '247.4', '247.9', '0.952', '62 %', '72 kvar', '√2', 'lag', 'متأخر', 'leading', 'متقدم', 'back and forth', 'يذهب ويعود', 'net zero', 'صافيها صفر', 'does not change', 'stays the same', 'لا تتغيّر', 'square', 'مربّع', '1/PF', 'rises', 'يزيد', 'from P, U_LL and PF', 'topics 3 and 4', 'الموضوعين 3 و 4']) expect(t, k).not.toContain(k);
   });
   it('load (keys of C1-C10, Q5/Q6: the air added as it is, the doubling, the slow oil, the vector sum, cooler hours)', () => {
     const t = open(LOT);
@@ -186,11 +189,11 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
   });
   it('earth (keys of C1-C13 and the spec\'s key list)', () => {
     const t = open(EAT);
-    for (const k of ['2785', '6130', '886.5', '666', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'نحو الضعف', 'ten times', 'عشرة أضعاف', 'proportional', 'طرديًا', 'quarter', 'الربع', 'crowd', 'تتزاحم', '56 %', '1/r', 'some kilovolts', 'بضعة', 'falls fast', 'سريعًا', 'neutral is bonded', 'التعادل موصول']) expect(t, k).not.toContain(k);
+    for (const k of ['2785', '6130', '886.5', '666', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'نحو الضعف', 'ten times', 'عشرة أضعاف', 'proportional', 'طرديًا', 'quarter', 'الربع', 'crowd', 'تتزاحم', '56 %', '1/r', 'some kilovolts', 'بضعة', 'falls fast', 'سريعًا', 'neutral is bonded', 'التعادل موصول', 'bonding', 'الربط', 'order of work', 'ترتيب العمل', 'procedure', 'إجراء', 'rods it needs', 'low earthing resistance', 'مقاومة تأريض منخفضة']) expect(t, k).not.toContain(k);
   });
   it('pv (keys of C1-C17, Q3/Q5 and the spec\'s key list)', () => {
     const t = open(PVT);
-    for (const k of ['15.6', '19.5', '98.7', '98.8', '51.0', '51.1', '61.3', '175.7', '1.30', '145.4', '156.8', '−61', 'higher than the busbar', 'أعلى من جهد القضبان', 'half', 'النصف', '300 s', 'r/x', 'R/X', 'reverse', 'عكسي', 'negative', 'سالب', 'sympathetic', 'الفصل الخاطئ', 'blinding', 'عمى الحماية', 'voltage falls', 'ينخفض']) expect(t, k).not.toContain(k);
+    for (const k of ['15.6', '19.5', '98.7', '98.8', '51.0', '51.1', '61.3', '175.7', '1.30', '145.4', '156.8', '−61', 'higher than the busbar', 'أعلى من جهد القضبان', 'half', 'النصف', '300 s', 'r/x', 'R/X', 'reverse', 'عكسي', 'negative', 'سالب', 'sympathetic', 'الفصل الخاطئ', 'blinding', 'عمى الحماية', 'voltage falls', 'ينخفض', 'rise', 'ارتفاع']) expect(t, k).not.toContain(k);
   });
   // the chain is the oracle (review r3 I-5): a chain step that waits (`needs`, `afterItems`) holds back its fix, so no open
   // text may say most of that fix (60 % of its words of four letters or more, in one sentence)

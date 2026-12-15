@@ -25,7 +25,7 @@ export const SYMS: Sym[] = [
   sym('tha', '\\theta_a', 'θ_a', T('درجة حرارة الهواء حول المحوّل (في الظل)', 'Air temperature around the transformer (in the shade)'), '°C', 'measured', ['survey'], T('بيانات الطقس أو مقياس في الموقع؛ متوسطات المناخ للتخطيط', 'weather data or a thermometer at the site; climate normals for planning')),
   sym('tho', '\\theta_o', 'θ_o', T('درجة حرارة الزيت العلوي', 'Top-oil temperature'), '°C', 'calculated', ['lab'], T('من معادلة الموضوع 3، أو مقياس حرارة الزيت', 'from the topic 3 equation, or the oil thermometer')),
   sym('dthor', '\\Delta\\theta_{or}', 'Δθ_or', T('ارتفاع الزيت العلوي فوق الهواء عند الحمل المقنّن', 'Top-oil rise over the air at rated load'), 'K', 'given', ['test', 'planning'], RISE),
-  sym('dthhr', '\\Delta\\theta_{hr}', 'Δθ_hr', T('ارتفاع النقطة الأسخن فوق الزيت العلوي عند الحمل المقنّن', 'Hot-spot rise over the top oil at rated load'), 'K', 'given', ['test', 'planning'], RISE),
+  sym('dthhr', '\\Delta\\theta_{hr}', 'Δθ_hr', T('فرق النقطة الأسخن: ارتفاعها فوق الزيت العلوي عند الحمل المقنّن', 'Hot-spot gradient: the hot-spot rise over the top oil at rated load'), 'K', 'given', ['test', 'planning'], RISE),
   sym('K', 'K', 'K', T('معامل الحمل: الحمل مقسومًا على القدرة المقنّنة', 'Load factor: the load divided by the rated power'), '', 'measured', ['survey'], T('قياس الحمل في المحطة', 'the load metering at the substation')),
   sym('R', 'R', 'R', T('نسبة مفاقيد الحمل عند التيار المقنّن إلى مفاقيد اللاحمل', 'Ratio of the load losses at rated current to the no-load losses'), '', 'calculated', ['lab'], T('من P_k و P_0 (الموضوع 1)', 'from P_k and P_0 (topic 1)')),
   sym('P0', 'P_0', 'P_0', T('مفاقيد اللاحمل (في القلب)', 'No-load losses (in the core)'), 'kW', 'given', ['test']),
@@ -46,6 +46,8 @@ export const SYMS: Sym[] = [
   sym('phi0', '\\varphi_0', 'φ_0', T('زاوية معامل القدرة لذلك الحمل', 'Power-factor angle of that load'), '°', 'measured', ['survey'], T('cos φ_0 من قياس الحمل', 'cos φ_0 from the load metering')),
   sym('n', 'n', 'n', T('عدد الشواحن التي تعمل معًا', 'Number of chargers running together'), '', 'given', ['planning'], T('طلبات ربط الشواحن، أو افتراض في دراسة التخطيط', 'the charger connection requests, or an assumption of the planning study')),
   sym('Pch', 'P_{ch}', 'P_ch', T('قدرة شاحن منزلي واحد (معامل قدرة 1)', 'Power of one home charger (power factor 1)'), 'kW', 'given', ['datasheet'], T('ورقة بيانات الشاحن: 7.4 kW أحادي الطور أو 11 kW ثلاثي الطور', 'the charger datasheet: 7.4 kW single-phase or 11 kW three-phase')),
+  sym('P', 'P', 'P', T('القدرة الفعّالة لحمل المحوّل مع الشواحن', 'Active power of the transformer load with the chargers'), 'kW', 'calculated', ['lab'], T('الموضوع 4', 'topic 4')),
+  sym('Q', 'Q', 'Q', T('القدرة غير الفعّالة لحمل المحوّل', 'Reactive power of the transformer load'), 'kvar', 'calculated', ['lab'], T('الموضوع 4', 'topic 4')),
   sym('Snew', 'S_{new}', 'S_new', T('حمل المحوّل مع الشواحن', 'Transformer load with the chargers'), 'kVA', 'calculated', ['lab']),
 ];
 
@@ -63,7 +65,7 @@ export const FORMULAS: Record<string, FormulaDef> = {
     st('K', '…مصحّحًا بالحمل: المفاقيد الكلية عند K…', '…corrected for the load: the total losses at K…'),
     st('R', '…نسبةً إلى المفاقيد الكلية عند الحمل المقنّن…', '…over the total losses at rated load…'),
     st('x', '…مرفوعة لأسّ الزيت…', '…to the power of the oil exponent…'),
-    st('dthhr', '…ثم نضيف ارتفاع النقطة الأسخن فوق الزيت…', '…then add the hot-spot rise over the oil…'),
+    st('dthhr', '…ثم نضيف فرق النقطة الأسخن فوق الزيت…', '…then add the hot-spot gradient over the oil…'),
     st('y', '…مضروبًا في K مرفوعًا لأسّ الملف.', '…times K to the power of the winding exponent.'),
   ] },
   v: { id: 'v', name: T('معدّل التقادم النسبي، ورق كرافت', 'Relative ageing rate, Kraft paper'), syms: ['V', 'thh', 'thref', 'dthd'], steps: [

@@ -5,6 +5,7 @@ import type { ButSoStep, ButSoLabels } from '../kit/ButSoChain';
 const T = (ar: string, en: string): Text => ({ ar, en });
 
 export const S = {
+  q3later: T('السؤال الأخير يظهر بعد أن تجيب عن سؤال المنحنيين المختلفين في الشاشة 2.', 'The last question appears once you have answered the question on two curves of different shapes on screen 2.'),
   title: T('الحماية الزمنية العكسية والتنسيق', 'Inverse-time protection and grading'),
   F: T('مرحّل المغذّي F', 'Feeder relay F'),
   Tr: T('مرحّل التفرّع T', 'Tee-off relay T'),

@@ -32,12 +32,12 @@ export const S = {
   c4: T('الأطوار الثلاثة متوازنة، 100 A لكل طور. كم تيار التعادل؟', 'All three phases are balanced, 100 A each. What is the neutral current?'),
   c4o: [T('0 A', '0 A'), T('100 A', '100 A'), T('300 A', '300 A')],
   c4w: { b: T('ثلاثة متّجهات متساوية بينها 120° مجموعها صفر.', 'Three equal phasors 120° apart sum to zero.'), c: T('هذا المجموع الحسابي؛ التيارات تُجمع كمتّجهات.', 'That is the arithmetic sum; currents add as phasors.') },
-  c4s: T('Ia + Ib + Ic = 100∠0° + 100∠−120° + 100∠+120° = 0.', 'Ia + Ib + Ic = 100∠0° + 100∠−120° + 100∠+120° = 0.'),
-  c5: T('Ia = 100 A و Ib = 80 A و Ic = 60 A، كلها مقاومية. احسب |In| بالـ A.', 'Ia = 100 A, Ib = 80 A, Ic = 60 A, all resistive. Compute |In| in A.'),
+  c4s: T('I_a + I_b + I_c = 100∠0° + 100∠−120° + 100∠+120° = 0.', 'I_a + I_b + I_c = 100∠0° + 100∠−120° + 100∠+120° = 0.'),
+  c5: T('I_a = 100 A و I_b = 80 A و I_c = 60 A، كلها مقاومية. احسب |I_N| بالـ A.', 'I_a = 100 A, I_b = 80 A, I_c = 60 A, all resistive. Compute |I_N| in A.'),
   w01: T('جمعت المقادير حسابيًا؛ اجمع المتّجهات.', 'You added magnitudes; add the phasors.'),
   w02: T('الفرق بين الأكبر والأصغر ليس تيار التعادل؛ الطور الثالث يغيّر الاتجاه.', 'Largest minus smallest is not the neutral current; the third phase changes the direction.'),
   w03: T('التعادل لا يكون صفرًا إلا إذا توازنت الأطوار.', 'The neutral is zero only when the phases are balanced.'),
-  c5s: T('حقيقي: 100 − 0.5·80 − 0.5·60 = 30؛ تخيّلي: −0.866·80 + 0.866·60 = −17.32؛ |In| = √(30² + 17.32²) = 34.64 A.', 'Real: 100 − 0.5·80 − 0.5·60 = 30; imaginary: −0.866·80 + 0.866·60 = −17.32; |In| = √(30² + 17.32²) = 34.64 A.'),
+  c5s: T('حقيقي: 100 − 0.5·80 − 0.5·60 = 30؛ تخيّلي: −0.866·80 + 0.866·60 = −17.32؛ |I_N| = √(30² + 17.32²) = 34.64 A.', 'Real: 100 − 0.5·80 − 0.5·60 = 30; imaginary: −0.866·80 + 0.866·60 = −17.32; |I_N| = √(30² + 17.32²) = 34.64 A.'),
   intro3: T('القدرة في كل طور تنبض بضعف التردد. اختر حملًا متوازنًا أو غير متوازن وراقب مجموع القدرات اللحظية.', 'Power in each phase pulses at twice the frequency. Choose a balanced or an unbalanced load and watch the sum of the instantaneous powers.'),
   bal: { b: T('متوازن 100/100/100 A', 'Balanced 100/100/100 A'), u: T('غير متوازن 100/80/60 A', 'Unbalanced 100/80/60 A') }, loadL: T('الحمل', 'Load'),
   pf: T('معامل القدرة (متأخر)', 'Power factor (lagging)'),
@@ -72,14 +72,15 @@ export const S = {
   w08: T('القسمة على √3 للجهد لا للممانعة؛ Z_Y = Z_Δ/3.', 'Dividing by √3 applies to voltage, not impedance; Z_Y = Z_Δ/3.'),
   w90: T('العكس: النجمة المكافئة أصغر.', 'The other way round: the equivalent star is smaller.'),
   c8s: T('Za = Zab·Zca/(Zab + Zbc + Zca) = 30·30/90 = 10 Ω.', 'Za = Zab·Zca/(Zab + Zbc + Zca) = 30·30/90 = 10 Ω.'),
-  q1: (a: number, b: number, c: number) => T(`حمل نجمي مقاومي على 400/230 V بالتسلسل ABC: Ia = ${a} A و Ib = ${b} A و Ic = ${c} A. احسب |In| بالـ A.`, `Resistive star load on 400/230 V, ABC: Ia = ${a} A, Ib = ${b} A, Ic = ${c} A. Compute |In| in A.`),
+  q1: (a: number, b: number, c: number) => T(`حمل نجمي مقاومي على 400/230 V بالتسلسل ABC: I_a = ${a} A و I_b = ${b} A و I_c = ${c} A. احسب |I_N| بالـ A.`, `Resistive star load on 400/230 V, ABC: I_a = ${a} A, I_b = ${b} A, I_c = ${c} A. Compute |I_N| in A.`),
   q3: (u: number, z: number) => T(`حمل مثلثي متوازن على جهد خط ${u} V، و|Z| لكل فرع ${z} Ω. احسب تيار الخط بالـ A.`, `Balanced delta load on ${u} V line voltage, |Z| = ${z} Ω per branch. Compute the line current in A.`),
   newQ: T('سؤال جديد', 'New question'),
   adv: {
-    seq: T('المركّبات المتماثلة: أي ثلاثة متّجهات = مجموعة صفرية (I0) + موجبة (I1) + سالبة (I2). In = 3·I0. للحالة 100/80/60 A: I1 = 80 A و I2 = 11.55 A، وعدم التوازن |I2|/|I1| = 14.43 %.', 'Symmetrical components: any three phasors = zero (I0) + positive (I1) + negative (I2) sequence sets. In = 3·I0. For 100/80/60 A: I1 = 80 A, I2 = 11.55 A, unbalance |I2|/|I1| = 14.43 %.'),
+    seq: T('المركّبات المتماثلة: أي ثلاثة متّجهات = مجموعة صفرية (I_0) + موجبة (I_1) + سالبة (I_2). I_N = 3·I_0. للحالة 100/80/60 A: I_1 = 80 A و I_2 = 11.55 A، وعدم التوازن |I_2|/|I_1| = 14.43 %.', 'Symmetrical components: any three phasors = zero (I_0) + positive (I_1) + negative (I_2) sequence sets. I_N = 3·I_0. For 100/80/60 A: I_1 = 80 A, I_2 = 11.55 A, unbalance |I_2|/|I_1| = 14.43 %.'),
     limit: T('حدود عدم التوازن في كود الشبكة هي لجهد التتابع السالب: 1 % على الجهد المتوسط و 2 % على المنخفض. الرقم أعلاه لتيار، فلا يُقارن بها مباشرة.', 'The Grid Code unbalance limits are for negative-sequence voltage: 1 % at MV and 2 % at LV. The figure above is for current, so it is not compared with them directly.'),
-    acb: T('التسلسل ACB: |In| نفسه للأحمال المقاومية، والزوايا معكوسة؛ والمحرّك يدور في الاتجاه المعاكس، وإزاحة Dyn11 تصبح −30°.', 'Sequence ACB: the same |In| for resistive loads, mirrored angles; a motor turns the other way, and the Dyn11 shift becomes −30°.'),
+    acb: T('التسلسل ACB: |I_N| نفسه للأحمال المقاومية، والزوايا معكوسة؛ والمحرّك يدور في الاتجاه المعاكس، وإزاحة Dyn11 تصبح −30°.', 'Sequence ACB: the same |I_N| for resistive loads, mirrored angles; a motor turns the other way, and the Dyn11 shift becomes −30°.'),
     harm: T('التوافقيات الثلاثية (الثالثة والتاسعة …) متطابقة الطور في الأطوار الثلاثة، فتُجمع في التعادل بدل أن تُلغى.', 'Triplen harmonics (3rd, 9th …) are in phase in all three phases, so they add in the neutral instead of cancelling.'),
+    later: T('تظهر ملاحظات أخرى هنا بعد أن تجيب عن أسئلة الشاشات في «جرّب».', 'More notes appear here once you have answered the screens\' questions in «Try».'),
     volt: T('13.8 kV من السلسلة II في IEC 60038؛ والجهد المنخفض 230/400 V في المناطق الجديدة، و 220/380 V في القديمة.', '13.8 kV is IEC 60038 Series II; LV is 230/400 V in new areas and 220/380 V in older ones.'),
   },
   grid: {
@@ -95,7 +96,7 @@ const mcq = (id: string, stem: Text, enStem: string, opts: Text[], answer: numbe
 export const C1 = mcq('c1', S.c1, S.c1.en, [...S.c1o], 1, { a: S.c1w.a, c: S.c1w.c }, S.c1s);
 export const C4 = mcq('c4', S.c4, S.c4.en, [...S.c4o], 0, { b: S.c4w.b, c: S.c4w.c }, S.c4s);
 export const C6 = mcq('c6', S.c6, S.c6.en, [...S.c6o], 0, { b: S.c6w.b, c: S.c6w.c }, S.c6s);
-export const Q2 = mcq('q2', T('حمل غير متوازن على 400/230 V بمعامل قدرة 1: Ia = 100 A و Ib = 80 A و Ic = 60 A. قاس فنّي تيار الطور A وحده وحسب P = √3 × 400 × 100 = 69.3 kW. ما القدرة الفعلية؟', 'Unbalanced load on 400/230 V at unity power factor: Ia 100 A, Ib 80 A, Ic 60 A. A technician measured phase A only and computed P = √3 × 400 × 100 = 69.3 kW. What is the real power?'),
+export const Q2 = mcq('q2', T('حمل غير متوازن على 400/230 V بمعامل قدرة 1: I_a = 100 A و I_b = 80 A و I_c = 60 A. قاس فنّي تيار الطور A وحده وحسب P = √3 × 400 × 100 = 69.3 kW. ما القدرة الفعلية؟', 'Unbalanced load on 400/230 V at unity power factor: I_a 100 A, I_b 80 A, I_c 60 A. A technician measured phase A only and computed P = √3 × 400 × 100 = 69.3 kW. What is the real power?'),
   'Unbalanced 100/80/60 A at 400/230 V, PF 1. Real power?',
   [T('69.3 kW', '69.3 kW'), T('55.4 kW', '55.4 kW'), T('166 kW', '166 kW')], 1,
   { a: T('قياس طور واحد لا يمثّل حملًا غير متوازن.', 'One phase does not represent an unbalanced load.'), c: T('√3·U·I مع مجموع التيارات يعدّ القدرة ثلاث مرات: √3 × 400 V = 3 × 230.9 V.', '√3·U·I with the sum of currents counts the power three times: √3 × 400 V = 3 × 230.9 V.') },

@@ -22,16 +22,20 @@ const CLAMP = T('ملقط قياس التيار على كل طور في لوحة
 export const SYMS: Sym[] = [
   sym('Uph', 'U_{ph}', 'U_ph', T('جهد الطور: بين موصل طور وموصل التعادل', 'Phase voltage: between a phase conductor and the neutral conductor'), 'V', 'given', ['nameplate', 'sld'], RATED),
   sym('ULL', 'U_{LL}', 'U_LL', T('جهد الخط: بين موصلَي طورين', 'Line voltage: between two phase conductors'), 'V', 'given', ['nameplate', 'sld'], RATED),
-  sym('Ubr', 'U_{br}', 'U_br', T('الجهد على فرع واحد من الحمل (على ممانعة واحدة)', 'Voltage across one branch of the load (across one impedance)'), 'V', 'calculated', ['lab'], T('من U_LL وطريقة التوصيل (الموضوع 1)', 'from U_LL and the connection (topic 1)')),
+  sym('Ubr', 'U_{br}', 'U_br', T('الجهد على فرع واحد من الحمل (على ممانعة واحدة)', 'Voltage across one branch of the load (across one impedance)'), 'V', 'calculated', ['lab'], T('الموضوع 1', 'topic 1')),
   sym('R', 'R', 'R', T('مقاومة فرع واحد من الحمل', 'Resistance of one branch of the load'), 'Ω', 'given', ['datasheet'], T('بيانات الحمل من المصنّع', 'the maker\'s load data')),
   sym('X', 'X', 'X', T('مفاعلة فرع واحد من الحمل عند 60 Hz', 'Reactance of one branch of the load at 60 Hz'), 'Ω', 'given', ['datasheet'], T('بيانات الحمل من المصنّع', 'the maker\'s load data')),
   sym('Z', 'Z', 'Z', T('ممانعة فرع واحد من الحمل؛ في المعادلات مقدارها |Z|', 'Impedance of one branch of the load; the formulas use its magnitude |Z|'), 'Ω', 'calculated', ['lab'], T('|Z| = √(R² + X²) من بيانات الحمل', '|Z| = √(R² + X²) from the load data')),
   sym('Ibr', 'I_{br}', 'I_br', T('التيار في فرع واحد من الحمل', 'Current in one branch of the load'), 'A', 'calculated', ['lab'], T('من U_br و |Z| (الموضوع 1)', 'from U_br and |Z| (topic 1)')),
-  sym('IL', 'I_L', 'I_L', T('تيار الخط: في موصل طور واحد من موصلات التغذية', 'Line current: in one phase conductor of the supply'), 'A', 'calculated', ['lab'], T('من I_br وطريقة التوصيل (الموضوع 1)، أو يُقاس بملقط', 'from I_br and the connection (topic 1), or measured with a clamp meter')),
-  sym('Ia', 'I_a', 'I_a', T('تيار الطور A في حمل نجمي بأربعة أسلاك', 'Current of phase A in a four-wire star load'), 'A', 'measured', ['survey'], CLAMP),
+  sym('IL', 'I_L', 'I_L', T('تيار الخط: في موصل طور واحد من موصلات التغذية', 'Line current: in one phase conductor of the supply'), 'A', 'calculated', ['lab'], T('الموضوع 1، أو يُقاس بملقط', 'topic 1, or measured with a clamp meter')),
+  sym('Ia', 'I_a', 'I_a', T('مقدار تيار الطور A في حمل نجمي بأربعة أسلاك', 'Magnitude of the current of phase A in a four-wire star load'), 'A', 'measured', ['survey'], CLAMP),
   sym('Ib', 'I_b', 'I_b', T('تيار الطور B في الحمل نفسه', 'Current of phase B in the same load'), 'A', 'measured', ['survey'], CLAMP),
   sym('Ic', 'I_c', 'I_c', T('تيار الطور C في الحمل نفسه', 'Current of phase C in the same load'), 'A', 'measured', ['survey'], CLAMP),
-  sym('IN', 'I_N', 'I_N', T('التيار في موصل التعادل', 'Current in the neutral conductor'), 'A', 'calculated', ['lab'], T('من تيارات الأطوار الثلاثة (الموضوع 2)، أو يُقاس بملقط على موصل التعادل', 'from the three phase currents (topic 2), or measured with a clamp meter on the neutral')),
+  // the phasors (magnitude and angle) the neutral formula adds; their meaning says «phasor», C4's word key, so it waits (review r4 I-3)
+  sym('Iap', '\\underline{I}_a', 'I\u0332_a', T('تيار الطور A متّجهًا: مقداره I_a وزاويته', 'Current of phase A as a phasor: its magnitude I_a and its angle'), 'A', 'calculated', ['lab'], T('من I_a وتسلسل الأطوار وزاوية الحمل (الموضوع 2)', 'from I_a, the phase sequence and the load angle (topic 2)'), 2),
+  sym('Ibp', '\\underline{I}_b', 'I\u0332_b', T('تيار الطور B متّجهًا', 'Current of phase B as a phasor'), 'A', 'calculated', ['lab'], T('الموضوع 2', 'topic 2'), 2),
+  sym('Icp', '\\underline{I}_c', 'I\u0332_c', T('تيار الطور C متّجهًا', 'Current of phase C as a phasor'), 'A', 'calculated', ['lab'], T('الموضوع 2', 'topic 2'), 2),
+  sym('IN', 'I_N', 'I_N', T('مقدار التيار في موصل التعادل', 'Magnitude of the current in the neutral conductor'), 'A', 'calculated', ['lab'], T('الموضوع 2، أو يُقاس بملقط على موصل التعادل', 'topic 2, or measured with a clamp meter on the neutral')),
   sym('phi', '\\varphi', 'φ', T('الزاوية بين جهد الطور وتيار الطور نفسه', 'Angle between a phase voltage and the current of the same phase'), '°', 'given', ['datasheet'], T('cos φ من بيانات الحمل أو من عدّاد القدرة', 'cos φ from the load data or a power meter')),
   sym('P', 'P', 'P', T('القدرة الفعّالة الكلية للأطوار الثلاثة', 'Total active power of the three phases'), 'W', 'calculated', ['lab'], T('من الجهود والتيارات و cos φ (الموضوع 3)، أو يقرؤها عدّاد القدرة', 'from the voltages, the currents and cos φ (topic 3), or read on a power meter')),
 ];
@@ -51,11 +55,11 @@ export const FORMULAS: Record<string, FormulaDef> = {
     st('IL', 'ما نحسبه: التيار في موصل التغذية.', 'What we compute: the current in a supply conductor.'),
     st('Ibr', '√3 مرة تيار الفرع: الخط يحمل فرق تيارَي فرعين بينهما 120°.', '√3 times the branch current: the line carries the difference of two branch currents 120° apart.'),
   ] },
-  in: { id: 'in', name: T('تيار التعادل (جمع متّجهات)', 'Neutral current (a phasor sum)'), syms: ['IN', 'Ia', 'Ib', 'Ic'], steps: [
-    st('IN', 'ما نحسبه: التيار العائد في موصل التعادل.', 'What we compute: the current returning in the neutral conductor.'),
-    st('Ia', 'تيار الطور A بمقداره وزاويته…', 'The current of phase A, with its magnitude and angle…'),
-    st('Ib', '…زائد تيار الطور B، متأخرًا 120°…', '…plus the current of phase B, 120° behind…'),
-    st('Ic', '…زائد تيار الطور C، متأخرًا 240°: تُجمع كمتّجهات لا كأعداد.', '…plus the current of phase C, 240° behind: they add as phasors, not as numbers.'),
+  in: { id: 'in', name: T('تيار التعادل (جمع متّجهات)', 'Neutral current (a phasor sum)'), syms: ['IN', 'Iap', 'Ibp', 'Icp'], steps: [
+    st('IN', 'ما نحسبه: مقدار التيار العائد في موصل التعادل.', 'What we compute: the magnitude of the current returning in the neutral conductor.'),
+    st('Iap', 'تيار الطور A بمقداره وزاويته…', 'The current of phase A, with its magnitude and angle…'),
+    st('Ibp', '…زائد تيار الطور B، متأخرًا 120°…', '…plus the current of phase B, 120° behind…'),
+    st('Icp', '…زائد تيار الطور C، متأخرًا 240°: تُجمع كمتّجهات لا كأعداد.', '…plus the current of phase C, 240° behind: they add as phasors, not as numbers.'),
   ] },
   psum: { id: 'psum', name: T('القدرة الكلية: جمع الأطوار', 'Total power: the sum of the phases'), syms: ['P', 'Uph', 'Ia', 'Ib', 'Ic', 'phi'], steps: [
     st('P', 'ما نحسبه: القدرة الفعّالة للأطوار الثلاثة معًا.', 'What we compute: the active power of the three phases together.'),

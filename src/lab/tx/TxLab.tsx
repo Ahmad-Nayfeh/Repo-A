@@ -9,7 +9,7 @@ import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Phasors, type Arrow } from '../kit/Phasors';
 import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, RxS, SymProse } from '../kit/teach';
-import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, TPL } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
@@ -366,7 +366,7 @@ export default function TxLab({ go, screen }: LabProps) {
   const lu = mkLater();
   const op = [1, 2, 3, 4, 5, 6].map((n) => step !== 'try' && screenOpen(n));
   const goScr = (n: number) => { setScr(n - 1); setStep('try'); if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 }); };
-  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   // teaching template (rule 10, D-099): topics, one section each, then how to use. Titles and case cards are open; the
   // prose, formulas, notes, worked examples and C18 of a topic wait for its screen (k_max answers C7 and C9, the tap
   // formula C10 and C11, the prose names the keys of C1, C6, C10, C13 and C14)
@@ -430,17 +430,21 @@ export default function TxLab({ go, screen }: LabProps) {
       <HowTo items={HOWTO} />
     </>
   );
+  // «تحقّق» and «للمتقدمين» wait for the screens they test or cue (D-100, the leak class of review r4 C-3/C-4)
+  const lc = mkLater();
   const check = (
     <>
-      <SeededQ id="tx.q1" make={q1} />
-      <SeededQ id="tx.q2" make={q2} />
-      <SeededQ id="tx.q3" make={q3} />
-      <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('tx.tap', ok, `tx.${id}`)} />
-      <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('tx.dyn', ok, `tx.${id}`)} />
-      <Quiz items={[Q6]} onAnswer={(id, ok) => recordEvidence('tx.par', ok, `tx.${id}`)} />
+      {op[0] ? <SeededQ id="tx.q1" make={q1} /> : lc(1)}
+      {op[1] ? <SeededQ id="tx.q2" make={q2} /> : lc(2)}
+      {op[2] ? <SeededQ id="tx.q3" make={q3} /> : lc(3)}
+      {op[3] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('tx.tap', ok, `tx.${id}`)} /> : lc(4)}
+      {op[4] ? <Quiz items={[Q5]} onAnswer={(id, ok) => recordEvidence('tx.dyn', ok, `tx.${id}`)} /> : lc(5)}
+      {op[5] ? <Quiz items={[Q6]} onAnswer={(id, ok) => recordEvidence('tx.par', ok, `tx.${id}`)} /> : lc(6)}
+      <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
-  const advanced = (
+  const allOpen = [1, 2, 3, 4, 5, 6].every(screenOpen);
+  const advanced = !allOpen ? <p class="k-note" data-test="adv-later"><RxS t={TPL.advLater} /></p> : (
     <>
       <p><RxS t={S.adv.a2} /></p>
       <p><RxS t={S.adv.ref} /></p>

@@ -24,7 +24,7 @@ export const SYMS: Sym[] = [
   sym('s', 's', 's', T('حصة 3I_0 التي تدخل التربة عبر قطب المحطة', 'Share of 3I_0 that enters the soil through the substation electrode'), '', 'assumed', ['assumption'], T('100 % في هذا المختبر حدًّا أعلى؛ الحصة الحقيقية غير منشورة', '100 % in this lab, as an upper bound; the real share is not published')),
   sym('IE', 'I_E', 'I_E', T('التيار الذي يدخل التربة عبر قطب المحطة', 'Current that enters the soil through the substation electrode'), 'A', 'calculated', ['lab'], T('من s و 3I_0 (الموضوع 1)', 'from s and 3I_0 (topic 1)')),
   sym('RE', 'R_E', 'R_E', T('مقاومة قطب المحطة بالنسبة للأرض البعيدة', 'Resistance of the substation electrode to remote earth'), 'Ω', 'measured', ['survey'], T('قياس مقاومة التأريض في الموقع (طريقة هبوط الجهد)', 'an earth-resistance test at the site (fall-of-potential method)')),
-  sym('EPR', '\\mathrm{EPR}', 'EPR', T('ارتفاع جهد الأرض: جهد القطب وكل ما يتصل به بالنسبة للأرض البعيدة أثناء العطل', 'Earth potential rise: the voltage of the electrode, and of everything bonded to it, against remote earth during the fault'), 'V', 'calculated', ['lab'], T('من I_E و R_E (الموضوع 1)', 'from I_E and R_E (topic 1)'), 1),
+  sym('EPR', '\\mathrm{EPR}', 'EPR', T('ارتفاع جهد الأرض: جهد القطب وكل ما يتصل به بالنسبة للأرض البعيدة أثناء العطل', 'Earth potential rise: the voltage of the electrode, and of everything bonded to it, against remote earth during the fault'), 'V', 'calculated', ['lab'], T('الموضوع 1', 'topic 1')),
   sym('Un', 'U_n', 'U_n', T('الجهد الاسمي بين خطوط شبكة الجهد المتوسط', 'Nominal line-to-line voltage of the MV network'), 'kV', 'given', ['sld']),
   sym('Uph', 'U_{ph}', 'U_ph', T('جهد الطور لشبكة الجهد المتوسط', 'Phase voltage of the MV network'), 'V', 'calculated', ['lab'], T('U_n/√3', 'U_n/√3')),
   sym('rho', '\\rho', 'ρ', T('مقاومية التربة (تربة متجانسة في النموذج)', 'Soil resistivity (uniform soil in the model)'), 'Ω·m', 'measured', ['survey'], T('مسح مقاومية التربة في الموقع (طريقة Wenner)', 'a soil-resistivity survey at the site (Wenner method)')),
@@ -90,7 +90,7 @@ export const TOPICS = {
       title: T('حالة: عطل أرضي عند محطة مدمجة', 'Case: an earth fault at a package substation'),
       scenario: T('طور يلمس الغلاف المؤرَّض لمحطة مدمجة على بعد 2 km من محطة التحويل.', 'A phase touches the earthed enclosure of a package substation 2 km from the grid station.'),
       involved: T('تيار العطل من دراسة القصر (مختبر القصر)، ومقاومة القطب من قياس التأريض في الموقع، وحصة التيار التي تدخل التربة.', 'The fault current from the fault study (the short-circuit lab); the electrode resistance from the earth-resistance test at the site; the share of the current that enters the soil.'),
-      decides: T('جهد القطب وكل ما يتصل به بالنسبة للأرض البعيدة طوال العطل.', 'The voltage of the electrode, and of everything bonded to it, against remote earth for the length of the fault.'),
+      decides: T('جهد القطب أثناء العطل.', 'The electrode\'s voltage during the fault.'),
     },
   },
   profile: {
@@ -108,9 +108,9 @@ export const TOPICS = {
     bridge: T('الموضوع التالي: من أين تأتي مقاومة القطب.', 'Next: where the electrode resistance comes from.'),
     case: {
       title: T('حالة: قطب في تربة رملية', 'Case: an electrode in sandy soil'),
-      scenario: T('محطة مدمجة تحتاج مقاومة تأريض منخفضة، والتربة حولها رمل.', 'A package substation needs a low earthing resistance, and the soil around it is sand.'),
+      scenario: T('قطب محطة مدمجة في تربة رملية.', 'The electrode of a package substation in sandy soil.'),
       involved: T('مقاومية التربة من مسح الموقع، ومقاس القضيب وحدود المقاومة من مواصفة التأريض لدى شركة التوزيع.', 'The soil resistivity from the site survey; the rod size and the resistance limits from the utility\'s earthing specification.'),
-      decides: T('مقاومة القطب، وما يلزمه من قضبان ليبلغ الحدّ.', 'The resistance of the electrode, and the rods it needs to meet the limit.'),
+      decides: T('مقاومة القطب مقارنة بالحدّ.', 'The resistance of the electrode against the limit.'),
     },
   },
   transfer: {
@@ -119,8 +119,8 @@ export const TOPICS = {
     case: {
       title: T('حالة: عطل أرضي وطاقم يعمل قرب المحطة', 'Case: an earth fault, and a crew working near the substation'),
       scenario: T('عطل أرضي في الجهد المتوسط عند محطة مدمجة، وطاقم يعمل قرب موصلات تأريضها.', 'An MV earth fault at a package substation, and a crew working near its earth leads.'),
-      involved: T('ترتيب التأريض والربط من مواصفة التأريض وكود التوزيع، وإجراء العمل لدى جهة التشغيل.', 'The earthing and bonding arrangement from the earthing specification and the Distribution Code; the operator\'s work procedure.'),
-      decides: T('ما يعنيه العطل خارج المحطة، وترتيب العمل على موصلات التأريض.', 'What the fault means beyond the substation, and the order of work on earth leads.'),
+      involved: T('مخططات ترتيب التأريض في المحطة، ووثائق جهة التشغيل.', 'The substation\'s earthing drawings; the operator\'s documents.'),
+      decides: T('ما يعنيه العطل خارج المحطة، وكيف يعمل الطاقم قرب موصلات التأريض.', 'What the fault means beyond the substation, and how a crew works near earth leads.'),
     },
   },
 };
@@ -140,7 +140,7 @@ export const HOWTO: Text[] = [
   T('احسب التيار الداخل إلى القطب ثم ارتفاع جهد الأرض (الموضوع 1).', 'Compute the current into the electrode, then the earth potential rise (topic 1).'),
   T('احسب جهد سطح الأرض حول القطب وجهدي اللمس والخطوة (الموضوع 2).', 'Compute the ground-surface voltage around the electrode and the touch and step voltages (topic 2).'),
   T('قدّر مقاومة القضبان مقابل حدّ المقاومة (الموضوع 3).', 'Estimate the rod resistance against the resistance limit (topic 3).'),
-  T('قبل أي عمل على موصلات التأريض اتبع الموضوع 4 وإجراء جهة عملك.', 'Before any work on earth leads, follow topic 4 and your employer\'s procedure.'),
+  T('قبل أي عمل قرب موصلات التأريض اقرأ الموضوع 4.', 'Before any work near earth leads, read topic 4.'),
   T('قارن الجهود بالمعيار الذي تعتمده جهة عملك؛ هذا المختبر لا يحكم عليها.', 'Compare the voltages with the criterion your employer uses; this lab does not judge them.'),
 ];
 
