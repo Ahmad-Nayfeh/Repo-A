@@ -66,7 +66,7 @@ test('player: next, back, pause, the counter, the text list, and a deep link ope
   await page.locator('[data-test=jr-goto-10]').click();
   await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 10 من 17');
   // progress is stored where the learner left (a deep link alone stores nothing: review r1 m-12)
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.journey.u0')!).step)).toBe(9);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('gs.journey.u0')!).step)).toBe(9);
 });
 
 test('checks in the scene: a wrong part says why, the right one is marked; finishing opens the next station', async ({ page }) => {

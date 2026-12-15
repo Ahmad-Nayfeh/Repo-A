@@ -458,7 +458,7 @@ export class JourneyScene {
     }
     this.choiceList = choices ?? [];
     this.declutter();
-    requestAnimationFrame(() => this.stage.invalidate()); // a second frame measures the new buttons (CSS2D shows them on render)
+    if (!same && choices) requestAnimationFrame(() => this.stage.invalidate()); // a second frame measures new buttons (CSS2D shows them on render)
     for (const [id, el] of this.choiceEls) { el.classList.toggle('ok', marks[id] === 'ok'); el.classList.toggle('no', marks[id] === 'no'); }
     this.stage.wake();
   }
