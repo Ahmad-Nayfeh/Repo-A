@@ -57,7 +57,7 @@ export const UI = {
   procIsolate: T('عزل القسم للعمل', 'Isolate for work'),
   procRestore: T('الإعادة بعد العمل', 'Restore after work'),
   rules: T('قواعد السلامة الخمس', 'The five safety rules'),
-  rulesSrc: T('كما تصفها مصادر ثانوية منشورة لمعيار EN 50110-1، بترتيبها المعتاد.', 'As public secondary sources describe EN 50110-1, in their usual order.'),
+  rulesSrc: T('كما تصفها مصادر ثانوية منشورة لمعيار EN 50110-1، بالترتيب الذي تذكره.', 'As public secondary sources describe EN 50110-1, in the order they give.'),
   rulesLifted: T('تُرفع بالترتيب العكسي عند الإعادة.', 'Lifted in reverse order on restoration.'),
   stepN: T('الخطوة {n} من {of}', 'Step {n} of {of}'),
   hint: T('تلميح', 'Hint'),
@@ -211,7 +211,7 @@ export const STEP_GOAL: Record<ProcId, Record<string, Text>> = {
   },
   restore: {
     cover: T('آخر خطوة في العمل تحت التصريح: يعيد فريق العمل غطاء حجرة الكابل.', 'The last act of the work under the permit: the working party refits the cable cover.'),
-    clear: T('يُخلي المسؤول عن العمل التصريح: سُحب الفريق والأدوات وأي تأريض إضافي، فتلغي التصريح. الكابل الذي أُصلح يُختبر عادةً قبل إعادته للخدمة، بوثيقة سلامة خاصة بالاختبار وفق قواعد جهة العمل؛ هذا الاختبار خارج هذا التمرين.', 'The person in charge of the work clears the permit: party, tools and any extra earths withdrawn, so you cancel the permit. A repaired cable is normally tested before it goes back into service, under its own safety document for testing by the employer\'s rules; that test is outside this exercise.'),
+    clear: T('يُخلي المسؤول عن العمل التصريح: سُحب الفريق والأدوات وأي تأريض إضافي، فتلغي التصريح. الكابل الذي أُصلح يُختبر قبل إعادته للخدمة، بوثيقة سلامة خاصة بالاختبار وفق قواعد جهة العمل؛ هذا الاختبار خارج هذا التمرين.', 'The person in charge of the work clears the permit: party, tools and any extra earths withdrawn, so you cancel the permit. A repaired cable is tested before it goes back into service, under its own safety document for testing by the employer\'s rules; that test is outside this exercise.'),
     unscreen: T('أزِل لافتات الأجزاء الحيّة من الوحدتين.', 'Remove the live-part notices from both RMUs.'),
     unearth: T('القاعدة 4 عكسيًّا: أزِل قفل التأريض وارفع التأريض عند الطرفين.', 'Rule 4 in reverse: remove the earth padlocks and take both earths off.'),
     unlock: T('القاعدة 2 عكسيًّا: أزِل قفلي المفتاحين والبطاقات.', 'Rule 2 in reverse: remove the switch padlocks and tags.'),
@@ -240,7 +240,7 @@ export function parts(tee: 'fuse' | 'cb'): Part[] {
     { id: 'tank', inside: true, title: T('خزان غاز SF6', 'SF6 gas tank'), body: T('خزان فولاذي مقاوم للصدأ ملحوم ومُحكم، مملوء بغاز SF6. الغاز يعزل الأجزاء الحيّة ويطفئ القوس داخل المفاتيح، فتصير الوحدة صغيرة. لا يُفتح في الموقع.', 'A welded, sealed stainless-steel tank filled with SF6 gas. The gas insulates the live parts and quenches the arc inside the switches, so the unit can be compact. It is never opened on site.') },
     { id: 'busbar', inside: true, title: T('قضبان التوزيع (الباسبار)', 'Busbars'), body: T('ثلاثة قضبان نحاسية (L1 L2 L3) تصل الوحدات الثلاث. يمرّ فيها تيار الحلقة عبر الوحدة، ومنها يتغذّى المحوّل.', 'Three copper bars (L1 L2 L3) joining the three functional units. The ring current passes through them, and the transformer is fed from them.'), labs: [LAB.power] },
     { id: 'switch', inside: true, title: T('المفتاح ثلاثي الأوضاع', 'The 3-position switch'), body: T('محور واحد لكل وحدة يدير شفرات الأطوار الثلاثة معًا: مغلق (إلى الباسبار)، مفتوح، مؤرَّض (إلى نقاط التأريض). مفتاح فصل الحمل: يقطع تيار الحمل ويمكنه الإغلاق على عطل، لكنه لا يقطع تيار العطل.', 'One shaft per unit turns the blades of all three phases together: closed (to the busbars), open, earthed (to the earthing contacts). A load-break switch: it breaks load current and can close onto a fault, but it cannot break fault current.'), labs: [LAB.sc] },
-    { id: 'earthC', inside: true, title: T('نقاط التأريض', 'Earthing contacts'), body: T('في وضع التأريض تلمس الشفرات نقاط التأريض، فتتصل أطوار الكابل الثلاثة بالأرض وببعضها: تأريض وقصر معًا (القاعدة 4). مفتاح التأريض مصمَّم ليتحمّل الإغلاق على كابل حيّ مرّة أو بضع مرّات، وهذا حماية من الخطأ، لا طريقة عمل.', 'In the earthed position the blades touch the earthing contacts: the three cable cores are connected to earth and to each other, earthed and short-circuited together (rule 4). The earthing switch is designed to survive closing onto a live cable once or a few times: a protection against error, never a method.'), labs: [LAB.sc] },
+    { id: 'earthC', inside: true, title: T('نقاط التأريض', 'Earthing contacts'), body: T('في وضع التأريض تلمس الشفرات نقاط التأريض، فتتصل أطوار الكابل الثلاثة بالأرض وببعضها: تأريض وقصر معًا (القاعدة 4). مفتاح التأريض مصمَّم ليتحمّل الإغلاق على كابل حيّ عددًا محدودًا من المرّات (فئة E1 مرّتين، و E2 خمس مرّات، IEC 62271-102)، وهذا حماية من الخطأ، لا طريقة عمل.', 'In the earthed position the blades touch the earthing contacts: the three cable cores are connected to earth and to each other, earthed and short-circuited together (rule 4). The earthing switch is designed to survive closing onto a live cable a limited number of times (class E1 twice, E2 five times, IEC 62271-102): a protection against error, never a method.'), labs: [LAB.sc] },
     { id: 'gauge', title: T('مقياس ضغط الغاز', 'Gas pressure gauge'), body: T('الأخضر سليم والأحمر منخفض. تحت الحدّ الأدنى للتشغيل لا تُضمن قدرة العزل وإطفاء القوس: لا تشغّل وأبلغ. جرّب «ضغط غاز منخفض» في المحاكاة.', 'Green is normal, red is low. Below the minimum functional pressure insulation and arc quenching are not guaranteed: do not operate, report it. Try "low gas pressure" in the simulation.') },
     { id: 'mimic', title: T('المخطط التمثيلي ومؤشّر الوضع', 'Mimic diagram and position indicator'), body: T('الرسم على الواجهة يبيّن الدائرة، والمؤشّر الدوّار والراية يبيّنان الوضع الحقيقي: I على أحمر مغلق، O على أخضر مفتوح، ⏚ على أصفر مؤرَّض. اللون ومعه رمز دائمًا.', 'The drawing on the front shows the circuit; the turning indicator and the flag show the real position: I on red closed, O on green open, ⏚ on yellow earthed. Colour always comes with a symbol.') },
     { id: 'shafts', title: T('فتحتا ذراع التشغيل', 'Operating-shaft sockets'), body: T('الفتحة العليا للمفتاح (I ↔ O) والسفلى للتأريض (O ↔ ⏚). تُدار بذراع تشغيل يدوي. غطاء أصفر يسدّ الفتحة التي يمنعها القفل الميكانيكي، فترى القفل بعينك.', 'The upper socket is for the switch (I ↔ O), the lower one for earthing (O ↔ ⏚), turned with a manual operating handle. A yellow shutter covers the socket that the interlock blocks, so you can see the interlock.'), labs: [LAB.ilock] },
@@ -267,3 +267,23 @@ export const SOURCES: Text[] = [
 ];
 
 export const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+
+/**
+ * One case card per field procedure (teaching rule 8, D-101): the scenario, what is involved, and what it decides, with
+ * the kit's wording (CaseCard). It names no step and no order: the steps are the exercise (evidence field.isolate and
+ * field.restore), and the five rules on the page are their frame.
+ */
+export const FIELD_CASE: Record<'isolate' | 'restore', { title: Text; scenario: Text; involved: Text; decides: Text }> = {
+  isolate: {
+    title: T('حالة: عمل على نهاية كابل في وحدة RMU', 'Case: work on a cable end in an RMU'),
+    scenario: T('قسم كابل بين الوحدتين A و B متغذٍّ من طرفيه، وطاقم يحتاج أن يبدّل نهايته في الوحدة A.', 'A cable section between RMUs A and B is fed from both ends, and a crew needs to replace its end in RMU A.'),
+    involved: T('برنامج التبديل المعتمد، والوحدتان A و B بأقفالهما وأقفال التأمين، وكاشف جهد مُختبَر، وتصريح العمل، وقواعد جهة التشغيل.', 'The approved switching schedule, RMUs A and B with their interlocks and padlocks, a tested voltage detector, the permit to work, and the network operator\'s rules.'),
+    decides: T('متى يصير القسم مكانًا آمنًا للعمل، ومتى يصدر تصريح العمل.', 'When the section becomes a safe place of work, and when the permit to work can be issued.'),
+  },
+  restore: {
+    title: T('حالة: إعادة القسم إلى الخدمة بعد العمل', 'Case: returning the section to service after the work'),
+    scenario: T('انتهى العمل على نهاية الكابل في الوحدة A، والقسم ما زال معزولًا ومؤرَّضًا تحت التصريح.', 'The work on the cable end in RMU A is finished, and the section is still isolated and earthed under the permit.'),
+    involved: T('المسؤول عن العمل وتصريحه، وبرنامج التبديل المعتمد، والوحدتان A و B، وقواعد جهة التشغيل.', 'The person in charge of the work and the permit, the approved switching schedule, RMUs A and B, and the network operator\'s rules.'),
+    decides: T('متى يُلغى التصريح ويعود القسم إلى الخدمة.', 'When the permit is cancelled and the section goes back into service.'),
+  },
+};

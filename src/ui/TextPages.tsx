@@ -4,6 +4,7 @@ import * as P from '../data/params';
 import { ENGINE_VERSION } from '../engine/version';
 import { PageHead } from './PageHead';
 import { bidi } from '../lab/kit/bidi';
+import { Note } from '../lab/kit/template';
 
 // HEAD = the repository's default branch (today claude/new-session-k41b2n; `main` once it exists). See docs/site-move.md.
 /** Project documents are published with the game (scripts/build_docs.mjs, D-022); the source repository is private. */
@@ -32,7 +33,8 @@ export function ModelNotes(_p: { go: (h: string) => void }) {
     <div class="page ds-page ds-narrow screen">
       <PageHead crumbs={[{ href: '#/settings', label: t('settings') }]} title={t('modelNotes')} sub={t('rulesetNote')} />
       <ul class="notes">
-        {SIMPLIFICATIONS.map((s) => <li key={s.id}><code dir="ltr">{s.id}</code> <span>{bidi(lang.value === 'ar' ? s.ar : s.en)}</span></li>)}
+        {/* teaching rule 11 (D-101): each note carries the kit's label, «افتراض» or «ملاحظة», distinct by border and word */}
+        {SIMPLIFICATIONS.map((s) => <li key={s.id}><Note kind={s.kind} test={`mn-${s.kind}`}><p><code dir="ltr">{s.id}</code> <span>{bidi(lang.value === 'ar' ? s.ar : s.en)}</span></p></Note></li>)}
       </ul>
       <h2>Parameters</h2>
       <p class="muted">verified = read in the primary source · secondary = faithful reproduction · derived = our calculation · assumption = no public source (labelled). IDs refer to research/SOURCES.md.</p>
@@ -59,7 +61,7 @@ const GLOSSARY: { en: string; ar: string; def_en: string; def_ar: string }[] = [
   { en: 'Earth-only FPI', ar: 'مؤشر أرضي فقط', def_en: 'An FPI that only detects residual (earth) current. It cannot see a fault with no earth current, so "not flagged" proves nothing.', def_ar: 'مؤشر يكشف التيار المتبقي (الأرضي) فقط، فلا يرى عطلًا بلا تيار أرضي؛ لذا عدم تأشيره لا يثبت شيئًا.' },
   { en: 'Residual current (3I₀)', ar: 'التيار المتبقي (3I₀)', def_en: 'Sum of the three phase currents; non-zero when current returns through earth.', def_ar: 'مجموع تيارات الأطوار الثلاثة؛ لا يساوي صفرًا عندما يعود التيار عبر الأرض.' },
   { en: 'Neutral earthing resistor (NER)', ar: 'مقاومة تأريض التعادل (NER)', def_en: 'Resistor between the transformer star point and earth that limits earth-fault current.', def_ar: 'مقاومة بين نقطة نجمة المحول والأرض تحد من تيار العطل الأرضي.' },
-  { en: 'Backfeed', ar: 'التغذية العكسية', def_en: 'Supplying a section from the other end of the ring, usually by closing the NOP. Check capacity and voltage first.', def_ar: 'تغذية جزء من الطرف الآخر للحلقة، غالبًا بغلق نقطة الفتح الطبيعية. تحقَّق من السعة والجهد أولًا.' },
+  { en: 'Backfeed', ar: 'التغذية العكسية', def_en: 'Supplying a section from the other end of the ring by closing the NOP. Check capacity and voltage first.', def_ar: 'تغذية جزء من الطرف الآخر للحلقة بغلق نقطة الفتح الطبيعية. تحقَّق من السعة والجهد أولًا.' },
   { en: 'Trial close', ar: 'الإغلاق التجريبي', def_en: 'Re-energising a possibly faulted section to see whether the fault is there - a control-room decision with delays and safety checks.', def_ar: 'إعادة تغذية جزء قد يكون معطوبًا لمعرفة إن كان العطل فيه - قرار من غرفة التحكم مع مهلة وفحوص سلامة.' },
   { en: 'Isolate, secure, prove dead, earth', ar: 'اعزل، أمِّن، تحقَّق من انعدام الجهد، أرِّض', def_en: 'The safe sequence before work: open all sources, lock & tag, verify absence of voltage with an approved device, then earth.', def_ar: 'التسلسل الآمن قبل العمل: افتح كل مصادر التغذية، اقفل وعلِّق بطاقة، تحقَّق من انعدام الجهد بجهاز معتمد، ثم أرِّض.' },
   { en: 'Interlock', ar: 'التعشيق', def_en: 'A means that makes a wrong operation impossible, or refuses it: mechanical inside a panel, trapped keys between equipment, electrical through auxiliary contacts and logic, and protection logic between relays (Interlocking lab).', def_ar: 'وسيلة تجعل التشغيل الخطأ مستحيلًا أو ترفضه: ميكانيكية داخل اللوحة، ومفاتيح محتجزة بين المعدّات، وكهربائية بملامسات مساعدة ومنطق، ومنطق حماية بين المرحّلات (مختبر التعشيق).' },

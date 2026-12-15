@@ -9,7 +9,7 @@ const T = (ar: string, en: string): Text => ({ ar, en });
 /** How a value is obtained (rule 1). */
 export type How = 'given' | 'measured' | 'calculated' | 'chosen' | 'constant' | 'assumed';
 /** The usual source document of a value (rule 5). */
-export type Doc = 'sld' | 'nameplate' | 'datasheet' | 'manual' | 'test' | 'settings' | 'study' | 'planning' | 'survey' | 'standard' | 'assumption' | 'lab' | 'choice';
+export type Doc = 'sld' | 'nameplate' | 'datasheet' | 'manual' | 'test' | 'settings' | 'study' | 'planning' | 'survey' | 'records' | 'standard' | 'assumption' | 'lab' | 'choice';
 
 export const HOW: Record<How, Text> = {
   given: T('معطى', 'Given'),
@@ -30,7 +30,8 @@ export const DOC: Record<Doc, Text> = {
   study: T('دراسة القصر من شركة التوزيع (network study)', 'Utility network study (fault levels)'),
   planning: T('معايير التخطيط لدى شركة التوزيع أو الكود (planning standard)', 'Utility planning standard or code'),
   survey: T('قياسات الموقع (site survey)', 'Site survey (measurements)'),
-  standard: T('المعيار (IEC)', 'The standard (IEC)'),
+  records: T('سجلات مركز التحكم (SCADA ونظام إدارة الانقطاعات وسجل المشتركين)', 'Control-centre records (SCADA, the outage management system, the customer register)'),
+  standard: T('المعيار (IEC أو IEEE)', 'The standard (IEC or IEEE)'),
   assumption: T('افتراض في هذا المختبر', 'An assumption of this lab'),
   lab: T('يُحسب في هذا المختبر', 'Calculated in this lab'),
   choice: T('اختيار من يُجري الحساب', 'The choice of whoever does the calculation'),

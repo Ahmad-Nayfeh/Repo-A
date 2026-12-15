@@ -1,6 +1,10 @@
 {
-  "saidi": "\\mathrm{SAIDI}=\\frac{\\sum N_i\\,r_i}{N_T}",
-  "saifi": "\\mathrm{SAIFI}=\\frac{\\sum N_i}{N_T}",
-  "caidi": "\\mathrm{CAIDI}=\\frac{\\mathrm{SAIDI}}{\\mathrm{SAIFI}}=\\frac{\\sum N_i\\,r_i}{\\sum N_i}",
-  "ens": "\\mathrm{ENS}=\\sum P_i\\,r_i"
+  "cmi": "\\st{1}{\\mathrm{CMI}}=\\sum\\st{2}{N_i}\\,\\st{3}{r_i}",
+  "p": "\\st{1}{P_i}=\\sqrt{3}\\,\\st{2}{U_n}\\,\\st{3}{I_i}\\,\\st{4}{\\mathrm{PF}}",
+  "ens": "\\st{1}{\\mathrm{ENS}}=\\frac{\\sum\\st{2}{P_i}\\,\\st{3}{r_i}}{60}",
+  "saidi": "\\st{1}{\\mathrm{SAIDI}}=\\frac{\\st{2}{\\mathrm{CMI}}}{\\st{3}{N_T}}",
+  "saifi": "\\st{1}{\\mathrm{SAIFI}}=\\frac{\\sum\\st{2}{N_i}}{\\st{3}{N_T}}",
+  "caidi": "\\st{1}{\\mathrm{CAIDI}}=\\frac{\\st{2}{\\mathrm{SAIDI}}}{\\st{3}{\\mathrm{SAIFI}}}",
+  "transfer": "\\st{1}{I_T}=\\st{2}{I_F}+\\sum\\st{3}{I_j}",
+  "fit": "\\st{1}{I_T}\\leq\\st{2}{I_z}"
 }

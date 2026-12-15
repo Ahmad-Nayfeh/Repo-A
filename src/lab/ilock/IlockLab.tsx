@@ -9,7 +9,8 @@ import {
 import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { ButSoChain, ButSoTable, useChain, type ButSoStep } from '../kit/ButSoChain';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, type QuizItem, Rx, bidi, svgText } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, type QuizItem, Rx, RxS, bidi, svgText } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, TPL } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { Icon } from '../../ui/icons';
@@ -17,6 +18,8 @@ import { store } from '../../i18n/i18n';
 import { IL } from '../../data/constants';
 import { S, CHAIN, QA, type KindId } from './strings';
 import { q1, q2, q3, type Made } from './items';
+import F from './ilock.texmap';
+import { SYMS, FORMULAS, TOPICS, PROSE, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
 import './ilock.css';
 
 /**
@@ -421,14 +424,21 @@ function Screen5({ onDone }: { onDone: () => void }) {
   );
 }
 
-// ── «افهم» worked example (values from the engine) ───────────────────────────────────────────────────────────────
-function e1Steps(): NStep[] {
-  const b = { start: 40, out: 5, path: PATH_MS.aux, input: 10 }, a = arrival(b), mn = minDelay(b, 20);
+// ── «افهم» worked example (values from the engine; teaching rule 4, D-101: inputs first, steps in symbols) ─────────────
+export const E1 = { start: 40, out: 5, path: PATH_MS.aux, input: 10, margin: 20, td: 100, cb: 60, graded: 500 };
+export const IN_E1: WInput[] = [
+  { sym: 't_start', value: String(E1.start), unit: 'ms', src: 'manual' }, { sym: 't_out', value: String(E1.out), unit: 'ms', src: 'manual' },
+  { sym: 't_path', value: String(E1.path), unit: 'ms', src: 'manual', note: { ar: '(مرحّل مساعد)', en: '(an auxiliary relay)' } }, { sym: 't_in', value: String(E1.input), unit: 'ms', src: 'manual' },
+  { sym: 'm', value: String(E1.margin), unit: 'ms', src: 'settings' }, { sym: 'T', value: String(E1.td), unit: 'ms', src: 'settings' },
+  { sym: 't_CB', value: String(E1.cb), unit: 'ms', src: 'datasheet' }, { sym: 'T_g', value: String(E1.graded), unit: 'ms', src: 'settings' },
+];
+export function e1Steps(): NStep[] {
+  const b = { start: E1.start, out: E1.out, path: E1.path, input: E1.input }, a = arrival(b), mn = minDelay(b, E1.margin);
   return [
-    { label: S.e1[0]!, formula: 't = 40 + 5 + 10 + 10', value: a, unit: 'ms', frac: 0 },
-    { label: S.e1[1]!, formula: `T = ${a} + 20`, value: mn, unit: 'ms', frac: 0 },
-    { label: S.e1[2]!, formula: '100 + 60', value: busClear(100, 60), unit: 'ms', frac: 0 },
-    { label: S.e1[3]!, formula: `(500 + 60) − (100 + 60)`, value: busClear(500, 60) - busClear(100, 60), unit: 'ms', frac: 0 },
+    { label: S.e1[0]!, sym: 't_arr = t_start + t_out + t_path + t_in', formula: `t_arr = ${E1.start} + ${E1.out} + ${E1.path} + ${E1.input}`, value: a, unit: 'ms', frac: 0 },
+    { label: S.e1[1]!, sym: 'T_min = t_arr + m', formula: `T_min = ${a} + ${E1.margin}`, value: mn, unit: 'ms', frac: 0 },
+    { label: S.e1[2]!, sym: 't_bus = T + t_CB', formula: `t_bus = ${E1.td} + ${E1.cb}`, value: busClear(E1.td, E1.cb), unit: 'ms', frac: 0 },
+    { label: S.e1[3]!, sym: 'Δt = (T_g + t_CB) − (T + t_CB) = T_g − T', formula: `Δt = (${E1.graded} + ${E1.cb}) − (${E1.td} + ${E1.cb})`, value: busClear(E1.graded, E1.cb) - busClear(E1.td, E1.cb), unit: 'ms', frac: 0 },
   ];
 }
 
@@ -466,27 +476,64 @@ export default function IlockLab({ go, screen, ret }: LabProps) {
       <p class="k-note" role="note"><Rx t={S.model} /></p>
     </>
   );
+  // teaching template (rule 10, D-101): topics, one section each, then how to use. Titles, transition lines and case cards
+  // are open; a topic's prose, formulas, notes and worked example wait for its screen. Topic 1 also waits for screens 2-4
+  // (the chain itself cannot finish before them; its table states their keys); topic 3 for screen 2 (it states C2's key:
+  // earthing frees S, the door lock holds it); topic 5 for screens 2-4 (its layers table states C2's reach, the keys' and
+  // the blocking margin and supervision) besides screen 5, whose picks it answers.
+  const need = (ns: number[]) => { const m = ns.find((n) => !op[n - 1]); return m === undefined ? null : m; };
+  const n1 = need([1, 2, 3, 4]), n3 = need([2, 3]), n5 = need([2, 3, 4, 5]);
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {op[1] && op[2] ? <section data-test="u-layers">
-        <p><Rx t={S.u1} /></p>
-        <table class="bs-sum il-layers">
-          <caption><Rx t={S.layersCap} /></caption>
-          <thead><tr>{S.layersCols.map((c, i) => <th key={i} scope="col"><Rx t={c} /></th>)}</tr></thead>
-          <tbody>{S.layers.map((r, i) => <tr key={i}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row"><Rx t={c} /></th> : <td key={j} data-l={tx(S.layersCols[j]!)}><Rx t={c} /></td>))}</tr>)}</tbody>
-        </table>
-        <p class="k-note"><SourceChip c={IL.mandatory} /> <SourceChip c={IL.aux} /> <SourceChip c={IL.keyNote} /></p>
-      </section> : lu(op[1] ? 3 : 2)}
-      {op[3] ? <section data-test="u-block">
-        <p><Rx t={S.u2} /></p>
-        <p class="k-ltr il-formula">{S.formula}</p>
-        <p><Rx t={S.E1d} /></p>
-        <FadedSteps title={S.E1} steps={e1Steps()} blank={[1, 3]} tol={0.005} onDone={(ok) => recordEvidence('ilock.block', ok, `${LAB}.e1`)} />
-        <p class="k-note"><SourceChip c={IL.race} /> <SourceChip c={IL.times} /></p>
-      </section> : lu(4)}
-      {op[0] ? <section data-test="u-table"><h3 class="k-h"><Rx t={S.sumH} /></h3><ButSoTable steps={CHAIN} caption={S.sumCap} cols={S.sumCols} /></section> : lu(1)}
+      <TopicList topics={(['chain', 'lineup', 'task', 'block', 'pick'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="chain" n={1} title={TOPICS.chain.title}>
+        <CaseCard {...TOPICS.chain.case} test="case-chain" />
+        {n1 === null ? <div data-test="u-table">
+          <p><RxS t={PROSE.chain} /></p>
+          <ButSoTable steps={CHAIN} caption={S.sumCap} cols={S.sumCols} />
+          <p class="k-note"><SourceChip c={IL.mandatory} /> <SourceChip c={IL.aux} /> <SourceChip c={IL.keyNote} /></p>
+        </div> : lu(n1)}
+      </Topic>
+      <Topic id="lineup" n={2} title={TOPICS.lineup.title} bridge={TOPICS.lineup.bridge}>
+        <CaseCard {...TOPICS.lineup.case} test="case-lineup" />
+        {op[1] ? <div data-test="u-lineup">
+          <p><RxS t={PROSE.lineup} /> <SourceChip c={IL.mandatory} /> <SourceChip c={IL.aux} /></p>
+          <Note kind="assume"><p><RxS t={NOTES.model} /></p></Note>
+        </div> : lu(2)}
+      </Topic>
+      <Topic id="task" n={3} title={TOPICS.task.title} bridge={TOPICS.task.bridge}>
+        <CaseCard {...TOPICS.task.case} test="case-task" />
+        {n3 === null ? <div data-test="u-task">
+          <p><RxS t={PROSE.task} /> <SourceChip c={IL.keyNote} /> <SourceChip c={IL.prove} /></p>
+          <Note kind="assume"><p><RxS t={NOTES.keys} /> <SourceChip c={IL.keyLocks} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.spare} /></p></Note>
+        </div> : lu(n3)}
+      </Topic>
+      <Topic id="block" n={4} title={TOPICS.block.title} bridge={TOPICS.block.bridge}>
+        <CaseCard {...TOPICS.block.case} test="case-block" />
+        {op[3] ? <div data-test="u-block">
+          <p><RxS t={PROSE.block} /> <SourceChip c={IL.blocking} /></p>
+          {sf('arr')}{sf('tmin')}{sf('sel')}{sf('bus')}{sf('save')}
+          <Note kind="assume"><p><RxS t={NOTES.times} /> <SourceChip c={IL.times} /> <SourceChip c={IL.race} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.superv} /> <SourceChip c={IL.lossOfBlock} /></p></Note>
+          <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1Steps()} blank={[1, 3]} tol={0.005} onDone={(ok) => recordEvidence('ilock.block', ok, `${LAB}.e1`)} />
+        </div> : lu(4)}
+      </Topic>
+      <Topic id="pick" n={5} title={TOPICS.pick.title} bridge={TOPICS.pick.bridge}>
+        <CaseCard {...TOPICS.pick.case} test="case-pick" />
+        {n5 === null ? <div data-test="u-layers">
+          <p><RxS t={PROSE.pick} /></p>
+          <table class="bs-sum il-layers">
+            <caption><Rx t={S.layersCap} /></caption>
+            <thead><tr>{S.layersCols.map((c, i) => <th key={i} scope="col"><Rx t={c} /></th>)}</tr></thead>
+            <tbody>{S.layers.map((r, i) => <tr key={i}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row"><Rx t={c} /></th> : <td key={j} data-l={tx(S.layersCols[j]!)}><Rx t={c} /></td>))}</tr>)}</tbody>
+          </table>
+          <Note kind="note"><p><RxS t={NOTES.proc} /> <SourceChip c={IL.prove} /></p></Note>
+        </div> : lu(n5)}
+      </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (
@@ -496,26 +543,33 @@ export default function IlockLab({ go, screen, ret }: LabProps) {
       <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>
   );
+  // «للمتقدمين» and «في الشبكة» wait for the screens they cue (D-100 decision 6, D-101): the standard's mandatory interlocks
+  // answer chain checks (screen 1); the bypass and the smart RMU's gas locks belong to screen 2; the scheme choices answer
+  // C6 (screen 4, review ilock-r1 I-3); the game notes name the procedure for the far end (the chain's result)
+  const o = (n: number) => screenOpen(n);
   const advanced = (
     <>
-      <p><Rx t={S.adv.std} /> <SourceChip c={IL.mandatory} /></p>
-      <p><Rx t={S.adv.proc} /> <SourceChip c={IL.mandatory} /></p>
-      <p><Rx t={S.adv.cbEarth} /> <SourceChip c={IL.mandatory} /></p>
-      <p><Rx t={S.adv.bypass} /> <SourceChip c={IL.aux} /> <SourceChip c={IL.override} /></p>
-      <p><Rx t={S.adv.sf6} /> <SourceChip c={IL.smart} /></p>
-      {/* these answer C6: they wait for screen 4, as «افهم» does (review ilock-r1 I-3) */}
-      {screenOpen(4) && <>
+      {o(1) && <>
+        <p><Rx t={S.adv.std} /> <SourceChip c={IL.mandatory} /></p>
+        <p><Rx t={S.adv.proc} /> <SourceChip c={IL.mandatory} /></p>
+        <p><Rx t={S.adv.cbEarth} /> <SourceChip c={IL.mandatory} /></p>
+      </>}
+      {o(2) && <>
+        <p><Rx t={S.adv.bypass} /> <SourceChip c={IL.aux} /> <SourceChip c={IL.override} /></p>
+        <p><Rx t={S.adv.sf6} /> <SourceChip c={IL.smart} /></p>
+      </>}
+      {o(4) && <>
         <p><Rx t={S.adv.perm} /> <SourceChip c={IL.race} /></p>
         <p><Rx t={S.adv.lan} /> <SourceChip c={IL.lossOfBlock} /></p>
         <p><Rx t={S.adv.backup} /> <SourceChip c={IL.blocking} /></p>
       </>}
+      {!(o(1) && o(2) && o(4)) && <p class="k-note" data-test="adv-later"><Rx t={TPL.advLater} /></p>}
       <p class="k-note"><Rx t={S.adv.notModel} /></p>
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g1} /></p>
-      <p><Rx t={S.grid.g2} /></p>
+      {o(1) ? <><p><Rx t={S.grid.g1} /></p><p><Rx t={S.grid.g2} /></p></> : <p class="k-note" data-test="grid-later"><Rx t={TPL.advLater} /></p>}
       <a class="btn ghost" href="#/field/isolate"><Rx t={S.grid.field} /></a>
       <a class="btn ghost" href="#/gallery/rmu"><Rx t={S.grid.rmu} /></a>
       <a class="btn ghost" href="#/gallery/substation"><Rx t={S.grid.sub} /></a>
@@ -524,7 +578,7 @@ export default function IlockLab({ go, screen, ret }: LabProps) {
       <a class="btn ghost" href="#/control"><Rx t={S.grid.control} /></a>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} ret={ret} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} ret={ret} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }
 
 /** exported for tests */

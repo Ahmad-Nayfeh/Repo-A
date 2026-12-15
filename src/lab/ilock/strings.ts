@@ -206,8 +206,6 @@ export const S = {
   ] as { id: string; t: Text; a: KindId; also: KindId[]; w: Text }[],
 
   // ── «افهم» ────────────────────────────────────────────────────────────────────────────────────────────────────
-  idea: T('الفكرة', 'The idea'),
-  u1: T('لا طبقة أفضل من الأخرى في كل شيء: كل طبقة تُختار لمداها، ولكل واحدة طريقة فشل يجب أن تقع على الجهة الآمنة.', 'No layer beats the others at everything: each is chosen for its reach, and each has a way of failing that must fall on the safe side.'),
   layersCap: T('طبقات التعشيق: المدى وطريقة الفشل', 'The interlock layers: reach and failure'),
   layersCols: [T('الطبقة', 'Layer'), T('تصل إلى', 'Reaches'), T('تفشل حين', 'Fails when'), T('ما يحمي من فشلها', 'What guards its failure')] as Text[],
   layers: [
@@ -217,11 +215,8 @@ export const S = {
     [T('منطق الحماية', 'Protection logic'), T('قرارات المرحّلات بين الخلايا والمحطات', 'relay decisions between panels and substations'), T('تضيع الإشارة أو تتأخّر', 'a signal is lost or late'), T('هامش زمني ومراقبة القناة واحتياط بطيء', 'a time margin, channel supervision and a slow backup')],
     [T('الإجراء (فوق كل الطبقات)', 'The procedure (above every layer)'), T('كل شيء، والطرف البعيد للكابل', 'everything, including the far end of the cable'), T('يُتخطّى', 'it is skipped'), T('تصريح العمل والتحقّق من غياب الجهد في كل مرة', 'the permit to work and proving dead every time')],
   ] as [Text, Text, Text, Text][],
-  u2: T('في مخطّط الحجب، الإشارة تسابق تأخير المرحّل الوارد. يبقى المخطّط انتقائيًا إن وصلت الإشارة قبل انتهاء التأخير بهامش:', 'In a blocking scheme the signal races the incomer relay\'s delay. The scheme stays selective if the signal arrives a margin before the delay expires:'),
-  formula: 'T ≥ t_start + t_out + t_path + t_in + m',
   E1: T('مثال: مرحّل مساعد في الطريق', 'Example: an auxiliary relay in the path'),
-  E1d: T('بدء 40 ms، وملامس خرج 5 ms، ومرحّل مساعد 10 ms، وتعرّف دخل 10 ms، وهامش 20 ms. التأخير المضبوط 100 ms، وزمن فتح القاطع 60 ms، والوارد المنسَّق زمنيًا ينتظر 500 ms.', 'Start 40 ms, output contact 5 ms, auxiliary relay 10 ms, input recognition 10 ms, margin 20 ms. The delay set is 100 ms, the breaker opens in 60 ms, and a time-graded incomer waits 500 ms.'),
-  e1: [T('وصول الإشارة', 'Signal arrives'), T('أقصر تأخير انتقائي', 'Shortest selective delay'), T('مدة عطل القضبان مع الحجب، بالتأخير المضبوط 100 ms', 'Busbar fault duration with blocking, at the 100 ms delay set'), T('ما يوفّره الحجب على عطل القضبان', 'What blocking saves on a busbar fault')],
+  e1: [T('وصول الإشارة', 'Signal arrives'), T('أقصر تأخير انتقائي', 'Shortest selective delay'), T('مدة عطل القضبان مع الحجب، بالتأخير المضبوط', 'Busbar fault duration with blocking, at the delay set'), T('ما يوفّره الحجب على عطل القضبان', 'What blocking saves on a busbar fault')],
   sumH: T('ملخص السلسلة', 'The chain in summary'),
 
   // ── «تحقّق» seeded items ──────────────────────────────────────────────────────────────────────────────────────

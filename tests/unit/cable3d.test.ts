@@ -71,7 +71,7 @@ describe('MV cable gallery data', () => {
     expect(u0.toFixed(2)).toBe('7.97');
     expect((u0 / (CORE.rCS * ln)).toFixed(1)).toBe('2.1');
     expect((u0 / (CORE.rX * ln)).toFixed(1)).toBe('1.5');
-    expect(part('xlpe').body.en).toContain('about 2.1 kV/mm at the inner surface of the insulation (over the conductor screen) and 1.5 kV/mm');
+    expect(part('xlpe').body.en).toContain('2.1 kV/mm at the inner surface and 1.5 kV/mm at the outer surface');
   });
 
   it('geometry: radii from the catalogue, touching cores, overall ≈ 80 mm, screen ≈ 25 mm²', () => {

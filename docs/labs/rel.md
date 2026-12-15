@@ -79,12 +79,13 @@ The ring (illustrative): feeder A from grid station A through RMUs A1 (80 custom
 
 ## 4. «افهم»
 
-Five paragraphs: the breaker trips the whole feeder, restoration in stages; Σ N·t and the 5-min (IEEE) / 3-min (Ofgem) thresholds; SAIDI, SAIFI, CAIDI, ENS with NT = all served; sectionalising lowers SAIFI, speed lowers SAIDI, FLISR under 5 min lowers SAIFI and may raise CAIDI; speed never bypasses the operator's rules. Formulas (`rel.texmap`): SAIDI, SAIFI, CAIDI, ENS.
-
-Worked examples (`FadedSteps`: CMI, SAIDI, SAIFI, CAIDI):
-- **E1 (full):** 10000 served; 300 at 40 min, 200 at 75, 100 at 360 → 63000 customer·min, SAIDI 6.3, SAIFI 0.06, CAIDI 105 min.
-- **E2 (SAIDI and CAIDI blank):** 2000 served; 250 at 12, 150 at 50, 60 at 180 → 21300, **10.65**, 0.23, **46.30** min.
-Then C11. Neither example equals a check answer.
+On the lab template since D-101 (docs/TEACHING-RULES.md; data in `src/lab/rel/teach.ts`): overview and symbol table above the steps (N_i, r_i, t_s, CMI, P_i, U_n, I_i, PF, ENS, N_T, SAIDI, SAIFI, CAIDI, I_F, I_j, I_T, I_z, ΔI; the meanings of t_s, CMI, N_T, SAIDI, SAIFI, CAIDI, I_T and ΔI wait for the screens whose items they answer), then three topics, each with a case card and a transition line; a topic's prose, formulas, notes and worked examples wait for its screen:
+1. **One fault** (screen 1): the breaker trips the whole feeder, restoration in stages, Σ N_i·r_i, the 5-min IEEE threshold t_s and momentary interruptions; formulas CMI, P_i = √3·U_n·I_i·PF, ENS = Σ P_i·r_i/60; E0 (full): 150 at 45 min and 90 at 120 min, 900 and 540 kW → 17550 customer·min, 1755 kWh.
+2. **A year of faults** (screens 1 and 2): SAIDI = CMI/N_T, SAIFI = Σ N_i/N_T with MAIFI as its variant (r_i ≤ t_s), CAIDI = SAIDI/SAIFI; E1 (full) and E2 (SAIDI and CAIDI blank, evidence `rel.e2`) as before, with their inputs first; then C11.
+   - **E1:** 10000 served; 300 at 40 min, 200 at 75, 100 at 360 → 63000 customer·min, SAIDI 6.3, SAIFI 0.06, CAIDI 105 min.
+   - **E2:** 2000 served; 250 at 12, 150 at 50, 60 at 180 → 21300, **10.65**, 0.23, **46.30** min.
+3. **FLISR** (screen 3): locate between the last flagged and the first unflagged FPI, isolate, reclose, close the open point as far as I_T ≤ I_z; formulas I_T = I_F + Σ I_j and I_T ≤ I_z; E3 (full): I_F 150 A, loads 40, 35 and 50 A → 275 A, ΔI = 25 A against 300 A.
+Then «كيف تستخدم هذا». Neither example equals a check answer.
 
 ## 5. «تحقّق»
 

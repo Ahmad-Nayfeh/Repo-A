@@ -1,0 +1,7 @@
+{
+  "arr": "\\st{1}{t_{arr}}=\\st{2}{t_{start}}+\\st{3}{t_{out}}+\\st{4}{t_{path}}+\\st{5}{t_{in}}",
+  "tmin": "\\st{1}{T_{min}}=\\st{2}{t_{arr}}+\\st{3}{m}",
+  "sel": "\\st{1}{T}\\geq\\st{2}{T_{min}}",
+  "bus": "\\st{1}{t_{bus}}=\\st{2}{T}+\\st{3}{t_{CB}}",
+  "save": "\\st{1}{\\Delta t}=\\st{2}{T_g}-\\st{3}{T}"
+}

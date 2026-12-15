@@ -49,7 +49,7 @@ export const STAGES: Stage[] = [
   },
   {
     id: 'feeder', icon: 'feeder', label: 'V', src: 'KSA-02',
-    voltage: { ar: '13.8 kV (و33 kV في بعض المناطق)', en: '13.8 kV (33 kV in some areas)' },
+    voltage: { ar: '13.8 kV (وتستعمل شبكات توزيع SEC أيضًا 33 kV)', en: '13.8 kV (SEC\'s distribution networks also use 33 kV)' },
     title: { ar: 'مغذيات الجهد المتوسط في حلقة مفتوحة', en: 'MV feeders in an open loop' },
     what: { ar: 'كابلات أرضية تمر من وحدة RMU إلى أخرى، وتربط محطتين (أو قضيبين في المحطة نفسها) على شكل حلقة، لكنها تُشغَّل مفتوحة عند «نقطة الفتح الطبيعية».', en: 'Underground cables run from RMU to RMU between two grid stations (or two buses of one station) as a loop, but the loop is operated open at the normally open point.' },
     why: { ar: 'الحلقة تسمح بتغذية أي جزء من الجهتين: عند عطل يُعزل الجزء المعطوب ويُغذّى الباقي من الجهة الأخرى. تخطيط SEC يحدد طول المغذي حتى نقطة الفتح بـ7.5 km على 13.8 kV.', en: 'The loop lets every section be fed from either side: after a fault the bad section is isolated and the rest is fed from the other end. SEC planning limits a 13.8 kV feeder to 7.5 km up to the open point.' },

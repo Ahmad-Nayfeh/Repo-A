@@ -16,6 +16,10 @@ import * as POT from '../../src/lab/power/teach';
 import * as LOT from '../../src/lab/load/teach';
 import * as EAT from '../../src/lab/earth/teach';
 import * as PVT from '../../src/lab/pv/teach';
+import * as RET from '../../src/lab/rel/teach';
+import * as ILT from '../../src/lab/ilock/teach';
+import * as RES from '../../src/lab/rel/strings';
+import * as ILS from '../../src/lab/ilock/strings';
 import * as CAS from '../../src/lab/cable/strings';
 import * as TXS from '../../src/lab/tx/strings';
 import * as EAS from '../../src/lab/earth/strings';
@@ -30,6 +34,8 @@ import POF from '../../src/lab/power/power.texmap';
 import LOF from '../../src/lab/load/load.texmap';
 import EAF from '../../src/lab/earth/earth.texmap';
 import PVF from '../../src/lab/pv/pv.texmap';
+import REF from '../../src/lab/rel/rel.texmap';
+import ILF from '../../src/lab/ilock/ilock.texmap';
 
 /**
  * The teaching rules (docs/TEACHING-RULES.md, D-097) that a test can hold: rule 12 (no en or em dash in user-facing
@@ -54,8 +60,12 @@ const PILOTS: Record<string, { SYMS: Sym[]; FORMULAS: Record<string, FormulaDef>
   load: { SYMS: LOT.SYMS, FORMULAS: LOT.FORMULAS, mathml: LOF },
   earth: { SYMS: EAT.SYMS, FORMULAS: EAT.FORMULAS, mathml: EAF },
   pv: { SYMS: PVT.SYMS, FORMULAS: PVT.FORMULAS, mathml: PVF },
+  // phase 4 (D-101)
+  rel: { SYMS: RET.SYMS, FORMULAS: RET.FORMULAS, mathml: REF },
+  ilock: { SYMS: ILT.SYMS, FORMULAS: ILT.FORMULAS, mathml: ILF },
 };
-const LATER = ['ilock', 'rel'];
+/** every lab is on the template since D-101: a new lab joins PILOTS, never this list */
+const LATER: string[] = [];
 
 /** TeX left once every \st{n}{…} is cut out: only constants and layout commands may remain (rule 3). */
 const ALLOWED_CMDS = new Set(['frac', 'sqrt', 'left', 'right', 'cdot', 'times', 'max', 'min', 'geq', 'leq', 'qquad', 'quad', 'approx', 'cos', 'sin', 'tan', 'ln', 'sum']);
@@ -65,7 +75,7 @@ const ALLOWED_CMDS = new Set(['frac', 'sqrt', 'left', 'right', 'cdot', 'times', 
  */
 const CONSTANTS = ['\\sqrt{3}', '\\sqrt{2}', '2\\pi', '^2', '-1', '1+', '2\\,', '3\\,', '0.95', '0.6', '\\mathrm{j}'];
 /** constants allowed in one formula only (review r4 I-6): Dwight's 4, the base 2 of the ageing doubling, 1 − PF² */
-const ONLY: Record<string, string[]> = { 'earth/rod': ['4\\,'], 'load/v': ['2^'], 'power/tan': ['1-'] };
+const ONLY: Record<string, string[]> = { 'earth/rod': ['4\\,'], 'load/v': ['2^'], 'power/tan': ['1-'], 'rel/ens': ['{60}'] };
 function residue(tex: Tex, extra: string[] = []): string {
   let r = tex;
   for (const [a, b] of [...(stTerms(tex) as [number, number, number, string][])].reverse()) r = r.slice(0, a) + r.slice(b);
@@ -191,13 +201,25 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
     const t = open(EAT);
     for (const k of ['2785', '6130', '886.5', '666', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'نحو الضعف', 'ten times', 'عشرة أضعاف', 'proportional', 'طرديًا', 'quarter', 'الربع', 'crowd', 'تتزاحم', '56 %', '1/r', 'some kilovolts', 'بضعة', 'falls fast', 'سريعًا', 'neutral is bonded', 'التعادل موصول', 'bonding', 'الربط', 'order of work', 'ترتيب العمل', 'procedure', 'إجراء', 'rods it needs', 'low earthing resistance', 'مقاومة تأريض منخفضة']) expect(t, k).not.toContain(k);
   });
+  // phase 4 (D-101)
+  it('rel (keys of C1-C11 and Q1-Q4: who goes off, the threshold, the indices, the FPI rule, the reclose, the capacity check)', () => {
+    const t = open(RET);
+    for (const k of ['320', '21240', '143.9', '2.73', '1.73', '0.40', '52.7', '300 min', '305', '245', '0.1', '0.125', 'momentary', 'لحظي', 'MAIFI', 'every customer on the feeder', 'كل مشتركي المغذّي', 'only device', 'الجهاز الوحيد',
+      'between A1 and A2', 'بين A1 و A2', 'last one that flagged', 'آخر مؤشر أشّر', 'reclos', 'إعادة إغلاق', 'يعيد إغلاق', 'what it can carry', 'ما يتسع له', 'stays off', 'يبقى منقطع', 'A3 and A4', 'A3 و A4', 'rises', 'يرتفع', 'falls', 'ينخفض',
+      'SAIFI falls', 'proving dead', 'انعدام الجهد', 'permit', 'تصريح', 'divided by every', 'على كل المشتركين', 'customer served', 'مشترك مخدوم', '3 min', '5 min', 'Ofgem']) expect(t, k).not.toContain(k);
+  });
+  it('ilock (keys of C1-C6, QA, the chain checks and screen 5\'s picks)', () => {
+    const t = open(ILT);
+    for (const k of ['65', '85 ms', '160', '400 ms', 'feeds back', 'عكسيًا', 'freed by', 'يحرّره', 'trapped', 'محبوس', 'LV breaker first', 'قاطع الجهد المنخفض أولًا', 'closed chain', 'سلسلة مغلقة', 'defect', 'العيب', 'stays hidden', 'outside the panel', 'خارج اللوحة',
+      'one panel', 'اللوحة الواحدة', 'separate equipment', 'معدّات منفصلة', 'remote command', 'الأوامر عن بُعد', 'far end', 'الطرف البعيد', 'graded', 'منسَّق', 'fail-safe', 'يفشل إلى المنع', 'mechanical interlock', 'القفل الميكانيكي', 'trapped key', 'المفاتيح المحتجزة', 'electrical interlock', 'التعشيق الكهربائي', 'reverse blocking', 'الحجب العكسي']) expect(t, k).not.toContain(k);
+  });
   it('pv (keys of C1-C17, Q3/Q5 and the spec\'s key list)', () => {
     const t = open(PVT);
     for (const k of ['15.6', '19.5', '98.7', '98.8', '51.0', '51.1', '61.3', '175.7', '1.30', '145.4', '156.8', '−61', 'higher than the busbar', 'أعلى من جهد القضبان', 'half', 'النصف', '300 s', 'r/x', 'R/X', 'reverse', 'عكسي', 'negative', 'سالب', 'sympathetic', 'الفصل الخاطئ', 'blinding', 'عمى الحماية', 'voltage falls', 'ينخفض', 'rise', 'ارتفاع']) expect(t, k).not.toContain(k);
   });
   // the chain is the oracle (review r3 I-5): a chain step that waits (`needs`, `afterItems`) holds back its fix, so no open
   // text may say most of that fix (60 % of its words of four letters or more, in one sentence)
-  for (const [lab, chain, m] of [['cable', CAS.CHAIN_CABLE, CAT], ['tx', TXS.CHAIN_TX, TXT], ['earth', EAS.CHAIN_EARTH, EAT]] as const) {
+  for (const [lab, chain, m] of [['cable', CAS.CHAIN_CABLE, CAT], ['tx', TXS.CHAIN_TX, TXT], ['earth', EAS.CHAIN_EARTH, EAT], ['rel', RES.CHAIN_REL, RET], ['ilock', ILS.CHAIN, ILT]] as const) {
     it(`${lab}: no open text restates the fix of a chain step that waits`, () => {
       const words = (x: string) => new Set(x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4));
       const sentences = open(m).split(/(?<=[.؛;:!?])\s+|\n/);
@@ -227,5 +249,45 @@ describe('rule 1, one printed form: the prose symbol mapper changes symbols only
   });
   it('symbols still change', () => {
     for (const x of ["M'", 'S″k', "z'_L", "c'_0L", 'I_n', 'k_θ', 'M^α']) expect(nodes(x), x).toBe(1);
+  });
+});
+
+/**
+ * Phase 4 (D-101): the app texts. The gallery, the encyclopedia, the model notes and the grading rules carry no vague
+ * quantifier without its value (rule 6; the word list of the audit, with the false friends of each language excepted:
+ * "normally open point" is a term, «عن بعضها» means "from each other", «بضعف» means "at twice"); each model note and
+ * encyclopedia note has the kit's label (rule 11); every grading rule has a source or is labelled an assumption, and its
+ * value comes from the engine (rules 3 and 5); each field procedure has a case card in both languages (rule 8).
+ */
+import { SIMPLIFICATIONS } from '../../src/ui/notes';
+import { GR_RULES } from '../../src/ui/gradingRules';
+import { CODEX } from '../../src/career/codex';
+import { FIELD_CASE } from '../../src/rmu/strings';
+import { CTI_S, INRUSH_MULT, WITHSTAND_S, LV_MIN_S, HS_REACH } from '../../src/engine/grading';
+describe('phase 4: the app texts (D-101)', () => {
+  const VAGUE_EN = /\b(about(?! it\b)|roughly|approximately|a little|slightly|some|usually|typically|mostly|often|a few|nearly|almost|largely|normally(?![- ]open))\b/i;
+  const VAGUE_AR = /(تقريبًا|قليلًا|نحو \d|(?<!عن |وب)بعض|عادةً|غالبًا|قرابة|حوالي|بضع(?!ف)|في الغالب)/;
+  it('gallery, encyclopedia, model notes and grading rules: no vague quantifier (rule 6)', () => {
+    const files = ['src/rmu/strings.ts', 'src/rmu/txStrings.ts', 'src/rmu/cableStrings.ts', 'src/rmu/subStrings.ts', 'src/career/codex.ts', 'src/ui/notes.ts', 'src/ui/gradingRules.ts', 'src/workshop/bigpicture.ts'];
+    const hits: string[] = [];
+    for (const f of files) readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;
+      const m = l.match(VAGUE_EN) ?? l.match(VAGUE_AR);
+      if (m) hits.push(`${f}:${i + 1} «${m[0]}»`);
+    });
+    expect(hits).toEqual([]);
+  });
+  it('every model note and encyclopedia note is labelled «افتراض» or «ملاحظة» (rule 11)', () => {
+    for (const s of SIMPLIFICATIONS) expect(['assume', 'note'], s.id).toContain(s.kind);
+    for (const c of CODEX) if (c.note) { expect(['assume', 'note'], c.id).toContain(c.note.kind); expect(c.note.text.ar && c.note.text.en, c.id).toBeTruthy(); }
+  });
+  it('grading rules: a source or the assumption label, a symbol, and the engine\'s values (rules 1, 3, 5)', () => {
+    for (const r of GR_RULES) { expect(r.rule.ar && r.rule.en && r.sym && r.value).toBeTruthy(); if (r.src) expect(r.src.ar && r.src.en).toBeTruthy(); }
+    const vals = GR_RULES.map((r) => r.value).join(' | ');
+    for (const v of [`${CTI_S} s`, `k_in = ${INRUSH_MULT}`, `t_wd = ${WITHSTAND_S} s`, `t_LV = ${LV_MIN_S} s`, `k_hs = ${HS_REACH}`]) expect(vals, v).toContain(v);
+    expect(GR_RULES.filter((r) => r.src === null).length, 'assumptions are labelled, not hidden').toBeGreaterThan(0);
+  });
+  it('field procedures: one case card each, in both languages (rule 8)', () => {
+    for (const k of ['isolate', 'restore'] as const) for (const f of ['title', 'scenario', 'involved', 'decides'] as const) { expect(FIELD_CASE[k][f].ar, `${k}.${f}`).toMatch(/[؀-ۿ]/); expect(FIELD_CASE[k][f].en.length).toBeGreaterThan(5); }
   });
 });

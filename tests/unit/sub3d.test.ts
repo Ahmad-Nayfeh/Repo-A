@@ -79,7 +79,7 @@ describe('package substation gallery data', () => {
     const u = SUB.unit.value;
     expect(en('lvIncomer')).toContain(`${u.mainA[0]} A`);
     expect(Math.round(500e3 / (Math.sqrt(3) * 400))).toBe(722);
-    expect(en('lvIncomer')).toContain('about 722 A');
+    expect(en('lvIncomer')).toContain('is 722 A (500 kVA/(√3 × 400 V))');
     expect(en('lvFeeders')).toContain(`${u.outlets[0]} outgoing ${u.outA} A MCCBs`);
     expect(en('lvFeeders')).toContain(`${u.pitchMm} mm centres`);
     expect(en('enclosure')).toContain(u.maxMm500.join(' × ') + ' mm');

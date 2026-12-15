@@ -15,6 +15,9 @@ const init = (page: Page, lng: 'ar' | 'en', open: boolean) => page.addInitScript
     for (const n of [1, 2, 3, 4, 5, 6]) localStorage.setItem(`gs.labtx.open.${n}`, '1');
     // phase 3 (D-100)
     for (const [k, m] of [['3ph', 3], ['pow', 4], ['load', 4], ['earth', 4], ['pv', 5]] as const) for (let n = 1; n <= m; n++) localStorage.setItem(`gs.lab${k}.open.${n}`, '1');
+    // phase 4 (D-101): rel's three screens; ilock's chain (screen 1) and screens 2-5
+    for (let n = 1; n <= 3; n++) localStorage.setItem(`gs.labrel.open.${n}`, '1');
+    localStorage.setItem('gs.labilock.chain', '15'); for (let n = 2; n <= 5; n++) localStorage.setItem(`gs.labilock.open.${n}`, '1');
     localStorage.setItem('gs.evItems', JSON.stringify([...['c1', 'c2', 'c3', 'c5', 'c6', 'c8', 'c9', 'c10'].map((i) => `sc.${i}`), ...['c1', 'c2', 'c3', 'c7a'].map((i) => `idmt.${i}`)])); }
 }, [lng, open] as const);
 /**
@@ -34,9 +37,14 @@ const LABS = {
   load: { url: '#/lab/load?s=1', topics: 4, worked: 3, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
   earth: { url: '#/lab/earth?s=1', topics: 4, worked: 3, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
   pv: { url: '#/lab/pv?s=1', topics: 5, worked: 4, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: 'variants-du', rows: 3 },
+  // phase 4 (D-101): both predict-first; ilock's first formula is in topic 4
+  rel: { url: '#/lab/rel?s=1', topics: 3, worked: 4, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: 'variants-freq', rows: 2 },
+  ilock: { url: '#/lab/ilock?s=2', topics: 5, worked: 1, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
 } as const;
 /** fewest inputs in one worked example (rule 4 asks for every input, not a number of them): 3 where an example has three */
 const MIN_IN: Partial<Record<keyof typeof LABS, number>> = { '3ph': 3, power: 3, earth: 3 };
+/** the step-by-step formula the keyboard walk uses (the third by default) */
+const SF_AT: Partial<Record<keyof typeof LABS, number>> = { ilock: 0 };
 const body = (page: Page) => page.locator('.lab-body:not([hidden])');
 const axeClean = async (page: Page) => {
   const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
@@ -64,7 +72,7 @@ const phone = (page: Page) => page.evaluate(() => {
   return [...new Set(out)];
 });
 
-for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc', 'idmt', 'cable', 'tx', '3ph', 'power', 'load', 'earth', 'pv'] as const) {
+for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc', 'idmt', 'cable', 'tx', '3ph', 'power', 'load', 'earth', 'pv', 'rel', 'ilock'] as const) {
   const L = LABS[lab];
   test(`template on ${lab} (${lng}): overview, topics, step-by-step formula, worked example, how to use`, async ({ page }) => {
     const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -97,7 +105,7 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc', 'idmt
     expect(ba).not.toBe(bn);
     // step-by-step formula, by keyboard: focus moves to «الخطوة التالية» and stays there; each step highlights one term
     // in the formula and its row in the formula's symbol table, and says what it added
-    const f = b.locator('.k-sf').nth(2);
+    const f = b.locator('.k-sf').nth(SF_AT[lab] ?? 2);
     await f.locator('[data-test=sf-start]').focus();
     await page.keyboard.press('Enter');
     await expect(f.locator('[data-test=sf-next]')).toBeFocused();
@@ -174,7 +182,7 @@ test('step-by-step formula under reduced motion: no transition on the highlight'
  * but one, no part of «افهم», «تحقّق» or the sheets states a key of the missing screen (C-2: a topic 3 note answered
  * screen 4). Keys are per screen: numbers and the words of the right options.
  */
-const SCREEN_KEYS: Record<string, { store: string; keys: Record<'ar' | 'en', string[][]> }> = {
+const SCREEN_KEYS: Record<string, { store: string; keys: Record<'ar' | 'en', string[][]>; /** screen 1 is the chain: open = this count */ chain?: number }> = {
   '3ph': { store: '3ph', keys: {
     en: [['400 V', '400/230', '34.64', '11.547'], ['cancel'], ['6400', 'constant']],
     ar: [['400 V', '400/230', '34.64', '11.547'], ['يلغي'], ['6400', 'ثابتة']] } },
@@ -190,6 +198,13 @@ const SCREEN_KEYS: Record<string, { store: string; keys: Record<'ar' | 'en', str
   pv: { store: 'pv', keys: {
     en: [['15.6', '19.5', 'higher than the busbar'], ['98.7', '98.8', '51.1'], ['61.3'], ['175.7', '1.30'], ['sympathetic']],
     ar: [['15.6', '19.5', 'أعلى من جهد القضبان'], ['98.7', '98.8', '51.1'], ['61.3'], ['175.7', '1.30'], ['الفصل الخاطئ']] } },
+  // phase 4 (D-101)
+  rel: { store: 'rel', keys: {
+    en: [['21240', 'every customer on the feeder', 'momentary'], ['143.9', '52.7', 'can rise', 'SAIFI falls'], ['last one that flagged', 'recloses the breaker', 'as far as the other feeder can carry', '305', '245']],
+    ar: [['21240', 'كل مشتركي المغذّي', 'لحظي'], ['143.9', '52.7', 'قد يرتفع CAIDI', 'فينخفض SAIFI'], ['آخر مؤشر أشّر', 'يعيد إغلاق القاطع', 'بقدر ما يتسع له المغذّي الآخر', '305', '245']] } },
+  ilock: { store: 'ilock', chain: 15, keys: {
+    en: [['cannot see equipment outside the panel', 'Dead-bus close supervision'], ['feeds back', 'earthing frees key S'], ['A closed chain', 'Open the LV breaker first', 'Key L carries the first condition'], ['65 ms', 'the signal arrived', 'leans to dependability', 'channel supervision'], ['the devices of one panel', 'separate equipment on one site']],
+    ar: [['لا يرى معدّات خارج اللوحة', 'الإشراف على الإغلاق على قضبان ميتة'], ['عكسيًا', 'والتأريض يحرّر المفتاح S'], ['سلسلة مغلقة', 'افتح قاطع الجهد المنخفض أولًا', 'المفتاح L يحمل الشرط الأول'], ['65 ms', 'الإشارة وصلت', 'يميل إلى الاعتمادية', 'مراقبة القناة'], ['أجهزة اللوحة الواحدة', 'معدّات منفصلة في الموقع نفسه']] } },
 };
 const sheetsText = async (page: Page) => {
   let t = '';
@@ -212,10 +227,10 @@ for (const lng of ['ar', 'en'] as const) for (const [lab, L] of Object.entries(S
   test(`${lab} (${lng}): one screen unanswered, nothing else states its keys (review r4 C-2)`, async ({ page }) => {
     const n = L.keys[lng].length;
     for (let miss = 1; miss <= n; miss++) {
-      await page.addInitScript(([s, m, c, l]) => {
+      await page.addInitScript(([s, m, c, l, ch]) => {
         localStorage.clear(); localStorage.setItem('gs.dev.labs', '1'); localStorage.setItem('gs.lang', l as string); localStorage.setItem('gs.mode', 'engineer');
-        for (let k = 1; k <= (c as number); k++) if (k !== m) localStorage.setItem(`gs.lab${s}.open.${k}`, '1');
-      }, [L.store, miss, n, lng] as const);
+        for (let k = 1; k <= (c as number); k++) if (k !== m) localStorage.setItem(k === 1 && ch ? `gs.lab${s}.chain` : `gs.lab${s}.open.${k}`, k === 1 && ch ? String(ch) : '1');
+      }, [L.store, miss, n, lng, L.chain ?? 0] as const);
       await page.goto(`./#/lab/${lab}?s=1`);
       await page.reload();
       let t = '';
@@ -223,6 +238,17 @@ for (const lng of ['ar', 'en'] as const) for (const [lab, L] of Object.entries(S
       t += await sheetsText(page);
       for (const k of L.keys[lng][miss - 1]!) expect(t, `screen ${miss} unanswered: ${k}`).not.toContain(k);
     }
+  });
+}
+/** D-101: the key lists of rel and ilock are real: with every screen answered, each screen's list shows somewhere. */
+for (const lng of ['ar', 'en'] as const) for (const lab of ['rel', 'ilock'] as const) {
+  test(`${lab} (${lng}): with every screen answered, each screen's keys appear (the leak test is not vacuous)`, async ({ page }) => {
+    await init(page, lng, true);
+    await page.goto(`./#/lab/${lab}?s=2`);
+    let t = '';
+    for (const s of [1, 2]) { await page.locator('.lab-step').nth(s).click(); t += `\n${await body(page).innerText()}`; }
+    t += await sheetsText(page);
+    for (const [i, ks] of SCREEN_KEYS[lab]!.keys[lng].entries()) expect(ks.some((k) => t.includes(k)), `screen ${i + 1}: ${ks.join(' | ')}`).toBe(true);
   });
 }
 /** The same leak class in the phase 2 labs (D-100): their «تحقّق» and «للمتقدمين» now wait for the screens too. */
@@ -237,3 +263,48 @@ for (const lng of ['ar', 'en'] as const) for (const [lab, keys] of Object.entrie
     for (const k of keys) expect(t, k).not.toContain(k);
   });
 }
+
+/**
+ * Phase 4 (D-101): the app texts on the template's pieces. Model notes carry «افتراض» or «ملاحظة» (two border styles);
+ * the grading help is a rule table with sources and labelled assumptions; an encyclopedia card puts its range or its
+ * gap in a labelled note; each field procedure has a case card. Phone width 360 px: no sideways scroll, axe clean.
+ */
+for (const lng of ['ar', 'en'] as const) test(`app texts (${lng}): model notes, grading rules, encyclopedia note, field case cards at 360 px`, async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript((l) => {
+    localStorage.setItem('gs.lang', l); localStorage.setItem('gs.tutorial', '1');
+    localStorage.setItem('gs.career', JSON.stringify({ xp: 30, codex: ['loop', 'inrush', 'cti'], done: ['lesson1', 'lesson2'], incidents: [] }));
+  }, lng);
+  const pageAxe = async () => {
+    const r = await new AxeBuilder({ page } as never).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  };
+  await page.goto('./#/notes');
+  await expect(page.locator('[data-test=mn-assume]').first()).toBeVisible();
+  expect(await page.locator('[data-test=mn-note]').count()).toBeGreaterThan(5);
+  expect(await page.locator('[data-test=mn-assume]').count()).toBeGreaterThan(5);
+  const [ba, bn] = await Promise.all([page.locator('[data-test=mn-assume]').first().evaluate((e) => getComputedStyle(e).borderTopStyle), page.locator('[data-test=mn-note]').first().evaluate((e) => getComputedStyle(e).borderTopStyle)]);
+  expect(ba).not.toBe(bn);
+  await expect(page.locator('[data-test=mn-assume]').first()).toContainText(lng === 'ar' ? 'افتراض' : 'Assumption');
+  expect(await wide(page)).toBeLessThanOrEqual(0);
+  await pageAxe();
+  await page.goto('./#/grading?s=1');
+  const gr = page.locator('[data-test=gr-rules]');
+  await gr.locator('summary').click();
+  expect(await gr.locator('tbody tr').count()).toBeGreaterThan(6);
+  expect(await gr.locator('tbody tr.assume').count()).toBeGreaterThan(0);
+  await expect(gr.locator('.k-assume')).toHaveCount(1);
+  expect(await gr.innerText()).not.toContain('_');
+  expect(await wide(page)).toBeLessThanOrEqual(0);
+  await page.goto('./#/codex');
+  await page.locator('.cx-card', { hasText: lng === 'ar' ? 'تيار الاندفاع' : 'Inrush' }).click();
+  await expect(page.locator('[data-test=cx-note]')).toBeVisible();
+  await expect(page.locator('.cx-detail')).toContainText('12');
+  expect(await wide(page)).toBeLessThanOrEqual(0);
+  for (const proc of ['isolate', 'restore']) {
+    await page.goto(`./#/field/${proc}`);
+    await expect(page.locator(`[data-test=case-${proc}] dd`)).toHaveCount(3);
+    expect(await wide(page)).toBeLessThanOrEqual(0);
+  }
+  expect(await page.locator('body').innerText()).not.toMatch(/[–—]/);
+});

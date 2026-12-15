@@ -49,7 +49,7 @@ describe('transformer cutaway data', () => {
     expect(Math.round(ihv)).toBe(21);
     expect(Math.round(ilv)).toBe(722);
     const all = TX_PARTS.map((p) => p.body.en).join(' ');
-    for (const s of ['about 21 A', 'about 722 A', 'Dyn11', 'uk (5 %', '0.75 kW', '+5 %, +2.5 %, 0, −2.5 % and −5 %', '230 V']) expect(all).toContain(s);
+    for (const s of ['20.9 A at full load', '722 A at full load', 'Dyn11', 'uk (5 %', '0.75 kW', '+5 %, +2.5 %, 0, −2.5 % and −5 %', '230 V']) expect(all).toContain(s);
   });
 
   it('geometry: windings around the limbs without touching the next limb; the cut opens the tank before inside parts show', () => {

@@ -608,7 +608,9 @@ table.settings tr.hi th { color: var(--warn); }
 .page > p { color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
 .page .table-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
 .notes { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-2); }
-.notes li { margin: 0; padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.notes li { margin: 0; padding: 0; }
+/* each model note is a kit callout, «افتراض» or «ملاحظة» (teaching rule 11, D-101): the callout is the only box */
+.notes li > .k-callout { flex: 1; margin: 0; }
 .notes code { color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 1px 6px; margin-inline-end: 6px; }
 .params { min-width: 640px; }
 .params td { font-size: var(--fs-1); }

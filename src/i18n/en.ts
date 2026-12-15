@@ -165,7 +165,7 @@ export const en = {
   grAllOk: 'All rules pass: nearest relay first, margins ≥ {cti} s, no trip on load or inrush, every fault cleared within {max} s.',
   grPar: 'Reference grading (bottom-up search): {s} s', grTcc: 'Time-current characteristics',
   grInrush: 'Transformer magnetising inrush point',
-  grNote: 'Rules: pickup above load; inrush 12 × In for 100 ms (ABB); margin 0.3 s at every fault point (IEEE 242 range 0.25-0.4 s); 2 s transformer withstand (SEC 51-SDMS-04). Assumptions: LV devices need ≥ 0.4 s; high-set ≥ 1.3 × max LV fault; minimum source = half the fault level; 40 ms minimum relay time; phase elements only; CT ratios and saturation ignored; the feeder relay is not required to back up LV faults on small transformers. The reference grading is a greedy search, not an optimum - you can beat it.',
+  grRulesAria: 'Grading rules and assumptions',
   newBadge: 'new',
   cond_standard: 'Standard night', cond_solid: 'Solidly earthed district', cond_heat: 'Heat: 40 °C ground, summer afternoon', cond_oneCrew: 'Only one crew on shift', cond_comms: 'SCADA comms trouble', cond_stale: 'Stale indicators around', cond_digger: 'Digger strike - damage report',
   ampUnit: 'A', secUnit: 's', grFailing: 'Rules failing',

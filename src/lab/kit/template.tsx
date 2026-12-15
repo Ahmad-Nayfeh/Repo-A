@@ -30,13 +30,17 @@ export interface Sym {
   /** where exactly: the formula that gives it, the standard clause, the nameplate field */
   from?: Text;
   /** the screen whose items its meaning would answer: until that screen is open, the overview prints «explained after
-   *  screen n» in place of the meaning (predict first beats rule 1 there; review r3 C-2) */
-  wait?: number;
+   *  screen n» in place of the meaning (predict first beats rule 1 there; review r3 C-2); a list when the meaning answers
+   *  items of several screens (D-101): it waits for all of them, and the note names the first one still closed */
+  wait?: number | number[];
 }
 /** A formula as data (rule 3: symbols only). `id` is its key in the lab's texmap; each step adds one symbol. */
 export interface FormulaDef { id: string; name: Text; syms: string[]; steps: { sym: string; say: Text }[] }
 
 const fill = (s: Text, v: Record<string, string | number>) => tx(s).replace(/\{(\w+)\}/g, (_m, k: string) => String(v[k] ?? ''));
+/** the screens a symbol's meaning waits for, and the first of them still closed (none: the meaning is open) */
+export const waits = (s: Pick<Sym, 'wait'>) => (s.wait === undefined ? [] : Array.isArray(s.wait) ? s.wait : [s.wait]);
+const firstClosed = (s: Sym, open?: (n: number) => boolean) => (open ? waits(s).find((n) => !open(n)) : undefined);
 const docs = (src: Doc[]) => src.map((d) => tx(DOC[d])).join(lang.value === 'ar' ? '، ' : ', ');
 
 /**
@@ -52,10 +56,10 @@ export function SymbolTable({ syms, ids, hl, caption = TPL.symCap, test, open }:
       <caption><Rx t={caption} /></caption>
       <thead role="rowgroup"><tr role="row">{c.map((h, i) => <th key={i} scope="col" role="columnheader"><Rx t={h} /></th>)}</tr></thead>
       <tbody role="rowgroup">
-        {rows.map((s) => { const hide = s.wait !== undefined && open !== undefined && !open(s.wait); return (
-          <tr key={s.id} role="row" class={s.id === hl ? 'k-hl-row' : undefined} aria-current={s.id === hl ? 'true' : undefined} data-sym={s.id} data-wait={hide ? s.wait : undefined}>
+        {rows.map((s) => { const w = firstClosed(s, open), hide = w !== undefined; return (
+          <tr key={s.id} role="row" class={s.id === hl ? 'k-hl-row' : undefined} aria-current={s.id === hl ? 'true' : undefined} data-sym={s.id} data-wait={hide ? w : undefined}>
             <th scope="row" role="rowheader"><SymText s={s.show} class="k-sym" /></th>
-            <td role="cell" class="k-c-m">{hide ? <span class="k-note">{fill(TPL.symWait, { n: s.wait! })}</span> : <RxS t={s.m} />}</td>
+            <td role="cell" class="k-c-m">{hide ? <span class="k-note">{fill(TPL.symWait, { n: w! })}</span> : <RxS t={s.m} />}</td>
             <td role="cell" class="k-c-u">{s.unit ? <bdi dir="ltr">{s.unit}</bdi> : <Rx t={TPL.noUnit} />}</td>
             <td role="cell" class="k-c-h"><Rx t={HOW[s.how]} />{s.from && !hide && <span class="k-sym-from"><RxS t={s.from} /></span>}</td>
             <td role="cell" class="k-c-s">{docs(s.src)}</td>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { lang, store, t } from '../i18n/i18n';
 import { bidi, SourceChip } from '../lab/kit/teach';
+import { CaseCard } from '../lab/kit/template';
 import { recordEvidence } from '../lab/kit/evidence';
 import { Icon } from '../ui/icons';
 import { PageHead } from '../ui/PageHead';
@@ -12,7 +13,7 @@ import {
 import { act, fieldKey, pending, rulesDone, PROCS, type FieldOp, type FieldState, type ProcCode, type ProcId, type Rule } from '../engine/switching';
 import { viewOf, type SceneView } from '../three/rmu/pose';
 import type { RmuScene, SpotDef, ViewId } from '../three/rmu/scene';
-import { FN_NAME, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
+import { FN_NAME, FIELD_CASE, OPS, POS, PROC_REFUSAL, REFUSAL, RULES, SOURCES, STEP_GOAL, UI, fmt, opText, parts, portName, type Text } from './strings';
 import { exhibitsShown, openLabLinks, RMU_PLACES } from './places';
 import { afterPageShown, start3d } from './paint';
 import { labOpen } from '../lab/registry';
@@ -465,6 +466,8 @@ function Field({ proc }: { proc: ProcId; go: (h: string) => void }) {
           </section>
           {/* the learner's role: under the step card, so on a phone the stage and the step come first (D-096) */}
           <p class="rmu-role" data-test="rmu-role">{B(UI.role)}</p>
+          {/* teaching rule 8 (D-101): one case card per procedure, in the kit's wording */}
+          <CaseCard {...FIELD_CASE[proc]} test={`case-${proc}`} />
           <div class="rmu-tools">
             <Seg label={tx(UI.views)} value={view} test="view" items={(['both', 'A', 'B'] as ViewId[]).map((v) => ({ id: v, text: tx(UI.view[v as 'both']) }))} onPick={pickView} />
           </div>

@@ -7,6 +7,7 @@ import { PageHead } from '../ui/PageHead';
 import { Icon, LAB_ICON } from '../ui/icons';
 import { bidi } from '../lab/kit/bidi';
 import { STAGES } from '../workshop/bigpicture';
+import { Note } from '../lab/kit/template';
 
 const L = (x: { ar: string; en: string }) => (lang.value === 'ar' ? x.ar : x.en);
 
@@ -53,6 +54,7 @@ export function CodexPage(_: { go: (h: string) => void }) {
               <div class="ds-card cx-detail" role="region" aria-label={L(cur.title)}>
                 <h3>{bidi(L(cur.title))}</h3>
                 <p>{bidi(L(cur.body))}</p>
+                {cur.note && <Note kind={cur.note.kind} test="cx-note"><p>{bidi(L(cur.note.text))}</p></Note>}
                 <p class="src">{t('ws_source')}: <bdi dir="ltr">{cur.src}</bdi> · {t(`ws_lbl${cur.label}`)}</p>
                 {cur.lab && labOpen(cur.lab as LabId, store.get('gs.dev.labs') === '1') && <a class="ds-btn" href={`#/lab/${cur.lab}`} data-test={`cx-lab-${cur.lab}`}><Icon name={LAB_ICON[cur.lab] ?? 'flask'} size={16} /> {bidi(t(`lab_${cur.lab}`))}</a>}
               </div>

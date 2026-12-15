@@ -4,8 +4,8 @@ import { splitmix32 } from '../../engine/rng';
 import { indices, kwOf, type Mode, type Step } from '../../engine/reliability';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Choices } from '../kit/controls';
-import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi, svgText } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, bidi, svgText } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { FromShift, FromShiftNone } from '../kit/FromShift';
@@ -16,6 +16,7 @@ import F from './rel.texmap';
 import { S, C1, C3, C4, C6, C7, C8, C10, Q2, Q4, CHR, CHAIN_REL } from './strings';
 import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import { RING, NIGHT, MODES, s1, year, flisr, ringState, S1_CABLE, YEAR, PF_LOAD, KV, type RingView } from './model';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED, FREQ_VARIANTS } from './teach';
 
 /**
  * Reliability and FLISR lab, built from docs/labs/rel.md (procedure lab, predict first, as the power lab).
@@ -291,19 +292,56 @@ function Screen3() {
   );
 }
 
-/** Worked example steps (docs/labs/rel.md §4): customer-minutes, SAIDI, SAIFI, CAIDI for one fault. */
+// ── «افهم» worked examples (docs/labs/rel.md §4; teaching rule 4, D-101: inputs first, steps in symbols, each numeric
+// line from the numbers it prints) ───────────────────────────────────────────────────────────────────────────────
+const recs = 'records' as const;
+/** E0 (topic 1): customer minutes and energy not supplied for one fault, two groups. */
+export const E0 = { g: [[150, 45, 900], [90, 120, 540]] as [number, number, number][] };
+export const IN_E0: WInput[] = [
+  { sym: 'N_1', value: '150', unit: '', src: recs }, { sym: 'r_1', value: '45', unit: 'min', src: recs }, { sym: 'P_1', value: '900', unit: 'kW', src: recs },
+  { sym: 'N_2', value: '90', unit: '', src: recs }, { sym: 'r_2', value: '120', unit: 'min', src: recs }, { sym: 'P_2', value: '540', unit: 'kW', src: recs },
+];
+export function e0Steps(): NStep[] {
+  const [[n1, r1, p1], [n2, r2, p2]] = E0.g as [[number, number, number], [number, number, number]];
+  return [
+    { label: S.st0[0]!, sym: 'CMI = N_1·r_1 + N_2·r_2', formula: `${n1} × ${r1} + ${n2} × ${r2}`, value: n1 * r1 + n2 * r2, unit: 'customer·min', frac: 0 },
+    { label: S.st0[1]!, sym: 'ENS = (P_1·r_1 + P_2·r_2)/60', formula: `(${p1} × ${r1} + ${p2} × ${r2}) / 60`, value: (p1 * r1 + p2 * r2) / 60, unit: 'kWh', frac: 0 },
+  ];
+}
+/** E1, E2 (topic 2): customer minutes, SAIDI, SAIFI, CAIDI for one fault (every group sustained: r_i > 5 min). */
 function exSteps(nt: number, g: [number, number][]): NStep[] {
   const ix = indices(g.map(([c, m]) => ({ customers: c, minutes: m })), nt);
   const n = g.reduce((a, [c]) => a + c, 0);
+  const terms = g.map((_x, i) => `N_${i + 1}·r_${i + 1}`).join(' + '), ns = g.map((_x, i) => `N_${i + 1}`).join(' + ');
   return [
-    { label: S.stE[0]!, formula: g.map(([c, m]) => `${c} × ${m}`).join(' + '), value: ix.cmi, unit: 'customer·min', frac: 0 },
-    { label: S.stE[1]!, formula: `SAIDI = ${num(ix.cmi, 0)} / ${nt}`, value: ix.saidi, unit: 'min', frac: 2 },
-    { label: S.stE[2]!, formula: `SAIFI = ${n} / ${nt}`, value: ix.saifi, unit: '', frac: 3, absTol: 0.002 },
-    { label: S.stE[3]!, formula: `CAIDI = ${num(ix.cmi, 0)} / ${n}`, value: ix.caidi, unit: 'min', frac: 1 },
+    { label: S.stE[0]!, sym: `CMI = ${terms}`, formula: g.map(([c, m]) => `${c} × ${m}`).join(' + '), value: ix.cmi, unit: 'customer·min', frac: 0 },
+    { label: S.stE[1]!, sym: 'SAIDI = CMI/N_T', formula: `SAIDI = ${num(ix.cmi, 0)} / ${nt}`, value: ix.saidi, unit: 'min', frac: 2 },
+    { label: S.stE[2]!, sym: `SAIFI = (${ns})/N_T`, formula: `SAIFI = ${n} / ${nt}`, value: ix.saifi, unit: '', frac: 3, absTol: 0.002 },
+    { label: S.stE[3]!, sym: `CAIDI = SAIDI/SAIFI = CMI/(${ns})`, formula: `CAIDI = ${num(ix.cmi, 0)} / ${n}`, value: ix.caidi, unit: 'min', frac: 1 },
   ];
 }
 export const E1: [number, [number, number][]] = [10000, [[300, 40], [200, 75], [100, 360]]];
 export const E2: [number, [number, number][]] = [2000, [[250, 12], [150, 50], [60, 180]]];
+const inputsOf = ([nt, g]: [number, [number, number][]]): WInput[] => [
+  { sym: 'N_T', value: String(nt), unit: '', src: recs },
+  ...g.flatMap(([c, m], i): WInput[] => [{ sym: `N_${i + 1}`, value: String(c), unit: '', src: recs }, { sym: `r_${i + 1}`, value: String(m), unit: 'min', src: recs }]),
+];
+export const IN_E1 = inputsOf(E1), IN_E2 = inputsOf(E2);
+/** E3 (topic 3): the other feeder's current after a transfer, against its cable rating. */
+export const E3 = { iF: 150, ij: [40, 35, 50] };
+export const IN_E3: WInput[] = [
+  { sym: 'I_F', value: String(E3.iF), unit: 'A', src: recs },
+  ...E3.ij.map((v, i): WInput => ({ sym: `I_${i + 1}`, value: String(v), unit: 'A', src: recs })),
+  { sym: 'I_z', value: String(RING.ratingA), unit: 'A', src: 'datasheet', chip: RL.rating },
+];
+export function e3Steps(): NStep[] {
+  const sum = E3.ij.reduce((a, b) => a + b, 0), it = E3.iF + sum;
+  return [
+    { label: S.st3[0]!, sym: 'ΣI_j = I_1 + I_2 + I_3', formula: E3.ij.join(' + '), value: sum, unit: 'A', frac: 0 },
+    { label: S.st3[1]!, sym: 'I_T = I_F + ΣI_j', formula: `${E3.iF} + ${sum}`, value: it, unit: 'A', frac: 0 },
+    { label: S.st3[2]!, sym: 'ΔI = I_z − I_T', formula: `${RING.ratingA} − ${it}`, value: RING.ratingA - it, unit: 'A', frac: 0, note: S.e3note },
+  ];
+}
 
 /** Seeded numeric item (Q1, Q3). */
 interface Made { prompt: Text; answer: number; wrong: WrongEntry[]; solution: string; skill: string; unit: string }
@@ -357,31 +395,57 @@ export default function RelLab({ go, screen, payload, shiftCase, back }: LabProp
       {scr >= 0 && <p class="k-note"><Rx t={S.ringData} /></p>}
     </>
   );
-  // «افهم», «تحقّق» and «للمتقدمين» parts open with the screen whose Try items they answer (review REL m-1)
+  // «افهم», «تحقّق» and «للمتقدمين» parts open with the screen whose Try items they answer (review REL m-1); the teaching
+  // template (rule 10, D-101): topics, one section each, then how to use. Titles, transition lines and case cards are open;
+  // a topic's prose, formulas, notes and worked examples wait for its screen. Topic 2 also waits for screen 1 (it states
+  // C3's threshold and "momentary"); C11 lives in topic 2.
   const op = [1, 2, 3].map((n) => step !== 'try' && screenOpen(n));
   const lu = mkLater(), lc = mkLater();
   const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
-  const uOpen = [op[0] && op[2], op[0], op[1], op[1], true]; // u[0] states C1, C8, C10; u[1] C3; u[2] C5's method; u[3] C4, C6
   const [q2Done, setQ2Done] = useState(() => store.get('gs.labrel.q2') === '1');
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} open={screenOpen} />;
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => (uOpen[i] ? <p key={i}><Rx t={p} /></p> : null))}
-      {!op[0] ? lu(1) : !op[1] ? lu(2) : !op[2] ? lu(3) : null}
-      {op[1] && <>
-        <p><SourceChip c={RL.ieee} /> <SourceChip c={RL.ofgem} /> <SourceChip c={RL.ens} /></p>
-        <Formula mathml={F.saidi!} label={tx(S.fL[0])} />
-        <Formula mathml={F.saifi!} label={tx(S.fL[1])} />
-        <Formula mathml={F.caidi!} label={tx(S.fL[2])} />
-        <Formula mathml={F.ens!} label={tx(S.fL[3])} />
-        <p><Rx t={S.E1d} /></p>
-        <FadedSteps title={S.E1} steps={exSteps(E1[0], E1[1])} blank={[]} />
-        <p><Rx t={S.E2d} /></p>
-        <FadedSteps title={S.E2} steps={exSteps(E2[0], E2[1])} blank={[1, 3]} tol={0.02} onDone={(ok) => recordEvidence('rel.idx', ok, 'rel.e2')} />
-      </>}
-      {op[0] && op[1] && <Challenge prompt={<p><Rx t={S.c11} /></p>} enStem={S.c11.en} answer={C11.saifi} tol={0.02} unit="" skill="rel.ci" item="rel.c11" test="c11"
-        wrongMap={[{ value: 900 / 4000, why: S.w11 }, { value: 100 / 4000, why: S.w12 }, { value: 400 / 900, why: S.w13 }]} solution={<p><Rx t={S.c11s} /></p>} />}
+      <TopicList topics={(['fault', 'year', 'flisr'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="fault" n={1} title={TOPICS.fault.title}>
+        <CaseCard {...TOPICS.fault.case} test="case-fault" />
+        {op[0] ? <div data-test="u-fault">
+          <p><RxS t={S.u[0]!} /> <SourceChip c={RL.ring} /></p>
+          <p><RxS t={S.u[1]!} /> <SourceChip c={RL.ieee} /> <SourceChip c={RL.ens} /></p>
+          {sf('cmi')}{sf('p')}{sf('ens')}
+          <Note kind="assume"><p><RxS t={NOTES.times} /> <SourceChip c={RL.times} /></p><p><RxS t={NOTES.ring} /></p></Note>
+          <WorkedExample title={S.E0} intro={WORKED.e0} inputs={IN_E0} steps={e0Steps()} blank={[]} />
+        </div> : lu(1)}
+      </Topic>
+      <Topic id="year" n={2} title={TOPICS.year.title} bridge={TOPICS.year.bridge}>
+        <CaseCard {...TOPICS.year.case} test="case-year" />
+        {op[0] && op[1] ? <div data-test="u-year">
+          <p><RxS t={S.u[2]!} /> <SourceChip c={RL.ieee} /></p>
+          <p><RxS t={S.u[3]!} /></p>
+          {sf('saidi')}{sf('saifi')}
+          <VariantTable caption={FREQ_VARIANTS.caption} head={FREQ_VARIANTS.head} rows={FREQ_VARIANTS.rows} test="variants-freq" />
+          {sf('caidi')}
+          <Note kind="assume"><p><RxS t={NOTES.year} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.caidi} /></p></Note>
+          <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={exSteps(E1[0], E1[1])} blank={[]} />
+          <WorkedExample title={S.E2} intro={WORKED.e2} inputs={IN_E2} steps={exSteps(E2[0], E2[1])} blank={[1, 3]} tol={0.02} onDone={(ok) => recordEvidence('rel.idx', ok, 'rel.e2')} />
+          <Challenge prompt={<p><RxS t={S.c11} /></p>} enStem={S.c11.en} answer={C11.saifi} tol={0.02} unit="" skill="rel.ci" item="rel.c11" test="c11"
+            wrongMap={[{ value: 900 / 4000, why: S.w11 }, { value: 100 / 4000, why: S.w12 }, { value: 400 / 900, why: S.w13 }]} solution={<p><RxS t={S.c11s} /></p>} />
+        </div> : lu(op[0] ? 2 : 1)}
+      </Topic>
+      <Topic id="flisr" n={3} title={TOPICS.flisr.title} bridge={TOPICS.flisr.bridge}>
+        <CaseCard {...TOPICS.flisr.case} test="case-flisr" />
+        {op[2] ? <div data-test="u-flisr">
+          <p><RxS t={S.u[4]!} /> <SourceChip c={RL.flisr} /></p>
+          <p><RxS t={S.u[5]!} /></p>
+          {sf('transfer')}{sf('fit')}
+          <Note kind="assume"><p><RxS t={NOTES.auto} /> <SourceChip c={RL.flisr} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.safe} /></p></Note>
+          <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3Steps()} blank={[]} />
+        </div> : lu(3)}
+      </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (
@@ -394,26 +458,27 @@ export default function RelLab({ go, screen, payload, shiftCase, back }: LabProp
     </>
   );
   const o = (n: number) => screenOpen(n);
+  // «للمتقدمين» and «في الشبكة» wait for the screens they cue (D-100 decision 6): the game note on FLISR states C7, C8 and
+  // C10; the Ofgem threshold and IEEE's sit next to C3/Q2; the EPB and SEC figures are yearly indices (screen 2)
   const advanced = (
     <>
       {o(1) && <p><Rx t={S.adv.med} /> <SourceChip c={RL.ieee} /></p>}
       {q2Done ? <p><Rx t={S.adv.ofgem} /> <SourceChip c={RL.ofgem} /></p> : <p class="k-note" data-test="ofgem-later"><Rx t={S.ofgemLater} /></p>}
-      {o(3) && <p><Rx t={S.adv.fpi} /></p>}
-      <p><Rx t={S.adv.comms} /></p>
-      {o(3) && <p><Rx t={S.adv.reenergise} /></p>}
-      <p><Rx t={S.adv.public} /> <SourceChip c={RL.epb} /></p>
-      <p><Rx t={S.adv.sec} /> <SourceChip c={RL.secAuto} /> <SourceChip c={RL.secTrend} /> <SourceChip c={RL.restore} /></p>
-      {!(o(1) && o(3)) && <p class="k-note" data-test="adv-later"><Rx t={S.adv.later} /></p>}
+      {o(3) && <><p><Rx t={S.adv.fpi} /></p><p><Rx t={S.adv.comms} /></p><p><Rx t={S.adv.reenergise} /></p></>}
+      {o(2) && <><p><Rx t={S.adv.public} /> <SourceChip c={RL.epb} /></p>
+        <p><Rx t={S.adv.sec} /> <SourceChip c={RL.secAuto} /> <SourceChip c={RL.secTrend} /> <SourceChip c={RL.restore} /></p></>}
+      {!(o(1) && o(2) && o(3)) && <p class="k-note" data-test="adv-later"><Rx t={S.adv.later} /></p>}
     </>
   );
   const inGrid = (
     <>
-      <p><Rx t={S.grid.g1} /></p>
-      <p><Rx t={S.grid.g2} /> <SourceChip c={RL.ofgem} /></p>
+      {o(3) && <p><Rx t={S.grid.g1} /></p>}
+      {o(1) && <p><Rx t={S.grid.g2} /> <SourceChip c={RL.ofgem} /></p>}
       <p><Rx t={S.grid.g3} /></p>
+      {!(o(1) && o(3)) && <p class="k-note" data-test="grid-later"><Rx t={S.adv.later} /></p>}
       <a class="btn ghost" href="#/play?v=1&s=6&d=easy"><Rx t={S.grid.open} /></a>
       <p class="k-note"><Rx t={S.grid.note} /></p>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={!!from} ret={back} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

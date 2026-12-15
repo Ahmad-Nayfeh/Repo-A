@@ -4,6 +4,9 @@ import { generateGrading, evaluate, referenceGrading, defaultSettings, relayTime
 import { t, fmt } from '../i18n/i18n';
 import { store } from '../i18n/i18n';
 import { bidi } from '../lab/kit/bidi';
+import { Rx, RxS, SymText } from '../lab/kit/teach';
+import { Note } from '../lab/kit/template';
+import { GR_RULES, GR_TEXT } from './gradingRules';
 import { Icon, Stars } from './icons';
 import { useBoxWidth } from '../lab/kit/size';
 
@@ -105,7 +108,19 @@ export function Grading({ seed, initial, onExit }: { seed: number; initial: stri
           {ev.ok && <li class="ok-text"><Icon name="check" size={16} /><span>{bidi(t('grAllOk', { cti: fmt(CTI_S, 2), max: fmt(MAX_CLEAR_S) }))}</span></li>}</ul>
         {showPar && par && <div class="muted"><p>{bidi(t('grPar', { s: fmt(parScore, 3) }))}</p><ul>{RELAYS.map((k) => <li key={k}>{t(`gr_${k}`)}: {t(`curve_${par.settings[k].curve}`)}, <bdi dir="ltr">{fmt(par.settings[k].pickupA)}{'\u202F'}{t('ampUnit')}</bdi>, <bdi dir="ltr">TMS {fmt(par.settings[k].tms, 3)}</bdi>{par.settings[k].hsA ? <>, {t('grHighSet')} <bdi dir="ltr">{fmt(par.settings[k].hsA!)}{'\u202F'}{t('ampUnit')}</bdi></> : ''}</li>)}</ul></div>}
         <div class="btns"><button onClick={async () => { try { await navigator.clipboard.writeText(`⚡ ${t('title')} · ${t('grading')} #${seed} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · ${ev.ok ? `${fmt(ev.scoreS, 3)} s` : '-'}\n${link}`); setCopied(true); } catch { setCopied(false); } }}>{copied ? t('copied') : t('share')}</button></div>
-        <p class="ruleset-note">{bidi(t('grNote'))}</p>
+        {/* rules as a table (teaching rules 1, 3, 5, 11; D-101): symbol, value from the engine, source or «افتراض» */}
+        <details class="gr-rules" data-test="gr-rules">
+          <summary><Rx t={GR_TEXT.title} /></summary>
+          <div class="table-wrap" tabIndex={0} role="region" aria-label={t('grRulesAria')}>
+            <table class="metrics">
+              <thead><tr>{GR_TEXT.cols.map((c, i) => <th key={i} scope="col"><Rx t={c} /></th>)}</tr></thead>
+              <tbody>{GR_RULES.map((r, i) => <tr key={i} class={r.src ? undefined : 'assume'}><th scope="row"><RxS t={r.rule} /></th><td><SymText s={r.sym} /></td><td><SymText s={r.value} /></td><td>{r.src ? <Rx t={r.src} /> : <b><Rx t={GR_TEXT.assume} /></b>}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="muted"><RxS t={GR_TEXT.syms} /></p>
+          <Note kind="assume">{GR_TEXT.notes.map((n, i) => <p key={i}><Rx t={n} /></p>)}</Note>
+          <Note kind="note"><p><Rx t={GR_TEXT.par} /></p></Note>
+        </details>
       </section>
     </div>
   );

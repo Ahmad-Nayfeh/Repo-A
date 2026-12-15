@@ -72,7 +72,13 @@ Goal: stop the wrong move at the wrong time, by a person or by the protection (n
 
 ## 4. «افهم»
 
-The four layers as a table (reach · fails when · what guards the failure; waits for screens 2 and 3). The blocking condition T ≥ t_start + t_out + t_path + t_in + m and a faded example E1 (aux relay path): arrival **65 ms**, shortest delay **85 ms** (blank), busbar fault **160 ms**, saving over a 500 ms graded incomer **400 ms** (blank); waits for screen 4. The chain's summary table (waits for screen 1).
+On the lab template since D-101 (docs/TEACHING-RULES.md; data in `src/lab/ilock/teach.ts`): overview and symbol table (the keys L and S, the blocking times t_start, t_out, t_path, t_in, t_arr, m, T_min, T, t_CB, t_bus, T_g, Δt; the meanings that answer an item wait: L for screen 3, S for screens 2 and 3, the timing results for screen 4, T_g also for the chain). The interlock kinds are terms, named by the chain when their break is seen and defined in the topics, not in the overview. Five topics, each with a case card and a transition line:
+1. **The chain** (waits for screens 1-4): one paragraph per layer and the chain's summary table.
+2. **The line-up** (screen 2): what the mechanical interlock reaches, the LV backfeed, the electrical interlock's two designs on a lost supply.
+3. **The task** (screens 2 and 3): the key sequence and its reverse; proving dead stays with the operator; the key scheme is a lab assumption (NEEDS-AHMAD §12); an uncontrolled spare defeats it.
+4. **The timing of a blocking scheme** (screen 4): t_arr = t_start + t_out + t_path + t_in, T_min = t_arr + m, T ≥ T_min, t_bus = T + t_CB, Δt = T_g − T; E1 with its inputs first (aux relay path): arrival **65 ms**, shortest delay **85 ms** (blank), busbar fault **160 ms**, saving over a 500 ms graded incomer **400 ms** (blank); evidence `ilock.e1` unchanged.
+5. **Which layer for which hazard** (screens 2-5): the layers table (reach · fails when · what guards the failure) and the procedure above every layer.
+Then «كيف تستخدم هذا».
 
 ## 5. «تحقّق»
 

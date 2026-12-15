@@ -1,8 +1,12 @@
 /**
  * Codex (D-027): reference cards unlocked by doing (research/16 C, Outer Wilds pattern). Every card cites its
  * source ID (research/15–17, SOURCES.md) and a label: V verified · S snippet-only/vendor · A assumption/engineering.
+ * One template (teaching rules 1, 6, 9, 11; D-101): the body leads with the fact or the value the app uses and defines
+ * its terms; a range from other sources, or what is not published, goes in `note` with the kit's label («ملاحظة» or
+ * «افتراض»); then the source line.
  */
-export interface Card { id: string; topic: 'system' | 'rmu' | 'protection' | 'scada' | 'safety' | 'review'; title: { ar: string; en: string }; body: { ar: string; en: string }; src: string; label: 'V' | 'S' | 'A'; /** a lab that explains the card further (opened from the card) */ lab?: string }
+type T2 = { ar: string; en: string };
+export interface Card { id: string; topic: 'system' | 'rmu' | 'protection' | 'scada' | 'safety' | 'review'; title: T2; body: T2; src: string; label: 'V' | 'S' | 'A'; /** a lab that explains the card further (opened from the card) */ lab?: string; note?: { kind: 'note' | 'assume'; text: T2 } }
 
 export const CODEX: Card[] = [
   { id: 'loop', topic: 'system', label: 'V', src: 'R15-06 §2.2.3-2.2.5',
@@ -25,7 +29,8 @@ export const CODEX: Card[] = [
     body: { ar: 'LBS-CB-LBS أو LBS-LBS-CB-LBS أو LBS-CB-CB-LBS، والمخرج إلى المحوّل (القاطع) في المنتصف. الدوائر: 1 حلقة، 2 المحوّل، 3 حلقة.', en: 'LBS-CB-LBS, LBS-LBS-CB-LBS or LBS-CB-CB-LBS, with the transformer tee-off (CB) in the middle. Circuits: 1 ring, 2 transformer, 3 ring.' } },
   { id: 'fuse-to-cb', topic: 'rmu', label: 'V', src: 'R15-06 §3.7.1(b); R15-02 §4.5; R15-01 §5.3',
     title: { ar: 'من الفيوز إلى القاطع', en: 'From fuse to breaker' },
-    body: { ar: 'معيار التخطيط 2004 وصف مخرج المحوّل بمفتاح مع فيوز. مواصفات SEC 2008 و2022 تشترط قاطعًا. لماذا غيّرت SEC ذلك: غير موجود في المصادر المنشورة.', en: 'The 2004 planning standard described a fused switch tee-off; SEC\'s 2008 and 2022 RMU specs require a circuit breaker. Why SEC changed: NOT FOUND in published sources.' } },
+    body: { ar: 'معيار التخطيط 2004 وصف مخرج المحوّل بمفتاح مع فيوز. مواصفات SEC 2008 و2022 تشترط قاطعًا.', en: 'The 2004 planning standard described a fused switch tee-off; SEC\'s 2008 and 2022 RMU specs require a circuit breaker.' },
+    note: { kind: 'note', text: { ar: 'سبب تغيير SEC غير موجود في المصادر المنشورة.', en: 'Why SEC changed is not in the published sources.' } } },
   { id: 'ratings', topic: 'rmu', label: 'V', src: 'R15-01 data schedule',
     title: { ar: 'قيم RMU في SEC', en: 'SEC RMU ratings' },
     body: { ar: 'مفاتيح الحلقة 400 A، قاطع المحوّل 200 A، 21 kA لمدة ثانية، جهد الخدمة 13.8 kV وأقصى جهد 17.5 kV، 60 Hz.', en: 'Ring switches 400 A, tee-off CB 200 A, 21 kA for 1 s, 13.8 kV service / 17.5 kV max, 60 Hz.' } },
@@ -37,7 +42,7 @@ export const CODEX: Card[] = [
     body: { ar: 'موصول: أبيض على أحمر. مفصول: أبيض على أخضر. تأريض: أسود على أصفر. تراها على أبواب الـRMU في المدينة.', en: 'ON: white on red. OFF: white on green. EARTH: black on yellow. You can see them on the RMU doors in the city.' } },
   { id: 'earth-class', topic: 'safety', label: 'V', src: 'R15-01 §5.2.2; R15-11',
     title: { ar: 'مفتاح التأريض وقدرة الإغلاق على العطل', en: 'Earthing switch and fault-making' },
-    body: { ar: 'فئة E0 بلا قدرة إغلاق على القصر، E1 تتحمل عمليتين، E2 خمس. SEC تشترط أن يغلق مفتاح التأريض على عطل بقدرة الملامسات الرئيسية نفسها.', en: 'Class E0 has no short-circuit making capability; E1 withstands 2 making operations; E2 five. SEC requires the earth switch to close onto a fault at the main contacts\' rating.' } },
+    body: { ar: 'قدرة الإغلاق على القصر: أن يُغلق المفتاح على عطل قائم ويتحمّل تياره. فئة E0 بلا هذه القدرة، و E1 تتحمل عمليتي إغلاق على عطل، و E2 خمسًا. SEC تشترط أن يغلق مفتاح التأريض على عطل بقدرة الملامسات الرئيسية نفسها.', en: 'Short-circuit making: closing onto a fault that is present and withstanding its current. Class E0 has no such capability; E1 withstands 2 making operations; E2 five. SEC requires the earth switch to close onto a fault at the main contacts\' rating.' } },
   { id: 'interlock-kinds', topic: 'safety', label: 'S', src: 'OP-45 (IEC 62271-200 §5.11); OP-43; PR-34', lab: 'ilock',
     title: { ar: 'أنواع التعشيق', en: 'The kinds of interlock' },
     body: { ar: 'القفل الميكانيكي داخل اللوحة، والمفاتيح المحتجزة بين معدّات منفصلة، والتعشيق الكهربائي بملامسات مساعدة ومنطق المحطة، ومنطق الحماية مثل الحجب العكسي وفحص التزامن. التعشيق غير الميكانيكي يجب ألّا يسمح بوضع خطر إن فُقدت التغذية المساعدة.', en: 'The mechanical interlock inside the panel, trapped keys between separate equipment, the electrical interlock with auxiliary contacts and station logic, and protection logic such as reverse blocking and the synchronism check. A non-mechanical interlock must allow no dangerous state if its auxiliary supply is lost.' } },
@@ -46,16 +51,18 @@ export const CODEX: Card[] = [
     body: { ar: 'مؤشر وجود الجهد يدل على وجوده، لكن انطفاءه لا يثبت أن الدائرة بلا جهد. التأريض هو ما يضمن الحالة الآمنة.', en: 'A voltage-presence lamp shows voltage, but its being dark does not prove the circuit dead. Earthing gives the safe state.' } },
   { id: 'relay', topic: 'protection', label: 'V', src: 'R15-02 §4.5.2, App. 2.1',
     title: { ar: 'مرحّل مخرج المحوّل', en: 'The tee-off relay' },
-    body: { ar: 'مرحّل ذاتي التغذية من محوّلات التيار: زيادة تيار وعطل أرضي (50/51، 50N/51N). يجب أن يكون أسرع من الحماية التي قبله، وانتقائيًا مع حماية الجهد المنخفض.', en: 'Self-powered from its CTs: overcurrent and earth fault (50/51, 50N/51N). It must be faster than the protection immediately upstream and selective with the LV protection.' } },
+    body: { ar: 'مرحّل ذاتي التغذية من محوّلات التيار: زيادة تيار وعطل أرضي (50/51، 50N/51N بأرقام ANSI: 50 عنصر آني، و 51 عنصر بزمن، و N للعطل الأرضي). يجب أن يكون أسرع من الحماية التي قبله، وانتقائيًا مع حماية الجهد المنخفض.', en: 'Self-powered from its CTs: overcurrent and earth fault (50/51, 50N/51N in ANSI device numbers: 50 instantaneous, 51 time-delayed, N for earth fault). It must be faster than the protection immediately upstream and selective with the LV protection.' } },
   { id: 'inrush', topic: 'protection', label: 'V', src: 'R16-04 §4.1; R17-01; ABB (grading mode)',
     title: { ar: 'تيار الاندفاع', en: 'Inrush' },
-    body: { ar: 'عند تغذية المحوّل يسحب نحو 10 أضعاف تياره لمدة 0.1 ثانية (إرشاد شركة توزيع بريطانية؛ بعض المصنّعين يذكر حتى 12 ضعفًا، وهي القيمة المستخدمة في وضع الحماية). الإعداد الآني يجب أن يتجاوزه، أو يُحجب بالتوافقية الثانية.', en: 'An energised transformer draws about 10× rated current for 0.1 s (UK utility guidance; some vendors quote up to 12×, the value used in the protection mode). The instantaneous setting must ride through it, or be blocked by second-harmonic restraint.' } },
+    body: { ar: 'عند تغذية المحوّل يسحب تيار اندفاع: يستعمل هذا التطبيق 12 ضعف تياره المقنن لمدة 0.1 s (دليل مصاهر ABB)، وهي قيمة وضع التنسيق. الإعداد الآني يجب أن يبقى فوقه، أو يُحجب بكبح التوافقية الثانية (المرحّل يرى في تيار الاندفاع مركّبة بضعف التردّد فيمتنع).', en: 'An energised transformer draws an inrush current: this app uses 12 × its rated current for 0.1 s (ABB MV fuse catalogue), the value of the grading mode. The instantaneous setting must stay above it, or be blocked by second-harmonic restraint (the relay sees a component at twice the frequency in the inrush and holds off).' },
+    note: { kind: 'note', text: { ar: 'إرشاد شركة توزيع بريطانية يذكر 10 أضعاف لمدة 0.1 s، وأدلة مصنّعين تذكر حتى 12 ضعفًا.', en: 'A UK distribution utility\'s guidance gives 10 × for 0.1 s; makers\' guides give up to 12 ×.' } } },
   { id: 'dy-ef', topic: 'protection', label: 'V', src: 'R17-04 slides 72-75',
     title: { ar: 'عطل أرضي خلف محوّل Dyn', en: 'Earth fault behind a Dyn transformer' },
-    body: { ar: 'عطل أرضي على جهة الجهد المنخفض لا يراه عنصر العطل الأرضي على جهة 13.8 kV (دلتا)، ويظهر كتيار طوري بنحو 58%.', en: 'An LV earth fault is not seen by the 13.8 kV (delta-side) earth-fault element; it appears as about 58 % phase current.' } },
+    body: { ar: 'عطل أرضي على جهة الجهد المنخفض لا يراه عنصر العطل الأرضي على جهة 13.8 kV (دلتا)؛ يظهر هناك تيارًا في طورين، قيمته بالوحدة النسبية 1/√3 = 57.7 % من تيار العطل.', en: 'An LV earth fault is not seen by the 13.8 kV (delta-side) earth-fault element; it appears there as current in two phases, 1/√3 = 57.7 % of the fault current in per unit.' } },
   { id: 'cti', topic: 'protection', label: 'S', src: 'R17-02 (ABB); R17-04',
     title: { ar: 'هامش التنسيق', en: 'Grading margin' },
-    body: { ar: 'أمثلة منشورة: 0.15 ثانية بين مرحّلات زمن محدد، و0.36 ثانية بين المرحّلات العكسية؛ ودورة IEEE تذكر 0.2-0.4 ثانية. هامش SEC نفسه غير موجود في المصادر المنشورة.', en: 'Published examples: 0.15 s between definite-time relays, 0.36 s between inverse-time relays; an IEEE seminar quotes 0.2-0.4 s. SEC\'s own margin: NOT FOUND.' } },
+    body: { ar: 'هامش التنسيق (CTI): الفرق بين زمني تشغيل مرحّلين متتاليين على العطل نفسه. يستعمل وضع التنسيق 0.3 s، داخل مدى IEEE 242 من 0.25 إلى 0.4 s.', en: 'The grading margin (CTI): the difference between the operating times of two relays in series on the same fault. The grading mode uses 0.3 s, inside the IEEE 242 range of 0.25 to 0.4 s.' },
+    note: { kind: 'note', text: { ar: 'أمثلة منشورة أخرى: 0.15 s بين مرحّلات زمن محدد و 0.36 s بين مرحّلات عكسية (ABB)، و 0.2-0.4 s في دورة IEEE. هامش SEC نفسه غير منشور.', en: 'Other published examples: 0.15 s between definite-time relays and 0.36 s between inverse-time relays (ABB), 0.2-0.4 s in an IEEE seminar. SEC\'s own margin is not published.' } } },
   { id: 'sf6', topic: 'safety', label: 'V', src: 'R15-03 §4.1.6, §4.6.11',
     title: { ar: 'مؤشر غاز SF6', en: 'SF6 gauge' },
     body: { ar: 'في الـRMU الذكية: أخضر آمن، أصفر إنذار ويُمنع الإغلاق، أحمر يُمنع كل تشغيل كهربائي وحتى الفصل، محليًا وعن بُعد.', en: 'Smart RMU: green safe; yellow alarm, closing blocked; red, all electrical operation and tripping blocked, locally and remotely.' } },
@@ -73,7 +80,7 @@ export const CODEX: Card[] = [
     body: { ar: 'تدعم الـRTU بروتوكولات IEC 60870-5-101/104 وIEC 61850 وDNP3 وModbus، عبر اتصالات من GPRS حتى 5G والألياف. وتشغّلها البطارية 12 ساعة بلا تغذية متردّدة.', en: 'The RTU speaks IEC 60870-5-101/104, IEC 61850, DNP3 and Modbus over GPRS to 5G and fibre. Its battery keeps it working 12 h without AC.' } },
   { id: 'efi', topic: 'scada', label: 'V', src: 'R15-05 §5.2.6, §5.2.10; R15-01 §5.12.2',
     title: { ar: 'مؤشر العطل الأرضي الذكي', en: 'Smart earth-fault indicator' },
-    body: { ar: 'يعمل عند 25 أو 50 A خلال أقل من 100 ms، ويعود تلقائيًا بعد 10-30 ثانية من رجوع الجهد. تركّبه SEC على مغذّي الحلقة الأيسر.', en: 'Operates at 25 or 50 A in under 100 ms and resets 10-30 s after supply returns. SEC fits it on the left-hand line feeder.' } },
+    body: { ar: 'يعمل عند 25 أو 50 A خلال أقل من 100 ms، ويعود تلقائيًا بعد 10 إلى 30 ثانية من رجوع الجهد. تركّبه SEC على مغذّي الحلقة الأيسر.', en: 'Operates at 25 or 50 A in under 100 ms and resets 10 to 30 s after supply returns. SEC fits it on the left-hand line feeder.' } },
   { id: 'ats', topic: 'scada', label: 'V', src: 'R16-01 App. 1',
     title: { ar: 'التحويل التلقائي (ATS)', en: 'Automatic transfer (ATS)' },
     body: { ar: 'في RMU العميل الكبير: ينقل التغذية إلى الجهة الأخرى فقط إذا كانت مكهربة، ومبدّل ATS مفعّل، وتغذية المحرّك سليمة، والغاز طبيعي. إذا كانت الجهتان بلا جهد يفتح ويحجب نفسه.', en: 'In a bulk-customer RMU it transfers only onto a live side, with the ATS selector on, the motor supply healthy and gas normal. With both sides dead it opens and blocks itself.' } },
@@ -85,7 +92,8 @@ export const CODEX: Card[] = [
     body: { ar: 'علامة × على الملامس = قاطع. شرطة = مفتاح عزل (Disconnector). شرطة مع نصف دائرة صغيرة = مفتاح فصل تحت الحمل (LBS).', en: '× on the contact = circuit breaker; a bar = disconnector; bar + small semicircle = switch-disconnector (load-break switch).' } },
   { id: 'fuse-limit', topic: 'review', label: 'S', src: 'R15-19; R15-20; R16-05',
     title: { ar: 'حدّ الفيوز للمحوّل', en: 'Fuse limit for a transformer' },
-    body: { ar: 'أمثلة من مصنّعين ومن شركة توزيع بريطانية: مفتاح الفيوز حتى 1500-2000 kVA، وفوق ذلك قاطع ومرحّل. حد SEC الخاص: غير موجود في المصادر المنشورة.', en: 'Vendor and UK-utility examples: fuse-switch up to 1500-2000 kVA, CB + relay above. An SEC-specific limit: NOT FOUND.' } },
+    body: { ar: 'أمثلة من مصنّعين ومن شركة توزيع بريطانية: مفتاح الفيوز حتى 1500 kVA في مصدر و 2000 kVA في آخر، وفوق ذلك قاطع ومرحّل.', en: 'Maker and UK-utility examples: a fuse-switch up to 1500 kVA in one source and 2000 kVA in another, and a CB with a relay above that.' },
+    note: { kind: 'note', text: { ar: 'حدّ SEC الخاص غير موجود في المصادر المنشورة.', en: 'An SEC-specific limit is not in the published sources.' } } },
 ];
 
 export const codexById = new Map(CODEX.map((c) => [c.id, c]));
