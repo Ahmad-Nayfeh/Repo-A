@@ -538,7 +538,8 @@ export default function IlockLab({ go, screen, ret }: LabProps) {
   );
   const check = (
     <>
-      {op[0] ? <Quiz items={[QA]} onAnswer={(id, ok) => recordEvidence('ilock.chain', ok, `${LAB}.${id}`)} /> : lc(1)}
+      {/* QA waits for the chain and for screen 2 (its options name the metal keys, C2's key; review r5) */}
+      {op[0] && op[1] ? <Quiz items={[QA]} onAnswer={(id, ok) => recordEvidence('ilock.chain', ok, `${LAB}.${id}`)} /> : lc(op[0] ? 2 : 1)}
       {op[3] ? <><SeededQ id="ilock.q1" make={q1} /><SeededQ id="ilock.q2" make={q2} /><SeededQ id="ilock.q3" make={q3} /></> : lc(4)}
       <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>

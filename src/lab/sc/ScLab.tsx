@@ -374,7 +374,9 @@ export default function ScLab({ go, screen, payload, shiftCase, back }: LabProps
         <CaseCard {...TOPICS.max.case} test="case-max" />
         {sf('kt')}
         <C4 />
-        <C11 />
+        {/* C11's explorer prints the LV phase-to-earth and three-phase currents side by side, C9's key: it waits for
+            screen 3 (found by the extended leak test, review r5 I-6) */}
+        {op[2] ? <C11 /> : lu(3)}
         <Note kind="note"><p><RxS t={NOTES.minCase} /></p></Note>
       </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />

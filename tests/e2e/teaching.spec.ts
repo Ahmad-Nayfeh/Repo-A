@@ -42,7 +42,7 @@ const LABS = {
   ilock: { url: '#/lab/ilock?s=2', topics: 5, worked: 1, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
 } as const;
 /** fewest inputs in one worked example (rule 4 asks for every input, not a number of them): 3 where an example has three */
-const MIN_IN: Partial<Record<keyof typeof LABS, number>> = { '3ph': 3, power: 3, earth: 3 };
+const MIN_IN: Partial<Record<keyof typeof LABS, number>> = { '3ph': 3, power: 3, earth: 3, rel: 3 };
 /** the step-by-step formula the keyboard walk uses (the third by default) */
 const SF_AT: Partial<Record<keyof typeof LABS, number>> = { ilock: 0 };
 const body = (page: Page) => page.locator('.lab-body:not([hidden])');
@@ -203,8 +203,8 @@ const SCREEN_KEYS: Record<string, { store: string; keys: Record<'ar' | 'en', str
     en: [['21240', 'every customer on the feeder', 'momentary'], ['143.9', '52.7', 'can rise', 'SAIFI falls'], ['last one that flagged', 'recloses the breaker', 'as far as the other feeder can carry', '305', '245']],
     ar: [['21240', 'كل مشتركي المغذّي', 'لحظي'], ['143.9', '52.7', 'قد يرتفع CAIDI', 'فينخفض SAIFI'], ['آخر مؤشر أشّر', 'يعيد إغلاق القاطع', 'بقدر ما يتسع له المغذّي الآخر', '305', '245']] } },
   ilock: { store: 'ilock', chain: 15, keys: {
-    en: [['cannot see equipment outside the panel', 'Dead-bus close supervision'], ['feeds back', 'earthing frees key S'], ['A closed chain', 'Open the LV breaker first', 'Key L carries the first condition'], ['65 ms', 'the signal arrived', 'leans to dependability', 'channel supervision'], ['the devices of one panel', 'separate equipment on one site']],
-    ar: [['لا يرى معدّات خارج اللوحة', 'الإشراف على الإغلاق على قضبان ميتة'], ['عكسيًا', 'والتأريض يحرّر المفتاح S'], ['سلسلة مغلقة', 'افتح قاطع الجهد المنخفض أولًا', 'المفتاح L يحمل الشرط الأول'], ['65 ms', 'الإشارة وصلت', 'يميل إلى الاعتمادية', 'مراقبة القناة'], ['أجهزة اللوحة الواحدة', 'معدّات منفصلة في الموقع نفسه']] } },
+    en: [['cannot see equipment outside the panel', 'Dead-bus close supervision'], ['feeds back', 'earthing frees key S', 'metal key'], ['A closed chain', 'Open the LV breaker first', 'Key L carries the first condition'], ['65 ms', 'the signal arrived', 'leans to dependability', 'channel supervision'], ['the devices of one panel', 'separate equipment on one site']],
+    ar: [['لا يرى معدّات خارج اللوحة', 'الإشراف على الإغلاق على قضبان ميتة'], ['عكسيًا', 'والتأريض يحرّر المفتاح S', 'مفتاح معدني'], ['سلسلة مغلقة', 'افتح قاطع الجهد المنخفض أولًا', 'المفتاح L يحمل الشرط الأول'], ['65 ms', 'الإشارة وصلت', 'يميل إلى الاعتمادية', 'مراقبة القناة'], ['أجهزة اللوحة الواحدة', 'معدّات منفصلة في الموقع نفسه']] } },
 };
 const sheetsText = async (page: Page) => {
   let t = '';
@@ -219,9 +219,15 @@ const sheetsText = async (page: Page) => {
 for (const lng of ['ar', 'en'] as const) for (const [lab, L] of Object.entries(SCREEN_KEYS)) {
   test(`${lab} (${lng}): «تحقّق» and the sheets hold no key before the screens (review r4 C-3, C-4)`, async ({ page }) => {
     await init(page, lng, false);
-    await page.goto(`./#/lab/${lab}?s=1`);
-    await page.locator('.lab-step').nth(2).click();
-    const t = `${await body(page).innerText()}\n${await sheetsText(page)}`;
+    await page.goto(`./#/lab/${lab}`);
+    // the page header (subtitle), the overview with its symbol table, «جرّب» as it opens, «افهم», «تحقّق» and both sheets
+    // (review r5 I-6: the subtitle and the open texts of «جرّب» were not read)
+    await page.locator('[data-test=overview] summary').click();
+    // «جرّب» without its predict items: an item's own options include its key by design
+    const tryText = await body(page).evaluate((e) => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('.k-quiz, .k-chal, .bs-q').forEach((q) => q.remove()); return c.innerText || c.textContent || ''; });
+    let t = `${await page.locator('.lab-head').innerText()}\n${await page.locator('[data-test=overview]').innerText()}\n${tryText}`;
+    for (const s of [1, 2]) { await page.locator('.lab-step').nth(s).click(); t += `\n${await body(page).innerText()}`; }
+    t += `\n${await sheetsText(page)}`;
     for (const k of L.keys[lng].flat()) expect(t, k).not.toContain(k);
   });
   test(`${lab} (${lng}): one screen unanswered, nothing else states its keys (review r4 C-2)`, async ({ page }) => {
@@ -259,7 +265,9 @@ for (const lng of ['ar', 'en'] as const) for (const [lab, keys] of Object.entrie
     await page.goto(`./#/lab/${lab}?s=1`);
     await page.locator('.lab-step').nth(2).click();
     await expect(body(page).locator('[data-test=locked-card]')).toHaveCount(1);
-    const t = `${await body(page).innerText()}\n${await sheetsText(page)}`;
+    let t = `${await page.locator('.lab-head').innerText()}\n${await body(page).innerText()}\n${await sheetsText(page)}`;
+    // the open parts of «افهم» too: topic titles, transition lines, case cards, how-to-use (review r5 I-6)
+    await page.locator('.lab-step').nth(1).click(); t += `\n${await body(page).innerText()}`;
     for (const k of keys) expect(t, k).not.toContain(k);
   });
 }

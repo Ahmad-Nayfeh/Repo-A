@@ -31,13 +31,13 @@ export const SYMS: Sym[] = [
   sym('PF', '\\mathrm{PF}', 'PF', T('معامل القدرة للحمل (متأخر)', 'Power factor of the load (lagging)'), '', 'measured', ['records'], T('عدّاد المغذّي؛ 0.85 في هذا المختبر', 'the feeder\'s meter; 0.85 in this lab')),
   sym('ENS', '\\mathrm{ENS}', 'ENS', T('الطاقة غير المغذّاة: الطاقة التي لم تصل إلى المشتركين أثناء الانقطاع', 'Energy not supplied: the energy that did not reach the customers during the interruption'), 'kWh', 'calculated', ['lab'], T('الموضوع 1', 'topic 1')),
   sym('NT', 'N_T', 'N_T', T('كل المشتركين الذين يخدمهم النظام، انقطعوا أو لم ينقطعوا', 'Every customer the system serves, interrupted or not'), '', 'given', ['records'], T('سجل المشتركين', 'the customer register'), 2),
-  sym('SAIDI', '\\mathrm{SAIDI}', 'SAIDI', T('متوسط دقائق الانقطاع المستمر لكل مشترك مخدوم في السنة', 'Average sustained interruption minutes per customer served, in a year'), 'min', 'calculated', ['standard'], T('تعريف IEEE 1366، من سجل الانقطاعات (الموضوع 2)', 'the IEEE 1366 definition, from the outage log (topic 2)'), [1, 2]),
-  sym('SAIFI', '\\mathrm{SAIFI}', 'SAIFI', T('متوسط عدد الانقطاعات المستمرة لكل مشترك مخدوم في السنة', 'Average number of sustained interruptions per customer served, in a year'), '', 'calculated', ['standard'], T('تعريف IEEE 1366، من سجل الانقطاعات (الموضوع 2)', 'the IEEE 1366 definition, from the outage log (topic 2)'), [1, 2]),
-  sym('CAIDI', '\\mathrm{CAIDI}', 'CAIDI', T('متوسط مدة الانقطاع المستمر لكل مشترك انقطع', 'Average sustained interruption time per customer interrupted'), 'min', 'calculated', ['standard'], T('تعريف IEEE 1366 (الموضوع 2)', 'the IEEE 1366 definition (topic 2)'), [1, 2]),
-  sym('IF', 'I_F', 'I_F', T('تيار رأس المغذّي الآخر قبل إغلاق نقطة الفتح', 'Head current of the other feeder before the open point closes'), 'A', 'measured', ['records'], T('قراءة SCADA عند قاطع المغذّي', 'the SCADA reading at the feeder breaker')),
-  sym('Ij', 'I_j', 'I_j', T('تيار حمل الوحدة j من الوحدات التي بعد الكابل المعزول', 'Load current of unit j among the units past the isolated cable'), 'A', 'measured', ['records'], T('قراءة SCADA لتيار الوحدة', 'the SCADA reading of the unit\'s current')),
+  sym('SAIDI', '\\mathrm{SAIDI}', 'SAIDI', T('متوسط دقائق الانقطاع المستمر لكل مشترك مخدوم في السنة', 'Average sustained interruption minutes per customer served, in a year'), 'min', 'calculated', ['records'], T('تعريف IEEE 1366، من سجل الانقطاعات (الموضوع 2)', 'the IEEE 1366 definition, from the outage log (topic 2)'), [1, 2]),
+  sym('SAIFI', '\\mathrm{SAIFI}', 'SAIFI', T('متوسط عدد الانقطاعات المستمرة لكل مشترك مخدوم في السنة', 'Average number of sustained interruptions per customer served, in a year'), '', 'calculated', ['records'], T('تعريف IEEE 1366، من سجل الانقطاعات (الموضوع 2)', 'the IEEE 1366 definition, from the outage log (topic 2)'), [1, 2]),
+  sym('CAIDI', '\\mathrm{CAIDI}', 'CAIDI', T('متوسط مدة الانقطاع المستمر لكل مشترك انقطع', 'Average sustained interruption time per customer interrupted'), 'min', 'calculated', ['records'], T('تعريف IEEE 1366 (الموضوع 2)', 'the IEEE 1366 definition (topic 2)'), [1, 2]),
+  sym('IF', 'I_F', 'I_F', T('تيار رأس المغذّي B', 'Head current of feeder B'), 'A', 'measured', ['records'], T('قراءة SCADA عند قاطع المغذّي', 'the SCADA reading at the feeder breaker')),
+  sym('Ij', 'I_j', 'I_j', T('تيار حمل الوحدة j', 'Load current of unit j'), 'A', 'measured', ['records'], T('قراءة SCADA لتيار الوحدة', 'the SCADA reading of the unit\'s current')),
   sym('IT', 'I_T', 'I_T', T('تيار رأس المغذّي الآخر إن نُقلت إليه هذه الوحدات', 'Head current of the other feeder if these units moved onto it'), 'A', 'calculated', ['lab'], T('الموضوع 3', 'topic 3'), 3),
-  sym('Iz', 'I_z', 'I_z', T('حدّ تيار كابل المغذّي الآخر', 'Current rating of the other feeder\'s cable'), 'A', 'given', ['datasheet', 'planning'], T('ورقة بيانات الكابل وظروف تمديده (3×300 Al: 300 A)', 'the cable datasheet and its laying conditions (3×300 Al: 300 A)')),
+  sym('Iz', 'I_z', 'I_z', T('حدّ تيار كابل المغذّي B', 'Current rating of feeder B\'s cable'), 'A', 'given', ['datasheet', 'planning'], T('ورقة بيانات الكابل وظروف تمديده (3×300 Al: 300 A)', 'the cable datasheet and its laying conditions (3×300 Al: 300 A)')),
   sym('dI', '\\Delta I', 'ΔI', T('ما يبقى من حدّ الكابل بعد النقل: I_z − I_T', 'What is left of the cable rating after the transfer: I_z − I_T'), 'A', 'calculated', ['lab'], T('الموضوع 3', 'topic 3'), 3),
 ];
 
@@ -121,8 +121,8 @@ export const TOPICS = {
     case: {
       title: T('حالة: عطل في ذروة الصيف على حلقة مؤتمتة', 'Case: a fault at the summer peak on an automated ring'),
       scenario: T('عطل في أحد كابلات المغذّي A في ذروة الصيف، وكل وحدة RMU على الحلقة مؤتمتة بمؤشرات مرور عطل ثلاثية الأطوار.', 'A fault on one of feeder A\'s cables at the summer peak; every RMU on the ring is automated with three-phase fault passage indicators.'),
-      involved: T('إشارات مؤشرات مرور العطل وأوضاع المفاتيح من SCADA، وتيار رأس المغذّي الآخر من SCADA، وحدّ كابله من ورقة بياناته.', 'The fault passage indicators and the switch positions from SCADA, the other feeder\'s head current from SCADA, and its cable rating from the datasheet.'),
-      decides: T('مكان العطل، وما يُفتح، وكم من التغذية يعود قبل الإصلاح.', 'Where the fault is, what to open, and how much supply can come back before the repair.'),
+      involved: T('إشارات مؤشرات مرور العطل وأوضاع المفاتيح وتيارات المغذّيات من SCADA، وأوراق بيانات الكابلات.', 'The fault passage indicators, the switch positions and the feeder currents from SCADA, and the cable datasheets.'),
+      decides: T('مكان العطل، وما يُفتح، وما يُفعل بالمشتركين بعد العطل.', 'Where the fault is, what to open, and what to do with the customers past the fault.'),
     },
   },
 };
@@ -146,7 +146,7 @@ export const HOWTO: Text[] = [
 
 /** Intros of the worked examples (rule 4: the inputs block carries every number; the intro only says what is asked). */
 export const WORKED = {
-  e0: T('كل الخطوات محلولة لك؛ افتحها واحدة بعد أخرى بزر «الخطوة التالية».', 'Every step is worked for you; open them one by one with «Next step».'),
+  e0: T('الحملان P_1 و P_2 متوسطا حمل المجموعتين كما في سجلات المغذّي (أو من P_i = √3·U_n·I_i·PF). كل الخطوات محلولة لك؛ افتحها واحدة بعد أخرى بزر «الخطوة التالية».', 'The loads P_1 and P_2 are the groups\' average loads from the feeder\'s records (or from P_i = √3·U_n·I_i·PF). Every step is worked for you; open them one by one with «Next step».'),
   e1: T('كل الخطوات محلولة لك؛ افتحها واحدة بعد أخرى بزر «الخطوة التالية».', 'Every step is worked for you; open them one by one with «Next step».'),
   e2: T('الخطوتان الثانية والرابعة عليك.', 'The second and fourth steps are yours.'),
   e3: T('كل الخطوات محلولة لك؛ افتحها واحدة بعد أخرى بزر «الخطوة التالية».', 'Every step is worked for you; open them one by one with «Next step».'),

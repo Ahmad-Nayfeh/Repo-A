@@ -8,7 +8,7 @@ import { CABLE_3x300AL, TRAFOS } from '../data/params';
  * Grading mode (GDD §3b): incomer (I) → feeder (F) → RMU tee-off breaker (T) → package transformer.
  * Fault currents from the validated short-circuit engine; relay times from the validated IEC curves.
  * Rules: pickup above load [PR-07, PR-23]; T must not trip on 12×In inrush for 100 ms [PR-08]; upstream margin
- * ≥ CTI 0.3 s (verified range 0.25–0.4 s [PR-22]) checked at the maximum through-fault current [PR-23];
+ * ≥ CTI 0.3 s (IEEE 242: 0.3–0.4 s; 0.25 s between digital relays, GE [PR-22]) checked at the maximum through-fault current [PR-23];
  * primary relay clears minimum faults within 2 s [A].
  */
 export const CTI_S = 0.3;
@@ -130,6 +130,8 @@ export function evaluate(g: GradingScenario, st: Settings): Evaluation {
 
 const CURVES: RelaySetting['curve'][] = ['IEC_SI', 'IEC_VI', 'IEC_EI'];
 const TMS_GRID = Array.from({ length: 39 }, (_, i) => Math.round((TMS_MIN + 0.025 * i) * 1000) / 1000); // 0.05 … 1.0
+/** the largest TMS the search and the help use (the end of TMS_GRID) */
+export const TMS_MAX = TMS_GRID[TMS_GRID.length - 1]!;
 
 /** Reference grading: greedy bottom-up grid search (standard practice grades from the most downstream relay). Not an optimum (GR-15). */
 export function referenceGrading(g: GradingScenario): { settings: Settings; evaluation: Evaluation } | null {

@@ -331,13 +331,13 @@ export const IN_E1 = inputsOf(E1), IN_E2 = inputsOf(E2);
 export const E3 = { iF: 150, ij: [40, 35, 50] };
 export const IN_E3: WInput[] = [
   { sym: 'I_F', value: String(E3.iF), unit: 'A', src: recs },
-  ...E3.ij.map((v, i): WInput => ({ sym: `I_${i + 1}`, value: String(v), unit: 'A', src: recs })),
+  { sym: 'I_j', value: E3.ij.join(' · '), unit: 'A', src: recs, note: { ar: '(الوحدات الثلاث بعد الكابل المعزول)', en: '(the three units past the isolated cable)' } },
   { sym: 'I_z', value: String(RING.ratingA), unit: 'A', src: 'datasheet', chip: RL.rating },
 ];
 export function e3Steps(): NStep[] {
   const sum = E3.ij.reduce((a, b) => a + b, 0), it = E3.iF + sum;
   return [
-    { label: S.st3[0]!, sym: 'ΣI_j = I_1 + I_2 + I_3', formula: E3.ij.join(' + '), value: sum, unit: 'A', frac: 0 },
+    { label: S.st3[0]!, sym: 'ΣI_j', formula: E3.ij.join(' + '), value: sum, unit: 'A', frac: 0 },
     { label: S.st3[1]!, sym: 'I_T = I_F + ΣI_j', formula: `${E3.iF} + ${sum}`, value: it, unit: 'A', frac: 0 },
     { label: S.st3[2]!, sym: 'ΔI = I_z − I_T', formula: `${RING.ratingA} − ${it}`, value: RING.ratingA - it, unit: 'A', frac: 0, note: S.e3note },
   ];
@@ -435,14 +435,14 @@ export default function RelLab({ go, screen, payload, shiftCase, back }: LabProp
       </Topic>
       <Topic id="flisr" n={3} title={TOPICS.flisr.title} bridge={TOPICS.flisr.bridge}>
         <CaseCard {...TOPICS.flisr.case} test="case-flisr" />
-        {op[2] ? <div data-test="u-flisr">
+        {op[0] && op[2] ? <div data-test="u-flisr">
           <p><RxS t={S.u[4]!} /> <SourceChip c={RL.flisr} /></p>
           <p><RxS t={S.u[5]!} /></p>
           {sf('transfer')}{sf('fit')}
           <Note kind="assume"><p><RxS t={NOTES.auto} /> <SourceChip c={RL.flisr} /></p></Note>
           <Note kind="note"><p><RxS t={NOTES.safe} /></p></Note>
           <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3Steps()} blank={[]} />
-        </div> : lu(3)}
+        </div> : lu(op[0] ? 3 : 1)}
       </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
       <HowTo items={HOWTO} />
@@ -452,7 +452,7 @@ export default function RelLab({ go, screen, payload, shiftCase, back }: LabProp
     <>
       {op[0] && op[1] ? <SeededQ id="rel.q1" make={q1} /> : lc(op[0] ? 2 : 1)}
       {op[0] ? <Quiz items={[Q2]} onAnswer={(id, ok) => { recordEvidence('rel.ci', ok, `rel.${id}`); store.set('gs.labrel.q2', '1'); setQ2Done(true); }} /> : null}
-      {op[1] ? <SeededQ id="rel.q3" make={q3} /> : null}
+      {op[0] ? <SeededQ id="rel.q3" make={q3} /> : null}
       {op[2] ? <Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('rel.flisr', ok, `rel.${id}`)} /> : lc(3)}
       <LockedCard need={lc} screens={S.scr} done={screenOpen} onGo={goScr} />
     </>

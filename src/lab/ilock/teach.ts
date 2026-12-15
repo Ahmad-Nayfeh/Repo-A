@@ -15,8 +15,8 @@ import type { Sym, FormulaDef } from '../kit/template';
 const T = (ar: string, en: string): Text => ({ ar, en });
 
 export const OVERVIEW = T(
-  'كيف تمنع أقفال التشغيل (التعشيق) الحركة الخطأ في الوقت الخطأ: سلسلة تبني الطبقات واحدة بعد أخرى، ثم خط تغذية تجرّب عليه العمليات الخطأ، ثم مهمة بالمفاتيح المعدنية، ثم توقيت مخطّط حجب بين المرحّلات، ثم اختيار الطبقة لكل خطر. «جرّب» يطلب منك أن تتوقّع أولًا، و«افهم» يجمع الأفكار والمعادلة والمثال المحلول بعد كل شاشة، و«تحقّق» يختبرك.',
-  'How interlocks stop the wrong move at the wrong time: a chain that builds the layers one after another, then a line-up on which you try the wrong operations, then a task with metal keys, then the timing of a blocking scheme between relays, then a choice of layer for each hazard. «Try» asks you to predict first, «Understand» gathers the ideas, the formulas and the worked example after each screen, «Check» tests you.',
+  'كيف تمنع أقفال التشغيل (التعشيق) الحركة الخطأ في الوقت الخطأ: سلسلة تبني الطبقات واحدة بعد أخرى، ثم خط تغذية تجرّب عليه العمليات الخطأ، ثم مهمة تفتح فيها محوّلًا لطاقم، ثم توقيت مخطّط حجب بين المرحّلات، ثم اختيار الطبقة لكل خطر. «جرّب» يطلب منك أن تتوقّع أولًا، و«افهم» يجمع الأفكار والمعادلة والمثال المحلول بعد كل شاشة، و«تحقّق» يختبرك.',
+  'How interlocks stop the wrong move at the wrong time: a chain that builds the layers one after another, then a line-up on which you try the wrong operations, then a task in which you open a transformer for a crew, then the timing of a blocking scheme between relays, then a choice of layer for each hazard. «Try» asks you to predict first, «Understand» gathers the ideas, the formulas and the worked example after each screen, «Check» tests you.',
 );
 
 const sym = (id: string, tex: string, show: string, m: Text, unit: string, how: Sym['how'], src: Sym['src'], from?: Text, wait?: number | number[]): Sym => ({ id, tex, show, m, unit, how, src, from, wait });
@@ -36,7 +36,7 @@ export const SYMS: Sym[] = [
   sym('T', 'T', 'T', T('تأخير المرحّل الوارد القصير: ما ينتظره إشارة حجب قبل أن يفصل', 'The incomer relay\'s short delay: how long it waits for a blocking signal before it trips'), 'ms', 'chosen', ['settings'], undefined, 4),
   sym('tcb', 't_{CB}', 't_CB', T('زمن فتح القاطع', 'Opening time of the breaker'), 'ms', 'given', ['datasheet'], T('ورقة بيانات القاطع؛ 60 ms في المختبر', 'the breaker datasheet; 60 ms in the lab')),
   sym('tbus', 't_{bus}', 't_bus', T('مدة عطل القضبان: من لحظة العطل حتى يفتح القاطع الوارد', 'Duration of a busbar fault: from fault inception until the incomer breaker has opened'), 'ms', 'calculated', ['lab'], T('الموضوع 4', 'topic 4'), 4),
-  sym('Tg', 'T_g', 'T_g', T('تأخير المرحّل الوارد دون حجب، حين يُنسَّق زمنيًا مع مرحّلات المغذّيات', 'The incomer relay\'s delay without blocking, when it is graded in time with the feeder relays'), 'ms', 'chosen', ['settings'], T('دراسة التنسيق وجدول الضبط', 'the grading study and the setting sheet'), [1, 4]),
+  sym('Tg', 'T_g', 'T_g', T('تأخير المرحّل الوارد دون حجب، حين يُنسَّق زمنيًا مع مرحّلات المغذّيات', 'The incomer relay\'s delay without blocking, when it is graded in time with the feeder relays'), 'ms', 'chosen', ['settings'], T('دراسة التنسيق وجدول الضبط', 'the grading study and the setting sheet'), 4),
   sym('dt', '\\Delta t', 'Δt', T('كم أبكر يُفصل عطل القضبان مع الحجب', 'How much earlier a busbar fault is cleared with blocking'), 'ms', 'calculated', ['lab'], T('الموضوع 4', 'topic 4'), 4),
 ];
 
@@ -87,16 +87,16 @@ export const TOPICS = {
       title: T('حالة: خط تغذية من تفرّع RMU إلى لوحة الجهد المنخفض', 'Case: a line-up from an RMU tee-off to the LV board'),
       scenario: T('خط تغذية واحد، وطبقات تعشيق تختار أيّها مركّب.', 'One feeder line-up, with a choice of which interlock layers are fitted.'),
       involved: T('وصف المصنّع لأقفال المعدّات، والمخطط أحادي الخط لخط التغذية.', 'The maker\'s description of the equipment\'s interlocks, and the line-up\'s single-line diagram.'),
-      decides: T('أيّ عملية خطأ ترفضها كل طبقة، وما الذي يمرّ.', 'Which wrong operation each layer refuses, and what gets through.'),
+      decides: T('أيّ عملية خطأ تستطيع كل طبقة أن ترفضها.', 'Which wrong operation each layer can refuse.'),
     },
   },
   task: {
     title: T('المهمة: دخول المحوّل ثم إعادته إلى الخدمة', 'The task: into the transformer and back into service'),
-    bridge: T('الموضوع التالي: المهمة نفسها خطوة خطوة، بالمفاتيح المعدنية وبالإجراء.', 'Next: the task itself, step by step, with the metal keys and the procedure.'),
+    bridge: T('الموضوع التالي: المهمة نفسها خطوة خطوة.', 'Next: the task itself, step by step.'),
     case: {
       title: T('حالة: طاقم يدخل محوّلًا يغذّيه تفرّع RMU', 'Case: a crew enters a transformer fed from an RMU tee-off'),
       scenario: T('طاقم يحتاج أن يدخل المحوّل، ثم يُعاد كل شيء إلى الخدمة.', 'A crew needs to enter the transformer; then everything goes back into service.'),
-      involved: T('مخطّط المفاتيح من المصنّع، وكاشف جهد مُختبَر، وبرنامج التبديل.', 'The maker\'s key scheme drawing, a tested voltage detector, and the switching schedule.'),
+      involved: T('رسم التعشيق من المصنّع، وكاشف جهد مُختبَر، وبرنامج التبديل.', 'The maker\'s interlock drawing, a tested voltage detector, and the switching schedule.'),
       decides: T('ترتيب العمليات، وما يبقى على المشغّل أن يتحقّق منه بنفسه.', 'The order of the operations, and what the operator still checks in person.'),
     },
   },
@@ -105,9 +105,9 @@ export const TOPICS = {
     bridge: T('الموضوع التالي: من أقفال يدوية إلى إشارة بين المرحّلات، وتوقيتها.', 'Next: from hand-operated locks to a signal between relays, and its timing.'),
     case: {
       title: T('حالة: لوحة جهد متوسط بقاطع وارد وأربعة مغذّيات', 'Case: an MV switchboard with an incomer and four feeders'),
-      scenario: T('مرحّل كل مغذٍّ يرسل إشارة حجب إلى مرحّل القاطع الوارد حين يرى عطلًا.', 'Each feeder relay sends a blocking signal to the incomer relay when it sees a fault.'),
-      involved: T('أدلة المرحّلات (أزمنة البدء والخرج والدخل)، وورقة بيانات القاطع، وجدول الضبط.', 'The relay manuals (start, output and input times), the breaker datasheet, and the setting sheet.'),
-      decides: T('تأخير المرحّل الوارد القصير، وكم يبقى عطل على القضبان.', 'The incomer relay\'s short delay, and how long a busbar fault lasts.'),
+      scenario: T('لوحة بقاطع وارد وأربعة مغذّيات، لكلٍّ منها مرحّل زيادة تيار؛ والعطل قد يكون على مغذٍّ أو على القضبان.', 'A board with an incomer and four feeders, each with its own overcurrent relay; a fault can be on a feeder or on the busbar.'),
+      involved: T('أدلة المرحّلات (أزمنة التشغيل)، وورقة بيانات القاطع، وجدول الضبط.', 'The relay manuals (operating times), the breaker datasheet, and the setting sheet.'),
+      decides: T('كم يبقى عطل على القضبان، وما الذي يحدّد ذلك.', 'How long a fault on the busbar lasts, and what sets it.'),
     },
   },
   pick: {
@@ -140,7 +140,7 @@ export const NOTES = {
 };
 
 export const HOWTO: Text[] = [
-  T('اجمع المدخلات: وصف المصنّع للأقفال ومخطّط المفاتيح، وبرنامج التبديل، وللحجب أدلة المرحّلات وجدول الضبط.', 'Collect the inputs: the maker\'s description of the interlocks and the key scheme drawing, the switching schedule, and for blocking the relay manuals and the setting sheet.'),
+  T('اجمع المدخلات: وصف المصنّع للأقفال ورسم التعشيق، وبرنامج التبديل، وللحجب أدلة المرحّلات وجدول الضبط.', 'Collect the inputs: the maker\'s description of the interlocks and its interlock drawing, the switching schedule, and for blocking the relay manuals and the setting sheet.'),
   T('لتسلسل تبديل: اتبع الترتيب الذي تسمح به الأقفال، وتحقّق حيث يطلب الإجراء (الموضوعان 2 و 3).', 'For a switching sequence: follow the order the interlocks allow, and check where the procedure asks you to (topics 2 and 3).'),
   T('لمخطّط حجب: اضبط تأخير المرحّل الوارد بالتوقيت في الموضوع 4.', 'For a blocking scheme: set the incomer relay\'s delay with the timing of topic 4.'),
   T('لخطر جديد: اختر الطبقة كما في الموضوع 5.', 'For a new hazard: choose the layer as in topic 5.'),

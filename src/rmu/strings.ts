@@ -275,14 +275,14 @@ export const fmt = (s: string, v: Record<string, string | number>) => s.replace(
  */
 export const FIELD_CASE: Record<'isolate' | 'restore', { title: Text; scenario: Text; involved: Text; decides: Text }> = {
   isolate: {
-    title: T('حالة: عمل على نهاية كابل في وحدة RMU', 'Case: work on a cable end in an RMU'),
-    scenario: T('قسم كابل بين الوحدتين A و B متغذٍّ من طرفيه، وطاقم يحتاج أن يبدّل نهايته في الوحدة A.', 'A cable section between RMUs A and B is fed from both ends, and a crew needs to replace its end in RMU A.'),
+    title: T('حالة: عمل على نهاية كابل في وحدة RMU', 'Case: work on a cable termination in an RMU'),
+    scenario: T('قسم كابل بين الوحدتين A و B متغذٍّ من طرفيه، وطاقم يحتاج أن يبدّل نهايته في الوحدة A.', 'A cable section between RMUs A and B is fed from both ends, and a crew needs to replace its termination in RMU A.'),
     involved: T('برنامج التبديل المعتمد، والوحدتان A و B بأقفالهما وأقفال التأمين، وكاشف جهد مُختبَر، وتصريح العمل، وقواعد جهة التشغيل.', 'The approved switching schedule, RMUs A and B with their interlocks and padlocks, a tested voltage detector, the permit to work, and the network operator\'s rules.'),
     decides: T('متى يصير القسم مكانًا آمنًا للعمل، ومتى يصدر تصريح العمل.', 'When the section becomes a safe place of work, and when the permit to work can be issued.'),
   },
   restore: {
     title: T('حالة: إعادة القسم إلى الخدمة بعد العمل', 'Case: returning the section to service after the work'),
-    scenario: T('انتهى العمل على نهاية الكابل في الوحدة A، والقسم ما زال معزولًا ومؤرَّضًا تحت التصريح.', 'The work on the cable end in RMU A is finished, and the section is still isolated and earthed under the permit.'),
+    scenario: T('انتهى العمل على نهاية الكابل في الوحدة A، والقسم ما زال معزولًا ومؤرَّضًا تحت التصريح.', 'The work on the cable termination in RMU A is finished, and the section is still isolated and earthed under the permit.'),
     involved: T('المسؤول عن العمل وتصريحه، وبرنامج التبديل المعتمد، والوحدتان A و B، وقواعد جهة التشغيل.', 'The person in charge of the work and the permit, the approved switching schedule, RMUs A and B, and the network operator\'s rules.'),
     decides: T('متى يُلغى التصريح ويعود القسم إلى الخدمة.', 'When the permit is cancelled and the section goes back into service.'),
   },

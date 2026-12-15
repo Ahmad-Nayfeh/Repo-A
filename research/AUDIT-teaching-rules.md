@@ -29,8 +29,8 @@ audit and the two pilot labs (`tprot`, `sc`). This file lists what is still to f
 | pv | 6 (0) → 10 (10) | 0 | 3 → 0 of 4 | 37 → 79 | yes / yes / 5 | 27 → 0 in the changed text (the «≈ = … تقريبًا» convention of approximate formulas stays) | 10 → 0 | **done (phase 3, D-100)** |
 | power | 4 (0) → 14 (14) | 0 | 2 → 0 of 5 | 6 → 13 | yes / yes / 4 | 4 → 0 (quiz options kept) | 0 | **done (phase 3, D-100)** |
 | 3ph | 3 (0) → 6 (6) | 0 | 0 → 0 of 3 (three new) | 0 (sources in the symbol table; no canonical 3ph values) | yes / yes / 3 | 1 → 0 | 0 | **done (phase 3, D-100)** |
-| rel | 4 (0) | 0 | 2 | 14 | no / no / 0 | 6 | 2 | 4 |
-| ilock | 0 | 0 | 1 | 15 | no / no / 0 | 17 | 2 | 4 |
+| rel | 4 (0) → 8 (8) | 0 (ENS's 1/60 is a unit constant, allowed there only) | 2 → 0 of 4 (two new: E0, E3) | 14 → 24 (the audit counted 14; 20 at D-100) | yes / yes / 3 | 6 → 0 (the word test now reads rel's strings) | 2 → 0 | **done (phase 4, D-101)** |
+| ilock | 0 → 5 (5) | 0 | 1 → 0 of 1 | 15 → 44 (the audit counted 15; 36 at D-100) | yes / yes / 5 | 17 → 0 (chain-check wrong options kept) | 2 → 0 | **done (phase 4, D-101)** |
 
 Rule 12 is closed for the whole app: 292 dashes in 265 user-facing strings across 41 files were replaced with "-"
 (`node scripts/dashes.mjs --fix`), and the unit test now fails on any new one. Rule 9 holds where the template is used;
@@ -52,6 +52,8 @@ Line numbers are at commit time of this audit. "All labs except pilots" findings
 | 10 | «افهم» opens on «الفكرة» and paragraphs, then formulas, then examples; no topic list, no section per topic, no how-to-use summary. | `TopicList` → `Topic` (with a `bridge` line) → `HowTo`. |
 | 11 | Assumptions are chips (`st-A`) or prose; stricter checks are plain `k-note` paragraphs that look the same as explanations. | `Note kind="assume"` / `kind="note"`. Chips stay as the source marker. |
 | Focus | No step-by-step formula; worked examples had no current-step highlight. | Highlight is now in `FadedSteps` for every lab (kit fix); `StepFormula` per lab. |
+
+Status 2026-12-15 (D-101): the phase 4 findings below (rel, ilock and the app pages) are fixed too; the retrofit is complete.
 
 Status 2026-12-15 (D-100): the phase 3 findings below (earth, load, pv, power, 3ph) are fixed as well.
 
@@ -156,12 +158,12 @@ a tolerance or a source; «نحو» meaning "towards" is not a hit.
 | Page | Rule | Finding (file:line) | Fix | Phase |
 |---|---|---|---|---|
 | Path home «المسار» (src/path/) | 10 | Already overview-first (one next step, units). No symbols. | None beyond rule 12 (done). | - |
-| Control room / game help (src/ui/notes.ts, src/i18n) | 11 | Model notes mix assumptions and facts in one list (`src/ui/notes.ts:12` "Fault-type mix is an assumption…", `:13`, `:17`, `:18`). | Label each note «افتراض» or «ملاحظة» with the same kit wording. | 4 |
-| Control room grading help | 3, 5 | `src/i18n/en.ts:168` `grNote` writes the rules with numbers in one sentence ("inrush 12 × In for 100 ms (ABB); margin 0.3 s…"). | A rule table: rule · symbol · value · source; assumptions labelled. | 4 |
-| Gallery «المعرض» (src/rmu/*Strings.ts) | 6, 5 | 57 vague-word hits (`src/rmu/strings.ts:36`, `src/rmu/txStrings.ts:17`, `:37` …); part cards quote values with chips. | Per hit; keep chips. | 4 |
-| Field «الميدان» (src/rmu/RmuPage.tsx:37, src/engine/switching.ts texts) | 8, 10 | Procedures already list steps; no "what this decides" line per procedure. | A case card per procedure (scenario: isolate or restore; involved; decides). | 4 |
-| Encyclopedia «الموسوعة» (src/career/codex.ts) | 6, 11 | `src/career/codex.ts:52` «نحو 10 أضعاف… بعض المصنّعين يذكر حتى 12 ضعفًا» (two values, which one the app uses is said only at the end); `:55`, `:81`, `:85`. | Lead with the value the app uses and its source; the range as a «ملاحظة». | 4 |
-| Website (information page, in the site repository: content/apps/details/grid-shift.ts) | 12, 10 | Not in this repository; not audited here. | Same rules when the site text is next edited (owner's repository). | 4 |
+| Control room / game help (src/ui/notes.ts, src/i18n) | 11 | Model notes mix assumptions and facts in one list (`src/ui/notes.ts:12` "Fault-type mix is an assumption…", `:13`, `:17`, `:18`). | Label each note «افتراض» or «ملاحظة» with the same kit wording. | **done (D-101)**: kit callouts; vague values replaced |
+| Control room grading help | 3, 5 | `src/i18n/en.ts:168` `grNote` writes the rules with numbers in one sentence ("inrush 12 × In for 100 ms (ABB); margin 0.3 s…"). | A rule table: rule · symbol · value · source; assumptions labelled. | **done (D-101)**: values from the engine |
+| Gallery «المعرض» (src/rmu/*Strings.ts) | 6, 5 | 57 vague-word hits (`src/rmu/strings.ts:36`, `src/rmu/txStrings.ts:17`, `:37` …); part cards quote values with chips. | Per hit; keep chips. | **done (D-101)**: values, sources, a word test |
+| Field «الميدان» (src/rmu/RmuPage.tsx:37, src/engine/switching.ts texts) | 8, 10 | Procedures already list steps; no "what this decides" line per procedure. | A case card per procedure (scenario: isolate or restore; involved; decides). | **done (D-101)** |
+| Encyclopedia «الموسوعة» (src/career/codex.ts) | 6, 11 | `src/career/codex.ts:52` «نحو 10 أضعاف… بعض المصنّعين يذكر حتى 12 ضعفًا» (two values, which one the app uses is said only at the end); `:55`, `:81`, `:85`. | Lead with the value the app uses and its source; the range as a «ملاحظة». | **done (D-101)**: card `note` |
+| Website (information page, in the site repository: content/apps/details/grid-shift.ts) | 12, 10 | Not in this repository; not audited here. | Same rules when the site text is next edited (owner's repository). | **done (D-101)**: local commits in the site repository, not pushed |
 | Published docs (public/docs/*.html from docs/*.md) | 12 | Engineering records, generated; en and em dashes throughout. | Out of scope for user-facing teaching text; leave. | - |
 
 ## Phases
@@ -174,5 +176,7 @@ a tolerance or a source; «نحو» meaning "towards" is not a hit.
   stepped texmaps, inputs on every worked example, case cards, notes, how-to-use; removed from `LATER`; «تحقّق»,
   «للمتقدمين» and «في الشبكة» gated per screen in every template lab; independent review round r4
   (research/REVIEW-teaching-r4.md), all findings fixed.
-- **Phase 4 (operations and the app):** `rel`, `ilock`; control room model notes and grading help, gallery strings,
-  field procedure cards, encyclopedia entries; the website text when the owner next edits it.
+- **Phase 4 (operations and the app): done (D-101, 2026-12-15).** `rel`, `ilock` on the template; control room model
+  notes and grading help, gallery strings, field procedure case cards, encyclopedia entries; the website text (site
+  repository, local commits); lab subtitles checked for keys; independent review round r5
+  (research/REVIEW-teaching-r5.md), all Critical and Important findings fixed.

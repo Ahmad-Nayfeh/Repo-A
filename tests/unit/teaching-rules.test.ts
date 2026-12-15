@@ -24,6 +24,8 @@ import * as CAS from '../../src/lab/cable/strings';
 import * as TXS from '../../src/lab/tx/strings';
 import * as EAS from '../../src/lab/earth/strings';
 import { _symTokens } from '../../src/lab/kit/teach';
+import { en as EN } from '../../src/i18n/en';
+import { ar as AR } from '../../src/i18n/ar';
 import TPF from '../../src/lab/tprot/tprot.texmap';
 import SCF from '../../src/lab/sc/sc.texmap';
 import IDF from '../../src/lab/idmt/idmt.texmap';
@@ -161,60 +163,67 @@ function texts(o: unknown, out: string[] = [], seen = new Set<unknown>()): strin
 
 describe('M8: the template texts (shown before the screens) hold no item key', () => {
   it('tprot', () => {
-    const t = texts(TPT).join('\n');
+    const t = `${texts(TPT).join('\n')}\n${sub('tprot')}`;
     for (const k of ['409.3', '502.1', '502.0', '0.293', '4870', '0.1 A']) expect(t, k).not.toContain(k);
   });
   it('idmt (keys of C1-C7 and Q3, and the word keys of C2 and Q3)', () => {
-    const t = texts(IDT).join('\n');
+    const t = `${texts(IDT).join('\n')}\n${sub('idmt')}`;
     for (const k of ['0.428', '0.400', '0.300', '0.073', '0.325', 'غير مضمون', 'على مدى التيارات', 'not guaranteed', 'across the range', 'rely on the margin', 'قبل أن تعتمد الهامش', 'every current', 'كل التيارات']) expect(t, k).not.toContain(k);
   });
   // cable and tx are predict-first: their formulas and notes wait for the screens; what is open is checked here
   // what is open before the screens: the overview, the symbol rows without a `wait`, topics (titles, bridges, case cards), how-to-use
   // a waiting row still prints its symbol, unit, how and source (review r4 C-1, I-6): those are open too
-  const open = (m: { OVERVIEW: unknown; SYMS: Sym[]; TOPICS: unknown; HOWTO: unknown }) => [texts({ o: m.OVERVIEW, s: m.SYMS.filter((x) => x.wait === undefined), t: m.TOPICS, h: m.HOWTO }), m.SYMS.map((x) => x.show)].flat().join('\n');
+  /** the lab's subtitle (catalogue card and page header) and the texts open on every screen of the lab (review r5 I-6) */
+  const sub = (lab: string) => [EN[`lab_${lab}_d` as keyof typeof EN], AR[`lab_${lab}_d` as keyof typeof EN]].join('\n');
+  const ALWAYS: Record<string, unknown> = { rel: [RES.S.ringData, RES.S.grid.g3, RES.S.grid.note, RES.S.title], ilock: [ILS.S.model, ILS.S.safety, ILS.S.adv.notModel, ILS.S.title] };
+  const open = (m: { OVERVIEW: unknown; SYMS: Sym[]; TOPICS: unknown; HOWTO: unknown }, lab: string) => [texts({ o: m.OVERVIEW, s: m.SYMS.filter((x) => x.wait === undefined), t: m.TOPICS, h: m.HOWTO, a: ALWAYS[lab] }), m.SYMS.map((x) => x.show), sub(lab)].flat().join('\n');
   it('cable (keys of C1-C10 and the remedies of Q4/Q5)', () => {
-    const t = open(CAT);
+    const t = open(CAT, 'cable');
     for (const k of ['293', '234.5', '2.52', '64.4', '240 mm²', '278', 'less than 384', 'أقل من 384', 'doubles', 'يتضاعف', 'shorter feeder', 'مغذٍّ أقصر', 'faster protection', 'حماية أسرع', 'clears the fault faster', 'تفصل العطل أسرع',
       // review r3 C-4, I-4: C6 (a voltage check of its own), C9 (the screen and the earth fault), C3 (grouping lowers)
       'three checks', 'ثلاثة فحوص', 'checks of daily operation', 'فحصان للتشغيل', 'beside the heat', 'بجانب فحص الحرارة', 'screen withstands', 'الشاشة المعدنية', '1 for a cable alone', 'لكابل وحده']) expect(t, k).not.toContain(k);
   });
   it('tx (keys of C1-C18 and their word keys)', () => {
-    const t = open(TXT);
+    const t = open(TXT, 'tx');
     for (const k of ['1443', '24.06', '3.990', '3.35', '349.6', '389.7', '33.47', '308.4', '450.1', 'ثلث القدرة', 'third', 'تتساوى', 'equal', 'انعدام الجهد', 'proved dead', 'proving', 'سعوي', 'متقدم', 'leading', 'capacitive', 'لفّات أقل', 'fewer turns', 'التتابع الصفري', 'zero-sequence', 'zero sequence',
       // review r3 C-1, C-2, C-3, I-4: C14 (two lines), C15 (current at no load), Q6 (the conditions), Q5 (what the MV side sees)
       'two MV lines', 'two lines', 'خطّي', 'third line', 'الثالث', 'circulat', 'الدائر', 'angle and ratio', 'الزاوية والنسبة', 'vector group and the ratio', 'مجموعة التوصيل والنسبة', 'MV side sees', 'تراه الجهة المتوسطة']) expect(t, k).not.toContain(k);
   });
   // phase 3 (D-100): every lab is predict-first; numbers and word keys of each «جرّب» and «تحقّق» item
   it('3ph (keys of C1-C8 and Q2: √3, the delta current, the neutral, constant power)', () => {
-    const t = open(P3T);
+    const t = open(P3T, '3ph');
     for (const k of ['400', '√3', '34.6', '11.5', '6400', '55.4', '10 Ω', '0 A', 'phasor', 'متّجه', 'cancel', 'يلغي', 'arithmetic', 'حسابي', 'constant', 'ثابتة', 'three times', 'ثلاث مرات', 'from U_LL and the connection', 'من U_LL وطريقة التوصيل']) expect(t, k).not.toContain(k);
   });
   it('power (keys of C1-C13 and Q2/Q4: √2, lag, net zero, P unchanged, 1/PF)', () => {
-    const t = open(POT);
+    const t = open(POT, 'power');
     for (const k of ['325', '10.78', '1150', '1992', '10 kVA', '270.6', '1.43', '2.04', '247.4', '247.9', '0.952', '62 %', '72 kvar', '√2', 'lag', 'متأخر', 'leading', 'متقدم', 'back and forth', 'يذهب ويعود', 'net zero', 'صافيها صفر', 'does not change', 'stays the same', 'لا تتغيّر', 'square', 'مربّع', '1/PF', 'rises', 'يزيد', 'from P, U_LL and PF', 'topics 3 and 4', 'الموضوعين 3 و 4']) expect(t, k).not.toContain(k);
   });
   it('load (keys of C1-C10, Q5/Q6: the air added as it is, the doubling, the slow oil, the vector sum, cooler hours)', () => {
-    const t = open(LOT);
+    const t = open(LOT, 'load');
     for (const k of ['106.4', '2.83', '19 h', '16:4', '1.78', '496.9', '7.1', '99.0', '180 min', '6 K', 'twice', 'مرتين', 'double', 'يضاعف', 'تضاعف', 'exponential', 'أُسّي', 'as it is', 'كما هو', 'hour or two', 'ساعة إلى ساعتين', 'cooler hours', 'ساعات أبرد', 'square', 'مربّع']) expect(t, k).not.toContain(k);
   });
   it('earth (keys of C1-C13 and the spec\'s key list)', () => {
-    const t = open(EAT);
+    const t = open(EAT, 'earth');
     for (const k of ['2785', '6130', '886.5', '666', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'نحو الضعف', 'ten times', 'عشرة أضعاف', 'proportional', 'طرديًا', 'quarter', 'الربع', 'crowd', 'تتزاحم', '56 %', '1/r', 'some kilovolts', 'بضعة', 'falls fast', 'سريعًا', 'neutral is bonded', 'التعادل موصول', 'bonding', 'الربط', 'order of work', 'ترتيب العمل', 'procedure', 'إجراء', 'rods it needs', 'low earthing resistance', 'مقاومة تأريض منخفضة']) expect(t, k).not.toContain(k);
   });
   // phase 4 (D-101)
   it('rel (keys of C1-C11 and Q1-Q4: who goes off, the threshold, the indices, the FPI rule, the reclose, the capacity check)', () => {
-    const t = open(RET);
+    const t = open(RET, 'rel');
     for (const k of ['320', '21240', '143.9', '2.73', '1.73', '0.40', '52.7', '300 min', '305', '245', '0.1', '0.125', 'momentary', 'لحظي', 'MAIFI', 'every customer on the feeder', 'كل مشتركي المغذّي', 'only device', 'الجهاز الوحيد',
       'between A1 and A2', 'بين A1 و A2', 'last one that flagged', 'آخر مؤشر أشّر', 'reclos', 'إعادة إغلاق', 'يعيد إغلاق', 'what it can carry', 'ما يتسع له', 'stays off', 'يبقى منقطع', 'A3 and A4', 'A3 و A4', 'rises', 'يرتفع', 'falls', 'ينخفض',
-      'SAIFI falls', 'proving dead', 'انعدام الجهد', 'permit', 'تصريح', 'divided by every', 'على كل المشتركين', 'customer served', 'مشترك مخدوم', '3 min', '5 min', 'Ofgem']) expect(t, k).not.toContain(k);
+      'SAIFI falls', 'proving dead', 'انعدام الجهد', 'permit', 'تصريح', 'divided by every', 'على كل المشتركين', 'customer served', 'مشترك مخدوم', '3 min', '5 min', 'Ofgem',
+      // review r5 I-2: the capacity check (C10, chain step cap)
+      'before the repair', 'قبل الإصلاح', 'other feeder', 'المغذّي الآخر', 'open point closes', 'إغلاق نقطة الفتح']) expect(t, k).not.toContain(k);
   });
   it('ilock (keys of C1-C6, QA, the chain checks and screen 5\'s picks)', () => {
-    const t = open(ILT);
+    const t = open(ILT, 'ilock');
     for (const k of ['65', '85 ms', '160', '400 ms', 'feeds back', 'عكسيًا', 'freed by', 'يحرّره', 'trapped', 'محبوس', 'LV breaker first', 'قاطع الجهد المنخفض أولًا', 'closed chain', 'سلسلة مغلقة', 'defect', 'العيب', 'stays hidden', 'outside the panel', 'خارج اللوحة',
-      'one panel', 'اللوحة الواحدة', 'separate equipment', 'معدّات منفصلة', 'remote command', 'الأوامر عن بُعد', 'far end', 'الطرف البعيد', 'graded', 'منسَّق', 'fail-safe', 'يفشل إلى المنع', 'mechanical interlock', 'القفل الميكانيكي', 'trapped key', 'المفاتيح المحتجزة', 'electrical interlock', 'التعشيق الكهربائي', 'reverse blocking', 'الحجب العكسي']) expect(t, k).not.toContain(k);
+      'one panel', 'اللوحة الواحدة', 'separate equipment', 'معدّات منفصلة', 'remote command', 'الأوامر عن بُعد', 'far end', 'الطرف البعيد', 'graded', 'منسَّق', 'fail-safe', 'يفشل إلى المنع', 'trapped key', 'المفاتيح المحتجزة', 'electrical interlock', 'التعشيق الكهربائي', 'reverse blocking', 'الحجب العكسي',
+      // review r5 C-1, I-1: C2's key (a metal key), QA's and the picks' reach, the block fix
+      'metal key', 'المفاتيح المعدنية', 'مفتاح معدني', 'key scheme', 'مخطّط المفاتيح', 'inside the panel', 'داخل اللوحة', 'between equipment', 'بين المعدّات', 'blocking signal', 'إشارة حجب', 'what gets through', 'ما الذي يمرّ']) expect(t, k).not.toContain(k);
   });
   it('pv (keys of C1-C17, Q3/Q5 and the spec\'s key list)', () => {
-    const t = open(PVT);
+    const t = open(PVT, 'pv');
     for (const k of ['15.6', '19.5', '98.7', '98.8', '51.0', '51.1', '61.3', '175.7', '1.30', '145.4', '156.8', '−61', 'higher than the busbar', 'أعلى من جهد القضبان', 'half', 'النصف', '300 s', 'r/x', 'R/X', 'reverse', 'عكسي', 'negative', 'سالب', 'sympathetic', 'الفصل الخاطئ', 'blinding', 'عمى الحماية', 'voltage falls', 'ينخفض', 'rise', 'ارتفاع']) expect(t, k).not.toContain(k);
   });
   // the chain is the oracle (review r3 I-5): a chain step that waits (`needs`, `afterItems`) holds back its fix, so no open
@@ -222,8 +231,9 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
   for (const [lab, chain, m] of [['cable', CAS.CHAIN_CABLE, CAT], ['tx', TXS.CHAIN_TX, TXT], ['earth', EAS.CHAIN_EARTH, EAT], ['rel', RES.CHAIN_REL, RET], ['ilock', ILS.CHAIN, ILT]] as const) {
     it(`${lab}: no open text restates the fix of a chain step that waits`, () => {
       const words = (x: string) => new Set(x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4));
-      const sentences = open(m).split(/(?<=[.؛;:!?])\s+|\n/);
-      for (const st of chain.filter((c) => c.needs !== undefined || c.afterItems !== undefined)) {
+      const sentences = open(m, lab).split(/(?<=[.؛;:!?])\s+|\n/);
+      // a step that waits holds back its fix; so does a step with a check, until its check is answered (review r5 I-6)
+      for (const st of chain.filter((c) => c.needs !== undefined || c.afterItems !== undefined || c.check !== undefined)) {
         for (const lng of ['ar', 'en'] as const) {
           const w = words(st.so[lng]);
           if (w.size < 3) continue;
@@ -236,7 +246,7 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
     });
   }
   it('sc (keys of C1-C10 and Q2, and C9\'s key word)', () => {
-    const t = texts(SCT).join('\n');
+    const t = `${texts(SCT).join('\n')}\n${sub('sc')}`;
     for (const k of ['7.84', '9.31', '3.88', '0.86', '855', '22.47', '36.95', '618', '0.70', 'أكبر', 'larger']) expect(t, k).not.toContain(k);
   });
 });
@@ -263,15 +273,17 @@ import { SIMPLIFICATIONS } from '../../src/ui/notes';
 import { GR_RULES } from '../../src/ui/gradingRules';
 import { CODEX } from '../../src/career/codex';
 import { FIELD_CASE } from '../../src/rmu/strings';
-import { CTI_S, INRUSH_MULT, WITHSTAND_S, LV_MIN_S, HS_REACH } from '../../src/engine/grading';
+import * as GR from '../../src/engine/grading';
+const { CTI_S, INRUSH_MULT, INRUSH_S, WITHSTAND_S, LV_MIN_S, HS_REACH, T_OVERLOAD, MIN_OP_S, TMS_MIN, TMS_MAX, SK_MIN_FACTOR } = GR;
 describe('phase 4: the app texts (D-101)', () => {
-  const VAGUE_EN = /\b(about(?! it\b)|roughly|approximately|a little|slightly|some|usually|typically|mostly|often|a few|nearly|almost|largely|normally(?![- ]open))\b/i;
+  const VAGUE_EN = /\b(about(?! it\b)|roughly|approximately|a little|slightly|some|usually|typically|mostly|often|a few|nearly|almost|largely|likely|(?<!how |as )many(?! turns)|normally(?![- ]open))\b/i;
   const VAGUE_AR = /(تقريبًا|قليلًا|نحو \d|(?<!عن |وب)بعض|عادةً|غالبًا|قرابة|حوالي|بضع(?!ف)|في الغالب)/;
   it('gallery, encyclopedia, model notes and grading rules: no vague quantifier (rule 6)', () => {
-    const files = ['src/rmu/strings.ts', 'src/rmu/txStrings.ts', 'src/rmu/cableStrings.ts', 'src/rmu/subStrings.ts', 'src/career/codex.ts', 'src/ui/notes.ts', 'src/ui/gradingRules.ts', 'src/workshop/bigpicture.ts'];
+    // a chain check's wrong options (och(…), o(…)) state a misconception on purpose and are not checked
+    const files = ['src/lab/rel/strings.ts', 'src/lab/ilock/strings.ts', 'src/lab/rel/teach.ts', 'src/lab/ilock/teach.ts', 'src/rmu/strings.ts', 'src/rmu/txStrings.ts', 'src/rmu/cableStrings.ts', 'src/rmu/subStrings.ts', 'src/career/codex.ts', 'src/ui/notes.ts', 'src/ui/gradingRules.ts', 'src/workshop/bigpicture.ts'];
     const hits: string[] = [];
     for (const f of files) readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
-      if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;
+      if (/^\s*(\/\/|\*|\/\*)/.test(l) || /\b(och|o)\('/.test(l)) return;
       const m = l.match(VAGUE_EN) ?? l.match(VAGUE_AR);
       if (m) hits.push(`${f}:${i + 1} «${m[0]}»`);
     });
@@ -284,7 +296,12 @@ describe('phase 4: the app texts (D-101)', () => {
   it('grading rules: a source or the assumption label, a symbol, and the engine\'s values (rules 1, 3, 5)', () => {
     for (const r of GR_RULES) { expect(r.rule.ar && r.rule.en && r.sym && r.value).toBeTruthy(); if (r.src) expect(r.src.ar && r.src.en).toBeTruthy(); }
     const vals = GR_RULES.map((r) => r.value).join(' | ');
-    for (const v of [`${CTI_S} s`, `k_in = ${INRUSH_MULT}`, `t_wd = ${WITHSTAND_S} s`, `t_LV = ${LV_MIN_S} s`, `k_hs = ${HS_REACH}`]) expect(vals, v).toContain(v);
+    for (const v of [`${CTI_S} s`, `k_in = ${INRUSH_MULT}`, `t_in = ${INRUSH_S * 1000} ms`, `t_wd = ${WITHSTAND_S} s`, `t_LV = ${LV_MIN_S} s`, `k_hs = ${HS_REACH}`, `k_ol = ${T_OVERLOAD}`, `${MIN_OP_S * 1000} ms`, `${TMS_MIN}-${TMS_MAX}`, `${SK_MIN_FACTOR} × S″k`]) expect(vals, v).toContain(v);
+    // every exported number of the grading engine is in the table (MAX_CLEAR_S is the same 2 s as WITHSTAND_S): a new rule
+    // constant fails here until the help shows it (review r5 I-4)
+    const nums = Object.entries(GR).filter(([, v]) => typeof v === 'number').map(([k]) => k).sort();
+    expect(nums).toEqual(['CTI_S', 'HS_REACH', 'INRUSH_MULT', 'INRUSH_S', 'LV_MIN_S', 'MAX_CLEAR_S', 'MIN_OP_S', 'SK_MIN_FACTOR', 'TMS_MAX', 'TMS_MIN', 'T_OVERLOAD', 'WITHSTAND_S']);
+    expect(GR.MAX_CLEAR_S).toBe(WITHSTAND_S);
     expect(GR_RULES.filter((r) => r.src === null).length, 'assumptions are labelled, not hidden').toBeGreaterThan(0);
   });
   it('field procedures: one case card each, in both languages (rule 8)', () => {
