@@ -7,15 +7,17 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Phasors, type Arrow } from '../kit/Phasors';
-import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, bidi } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
 import { PF } from '../../data/constants';
 import F from './power.texmap';
 import { S, C1, C2, C4, C5, C7, C10, C12, Q2, Q4 } from './strings';
-import { acCase, pqCase, cableCase, bankCase, pfcSteps, ang, P4, Q4 as Q4KVAR, QC95, QC95LEAD, CAB, C13, PERIOD_MS, V1 } from './model';
+import { acCase, pqCase, cableCase, bankCase, ang, P4, Q4 as Q4KVAR, QC95, QC95LEAD, CAB, C13, PERIOD_MS, V1 } from './model';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
 
 /**
  * Power lab, built from docs/labs/power.md (concept lab, predict first; capacitor sizing by a faded worked example).
@@ -38,6 +40,7 @@ function PfOut({ pf, kind }: { pf: number; kind: PfKind }) { return <>{num(pf, 3
  * an earlier answer (e.g. C11's stem keeps P = 850 kW, C10's answer). Controls, plots and readouts open once every item
  * has had one attempt. Opened screens and attempts persist (gs.labpow.open.N, gs.labpow.done.N).
  */
+export const screenOpen = (n: number) => store.get(`gs.labpow.open.${n}`) === '1';
 function useGate(screen: number, ids: string[]) {
   const key = `gs.labpow.open.${screen}`;
   const [open, setOpen] = useState(() => store.get(key) === '1');
@@ -224,19 +227,69 @@ function Screen4() {
 /** W-17: the apparent power held fixed instead of P, S·(sinφ1 − sinφ2) (1000 kVA: 214.5 kvar). */
 export const w17 = (p: number, pf: number) => (p / pf) * (sinPhi(pf) - sinPhi(0.95));
 
-/** Worked example steps (docs/labs/power.md §4). */
-function steps(kva: number, pf1: number): NStep[] {
-  const w = pfcSteps(kva, pf1);
+/**
+ * Worked examples (docs/labs/power.md §4; teaching rule 4, D-100): every input first with its usual source, then the
+ * steps in symbols. Each numeric line is computed from the rounded numbers it prints (review r3 m-2).
+ */
+const r = (x: number, f: number) => Number(num(x, f).replace('−', '-'));
+export const IN_A: WInput[] = [
+  { sym: 'U', value: '230', unit: 'V', src: 'standard' }, { sym: 'f', value: '60', unit: 'Hz', src: 'planning' },
+  { sym: 'R', value: '12', unit: 'Ω', src: 'datasheet' }, { sym: 'L', value: '0.035', unit: 'H', src: 'datasheet', note: { ar: '(35 mH)', en: '(35 mH)' } },
+];
+export function eA(): NStep[] {
+  const x = r(2 * Math.PI * 60 * 0.035, 3), z = r(Math.hypot(12, x), 3);
   return [
-    { label: S.st[0]!, formula: `P = ${kva} × ${num(pf1, 2, 2)}`, value: w.p, unit: 'kW', frac: 1 },
-    { label: S.st[1]!, formula: `tanφ1 = √(1 − ${num(pf1, 2, 2)}²)/${num(pf1, 2, 2)}`, value: w.t1, unit: '', frac: 4, absTol: 0.002 },
-    { label: S.st[2]!, formula: `Q1 = ${num(w.p, 0)} × ${num(w.t1, 4)}`, value: w.q1, unit: 'kvar', frac: 2 },
-    { label: S.st[3]!, formula: 'tanφ2 = √(1 − 0.95²)/0.95', value: w.t2, unit: '', frac: 4, absTol: 0.002 },
-    { label: S.st[4]!, formula: `Q2 = ${num(w.p, 0)} × ${num(w.t2, 4)}`, value: w.q2, unit: 'kvar', frac: 2 },
-    { label: S.st[5]!, formula: `Qc = Q1 − Q2 = ${num(w.q1, 2)} − ${num(w.q2, 2)}`, value: w.qc, unit: 'kvar', frac: 2 },
-    { label: S.st[6]!, formula: `|S| = ${num(w.p, 0)}/0.95`, value: w.s2, unit: 'kVA', frac: 2 },
+    { label: S.stA[0]!, sym: 'X = 2π·f·L', formula: '2π × 60 × 0.035', value: x, unit: 'Ω', frac: 3 },
+    { label: S.stA[1]!, sym: '|Z| = √(R² + X²)', formula: `√(12² + ${num(x, 3)}²)`, value: z, unit: 'Ω', frac: 3 },
+    { label: S.stA[2]!, sym: 'I = U/|Z|', formula: `230 V/${num(z, 3)} Ω`, value: 230 / z, unit: 'A', frac: 3, absTol: 0.02 },
+    { label: S.stA[3]!, sym: 'φ = arctan(X/R)', formula: `arctan(${num(x, 3)}/12)`, value: (Math.atan(x / 12) * 180) / Math.PI, unit: '°', frac: 2 },
   ];
 }
+export const IN_B: WInput[] = [
+  { sym: 'U', value: '230', unit: 'V', src: 'survey' }, { sym: 'I', value: '12', unit: 'A', src: 'survey' }, { sym: 'φ', value: '40', unit: '°', src: 'survey', note: { ar: '(التيار متأخر)', en: '(current lagging)' } },
+];
+export function eB(): NStep[] {
+  const c40 = r(Math.cos((40 * Math.PI) / 180), 5), s40 = r(Math.sin((40 * Math.PI) / 180), 5);
+  const p = r(230 * 12 * c40, 1), q = r(230 * 12 * s40, 1), sa = r(Math.hypot(p, q), 1);
+  return [
+    { label: S.stB[0]!, sym: 'P = U·I·cos φ', formula: `230 × 12 × ${num(c40, 5, 5)}`, value: p, unit: 'W', frac: 1 },
+    { label: S.stB[1]!, sym: 'Q = U·I·sin φ', formula: `230 × 12 × ${num(s40, 5, 5)}`, value: q, unit: 'var', frac: 1 },
+    { label: S.stB[2]!, sym: '|S| = √(P² + Q²)', formula: `√(${num(p, 1)}² + ${num(q, 1)}²)`, value: sa, unit: 'VA', frac: 1, absTol: 2 },
+    { label: S.stB[3]!, sym: 'PF = P/|S|', formula: `${num(p, 1)}/${num(sa, 1)}`, value: p / sa, unit: '', frac: 3 },
+  ];
+}
+export const IN_C: WInput[] = [
+  { sym: 'P', value: '200', unit: 'kW', src: 'survey' }, { sym: 'U_LL', value: '400', unit: 'V', src: 'sld' }, { sym: 'PF', value: '0.75', unit: '', src: 'survey' },
+  { sym: 'r', value: '0.130', unit: 'Ω/km', src: 'datasheet', chip: PF.lvR }, { sym: 'ℓ', value: '0.15', unit: 'km', src: 'sld' },
+];
+export function eC(): NStep[] {
+  const i = r(200000 / (Math.sqrt(3) * 400 * 0.75), 2), rc = r(0.13 * 0.15, 4);
+  return [
+    { label: S.stC[0]!, sym: 'I_L = P/(√3·U_LL·PF)', formula: '200 000 W/(√3 × 400 V × 0.75)', value: i, unit: 'A', frac: 2 },
+    { label: S.stC[1]!, sym: 'R_c = r·ℓ', formula: '0.130 Ω/km × 0.15 km', value: rc, unit: 'Ω', frac: 4 },
+    { label: S.stC[2]!, sym: 'P_loss = 3·I_L²·R_c', formula: `3 × ${num(i, 2)}² × ${num(rc, 4)} / 1000`, value: (3 * i * i * rc) / 1000, unit: 'kW', frac: 3, absTol: 0.02 },
+  ];
+}
+const inPfc = (kva: number, pf1: number): WInput[] => [
+  { sym: 'S_r', value: String(kva), unit: 'kVA', src: 'nameplate', note: { ar: '(بحمله الكامل)', en: '(at full load)' } },
+  { sym: 'PF_1', value: num(pf1, 2, 2), unit: '', src: 'survey' }, { sym: 'PF_2', value: '0.95', unit: '', src: 'planning', chip: PF.req },
+];
+/** P = S_r·PF_1, tan φ_1, Q_1, tan φ_2, Q_2, Q_c, |S_2| for a transformer at full load (each line from the printed numbers). */
+function steps(kva: number, pf1: number): NStep[] {
+  // tan φ printed with 5 decimals, so P × tan φ from the printed numbers gives the printed Q (review r3 m-2)
+  const p = kva * pf1, t1 = Math.sqrt(1 - pf1 * pf1) / pf1, t2 = Math.sqrt(1 - 0.95 * 0.95) / 0.95;
+  const q1 = r(p * t1, 2), q2 = r(p * t2, 2);
+  return [
+    { label: S.st[0]!, sym: 'P = S_r·PF_1', formula: `${kva} × ${num(pf1, 2, 2)}`, value: p, unit: 'kW', frac: 1 },
+    { label: S.st[1]!, sym: 'tan φ_1 = √(1 − PF_1²)/PF_1', formula: `√(1 − ${num(pf1, 2, 2)}²)/${num(pf1, 2, 2)}`, value: t1, unit: '', frac: 5, absTol: 0.002 },
+    { label: S.st[2]!, sym: 'Q_1 = P·tan φ_1', formula: `${num(p, 0)} × ${num(t1, 5)}`, value: q1, unit: 'kvar', frac: 2 },
+    { label: S.st[3]!, sym: 'tan φ_2 = √(1 − PF_2²)/PF_2', formula: '√(1 − 0.95²)/0.95', value: t2, unit: '', frac: 5, absTol: 0.002 },
+    { label: S.st[4]!, sym: 'Q_2 = P·tan φ_2', formula: `${num(p, 0)} × ${num(t2, 5)}`, value: q2, unit: 'kvar', frac: 2 },
+    { label: S.st[5]!, sym: 'Q_c = Q_1 − Q_2', formula: `${num(q1, 2)} − ${num(q2, 2)}`, value: q1 - q2, unit: 'kvar', frac: 2 },
+    { label: S.st[6]!, sym: '|S_2| = P/PF_2', formula: `${num(p, 0)}/0.95`, value: p / 0.95, unit: 'kVA', frac: 2 },
+  ];
+}
+export { steps as pfcWorked };
 
 /** Seeded numeric item (Q1, Q3). */
 interface Made { prompt: Text; answer: number; wrong: WrongEntry[]; solution: string; skill: string; unit: string }
@@ -274,6 +327,10 @@ export function q3(r: () => number): Made {
 export default function PowerLab({ go, screen }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
   const [scr, setScr] = useState(() => (screen && /^[1-4]$/.test(screen) ? Number(screen) - 1 : 0));
+  // «افهم» parts open with their screen (D-100): each formula and example states a «جرّب» key
+  const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
+  const lu = mkLater();
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const tryStep = (
     <>
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
@@ -283,18 +340,55 @@ export default function PowerLab({ go, screen }: LabProps) {
       {scr === 3 && <Screen4 />}
     </>
   );
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
+  // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => <p key={i}><Rx t={p} /></p>)}
-      <Formula mathml={F.s!} label={tx(S.fL[0])} />
-      <Formula mathml={F.pf!} label={tx(S.fL[1])} />
-      <Formula mathml={F.i!} label={tx(S.fL[2])} />
-      <Formula mathml={F.qc!} label={tx(S.fL[3])} />
-      <FadedSteps title={S.E1} steps={steps(1500, 0.8)} blank={[]} />
-      <FadedSteps title={S.E2} steps={steps(500, 0.75)} blank={[4, 5]} tol={0.02} onDone={(ok) => recordEvidence('power.pfc', ok, 'power.e2')} />
-      <Challenge prompt={<p><Rx t={S.c13} /></p>} enStem={S.c13.en} answer={C13.q} tol={0.02} unit="kvar" skill="power.pfc" item="power.c13" test="c13"
-        wrongMap={[{ value: C13.qr, why: S.w20 }, { value: (C13.qr * C13.u) / C13.ur, why: S.w20l }]} solution={<p><Rx t={S.c13s} /></p>} />
+      <TopicList topics={(['ac', 'pq', 'cable', 'pfc'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="ac" n={1} title={TOPICS.ac.title}>
+        <CaseCard {...TOPICS.ac.case} test="case-ac" />
+        {op[0] ? <div data-test="u-ac">
+          <p><RxS t={S.u[0]!} /></p><p><RxS t={S.u[1]!} /></p>
+          {sf('um')}{sf('x')}{sf('z')}{sf('i')}
+          <Note kind="note"><p><RxS t={S.conv} /></p></Note>
+          <Note kind="assume"><p><RxS t={NOTES.ideal} /></p></Note>
+          <WorkedExample title={S.EA} intro={WORKED.ea} inputs={IN_A} steps={eA()} blank={[2]} />
+        </div> : lu(1)}
+      </Topic>
+      <Topic id="pq" n={2} title={TOPICS.pq.title} bridge={TOPICS.pq.bridge}>
+        <CaseCard {...TOPICS.pq.case} test="case-pq" />
+        {op[1] ? <div data-test="u-pq">
+          <p><RxS t={S.u[2]!} /></p>
+          {sf('p')}{sf('q')}{sf('s')}{sf('pf')}
+          <Note kind="note"><p><RxS t={NOTES.sine} /></p></Note>
+          <WorkedExample title={S.EB} intro={WORKED.eb} inputs={IN_B} steps={eB()} blank={[2]} />
+        </div> : lu(2)}
+      </Topic>
+      <Topic id="cable" n={3} title={TOPICS.cable.title} bridge={TOPICS.cable.bridge}>
+        <CaseCard {...TOPICS.cable.case} test="case-cable" />
+        {op[2] ? <div data-test="u-cable">
+          <p><RxS t={S.u[3]!} /></p>
+          {sf('il')}{sf('rc')}{sf('loss')}
+          <Note kind="assume"><p><RxS t={NOTES.cable} /> <SourceChip c={PF.lvR} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.same} /></p></Note>
+          <WorkedExample title={S.EC} intro={WORKED.ec} inputs={IN_C} steps={eC()} blank={[2]} />
+        </div> : lu(3)}
+      </Topic>
+      <Topic id="pfc" n={4} title={TOPICS.pfc.title} bridge={TOPICS.pfc.bridge}>
+        <CaseCard {...TOPICS.pfc.case} test="case-pfc" />
+        {op[3] ? <div data-test="u-pfc">
+          <p><RxS t={S.u[4]!} /></p>
+          {sf('tan')}{sf('qc')}{sf('s2')}
+          <Note kind="note"><p><RxS t={S.ruleTxt} /> <SourceChip c={PF.req} /></p><p><RxS t={S.ruleLab} /></p></Note>
+          <WorkedExample title={S.E1} intro={WORKED.e1} inputs={inPfc(1500, 0.8)} steps={steps(1500, 0.8)} blank={[]} />
+          <WorkedExample title={S.E2} intro={WORKED.e2} inputs={inPfc(500, 0.75)} steps={steps(500, 0.75)} blank={[4, 5]} tol={0.02} onDone={(ok) => recordEvidence('power.pfc', ok, 'power.e2')} />
+          <Challenge prompt={<p><RxS t={S.c13} /></p>} enStem={S.c13.en} answer={C13.q} tol={0.02} unit="kvar" skill="power.pfc" item="power.c13" test="c13"
+            wrongMap={[{ value: C13.qr, why: S.w20 }, { value: (C13.qr * C13.u) / C13.ur, why: S.w20l }]} solution={<p><RxS t={S.c13s} /></p>} />
+        </div> : lu(4)}
+      </Topic>
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (<><SeededQ id="power.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('power.cable', ok, `power.${id}`)} /><SeededQ id="power.q3" make={q3} /><Quiz items={[Q4]} onAnswer={(id, ok) => recordEvidence('power.pq', ok, `power.${id}`)} /></>);
@@ -315,5 +409,5 @@ export default function PowerLab({ go, screen }: LabProps) {
       <p class="k-note"><Rx t={S.grid.note} /></p>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

@@ -67,14 +67,14 @@ export const S = {
   kraftL: T('كرافت (النموذج)', 'Kraft (the model)'), upL: T('محسّن حراريًا', 'Thermally upgraded'),
   paperNote: T('لم نجد في مواصفة SEC المقروءة نوع الورق المطلوب؛ النقطة الأسخن المقنّنة فيها 98 °C، وهي مرجع ورق الكرافت في IEC.', 'We did not find the paper type in the SEC specification we read; its rated hot-spot is 98 °C, the IEC reference of Kraft paper.'),
   // screen 3
-  intro3: T('يوم يوليو في الرياض: الهواء بين 29.4 و 43.4 °C (متوسطات 1991-2020)، وأحرّ ساعة نحو 15:00. الحمل بشكل الحمل الصيفي في اللعبة: أعلاه بين 14:00 و 15:00، ويبقى مرتفعًا في المساء بسبب التكييف. المحوّل في كشك، وأعلى حمله 0.9 من المقنّن.', 'A July day in Riyadh: air between 29.4 and 43.4 °C (1991-2020 normals), hottest near 15:00. The load follows the game\'s summer shape: highest between 14:00 and 15:00, still high in the evening because of air conditioning. The unit is in a kiosk; its peak load is 0.9 of rating.'),
+  intro3: T('يوم يوليو في الرياض: الهواء بين 29.4 و 43.4 °C (متوسطات 1991-2020)، وأحرّ ساعة 15:00 (شكل يوم مفترض). الحمل بشكل الحمل الصيفي في اللعبة: أعلاه بين 14:00 و 15:00، ويبقى مرتفعًا في المساء بسبب التكييف. المحوّل في كشك، وأعلى حمله 0.9 من المقنّن.', 'A July day in Riyadh: air between 29.4 and 43.4 °C (1991-2020 normals), hottest at 15:00 (an assumed daily shape). The load follows the game\'s summer shape: highest between 14:00 and 15:00, still high in the evening because of air conditioning. The unit is in a kiosk; its peak load is 0.9 of rating.'),
   c6: T('في هذا اليوم، متى تكون النقطة الأسخن في أعلى درجاتها؟', 'On this day, when is the hot-spot at its highest?'),
   c6o: [T('عند 15:00 تمامًا، مع أحرّ ساعة وأعلى حمل', 'At 15:00 exactly, with the hottest hour and the highest load'), T('بعد ذلك بساعة إلى ساعتين، نحو 16:00-17:00', 'An hour or two later, around 16:00-17:00'), T('قرب منتصف الليل، بعد أن تتراكم حرارة النهار', 'Near midnight, after the day\'s heat has built up')],
   c6w: {
     a: T('الزيت كتلة كبيرة لا تسخن فورًا؛ يظل يسخن ما دام الحمل والهواء فوق ما يوازنه.', 'The oil is a large mass that does not heat at once; it keeps warming while load and air stay above its balance.'),
     c: T('بعد العصر يبرد الهواء وينخفض الحمل، فيبرد الزيت قبل منتصف الليل بكثير.', 'After the afternoon the air cools and the load falls, so the oil cools well before midnight.'),
   },
-  c6s: T('الزيت يتبع الحمل والهواء ببطء (ثابت زمنه في IEC لمحوّلات التوزيع ONAN نحو 3 ساعات)، فتصل القمة بعد قمّتهما. في هذا النموذج نحو 16:43.', 'The oil follows load and air slowly (its IEC time constant for distribution ONAN units is about 3 hours), so its peak comes after theirs. In this model about 16:43.'),
+  c6s: T('الزيت يتبع الحمل والهواء ببطء (ثابت زمنه في IEC لمحوّلات التوزيع ONAN هو 180 min)، فتصل القمة بعد قمّتهما: في هذا النموذج عند 16:43.', 'The oil follows load and air slowly (its IEC time constant for distribution ONAN units is 180 min), so its peak comes after theirs: in this model at 16:43.'),
   c7: T('يوم موجة حرّ: الهواء أسخن بـ 5 °C طوال اليوم، والحمل نفسه. فقد العمر في ذلك اليوم يصبح…', 'A heatwave day: the air is 5 °C hotter all day, with the same load. That day\'s loss of life becomes…'),
   c7o: [T('أكبر بنحو 5 % فقط', 'only about 5 % larger'), T('نحو 1.8 مرة', 'about 1.8 times'), T('نحو 5 مرات', 'about 5 times')],
   c7w: {
@@ -90,7 +90,7 @@ export const S = {
   airL: T('الهواء', 'Air'), oilL: T('الزيت العلوي', 'Top oil'), baseL: T('بلا سيارات', 'Without EVs'), withL: T('مع السيارات', 'With EVs'),
   dayNote: T('فقد العمر 1 يوم = يوم كامل عند 98 °C. الطريقة: معادلات IEC 60076-7 (الحل الأُسّي الدقيق لكل دقيقة)، بعد تكرار اليوم حتى يستقر. الهواء حرارة الظل؛ أثر الشمس على الخزان والكشك غير محسوب.', 'Loss of life 1 day = a whole day at 98 °C. Method: the IEC 60076-7 equations (exact exponential solution each minute), after repeating the day until it settles. The air is the shade temperature; sun on the tank and kiosk is not included.'),
   // screen 4
-  intro4: T('أضف شواحن منزلية للسيارات الكهربائية على المحوّل نفسه: 7.4 kW (أحادي الطور) أو 11 kW (ثلاثي الطور). كل سيارة تحتاج نحو 10 kWh في اليوم (افتراض).', 'Add home EV chargers to the same unit: 7.4 kW (single-phase) or 11 kW (three-phase). Each car needs about 10 kWh a day (assumption).'),
+  intro4: T('أضف شواحن منزلية للسيارات الكهربائية على المحوّل نفسه: 7.4 kW (أحادي الطور) أو 11 kW (ثلاثي الطور). كل سيارة تحتاج 10 kWh في اليوم (افتراض).', 'Add home EV chargers to the same unit: 7.4 kW (single-phase) or 11 kW (three-phase). Each car needs 10 kWh a day (assumption).'),
   c8: T(`مساءً، يحمل المحوّل 400 kVA بمعامل قدرة 0.85 متأخر. تشحن 10 سيارات معًا بشواحن 11 kW (معامل قدرة 1). احسب الحمل الجديد ${in_('kVA')}.`, 'In the evening the unit carries 400 kVA at 0.85 lagging. Ten cars charge together on 11 kW chargers (power factor 1). Compute the new load in kVA.'),
   w8arith: T('جمعت kW مع kVA مباشرة؛ اجمع القدرة الفعّالة وحدها، ثم احسب |S|.', 'You added kW to kVA directly; add the active power alone, then compute |S|.'),
   w8slow: T('هذه شواحن 7.4 kW؛ السؤال عن 11 kW.', 'Those are 7.4 kW chargers; the question is about 11 kW.'),
@@ -101,20 +101,19 @@ export const S = {
     a: T('الحمل يرفع الحرارة، والحرارة ترفع التقادم أُسّيًا؛ النسبة ليست نسبة الحمل.', 'Load raises the temperature, and temperature raises ageing exponentially; the ratio is not the load ratio.'),
     b: T('المفاقيد ترفع الحرارة؛ لكن V يكبر أُسّيًا مع الحرارة، فالنسبة أكبر بكثير.', 'The losses raise the temperature, but V grows exponentially with it, so the ratio is much larger.'),
   },
-  c9s: T('عند هواء 40 °C: النقطة الأسخن 86.0 °C عند 0.8 و 103.0 °C عند 1.0، أي +17 K؛ فـ V أكبر بنحو 7.1 مرة.', 'At 40 °C air: hot-spot 86.0 °C at 0.8 and 103.0 °C at 1.0, +17 K; so V grows by about 7.1 times.'),
+  c9s: T('عند هواء 40 °C: النقطة الأسخن 86.0 °C عند 0.8 و 103.0 °C عند 1.0، أي +17 K؛ فـ V أكبر 7.1 مرة.', 'At 40 °C air: hot-spot 86.0 °C at 0.8 and 103.0 °C at 1.0, +17 K; so V grows 7.1 times.'),
   c10: T('40 سيارة بشواحن 7.4 kW على المحوّل في يوم الشاشة 3. بدل الشحن عند الوصول (18:00-21:00)، يبدأ الشحن بعد 23:00 (شحن مُدار). أعلى نقطة أسخن في اليوم…', '40 cars on 7.4 kW chargers on the unit, on the screen 3 day. Instead of charging on arrival (18:00-21:00), charging starts after 23:00 (managed charging). The day\'s highest hot-spot…'),
   c10o: [T('لا تتغيّر؛ الطاقة نفسها', 'does not change; it is the same energy'), T('تعود قريبًا من يوم بلا سيارات', 'comes back close to the day without EVs'), T('ترتفع، لأن الشحن يمتد إلى الصباح', 'rises, because charging runs into the morning')],
   c10w: {
     a: T('الطاقة نفسها، لكن الحرارة تتبع القدرة في كل لحظة؛ والقدرة انتقلت إلى ساعات أبرد وحمل أقل.', 'Same energy, but temperature follows the power at each moment; the power moved to cooler hours with less load.'),
     c: T('بعد منتصف الليل الهواء أبرد وحمل التكييف أقل، فيبقى الزيت أبرد من قمة العصر.', 'After midnight the air is cooler and the AC load lower, so the oil stays cooler than the afternoon peak.'),
   },
-  c10s: T('شحن عند الوصول: النقطة الأسخن أعلى بنحو 7.5 K من اليوم بلا سيارات، نحو 20:11. شحن مُدار: 99.0 °C، أعلى بـ 0.1 K فقط. الطاقة نفسها، في ساعات أبرد وحمل أقل.', 'Charging on arrival: the hot-spot about 7.5 K above the day without EVs, near 20:11. Managed: 99.0 °C, only 0.1 K above. The same energy, in cooler hours with less load.'),
+  c10s: T('شحن عند الوصول: النقطة الأسخن أعلى بـ 7.5 K من اليوم بلا سيارات، عند 20:11. شحن مُدار: 99.0 °C، أعلى بـ 0.1 K فقط. الطاقة نفسها، في ساعات أبرد وحمل أقل.', 'Charging on arrival: the hot-spot 7.5 K above the day without EVs, at 20:11. Managed: 99.0 °C, only 0.1 K above. The same energy, in cooler hours with less load.'),
   nL: T('عدد السيارات', 'Number of cars'), kwL: T('قدرة الشاحن', 'Charger power'), modeL: T('وقت الشحن', 'Charging time'),
   now: T('عند الوصول (18:00-21:00)', 'On arrival (18:00-21:00)'), managed: T('مُدار: بعد 23:00 (حتى 05:00)', 'Managed: after 23:00 (until 05:00)'),
   evNote: T('الشحن المُدار ينقل الحمل نفسه إلى ساعات أبرد يكون فيها حمل التكييف أقل. أحمال السيارات هنا متوازنة على الأطوار الثلاثة (LIMITS): الشاحن أحادي الطور يُحسب كأنه موزّع.', 'Managed charging moves the same load to cooler hours with less AC load. EV loads here are balanced over the three phases (LIMITS): a single-phase charger is counted as if spread.'),
   diffL: T('الفرق عن يوم بلا سيارات', 'Difference from the day without EVs'),
   // understand
-  idea: T('الفكرة', 'The idea'),
   u: [
     T('المحوّل يسخن من مفاقيده: مفاقيد اللاحمل في القلب، ومفاقيد الحمل في الملفات وتكبر مع مربع الحمل. الزيت يحمل الحرارة إلى الجدران والزعانف، والهواء يبرّدها بلا مراوح ولا مضخات (ONAN).', 'A transformer heats from its losses: no-load loss in the core, and load loss in the windings, growing with the square of the load. The oil carries the heat to the tank and fins, and the air cools them without fans or pumps (ONAN).'),
     T('في الحالة المستقرة: النقطة الأسخن = الهواء + ارتفاع الزيت العلوي + فرق النقطة الأسخن. الارتفاعان يكبران أسرع من الحمل (الأسّان x و y).', 'In steady state: hot-spot = air + top-oil rise + hot-spot gradient. The two rises grow faster than the load (exponents x and y).'),
@@ -123,10 +122,11 @@ export const S = {
     T('الشاحن المنزلي يضيف 7.4 أو 11 kW. توقيت الشحن مهم: الحمل نفسه يرفع الحرارة أكثر حين يأتي فوق حمل آخر وفي هواء حار.', 'A home charger adds 7.4 or 11 kW. Timing matters: the same load raises the temperature more when it comes on top of other load and in hot air.'),
     T('هذا نموذج IEC بمعاملات محددة، وليس محوّلًا حقيقيًا. ما يُسمح به لمحوّل معيّن يحدّده دليل التحميل لدى الجهة المشغّلة وبيانات المحوّل نفسه.', 'This is the IEC model at given parameters, not a real transformer. What a given unit may carry is set by the operating utility\'s loading guide and the unit\'s own data.'),
   ],
-  fL: { hs: T('النقطة الأسخن في الحالة المستقرة', 'Steady-state hot-spot'), v: T('معدّل التقادم النسبي، ورق كرافت', 'Relative ageing rate, Kraft paper'), l: T('فقد العمر', 'Loss of life'), o: T('خطوة الزيت العلوي (IEC 60076-7 الملحق C)', 'Top-oil step (IEC 60076-7 Annex C)') },
   E1: T('مثال محلول: الحمل K = 0.8، الهواء 40 °C، أساس SEC، خارج الكشك', 'Worked example: load K = 0.8, air 40 °C, SEC basis, outside a kiosk'),
   E2: T('مثال ثانٍ: الحمل K = 1.2، الهواء 30 °C - أكمل الخطوات', 'Second example: load K = 1.2, air 30 °C - complete the steps'),
-  st: [T('R = Pk/P0', 'R = Pk/P0'), T('نسبة المفاقيد', 'Loss ratio'), T('ارتفاع الزيت العلوي', 'Top-oil rise'), T('فرق النقطة الأسخن', 'Hot-spot gradient'), T('النقطة الأسخن', 'Hot-spot'), T('معدّل التقادم V', 'Ageing rate V')],
+  st: [T('نسبة مفاقيد الحمل إلى اللاحمل R', 'Ratio of load to no-load losses R'), T('نسبة المفاقيد الكلية', 'Total-loss ratio'), T('ارتفاع الزيت العلوي', 'Top-oil rise'), T('ارتفاع النقطة الأسخن فوق الزيت', 'Hot-spot rise over the oil'), T('النقطة الأسخن', 'Hot-spot'), T('معدّل التقادم V', 'Ageing rate V')],
+  E3: T('مثال محلول: حمل المحوّل مع 8 شواحن', 'Worked example: the transformer load with 8 chargers'),
+  stEv: [T('القدرة الفعّالة الجديدة', 'New active power'), T('القدرة غير الفعّالة (لا تتغيّر)', 'Reactive power (unchanged)'), T('الحمل الجديد', 'New load')],
   // check
   q1: (a: number, kiosk: boolean) => T(`حالة مستقرة بالحمل المقنّن (K = 1)، أساس SEC (45 K و 18 K)، الهواء ${a} °C${kiosk ? '، والمحوّل في كشك يضيف 7.5 K إلى ارتفاع الزيت' : ''}. احسب النقطة الأسخن بالدرجات المئوية.`, `Steady state at rated load (K = 1), SEC basis (45 K and 18 K), air ${a} °C${kiosk ? ', the unit in a kiosk adding 7.5 K to the oil rise' : ''}. Compute the hot-spot in °C.`),
   q2: (th: number) => T(`النقطة الأسخن ${th} °C، ورق كرافت. احسب معدّل التقادم النسبي V.`, `Hot-spot ${th} °C, Kraft paper. Compute the relative ageing rate V.`),
@@ -159,9 +159,9 @@ export const C9 = mcq('c9', S.c9, S.c9o, 2, S.c9w, S.c9s);
 export const C10 = mcq('c10', S.c10, S.c10o, 1, S.c10w, S.c10s);
 export const Q5 = mcq('q5', T('زيت المحوّل مستقر الحرارة. عند 18:00 يرتفع الحمل فجأة ويبقى مرتفعًا. بعد ساعة واحدة:', 'The transformer oil is at a steady temperature. At 18:00 the load steps up and stays up. One hour later:'),
   [T('انتهى ارتفاع الزيت العلوي وفرق النقطة الأسخن كلاهما', 'both the top-oil rise and the hot-spot gradient have finished changing'), T('انتهى فرق النقطة الأسخن تقريبًا، والزيت العلوي ما زال يسخن لساعات', 'the hot-spot gradient has nearly finished; the top oil keeps warming for hours'), T('لم يتغيّر شيء بعد؛ الحرارة لا تبدأ إلا بعد ساعات', 'nothing has changed yet; heating starts only after hours')], 1,
-  { a: T('الزيت كتلة كبيرة: ثابت زمنه في IEC لمحوّل توزيع ONAN نحو 180 min، فبعد ساعة قطع نحو ربع الطريق فقط.', 'The oil is a large mass: its IEC time constant for a distribution ONAN unit is about 180 min, so after an hour it has gone only about a quarter of the way.'),
-    c: T('الملف يسخن خلال دقائق (ثابت زمن نحو 4 min)؛ الزيت هو البطيء.', 'The winding heats within minutes (time constant about 4 min); the oil is the slow part.') },
-  T('ثابت زمن الملف دقائق، فيصل فرق النقطة الأسخن إلى قيمته الجديدة سريعًا؛ ثابت زمن الزيت نحو 3 ساعات، فبعد ساعة قطع الزيت نحو 28 % فقط من ارتفاعه.', 'The winding time constant is minutes, so the hot-spot gradient reaches its new value quickly; the oil time constant is about 3 hours, so after an hour the oil has made only 1 − e^(−1/3) ≈ 28 % of its rise.'));
+  { a: T('الزيت كتلة كبيرة: ثابت زمنه في IEC لمحوّل توزيع ONAN هو 180 min، فبعد ساعة قطع 28 % فقط من الطريق.', 'The oil is a large mass: its IEC time constant for a distribution ONAN unit is 180 min, so after an hour it has gone only 28 % of the way.'),
+    c: T('الملف يسخن خلال دقائق (ثابت زمنه 4 min في IEC)؛ الزيت هو البطيء.', 'The winding heats within minutes (time constant 4 min in IEC); the oil is the slow part.') },
+  T('ثابت زمن الملف دقائق، فيصل فرق النقطة الأسخن إلى قيمته الجديدة سريعًا؛ ثابت زمن الزيت 180 min، فبعد ساعة قطع الزيت 28.3 % فقط من ارتفاعه (ساعة واحدة هي ثلث ثابت الزمن).', 'The winding time constant is minutes, so the hot-spot gradient reaches its new value quickly; the oil time constant is 180 min, so after an hour the oil has made only 28.3 % of its rise (1 − e^(−1/3) = 0.283).'));
 export const Q6 = mcq('q6', T('لماذا يقلّ تقادم المحوّل مع الشحن المُدار، رغم أن السيارات تأخذ الطاقة نفسها؟', 'Why does managed charging reduce the transformer\'s ageing, although the cars take the same energy?'),
   [T('لأن الشواحن تعمل بقدرة أقل ليلًا', 'Because the chargers run at lower power at night'), T('لأن الشحن ينتقل إلى ساعات أبرد وأقل حملًا', 'Because charging moves to cooler, lightly loaded hours'), T('لأن السيارات تأخذ طاقة أقل حين تُشحن ليلًا', 'Because the cars take less energy when charged at night')],
   1,

@@ -11,14 +11,25 @@ import * as SCT from '../../src/lab/sc/teach';
 import * as IDT from '../../src/lab/idmt/teach';
 import * as CAT from '../../src/lab/cable/teach';
 import * as TXT from '../../src/lab/tx/teach';
+import * as P3T from '../../src/lab/3ph/teach';
+import * as POT from '../../src/lab/power/teach';
+import * as LOT from '../../src/lab/load/teach';
+import * as EAT from '../../src/lab/earth/teach';
+import * as PVT from '../../src/lab/pv/teach';
 import * as CAS from '../../src/lab/cable/strings';
 import * as TXS from '../../src/lab/tx/strings';
+import * as EAS from '../../src/lab/earth/strings';
 import { _symTokens } from '../../src/lab/kit/teach';
 import TPF from '../../src/lab/tprot/tprot.texmap';
 import SCF from '../../src/lab/sc/sc.texmap';
 import IDF from '../../src/lab/idmt/idmt.texmap';
 import CAF from '../../src/lab/cable/cable.texmap';
 import TXF from '../../src/lab/tx/tx.texmap';
+import P3F from '../../src/lab/3ph/3ph.texmap';
+import POF from '../../src/lab/power/power.texmap';
+import LOF from '../../src/lab/load/load.texmap';
+import EAF from '../../src/lab/earth/earth.texmap';
+import PVF from '../../src/lab/pv/pv.texmap';
 
 /**
  * The teaching rules (docs/TEACHING-RULES.md, D-097) that a test can hold: rule 12 (no en or em dash in user-facing
@@ -37,13 +48,22 @@ const PILOTS: Record<string, { SYMS: Sym[]; FORMULAS: Record<string, FormulaDef>
   idmt: { SYMS: IDT.SYMS, FORMULAS: IDT.FORMULAS, mathml: IDF },
   cable: { SYMS: CAT.SYMS, FORMULAS: CAT.FORMULAS, mathml: CAF },
   tx: { SYMS: TXT.SYMS, FORMULAS: TXT.FORMULAS, mathml: TXF },
+  // phase 3 (D-100)
+  '3ph': { SYMS: P3T.SYMS, FORMULAS: P3T.FORMULAS, mathml: P3F },
+  power: { SYMS: POT.SYMS, FORMULAS: POT.FORMULAS, mathml: POF },
+  load: { SYMS: LOT.SYMS, FORMULAS: LOT.FORMULAS, mathml: LOF },
+  earth: { SYMS: EAT.SYMS, FORMULAS: EAT.FORMULAS, mathml: EAF },
+  pv: { SYMS: PVT.SYMS, FORMULAS: PVT.FORMULAS, mathml: PVF },
 };
-const LATER = ['3ph', 'earth', 'ilock', 'load', 'power', 'pv', 'rel'];
+const LATER = ['ilock', 'rel'];
 
 /** TeX left once every \st{n}{…} is cut out: only constants and layout commands may remain (rule 3). */
-const ALLOWED_CMDS = new Set(['frac', 'sqrt', 'left', 'right', 'cdot', 'times', 'max', 'min', 'geq', 'leq', 'qquad', 'quad', 'approx', 'cos', 'sin', 'ln']);
-/** constants of a formula: √3, a square, 1, the IEC 60909 constants of K_T, and the imaginary unit j */
-const CONSTANTS = ['\\sqrt{3}', '^2', '-1', '1+', '2\\,', '3\\,', '0.95', '0.6', '\\mathrm{j}'];
+const ALLOWED_CMDS = new Set(['frac', 'sqrt', 'left', 'right', 'cdot', 'times', 'max', 'min', 'geq', 'leq', 'qquad', 'quad', 'approx', 'cos', 'sin', 'tan', 'ln', 'sum']);
+/**
+ * constants of a formula: √3, √2 (the peak of a sine), 2π, a square, 1, 2 as the base of a doubling (IEC 60076-7 ageing), the
+ * 4 of Dwight's ln(4L/a), the IEC 60909 constants of K_T, and the imaginary unit j
+ */
+const CONSTANTS = ['\\sqrt{3}', '\\sqrt{2}', '2\\pi', '^2', '-1', '1+', '1-', '2^', '2\\,', '3\\,', '4\\,', '0.95', '0.6', '\\mathrm{j}'];
 function residue(tex: Tex): string {
   let r = tex;
   for (const [a, b] of [...(stTerms(tex) as [number, number, number, string][])].reverse()) r = r.slice(0, a) + r.slice(b);
@@ -138,7 +158,7 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
   });
   // cable and tx are predict-first: their formulas and notes wait for the screens; what is open is checked here
   // what is open before the screens: the overview, the symbol rows without a `wait`, topics (titles, bridges, case cards), how-to-use
-  const open = (m: typeof CAT | typeof TXT) => texts({ o: m.OVERVIEW, s: m.SYMS.filter((x) => x.wait === undefined), t: m.TOPICS, h: m.HOWTO }).join('\n');
+  const open = (m: { OVERVIEW: unknown; SYMS: Sym[]; TOPICS: unknown; HOWTO: unknown }) => texts({ o: m.OVERVIEW, s: m.SYMS.filter((x) => x.wait === undefined), t: m.TOPICS, h: m.HOWTO }).join('\n');
   it('cable (keys of C1-C10 and the remedies of Q4/Q5)', () => {
     const t = open(CAT);
     for (const k of ['293', '234.5', '2.52', '64.4', '240 mm²', '278', 'less than 384', 'أقل من 384', 'doubles', 'يتضاعف', 'shorter feeder', 'مغذٍّ أقصر', 'faster protection', 'حماية أسرع', 'clears the fault faster', 'تفصل العطل أسرع',
@@ -151,9 +171,30 @@ describe('M8: the template texts (shown before the screens) hold no item key', (
       // review r3 C-1, C-2, C-3, I-4: C14 (two lines), C15 (current at no load), Q6 (the conditions), Q5 (what the MV side sees)
       'two MV lines', 'two lines', 'خطّي', 'third line', 'الثالث', 'circulat', 'الدائر', 'angle and ratio', 'الزاوية والنسبة', 'vector group and the ratio', 'مجموعة التوصيل والنسبة', 'MV side sees', 'تراه الجهة المتوسطة']) expect(t, k).not.toContain(k);
   });
+  // phase 3 (D-100): every lab is predict-first; numbers and word keys of each «جرّب» and «تحقّق» item
+  it('3ph (keys of C1-C8 and Q2: √3, the delta current, the neutral, constant power)', () => {
+    const t = open(P3T);
+    for (const k of ['400', '√3', '34.6', '11.5', '6400', '55.4', '10 Ω', '0 A', 'phasor', 'متّجه', 'cancel', 'يلغي', 'arithmetic', 'حسابي', 'constant', 'ثابتة', 'three times', 'ثلاث مرات']) expect(t, k).not.toContain(k);
+  });
+  it('power (keys of C1-C13 and Q2/Q4: √2, lag, net zero, P unchanged, 1/PF)', () => {
+    const t = open(POT);
+    for (const k of ['325', '10.78', '1150', '1992', '10 kVA', '270.6', '1.43', '2.04', '247.4', '247.9', '0.952', '62 %', '72 kvar', '√2', 'lag', 'متأخر', 'leading', 'متقدم', 'back and forth', 'يذهب ويعود', 'net zero', 'صافيها صفر', 'does not change', 'stays the same', 'لا تتغيّر', 'square', 'مربّع', '1/PF', 'rises', 'يزيد']) expect(t, k).not.toContain(k);
+  });
+  it('load (keys of C1-C10, Q5/Q6: the air added as it is, the doubling, the slow oil, the vector sum, cooler hours)', () => {
+    const t = open(LOT);
+    for (const k of ['106.4', '2.83', '19 h', '16:4', '1.78', '496.9', '7.1', '99.0', '180 min', '6 K', 'twice', 'مرتين', 'double', 'يضاعف', 'تضاعف', 'exponential', 'أُسّي', 'as it is', 'كما هو', 'hour or two', 'ساعة إلى ساعتين', 'cooler hours', 'ساعات أبرد', 'square', 'مربّع']) expect(t, k).not.toContain(k);
+  });
+  it('earth (keys of C1-C13 and the spec\'s key list)', () => {
+    const t = open(EAT);
+    for (const k of ['2785', '6130', '886.5', '666', '81 V', '40.39', '22.49', '12.03', '8.85', 'about twice', 'نحو الضعف', 'ten times', 'عشرة أضعاف', 'proportional', 'طرديًا', 'quarter', 'الربع', 'crowd', 'تتزاحم', '56 %', '1/r', 'some kilovolts', 'بضعة', 'falls fast', 'سريعًا', 'neutral is bonded', 'التعادل موصول']) expect(t, k).not.toContain(k);
+  });
+  it('pv (keys of C1-C17, Q3/Q5 and the spec\'s key list)', () => {
+    const t = open(PVT);
+    for (const k of ['15.6', '19.5', '98.7', '98.8', '51.0', '51.1', '61.3', '175.7', '1.30', '145.4', '156.8', '−61', 'higher than the busbar', 'أعلى من جهد القضبان', 'half', 'النصف', '300 s', 'r/x', 'R/X', 'reverse', 'عكسي', 'negative', 'سالب', 'sympathetic', 'الفصل الخاطئ', 'blinding', 'عمى الحماية', 'voltage falls', 'ينخفض']) expect(t, k).not.toContain(k);
+  });
   // the chain is the oracle (review r3 I-5): a chain step that waits (`needs`, `afterItems`) holds back its fix, so no open
   // text may say most of that fix (60 % of its words of four letters or more, in one sentence)
-  for (const [lab, chain, m] of [['cable', CAS.CHAIN_CABLE, CAT], ['tx', TXS.CHAIN_TX, TXT]] as const) {
+  for (const [lab, chain, m] of [['cable', CAS.CHAIN_CABLE, CAT], ['tx', TXS.CHAIN_TX, TXT], ['earth', EAS.CHAIN_EARTH, EAT]] as const) {
     it(`${lab}: no open text restates the fix of a chain step that waits`, () => {
       const words = (x: string) => new Set(x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4));
       const sentences = open(m).split(/(?<=[.؛;:!?])\s+|\n/);

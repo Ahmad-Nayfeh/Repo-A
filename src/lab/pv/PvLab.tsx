@@ -6,7 +6,8 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, Rx, bidi, svgText } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, Rx, RxS, bidi, svgText } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
@@ -19,6 +20,7 @@ import {
   s1, C2, C2W, hostV, hostI, hostApprox, C5, C5W, crossing, LENS, day, C8, C8W, MODES, s4, SEC_QV, IEEE_QV, C12, C12W, approx4, C14, E1, E2, E3,
   RT, R_KM, X_KM, XT, LIMIT, LOW, U_N, tanOf, type Month, type Mode,
 } from './model';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED, VARIANTS } from './teach';
 
 /**
  * Rooftop PV lab, built from docs/labs/pv.md (concept lab, predict first; hosting estimate by faded worked examples).
@@ -383,29 +385,52 @@ function Screen5() {
   );
 }
 
-// ── «افهم» worked examples (spec §4) ────────────────────────────────────────────────────────────────────────────
+// ── «افهم» worked examples (spec §4; teaching rule 4, D-100: inputs first with their usual source, steps in symbols) ─
 const f6 = (x: number) => num(x, 6);
+const inRT: WInput = { sym: 'R_T', value: f6(RT), unit: 'Ω', src: 'test', chip: TR.losses };
+const inR: WInput = { sym: 'r', value: num(R_KM, 3, 3), unit: 'Ω/km', src: 'datasheet', chip: PF.lvR };
+export const IN_E1: WInput[] = [inRT, inR, { sym: 'ℓ', value: '0.3', unit: 'km', src: 'sld' }, { sym: 'P_g', value: '80', unit: 'kW', src: 'planning', note: { ar: '(معامل قدرة 1)', en: '(power factor 1)' } }, { sym: 'U', value: '400', unit: 'V', src: 'sld' }];
 export function e1Steps(): NStep[] {
   return [
-    { label: S.st.r, formula: `R = ${f6(RT)} + ${num(R_KM, 3)} × 0.3`, value: E1.R, unit: 'Ω', frac: 6, absTol: 0.0002 },
-    { label: S.st.pr, formula: `ΔU = 80000 × ${f6(E1.R)} / 400`, value: E1.pr, unit: 'V', frac: 2, note: S.noteE1 },
-    { label: S.st.pct, formula: `${num(E1.pr, 2)} / 400 × 100`, value: (E1.pr / U_N) * 100, unit: '%', frac: 2 },
+    { label: S.st.r, sym: 'R = R_T + r·ℓ', formula: `R = ${f6(RT)} + ${num(R_KM, 3)} × 0.3`, value: E1.R, unit: 'Ω', frac: 6, absTol: 0.0002 },
+    { label: S.st.pr, sym: 'ΔU_rise ≈ P_g·R/U', formula: `ΔU = 80000 × ${f6(E1.R)} / 400`, value: E1.pr, unit: 'V', frac: 2, note: S.noteE1 },
+    { label: S.st.pct, sym: 'ΔU_rise/U', formula: `${num(E1.pr, 2)} / 400 × 100`, value: (E1.pr / U_N) * 100, unit: '%', frac: 2 },
   ];
 }
+export const IN_E2: WInput[] = [
+  { sym: 'P_g', value: '100', unit: 'kW', src: 'planning' }, { sym: 'PF', value: '0.95', unit: '', src: 'planning', note: { ar: '(يمتص)', en: '(absorbing)' } },
+  { sym: 'ℓ', value: '0.5', unit: 'km', src: 'sld' }, inRT, { sym: 'X_T', value: f6(XT), unit: 'Ω', src: 'nameplate', chip: TR.uk }, inR,
+  { sym: 'x', value: num(X_KM, 3, 3), unit: 'Ω/km', src: 'datasheet', chip: PV.lvX }, { sym: 'U', value: '400', unit: 'V', src: 'sld' },
+];
 export function e2Steps(): NStep[] {
   return [
-    { label: S.st.q, formula: `Q = 100 × ${num(tanOf(0.95), 5)}`, value: E2.q, unit: 'kvar', frac: 2 },
-    { label: S.st.r, formula: `R = ${f6(RT)} + ${num(R_KM, 3)} × 0.5`, value: E2.R, unit: 'Ω', frac: 6, absTol: 0.0002 },
-    { label: S.st.x, formula: `X = ${f6(XT)} + ${num(X_KM, 3)} × 0.5`, value: E2.X, unit: 'Ω', frac: 6, absTol: 0.0002 },
-    { label: S.st.pr, formula: `100000 × ${f6(E2.R)} / 400`, value: E2.pr, unit: 'V', frac: 2 },
-    { label: S.st.qx, formula: `${num(E2.q * 1000, 0)} × ${f6(E2.X)} / 400`, value: E2.qx, unit: 'V', frac: 2 },
-    { label: S.st.du, formula: `ΔU = ${num(E2.pr, 2)} − ${num(E2.qx, 2)}`, value: E2.approx, unit: 'V', frac: 2, note: S.noteE2 },
+    { label: S.st.q, sym: 'Q_abs = P_g·tan φ', formula: `Q = 100 × ${num(tanOf(0.95), 5)}`, value: E2.q, unit: 'kvar', frac: 2 },
+    { label: S.st.r, sym: 'R = R_T + r·ℓ', formula: `R = ${f6(RT)} + ${num(R_KM, 3)} × 0.5`, value: E2.R, unit: 'Ω', frac: 6, absTol: 0.0002 },
+    { label: S.st.x, sym: 'X = X_T + x·ℓ', formula: `X = ${f6(XT)} + ${num(X_KM, 3)} × 0.5`, value: E2.X, unit: 'Ω', frac: 6, absTol: 0.0002 },
+    { label: S.st.pr, sym: 'P_g·R/U', formula: `100000 × ${f6(E2.R)} / 400`, value: E2.pr, unit: 'V', frac: 2 },
+    { label: S.st.qx, sym: 'Q_abs·X/U', formula: `${num(E2.q * 1000, 0)} × ${f6(E2.X)} / 400`, value: E2.qx, unit: 'V', frac: 2 },
+    { label: S.st.du, sym: 'ΔU_rise ≈ (P_g·R − Q_abs·X)/U', formula: `ΔU = ${num(E2.pr, 2)} − ${num(E2.qx, 2)}`, value: E2.approx, unit: 'V', frac: 2, note: S.noteE2 },
   ];
 }
+export const IN_E3: WInput[] = [
+  { sym: 'U_bus', value: '400', unit: 'V', src: 'nameplate', note: { ar: '(الوضع 3، دون حمل)', en: '(tap 3, no load)' } }, { sym: 'U_lim', value: String(LIMIT), unit: 'V', src: 'planning', chip: PV.band },
+  inRT, inR, { sym: 'ℓ', value: '0.4', unit: 'km', src: 'sld' }, { sym: 'U', value: '400', unit: 'V', src: 'sld' },
+];
 export function e3Steps(): NStep[] {
   return [
-    { label: S.st.r, formula: `R = ${f6(RT)} + ${num(R_KM, 3)} × 0.4`, value: E3.R, unit: 'Ω', frac: 6, absTol: 0.0002 },
-    { label: S.st.host, formula: `P = 20 × 400 / ${f6(E3.R)} / 1000`, value: E3.approx, unit: 'kW', frac: 1, note: S.noteE3 },
+    { label: S.st.r, sym: 'R = R_T + r·ℓ', formula: `R = ${f6(RT)} + ${num(R_KM, 3)} × 0.4`, value: E3.R, unit: 'Ω', frac: 6, absTol: 0.0002 },
+    { label: S.st.host, sym: 'P_host ≈ (U_lim − U_bus)·U/R', formula: `P = 20 × 400 / ${f6(E3.R)} / 1000`, value: E3.approx, unit: 'kW', frac: 1, note: S.noteE3 },
+  ];
+}
+export const IN_E4: WInput[] = [
+  { sym: 'P_load', value: '200', unit: 'kW', src: 'planning' }, { sym: 'G', value: '850', unit: 'W/m²', src: 'survey' }, { sym: 'G_ref', value: '1000', unit: 'W/m²', src: 'standard' },
+  { sym: 'P_p', value: '250', unit: 'kWp', src: 'planning' }, { sym: 'k', value: num(PV.derate.value, 4), unit: '', src: 'assumption', chip: PV.derate },
+];
+export function e4Steps(): NStep[] {
+  const ppv = Number(num((250 * 850 * PV.derate.value) / 1000, 2));
+  return [
+    { label: S.st.ppv, sym: 'P_PV = P_p·(G/G_ref)·k', formula: `250 × 850/1000 × ${num(PV.derate.value, 4)}`, value: ppv, unit: 'kW', frac: 2 },
+    { label: S.st.net, sym: 'P_net = P_load − P_PV', formula: `200 − ${num(ppv, 2)}`, value: 200 - ppv, unit: 'kW', frac: 2, absTol: 0.1 },
   ];
 }
 
@@ -442,39 +467,66 @@ export default function PvLab({ go, screen }: LabProps) {
       {scr === 4 && <Screen5 />}
     </>
   );
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
+  // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {op[0] ? <div>
-        <p><Rx t={S.u[0]} /></p>
-        <p><Rx t={S.u[1]} /></p>
-        <Formula mathml={F.drop!} label={tx(S.fL.drop)} />
-        <Formula mathml={F.rise0!} label={tx(S.fL.rise0)} />
-        <p><Rx t={S.E1d} /></p>
-        <FadedSteps title={S.E1} steps={e1Steps()} blank={[]} />
-      </div> : lu(1)}
-      {op[1] ? <div>
-        <p><Rx t={S.u[2]} /> <SourceChip c={PV.sera} /></p>
-        <Formula mathml={F.host!} label={tx(S.fL.host)} />
-        <p><Rx t={S.E3d} /></p>
-        <FadedSteps title={S.E3} steps={e3Steps()} blank={[0, 1]} onDone={(ok) => recordEvidence('pv.host', ok, 'pv.e3')} />
-      </div> : lu(2)}
-      {op[2] ? <p><Rx t={S.u[3]} /></p> : lu(3)}
-      {/* u[4] and E2 state the rise (C1's key): they wait for screen 1 too (review PV m-2) */}
-      {op[3] && !op[0] ? lu(1) : op[3] ? <div>
-        <p><Rx t={S.u[4]} /></p>
-        <Formula mathml={F.rise!} label={tx(S.fL.rise)} />
-        <Formula mathml={F.i!} label={tx(S.fL.i)} />
-        <p><Rx t={S.E2d} /></p>
-        <FadedSteps title={S.E2} steps={e2Steps()} blank={[4, 5]} onDone={(ok) => recordEvidence('pv.q', ok, 'pv.e2')} />
-        <Challenge prompt={<p><Rx t={S.c14} /></p>} enStem={S.c14.en} answer={C14.key} tol={0.02} unit="kvar/kW" skill="pv.q" item="pv.c14" test="c14"
-          onTry={() => { store.set('gs.labpv.c14', '1'); setC14(true); }}
-          wrongMap={[{ value: C14.w21, why: S.w21 }, { value: C14.w22, why: S.w22 }]} solution={<p><Rx t={S.c14s} /></p>} />
-        {/* R > X and Q/P = R/X answer C14: shown after its attempt */}
-        {c14 && <><p><Rx t={S.u5b} /></p><Formula mathml={F.qp!} label={tx(S.fL.qp)} /></>}
-      </div> : lu(4)}
-      {op[4] ? <p><Rx t={S.u[5]} /> <SourceChip c={PV.lom} /> <SourceChip c={PV.reconnect} /></p> : lu(5)}
+      <TopicList topics={(['rise', 'host', 'duck', 'q', 'prot'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="rise" n={1} title={TOPICS.rise.title}>
+        <CaseCard {...TOPICS.rise.case} test="case-rise" />
+        {op[0] ? <div data-test="u-rise">
+          <p><RxS t={S.u[0]} /></p>
+          <p><RxS t={S.u[1]} /></p>
+          {sf('rr')}{sf('drop')}{sf('rise0')}
+          <Note kind="assume"><p><RxS t={NOTES.model} /> <SourceChip c={PV.stiff} /> <SourceChip c={PV.lumped} /> <SourceChip c={PV.r90} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.approx} /> <SourceChip c={PV.model} /></p></Note>
+          <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1Steps()} blank={[]} />
+        </div> : lu(1)}
+      </Topic>
+      <Topic id="host" n={2} title={TOPICS.host.title} bridge={TOPICS.host.bridge}>
+        <CaseCard {...TOPICS.host.case} test="case-host" />
+        {op[1] ? <div data-test="u-host">
+          <p><RxS t={S.u[2]} /> <SourceChip c={PV.sera} /></p>
+          {sf('dumax')}{sf('host')}
+          <Note kind="note"><p><RxS t={NOTES.limits} /> <SourceChip c={PV.band} /> <SourceChip c={PV.immunity} /></p></Note>
+          <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3Steps()} blank={[0, 1]} onDone={(ok) => recordEvidence('pv.host', ok, 'pv.e3')} />
+        </div> : lu(2)}
+      </Topic>
+      <Topic id="duck" n={3} title={TOPICS.duck.title} bridge={TOPICS.duck.bridge}>
+        <CaseCard {...TOPICS.duck.case} test="case-duck" />
+        {op[2] ? <div data-test="u-duck">
+          <p><RxS t={S.u[3]} /></p>
+          {sf('ppv')}{sf('net')}
+          <Note kind="assume"><p><RxS t={NOTES.month} /> <SourceChip c={PV.derate} /> <SourceChip c={PV.load} /></p></Note>
+          <WorkedExample title={S.E4} intro={WORKED.e4} inputs={IN_E4} steps={e4Steps()} blank={[1]} />
+        </div> : lu(3)}
+      </Topic>
+      <Topic id="q" n={4} title={TOPICS.q.title} bridge={TOPICS.q.bridge}>
+        <CaseCard {...TOPICS.q.case} test="case-q" />
+        {/* u[4] and E2 state the rise (C1's key): they wait for screen 1 too (review PV m-2) */}
+        {op[3] && !op[0] ? lu(1) : op[3] ? <div data-test="u-q">
+          <p><RxS t={S.u[4]} /></p>
+          {sf('rise')}{sf('i')}
+          <VariantTable {...VARIANTS} test="variants-du" />
+          <Note kind="note"><p><RxS t={NOTES.sign} /></p><p><RxS t={NOTES.qv} /> <SourceChip c={PV.qv} /> <SourceChip c={PV.modes} /></p></Note>
+          <WorkedExample title={S.E2} intro={WORKED.e2} inputs={IN_E2} steps={e2Steps()} blank={[4, 5]} onDone={(ok) => recordEvidence('pv.q', ok, 'pv.e2')} />
+          <Challenge prompt={<p><RxS t={S.c14} /></p>} enStem={S.c14.en} answer={C14.key} tol={0.02} unit="kvar/kW" skill="pv.q" item="pv.c14" test="c14"
+            onTry={() => { store.set('gs.labpv.c14', '1'); setC14(true); }}
+            wrongMap={[{ value: C14.w21, why: S.w21 }, { value: C14.w22, why: S.w22 }]} solution={<p><RxS t={S.c14s} /></p>} />
+          {/* R > X and Q/P = r/x answer C14: shown after its attempt */}
+          {c14 && <><p><RxS t={S.u5b} /></p>{sf('qp')}</>}
+        </div> : lu(4)}
+      </Topic>
+      <Topic id="prot" n={5} title={TOPICS.prot.title} bridge={TOPICS.prot.bridge}>
+        <CaseCard {...TOPICS.prot.case} test="case-prot" />
+        {op[4] ? <div data-test="u-prot">
+          <p><RxS t={S.u[5]} /> <SourceChip c={PV.lom} /> <SourceChip c={PV.reconnect} /></p>
+          <Note kind="note"><p><RxS t={NOTES.safe} /></p></Note>
+        </div> : lu(5)}
+      </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (
@@ -511,5 +563,5 @@ export default function PvLab({ go, screen }: LabProps) {
       <a class="btn ghost" href="#/play?v=1&s=6&d=normal"><Rx t={S.grid.open} /></a>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

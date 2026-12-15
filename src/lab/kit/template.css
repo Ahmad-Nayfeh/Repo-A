@@ -97,3 +97,5 @@
 .k-var tbody tr:last-child > * { border-bottom: 0; }
 .k-var thead th { color: var(--muted); background: var(--panel2); }
 .k-var td { font-family: var(--mono); }
+/* a long variant cell («U_ph·(I_a + I_b + I_c)·cos φ») wraps at its spaces on a 360 px phone instead of widening the page (D-100) */
+.k-var td .k-symt { white-space: normal; }

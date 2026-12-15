@@ -1,8 +1,12 @@
 {
-  "drop": "\\Delta U\\approx\\frac{P\\,R+Q\\,X}{U}",
-  "rise0": "\\Delta U_{\\uparrow}\\approx\\frac{P_{g}\\,R}{U}",
-  "rise": "\\Delta U_{\\uparrow}\\approx\\frac{P_{g}\\,R-Q_{abs}\\,X}{U}",
-  "host": "P_{host}\\approx\\frac{\\Delta U_{max}\\,U}{R_T+r\\,L}",
-  "i": "I=\\frac{P}{\\sqrt{3}\\,U\\,\\mathrm{PF}}",
-  "qp": "\\frac{Q}{P}\\Big|_{\\Delta U=0}=\\frac{R}{X}"
+  "rr": "\\st{1}{R}=\\st{2}{R_T}+\\st{3}{r}\\,\\st{4}{\\ell}",
+  "drop": "\\st{1}{\\Delta U}\\approx\\frac{\\st{2}{P}\\,\\st{3}{R}+\\st{4}{Q}\\,\\st{5}{X}}{\\st{6}{U}}",
+  "rise0": "\\st{1}{\\Delta U_{rise}}\\approx\\frac{\\st{2}{P_g}\\,\\st{3}{R}}{\\st{4}{U}}",
+  "dumax": "\\st{1}{\\Delta U_{max}}=\\st{2}{U_{lim}}-\\st{3}{U_{bus}}",
+  "host": "\\st{1}{P_{host}}\\approx\\frac{\\st{2}{\\Delta U_{max}}\\,\\st{3}{U}}{\\st{4}{R_T}+\\st{5}{r}\\,\\st{6}{\\ell}}",
+  "ppv": "\\st{1}{P_{PV}}=\\st{2}{P_p}\\,\\frac{\\st{3}{G}}{\\st{4}{G_{ref}}}\\,\\st{5}{k}",
+  "net": "\\st{1}{P_{net}}=\\st{2}{P_{load}}-\\st{3}{P_{PV}}",
+  "rise": "\\st{1}{\\Delta U_{rise}}\\approx\\frac{\\st{2}{P_g}\\,\\st{3}{R}-\\st{4}{Q_{abs}}\\,\\st{5}{X}}{\\st{6}{U}}",
+  "i": "\\st{1}{I}=\\frac{\\st{2}{P_g}}{\\sqrt{3}\\,\\st{3}{U}\\,\\st{4}{\\mathrm{PF}}}",
+  "qp": "\\frac{\\st{1}{Q_{abs}}}{\\st{2}{P_g}}=\\frac{\\st{3}{r}}{\\st{4}{x}}"
 }

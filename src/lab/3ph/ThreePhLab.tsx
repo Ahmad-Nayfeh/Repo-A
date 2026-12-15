@@ -7,14 +7,16 @@ import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
 import { Phasors, type Arrow } from '../kit/Phasors';
-import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, tx, type Text, type WrongEntry, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, bidi } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo, VariantTable } from '../kit/template';
+import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
 import { store } from '../../i18n/i18n';
 import F from './3ph.texmap';
 import { S, C1, C4, C6, Q2 } from './strings';
 import { yd, neutral, powerCase, ang, U_PH } from './model';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED, VARIANTS } from './teach';
 
 /**
  * Three-phase lab, built from docs/labs/3ph.md (concept lab, predict first). Numbers from src/engine/threephase.ts,
@@ -34,6 +36,7 @@ function Field({ label, children }: { label: Text; children: preact.ComponentChi
  * Predict-first gate (review T-I3): a screen's check items come first; its controls, drawings and readouts open once every
  * item has had one attempt, so first-try evidence measures prediction, not reading. Opened screens stay open (gs.lab3ph.open.N).
  */
+export const screenOpen = (n: number) => store.get(`gs.lab3ph.open.${n}`) === '1';
 function useGate(screen: number, ids: string[]) {
   const key = `gs.lab3ph.open.${screen}`;
   const [open, setOpen] = useState(() => store.get(key) === '1');
@@ -160,6 +163,47 @@ function Screen3() {
   );
 }
 
+/** Worked examples (teaching rule 4, D-100): every input first with its usual source, then the steps in symbols. */
+const SQ3 = Math.sqrt(3);
+export const IN_E1: WInput[] = [
+  { sym: 'U_LL', value: '400', unit: 'V', src: 'sld' }, { sym: 'R', value: '20', unit: 'Ω', src: 'datasheet' }, { sym: 'X', value: '15', unit: 'Ω', src: 'datasheet' },
+];
+export function e1(): NStep[] {
+  const z = Math.hypot(20, 15), uph = 400 / SQ3, ib = 400 / z;
+  return [
+    { label: S.st1[0]!, sym: '|Z| = √(R² + X²)', formula: '√(20² + 15²)', value: z, unit: 'Ω', frac: 3 },
+    { label: S.st1[1]!, sym: 'U_br = U_ph = U_LL/√3', formula: '400 V/√3', value: uph, unit: 'V', frac: 2 },
+    { label: S.st1[2]!, sym: 'I_L = I_br = U_br/|Z|', formula: `${num(uph, 2)} V/${num(z, 0)} Ω`, value: Number(num(uph, 2)) / z, unit: 'A', frac: 3 },
+    { label: S.st1[3]!, sym: 'I_br = U_LL/|Z|', formula: `400 V/${num(z, 0)} Ω`, value: ib, unit: 'A', frac: 3 },
+    { label: S.st1[4]!, sym: 'I_L = √3·I_br', formula: `√3 × ${num(ib, 0)} A`, value: SQ3 * ib, unit: 'A', frac: 2, absTol: 0.05 },
+  ];
+}
+export const IN_E2: WInput[] = [
+  { sym: 'I_a', value: '125', unit: 'A', src: 'survey' }, { sym: 'I_b', value: '95', unit: 'A', src: 'survey' }, { sym: 'I_c', value: '45', unit: 'A', src: 'survey' },
+  { sym: 'φ', value: '0', unit: '°', src: 'datasheet', note: { ar: '(أحمال مقاومية)', en: '(resistive loads)' } },
+];
+export function e2(): NStep[] {
+  const re = 125 - (95 + 45) / 2, im = (SQ3 / 2) * (45 - 95), n = Math.hypot(re, im);
+  return [
+    { label: S.st2[0]!, sym: 'Re(I_N) = I_a − (I_b + I_c)/2', formula: '125 − (95 + 45)/2', value: re, unit: 'A', frac: 2 },
+    { label: S.st2[1]!, sym: 'Im(I_N) = (√3/2)·(I_c − I_b)', formula: '0.8660 × (45 − 95)', value: im, unit: 'A', frac: 2 },
+    { label: S.st2[2]!, sym: '|I_N| = √(Re² + Im²)', formula: `√(${num(re, 2)}² + ${num(Math.abs(im), 2)}²)`, value: n, unit: 'A', frac: 2, absTol: 0.1 },
+  ];
+}
+export const IN_E3: WInput[] = [
+  { sym: 'U_LL', value: '400', unit: 'V', src: 'sld' },
+  { sym: 'I_a', value: '125', unit: 'A', src: 'survey' }, { sym: 'I_b', value: '95', unit: 'A', src: 'survey' }, { sym: 'I_c', value: '45', unit: 'A', src: 'survey' },
+  { sym: 'cos φ', value: '0.90', unit: '', src: 'datasheet' },
+];
+export function e3(): NStep[] {
+  const uph = 400 / SQ3, sum = 125 + 95 + 45;
+  return [
+    { label: S.st3[0]!, sym: 'U_ph = U_LL/√3', formula: '400 V/√3', value: uph, unit: 'V', frac: 2 },
+    { label: S.st3[1]!, sym: 'I_a + I_b + I_c', formula: '125 + 95 + 45', value: sum, unit: 'A', frac: 0 },
+    { label: S.st3[2]!, sym: 'P = U_ph·(I_a + I_b + I_c)·cos φ', formula: `${num(uph, 2)} V × ${sum} A × 0.90`, value: (Number(num(uph, 2)) * sum * 0.9) / 1000, unit: 'kW', frac: 2, absTol: 0.05 },
+  ];
+}
+
 /** Seeded numeric item (Q1, Q3). */
 function SeededQ({ id, make }: { id: string; make: (r: () => number) => { prompt: Text; answer: number; wrong: WrongEntry[]; solution: string; skill: string } }) {
   const [seed, setSeed] = useState(() => itemSeed(id));
@@ -197,6 +241,10 @@ export function q3(r: () => number) {
 export default function ThreePhLab({ go, screen }: LabProps) {
   const [step, setStep] = useState<StepId>('try');
   const [scr, setScr] = useState(() => (screen === '2' ? 1 : screen === '3' ? 2 : 0));
+  // «افهم» parts open with their screen (D-100): each formula and example states a «جرّب» key
+  const op = [1, 2, 3].map((n) => step !== 'try' && screenOpen(n));
+  const lu = mkLater();
+  const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
   const tryStep = (
     <>
       <Field label={S.scrL}><Choices name="screen" value={String(scr)} options={S.scr.map((s, i) => ({ id: String(i), label: `${i + 1} · ${tx(s)}` }))} onChange={(v) => setScr(Number(v))} /></Field>
@@ -206,15 +254,45 @@ export default function ThreePhLab({ go, screen }: LabProps) {
     </>
   );
   const y = deltaToStar(c(30), c(30), c(30))[0];
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
+  // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => <p key={i}><Rx t={p} /></p>)}
-      <Formula mathml={F.ull!} label={tx(S.fL[0])} />
-      <Formula mathml={F.in!} label={tx(S.fL[1])} />
-      <Formula mathml={F.p!} label={tx(S.fL[2])} />
-      <Challenge prompt={<p><Rx t={S.c8} /></p>} enStem={S.c8.en} answer={y.re} tol={0.02} unit="Ω" skill="3ph.yd" item="3ph.c8" test="c8"
-        wrongMap={[{ value: 30 / Math.sqrt(3), why: S.w08 }, { value: 90, why: S.w90 }]} solution={<p><Rx t={S.c8s} /></p>} />
+      <TopicList topics={(['yd', 'neutral', 'power'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="yd" n={1} title={TOPICS.yd.title}>
+        <CaseCard {...TOPICS.yd.case} test="case-yd" />
+        {op[0] ? <div data-test="u-yd">
+          <p><RxS t={S.u[0]} /></p><p><RxS t={S.u[1]} /></p>
+          {sf('ull')}{sf('ibr')}{sf('il')}
+          <VariantTable {...VARIANTS.yd} test="variants-yd" />
+          <Note kind="assume"><p><RxS t={NOTES.grid} /></p></Note>
+          <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1()} blank={[4]} />
+          <Challenge prompt={<p><Rx t={S.c8} /></p>} enStem={S.c8.en} answer={y.re} tol={0.02} unit="Ω" skill="3ph.yd" item="3ph.c8" test="c8"
+            wrongMap={[{ value: 30 / Math.sqrt(3), why: S.w08 }, { value: 90, why: S.w90 }]} solution={<p><RxS t={S.c8s} /></p>} />
+        </div> : lu(1)}
+      </Topic>
+      <Topic id="neutral" n={2} title={TOPICS.neutral.title} bridge={TOPICS.neutral.bridge}>
+        <CaseCard {...TOPICS.neutral.case} test="case-neutral" />
+        {op[1] ? <div data-test="u-neutral">
+          <p><RxS t={S.u[2]} /></p>
+          {sf('in')}
+          <Note kind="note"><p><RxS t={NOTES.phasor} /></p><p><RxS t={NOTES.limits} /></p></Note>
+          <WorkedExample title={S.E2} intro={WORKED.e2} inputs={IN_E2} steps={e2()} blank={[2]} />
+        </div> : lu(2)}
+      </Topic>
+      <Topic id="power" n={3} title={TOPICS.power.title} bridge={TOPICS.power.bridge}>
+        <CaseCard {...TOPICS.power.case} test="case-power" />
+        {op[2] ? <div data-test="u-power">
+          <p><RxS t={S.u[3]} /></p>
+          {sf('psum')}{sf('p')}
+          <VariantTable {...VARIANTS.p} test="variants-p" />
+          <Note kind="assume"><p><RxS t={NOTES.samePf} /></p></Note>
+          <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3()} blank={[2]} />
+        </div> : lu(3)}
+      </Topic>
+      <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (<><SeededQ id="3ph.q1" make={q1} /><Quiz items={[Q2]} onAnswer={(id, ok) => recordEvidence('3ph.power', ok, `3ph.${id}`)} /><SeededQ id="3ph.q3" make={q3} /></>);
@@ -235,5 +313,5 @@ export default function ThreePhLab({ go, screen }: LabProps) {
       <p class="k-note"><Rx t={S.grid.note} /></p>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

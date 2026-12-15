@@ -13,6 +13,8 @@ const init = (page: Page, lng: 'ar' | 'en', open: boolean) => page.addInitScript
     localStorage.setItem('gs.labidmt.chain', '7');
     for (const n of [1, 2, 3, 4]) localStorage.setItem(`gs.labcable.open.${n}`, '1');
     for (const n of [1, 2, 3, 4, 5, 6]) localStorage.setItem(`gs.labtx.open.${n}`, '1');
+    // phase 3 (D-100)
+    for (const [k, m] of [['3ph', 3], ['pow', 4], ['load', 4], ['earth', 4], ['pv', 5]] as const) for (let n = 1; n <= m; n++) localStorage.setItem(`gs.lab${k}.open.${n}`, '1');
     localStorage.setItem('gs.evItems', JSON.stringify([...['c1', 'c2', 'c3', 'c5', 'c6', 'c8', 'c9', 'c10'].map((i) => `sc.${i}`), ...['c1', 'c2', 'c3', 'c7a'].map((i) => `idmt.${i}`)])); }
 }, [lng, open] as const);
 /**
@@ -26,7 +28,15 @@ const LABS = {
   idmt: { url: '#/lab/idmt?s=2', topics: 4, worked: 2, formulasOpen: true, workedBefore: 1, uBefore: 1, variants: 'variants-t', rows: 4 },
   cable: { url: '#/lab/cable?s=1', topics: 4, worked: 3, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
   tx: { url: '#/lab/tx?s=1', topics: 6, worked: 2, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
+  // phase 3 (D-100): all predict-first; a topic's formulas, notes, prose and examples wait for its screen
+  '3ph': { url: '#/lab/3ph?s=1', topics: 3, worked: 3, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: 'variants-yd', rows: 2 },
+  power: { url: '#/lab/power?s=1', topics: 4, worked: 5, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
+  load: { url: '#/lab/load?s=1', topics: 4, worked: 3, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
+  earth: { url: '#/lab/earth?s=1', topics: 4, worked: 3, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: '', rows: 0 },
+  pv: { url: '#/lab/pv?s=1', topics: 5, worked: 4, formulasOpen: false, workedBefore: 0, uBefore: 0, variants: 'variants-du', rows: 3 },
 } as const;
+/** fewest inputs in one worked example (rule 4 asks for every input, not a number of them): 3 where an example has three */
+const MIN_IN: Partial<Record<keyof typeof LABS, number>> = { '3ph': 3, power: 3, earth: 3 };
 const body = (page: Page) => page.locator('.lab-body:not([hidden])');
 const axeClean = async (page: Page) => {
   const r = await new AxeBuilder({ page } as never).include('.lab').analyze();
@@ -54,7 +64,7 @@ const phone = (page: Page) => page.evaluate(() => {
   return [...new Set(out)];
 });
 
-for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc', 'idmt', 'cable', 'tx'] as const) {
+for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc', 'idmt', 'cable', 'tx', '3ph', 'power', 'load', 'earth', 'pv'] as const) {
   const L = LABS[lab];
   test(`template on ${lab} (${lng}): overview, topics, step-by-step formula, worked example, how to use`, async ({ page }) => {
     const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -111,7 +121,7 @@ for (const lng of ['ar', 'en'] as const) for (const lab of ['tprot', 'sc', 'idmt
     expect(await w.count()).toBe(L.worked);
     for (const x of await w.all()) {
       const li = x.locator('[data-test=inputs] li');
-      expect(await li.count()).toBeGreaterThan(3);
+      expect(await li.count()).toBeGreaterThanOrEqual(MIN_IN[lab] ?? 4);
       for (const t of await li.allInnerTexts()) expect(t).toMatch(/=.*·/);
       expect(await x.locator('[data-test=inputs]').innerText(), 'no raw underscore in the inputs').not.toContain('_');
       expect(await x.evaluate((e) => { const i = e.querySelector('[data-test=inputs]')!, o = e.querySelector('ol')!; return !!(i.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);

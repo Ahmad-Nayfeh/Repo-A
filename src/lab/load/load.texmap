@@ -1,6 +1,8 @@
 {
-  "hs": "\\theta_h=\\theta_a+\\Delta\\theta_{or}\\left[\\frac{1+K^2R}{1+R}\\right]^{x}+\\Delta\\theta_{hr}\\,K^{y}",
-  "v": "V=2^{(\\theta_h-98)/6}",
-  "l": "L=\\sum_n V_n\\,\\Delta t_n",
-  "o": "D\\theta_o=\\frac{\\Delta t}{k_{11}\\tau_o}\\left(\\left[\\frac{1+K^2R}{1+R}\\right]^{x}\\Delta\\theta_{or}-(\\theta_o-\\theta_a)\\right)"
+  "r": "\\st{1}{R}=\\frac{\\st{2}{P_k}}{\\st{3}{P_0}}",
+  "hs": "\\st{1}{\\theta_h}=\\st{2}{\\theta_a}+\\st{3}{\\Delta\\theta_{or}}\\left[\\frac{1+\\st{4}{K}^2\\st{5}{R}}{1+\\st{5}{R}}\\right]^{\\st{6}{x}}+\\st{7}{\\Delta\\theta_{hr}}\\,\\st{4}{K}^{\\st{8}{y}}",
+  "v": "\\st{1}{V}=2^{\\left(\\st{2}{\\theta_h}-\\st{3}{\\theta_{ref}}\\right)/\\st{4}{\\Delta\\theta_d}}",
+  "l": "\\st{1}{L}=\\sum\\st{2}{V_n}\\,\\st{3}{\\Delta t_n}",
+  "o": "\\st{1}{\\Delta\\theta_o}=\\frac{\\st{2}{\\Delta t}}{\\st{3}{k_{11}}\\,\\st{4}{\\tau_o}}\\left(\\left[\\frac{1+\\st{5}{K}^2\\st{6}{R}}{1+\\st{6}{R}}\\right]^{\\st{7}{x}}\\st{8}{\\Delta\\theta_{or}}-\\left(\\st{9}{\\theta_o}-\\st{10}{\\theta_a}\\right)\\right)",
+  "sev": "\\st{1}{S_{new}}=\\sqrt{\\left(\\st{2}{S_0}\\cos\\st{3}{\\varphi_0}+\\st{4}{n}\\,\\st{5}{P_{ch}}\\right)^2+\\left(\\st{2}{S_0}\\sin\\st{3}{\\varphi_0}\\right)^2}"
 }

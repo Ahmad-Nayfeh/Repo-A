@@ -4,8 +4,8 @@ import { splitmix32 } from '../../engine/rng';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
-import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type NStep, Rx, bidi, svgText } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type NStep, type WInput, Rx, RxS, bidi, svgText } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
@@ -16,7 +16,8 @@ import { q1, q2, q3, type Made } from './items';
 import { OpeningChain, CHAIN_UI } from '../kit/OpeningChain';
 import { CHE, CHAIN_EARTH } from './strings';
 import { S, C1, C3, C4, C6, C7, C9, C10, C11, C12, C13, Q4, Q5 } from './strings';
-import { s1, s2, C2, C5, C8, E1, E2, E3, LENGTHS, NRODS, RHOS, dwight, secR, oneRod, type Earthing } from './model';
+import { s1, s2, C2, C5, C8, E3, LENGTHS, NRODS, RHOS, dwight, secR, oneRod, type Earthing } from './model';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
 
 /**
  * Earthing lab, built from docs/labs/earth.md (concept lab, predict first; EPR and the rod by faded worked examples).
@@ -377,27 +378,46 @@ function Screen4({ net }: { net: Net }) {
   );
 }
 
-// ── «افهم» worked examples (spec §4) ────────────────────────────────────────────────────────────────────────────
+// ── «افهم» worked examples (spec §4; teaching rule 4, D-100: inputs first, steps in symbols, each numeric line from
+// the rounded numbers it prints) ──────────────────────────────────────────────────────────────────────────────────
+const rd = (x: number, f: number) => Number(num(x, f, f).replace('−', '-'));
+export const IN_E1: WInput[] = [
+  { sym: '3I_0', value: '600', unit: 'A', src: 'study' }, { sym: 's', value: '1', unit: '', src: 'assumption', note: { ar: '(100 %)', en: '(100 %)' }, chip: EA.share },
+  { sym: 'R_E', value: '2', unit: 'Ω', src: 'survey' }, { sym: 'U_n', value: '13.8', unit: 'kV', src: 'sld' },
+];
 export function e1Steps(): NStep[] {
+  const uph = rd(13800 / Math.sqrt(3), 0);
   return [
-    { label: S.st.epr, formula: 'EPR = 600 × 2', value: E1.a, unit: 'V', frac: 0 },
-    { label: S.st.pct, formula: '1200 / 7967 × 100', value: E1.pct, unit: '%', frac: 1, note: S.noteE1 },
+    { label: S.st.ie, sym: 'I_E = s·3I_0', formula: '1 × 600 A', value: 600, unit: 'A', frac: 0 },
+    { label: S.st.epr, sym: 'EPR = I_E·R_E', formula: '600 A × 2 Ω', value: 1200, unit: 'V', frac: 0 },
+    { label: S.st.uph, sym: 'U_ph = U_n/√3', formula: '13 800 V/√3', value: uph, unit: 'V', frac: 0 },
+    { label: S.st.pct, sym: 'EPR/U_ph', formula: `1200 V/${uph} V × 100`, value: (1200 / uph) * 100, unit: '%', frac: 1, note: S.noteE1 },
   ];
 }
+export const IN_E2: WInput[] = [
+  { sym: 'ρ', value: '50', unit: 'Ω·m', src: 'survey' }, { sym: 'R_E', value: '4', unit: 'Ω', src: 'survey' }, { sym: 'I_E', value: '500', unit: 'A', src: 'study' },
+  { sym: 'r', value: '3', unit: 'm', src: 'choice' }, { sym: 'd', value: '1', unit: 'm', src: 'standard' },
+];
 export function e2Steps(): NStep[] {
+  const r0 = rd(50 / (2 * Math.PI * 4), 3);
   return [
-    { label: S.st.r0, formula: 'r₀ = 50 / (2π × 4)', value: E2.r0, unit: 'm', frac: 3 },
-    { label: S.st.epr, formula: 'EPR = 500 × 4', value: E2.epr, unit: 'V', frac: 0 },
-    { label: S.st.v3, formula: 'V(3) = 50 × 500 / (2π × 3)', value: E2.v3, unit: 'V', frac: 1 },
-    { label: S.st.touch, formula: `U_T = 2000 × (1 − ${num(E2.r0, 3)} / ${num(E2.r0 + 1, 3)})`, value: E2.touch, unit: 'V', frac: 1 },
+    { label: S.st.r0, sym: 'r_0 = ρ/(2π·R_E)', formula: '50 / (2π × 4)', value: r0, unit: 'm', frac: 3 },
+    { label: S.st.epr, sym: 'EPR = I_E·R_E', formula: '500 × 4', value: 2000, unit: 'V', frac: 0 },
+    { label: S.st.v3, sym: 'V(r) = ρ·I_E/(2π·r)', formula: 'V(3) = 50 × 500 / (2π × 3)', value: (50 * 500) / (2 * Math.PI * 3), unit: 'V', frac: 1 },
+    { label: S.st.touch, sym: 'U_T = EPR − V(r_0 + d) = EPR·(1 − r_0/(r_0 + d))', formula: `U_T = 2000 × (1 − ${num(r0, 3)} / ${num(r0 + 1, 3)})`, value: 2000 * (1 - r0 / (r0 + 1)), unit: 'V', frac: 1 },
   ];
 }
+export const IN_E3: WInput[] = [
+  { sym: 'ρ', value: '200', unit: 'Ω·m', src: 'survey' }, { sym: 'L', value: '3.0', unit: 'm', src: 'planning' },
+  { sym: 'a', value: '0.008', unit: 'm', src: 'planning', note: { ar: '(قضيب قطره 16 mm)', en: '(a 16 mm rod)' }, chip: EA.rod },
+];
 export function e3Steps(): NStep[] {
   const k = 200 / (2 * Math.PI * 3);
   return [
-    { label: S.st.k, formula: 'ρ/(2πL) = 200 / (2π × 3.0)', value: k, unit: 'Ω', frac: 3 },
-    { label: S.st.ln, formula: 'ln(4 × 3.0 / 0.008) = ln 1500', value: E3.r / k + 1, unit: '', frac: 4 },
-    { label: S.st.r, formula: `R = ${num(k, 3)} × (${num(E3.r / k + 1, 4)} − 1)`, value: E3.r, unit: 'Ω', frac: 2 },
+    { label: S.st.k, sym: 'ρ/(2π·L)', formula: 'ρ/(2πL) = 200 / (2π × 3.0)', value: k, unit: 'Ω', frac: 3 },
+    { label: S.st.ln, sym: 'ln(4L/a)', formula: 'ln(4 × 3.0 / 0.008) = ln 1500', value: E3.r / k + 1, unit: '', frac: 4 },
+    // printed to 0.1 Ω: 10.610 × (7.3132 − 1) from the printed numbers gives 66.98, the exact value 66.99 (review r3 m-2)
+    { label: S.st.r, sym: 'R_rod = ρ/(2π·L)·(ln(4L/a) − 1)', formula: `R = ${num(k, 3)} × (${num(E3.r / k + 1, 4)} − 1)`, value: E3.r, unit: 'Ω', frac: 1 },
   ];
 }
 
@@ -435,35 +455,52 @@ export default function EarthLab({ go, screen }: LabProps) {
       {scr === 3 && <Screen4 net={net} />}
     </>
   );
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
+  // are open; the prose, formulas, notes and worked examples of a topic wait for its screen
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {op[0] ? <div>
-        <p><Rx t={S.u[0]} /> <SourceChip c={EA.code} /></p>
-        <p><Rx t={S.u[1]} /></p>
-        <Formula mathml={F.epr!} label={tx(S.fL.epr)} />
-        <Formula mathml={F.ie!} label={tx(S.fL.ie)} />
-        <p><Rx t={S.E1d} /></p>
-        <FadedSteps title={S.E1} steps={e1Steps()} blank={[]} />
-      </div> : lu(1)}
-      {op[1] ? <div>
-        <p><Rx t={S.u[2]} /> <SourceChip c={EA.hemi} /></p>
-        <Formula mathml={F.r0!} label={tx(S.fL.r0)} />
-        <Formula mathml={F.v!} label={tx(S.fL.v)} />
-        <Formula mathml={F.ut!} label={tx(S.fL.ut)} />
-        <Formula mathml={F.us!} label={tx(S.fL.us)} />
-        <p><Rx t={S.E2d} /></p>
-        <FadedSteps title={S.E2} steps={e2Steps()} blank={[3]} onDone={(ok) => recordEvidence('earth.profile', ok, 'earth.e2')} />
-      </div> : lu(2)}
-      {op[2] ? <div>
-        <p><Rx t={S.u[3]} /> <SourceChip c={EA.rod} /></p>
-        <Formula mathml={F.rod!} label={tx(S.fL.rod)} />
-        <p><Rx t={S.E3d} /></p>
-        <FadedSteps title={S.E3} steps={e3Steps()} blank={[0, 1, 2]} onDone={(ok) => recordEvidence('earth.rod', ok, 'earth.e3')} />
-      </div> : lu(3)}
-      {op[3] ? <p><Rx t={S.u[4]} /> <SourceChip c={EA.osha} /></p> : lu(4)}
+      <TopicList topics={(['epr', 'profile', 'rod', 'transfer'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="epr" n={1} title={TOPICS.epr.title}>
+        <CaseCard {...TOPICS.epr.case} test="case-epr" />
+        {op[0] ? <div data-test="u-epr">
+          <p><RxS t={S.u[0]} /> <SourceChip c={EA.code} /></p>
+          <p><RxS t={S.u[1]} /></p>
+          {sf('ie')}{sf('epr')}
+          <Note kind="assume"><p><RxS t={NOTES.ner} /> <SourceChip c={EA.ner} /> <SourceChip c={EA.nerGame} /></p><p><RxS t={NOTES.share} /> <SourceChip c={EA.share} /></p><p><RxS t={NOTES.loop} /> <SourceChip c={EA.model} /></p></Note>
+          <Note kind="note"><p><RxS t={S.reNote} /> <SourceChip c={EA.limits} /></p></Note>
+          <WorkedExample title={S.E1} intro={WORKED.e1} inputs={IN_E1} steps={e1Steps()} blank={[]} />
+        </div> : lu(1)}
+      </Topic>
+      <Topic id="profile" n={2} title={TOPICS.profile.title} bridge={TOPICS.profile.bridge}>
+        <CaseCard {...TOPICS.profile.case} test="case-profile" />
+        {op[1] ? <div data-test="u-profile">
+          <p><RxS t={S.u[2]} /> <SourceChip c={EA.hemi} /></p>
+          {sf('r0')}{sf('v')}{sf('ut')}{sf('us')}
+          <Note kind="assume"><p><RxS t={NOTES.hemi} /> <SourceChip c={EA.hemi} /></p></Note>
+          <Note kind="note"><p><RxS t={NOTES.reach} /></p></Note>
+          <WorkedExample title={S.E2} intro={WORKED.e2} inputs={IN_E2} steps={e2Steps()} blank={[3]} onDone={(ok) => recordEvidence('earth.profile', ok, 'earth.e2')} />
+        </div> : lu(2)}
+      </Topic>
+      <Topic id="rod" n={3} title={TOPICS.rod.title} bridge={TOPICS.rod.bridge}>
+        <CaseCard {...TOPICS.rod.case} test="case-rod" />
+        {op[2] ? <div data-test="u-rod">
+          <p><RxS t={S.u[3]} /> <SourceChip c={EA.rod} /></p>
+          {sf('rod')}
+          <Note kind="note"><p><RxS t={NOTES.table} /> <SourceChip c={EA.table1} /> <SourceChip c={EA.dwight} /></p></Note>
+          <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_E3} steps={e3Steps()} blank={[0, 1, 2]} onDone={(ok) => recordEvidence('earth.rod', ok, 'earth.e3')} />
+        </div> : lu(3)}
+      </Topic>
+      <Topic id="transfer" n={4} title={TOPICS.transfer.title} bridge={TOPICS.transfer.bridge}>
+        <CaseCard {...TOPICS.transfer.case} test="case-transfer" />
+        {op[3] ? <div data-test="u-transfer">
+          <p><RxS t={S.u[4]} /> <SourceChip c={EA.osha} /></p>
+          <Note kind="note"><p><RxS t={NOTES.general} /> <SourceChip c={EA.codeSafety} /></p></Note>
+        </div> : lu(4)}
+      </Topic>
       <Banner />
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (
@@ -507,5 +544,5 @@ export default function EarthLab({ go, screen }: LabProps) {
       <a class="btn ghost" href="#/play?v=1&s=28&d=normal"><Rx t={S.grid.open} /></a>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

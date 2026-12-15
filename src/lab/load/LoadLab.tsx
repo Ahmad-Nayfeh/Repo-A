@@ -6,8 +6,8 @@ import { lossOfLifeHours, withEvKVA, SEC_RISE } from '../../engine/loading';
 import { LabShell, type StepId } from '../kit/Shell';
 import { Slider, Choices } from '../kit/controls';
 import { LinPlot } from '../kit/LinPlot';
-import { Formula } from '../kit/Formula';
-import { Challenge, Quiz, FadedSteps, SourceChip, tx, type Text, type WrongEntry, type NStep, Rx, bidi } from '../kit/teach';
+import { Challenge, Quiz, SourceChip, tx, type Text, type WrongEntry, type NStep, type WInput, Rx, RxS, bidi } from '../kit/teach';
+import { StepFormula, WorkedExample, CaseCard, Note, LabOverview, TopicList, Topic, HowTo } from '../kit/template';
 import { later as mkLater, Locked as LockedCard } from '../kit/locked';
 import { recordEvidence, itemSeed } from '../kit/evidence';
 import { num } from '../kit/format';
@@ -15,7 +15,8 @@ import { store } from '../../i18n/i18n';
 import { LD } from '../../data/constants';
 import F from './load.texmap';
 import { S, C1, C3, C6, C7, C9, C10, Q5, Q6 } from './strings';
-import { s1, s2, day, pts, DAY0, C2, C2W, C4, C4W, C5, C5W, C8, C8W, PF, KIOSK, steps as wSteps, type Mode } from './model';
+import { s1, s2, day, pts, DAY0, C2, C2W, C4, C4W, C5, C5W, C8, C8W, PF, KIOSK, type Mode } from './model';
+import { SYMS, FORMULAS, TOPICS, NOTES, HOWTO, OVERVIEW, WORKED } from './teach';
 
 /**
  * Loading lab (summer heat and home EV charging), built from docs/labs/load.md (concept lab, predict first). Numbers from
@@ -209,16 +210,42 @@ function Screen4() {
   );
 }
 
-/** Worked steady-state steps (docs/labs/load.md §4). */
+/**
+ * Worked examples (docs/labs/load.md §4; teaching rule 4, D-100): every input first with its usual source, then the steps
+ * in symbols; each numeric line is computed from the rounded numbers it prints (review r3 m-2). The SEC 500 kVA unit:
+ * P_0 0.75 kW, P_k 4.7 kW (SEC maximum losses), Δθ_or 45 K, Δθ_hr 18 K, IEC 60076-7 Table 5 exponents.
+ */
+const rd = (x: number, f: number) => Number(num(x, f, f).replace('−', '-'));
+const inSteady = (K: number, a: number): WInput[] => [
+  { sym: 'K', value: num(K, 1, 1), unit: '', src: 'survey' }, { sym: 'θ_a', value: num(a, 0), unit: '°C', src: 'survey' },
+  { sym: 'P_0', value: '0.75', unit: 'kW', src: 'test', chip: LD.secRise }, { sym: 'P_k', value: '4.7', unit: 'kW', src: 'test' },
+  { sym: 'Δθ_or', value: String(SEC_RISE.dThetaOr), unit: 'K', src: 'planning' }, { sym: 'Δθ_hr', value: String(SEC_RISE.dThetaHr), unit: 'K', src: 'planning' },
+  { sym: 'x', value: '0.8', unit: '', src: 'standard', chip: LD.onan }, { sym: 'y', value: '1.6', unit: '', src: 'standard' },
+  { sym: 'θ_ref', value: '98', unit: '°C', src: 'standard', chip: LD.ageing }, { sym: 'Δθ_d', value: '6', unit: 'K', src: 'standard' },
+];
 function steps(K: number, a: number): NStep[] {
-  const w = wSteps(K, a);
+  const r = rd(4.7 / 0.75, 3), ratio = rd((1 + K * K * r) / (1 + r), 4);
+  const oil = rd(SEC_RISE.dThetaOr * Math.pow(ratio, 0.8), 2), grad = rd(SEC_RISE.dThetaHr * Math.pow(K, 1.6), 2), h = rd(a + oil + grad, 2);
   return [
-    { label: S.st[0]!, formula: 'R = 4.7/0.75', value: w.r, unit: '', frac: 3, absTol: 0.01 },
-    { label: S.st[1]!, formula: `(1 + ${num(K, 2)}² × ${num(w.r, 3)})/(1 + ${num(w.r, 3)})`, value: w.ratio, unit: '', frac: 4, absTol: 0.002 },
-    { label: S.st[2]!, formula: `45 × ${num(w.ratio, 4)}^0.8`, value: w.oil, unit: 'K', frac: 2, absTol: 0.1 },
-    { label: S.st[3]!, formula: `18 × ${num(K, 2)}^1.6`, value: w.grad, unit: 'K', frac: 2, absTol: 0.1 },
-    { label: S.st[4]!, formula: `${num(a, 1)} + ${num(w.oil, 2)} + ${num(w.grad, 2)}`, value: w.h, unit: '°C', frac: 2, absTol: 0.15 },
-    { label: S.st[5]!, formula: `2^((${num(w.h, 2)} − 98)/6)`, value: w.v, unit: '', frac: 3, tol: 0.02 },
+    { label: S.st[0]!, sym: 'R = P_k/P_0', formula: '4.7 kW/0.75 kW', value: r, unit: '', frac: 3, absTol: 0.01 },
+    { label: S.st[1]!, sym: '(1 + K²·R)/(1 + R)', formula: `(1 + ${num(K, 2)}² × ${num(r, 3)})/(1 + ${num(r, 3)})`, value: ratio, unit: '', frac: 4, absTol: 0.002 },
+    { label: S.st[2]!, sym: 'Δθ_or·[(1 + K²·R)/(1 + R)]^x', formula: `45 K × ${num(ratio, 4)}^0.8`, value: oil, unit: 'K', frac: 2, absTol: 0.1 },
+    { label: S.st[3]!, sym: 'Δθ_hr·K^y', formula: `18 K × ${num(K, 2)}^1.6`, value: grad, unit: 'K', frac: 2, absTol: 0.1 },
+    { label: S.st[4]!, sym: 'θ_h = θ_a + Δθ_or·[(1 + K²·R)/(1 + R)]^x + Δθ_hr·K^y', formula: `${num(a, 1)} + ${num(oil, 2)} + ${num(grad, 2)}`, value: h, unit: '°C', frac: 2, absTol: 0.15 },
+    { label: S.st[5]!, sym: 'V = 2^((θ_h − θ_ref)/Δθ_d)', formula: `2^((${num(h, 2)} − 98)/6)`, value: Math.pow(2, (h - 98) / 6), unit: '', frac: 3, tol: 0.02 },
+  ];
+}
+export { steps as steadyWorked };
+const IN_EV: WInput[] = [
+  { sym: 'S_0', value: '320', unit: 'kVA', src: 'survey' }, { sym: 'cos φ_0', value: '0.85', unit: '', src: 'survey', note: { ar: '(متأخر)', en: '(lagging)' } },
+  { sym: 'n', value: '8', unit: '', src: 'planning' }, { sym: 'P_ch', value: '7.4', unit: 'kW', src: 'datasheet', chip: LD.ev },
+];
+export function evSteps(): NStep[] {
+  const sn = rd(Math.sqrt(1 - 0.85 * 0.85), 5), p = rd(320 * 0.85 + 8 * 7.4, 1), q = rd(320 * sn, 2);
+  return [
+    { label: S.stEv[0]!, sym: 'P = S_0·cos φ_0 + n·P_ch', formula: '320 × 0.85 + 8 × 7.4', value: p, unit: 'kW', frac: 1 },
+    { label: S.stEv[1]!, sym: 'Q = S_0·sin φ_0', formula: `320 × ${num(sn, 5)}`, value: q, unit: 'kvar', frac: 2 },
+    { label: S.stEv[2]!, sym: 'S_new = √(P² + Q²)', formula: `√(${num(p, 1)}² + ${num(q, 2)}²)`, value: Math.hypot(p, q), unit: 'kVA', frac: 2, absTol: 0.5 },
   ];
 }
 
@@ -295,19 +322,53 @@ export default function LoadLab({ go, screen }: LabProps) {
   const op = [1, 2, 3, 4].map((n) => step !== 'try' && screenOpen(n));
   const lu = mkLater(), lc = mkLater();
   const goScr = (n: number) => { setScr(n - 1); setStep('try'); };
-  const U_SCREEN = [0, 0, 1, 2, 3, -1]; // u[i] belongs to screen U_SCREEN[i] + 1; −1: always
+  const sf = (k: string) => <StepFormula f={FORMULAS[k]!} math={F} syms={SYMS} />;
+  // teaching template (rule 10, D-100): topics, one section each, then how to use. Titles, transition lines and case cards
+  // are open; the prose, formulas, notes and worked examples of a topic wait for its screen. E1 ends in V, the key of
+  // C3/C4, so it waits for screen 2 as well (review LOAD m-3)
   const understand = (
     <>
-      <h2 class="k-h"><Rx t={S.idea} /></h2>
-      {S.u.map((p, i) => (U_SCREEN[i]! < 0 || op[U_SCREEN[i]!] ? <p key={i}><Rx t={p} /></p> : null))}
-      {op[0] ? <Formula mathml={F.hs!} label={tx(S.fL.hs)} /> : lu(1)}
-      {op[1] ? <><Formula mathml={F.v!} label={tx(S.fL.v)} /><Formula mathml={F.l!} label={tx(S.fL.l)} /></> : lu(2)}
-      {op[2] ? <Formula mathml={F.o!} label={tx(S.fL.o)} /> : lu(3)}
-      {op[0] && op[1] ? <>
-        <FadedSteps title={S.E1} steps={steps(0.8, 40)} blank={[]} />
-        <FadedSteps title={S.E2} steps={steps(1.2, 30)} blank={[2, 3, 4, 5]} onDone={(ok) => recordEvidence('load.hs', ok, 'load.e2')} />
-      </> : null}
+      <TopicList topics={(['hs', 'age', 'day', 'ev'] as const).map((id) => ({ id, title: TOPICS[id].title }))} />
+      <Topic id="hs" n={1} title={TOPICS.hs.title}>
+        <CaseCard {...TOPICS.hs.case} test="case-hs" />
+        {op[0] ? <div data-test="u-hs">
+          <p><RxS t={S.u[0]!} /></p><p><RxS t={S.u[1]!} /></p>
+          {sf('r')}{sf('hs')}
+          <Note kind="assume"><p><RxS t={S.honest} /> <SourceChip c={LD.secRise} /></p></Note>
+          <Note kind="note"><p><RxS t={S.kioskNote} /> <SourceChip c={LD.kiosk} /></p><p><RxS t={S.limNote} /> <SourceChip c={LD.limits} /></p></Note>
+          {op[1] ? <WorkedExample title={S.E1} intro={WORKED.e1} inputs={inSteady(0.8, 40)} steps={steps(0.8, 40)} blank={[]} /> : lu(2)}
+        </div> : lu(1)}
+      </Topic>
+      <Topic id="age" n={2} title={TOPICS.age.title} bridge={TOPICS.age.bridge}>
+        <CaseCard {...TOPICS.age.case} test="case-age" />
+        {op[1] ? <div data-test="u-age">
+          <p><RxS t={S.u[2]!} /></p>
+          {sf('v')}{sf('l')}
+          <Note kind="assume"><p><RxS t={NOTES.kraft} /> <SourceChip c={LD.ageing} /></p><p><RxS t={S.paperNote} /> <SourceChip c={LD.secRise} /></p></Note>
+          {op[0] ? <WorkedExample title={S.E2} intro={WORKED.e2} inputs={inSteady(1.2, 30)} steps={steps(1.2, 30)} blank={[2, 3, 4, 5]} onDone={(ok) => recordEvidence('load.hs', ok, 'load.e2')} /> : lu(1)}
+        </div> : lu(2)}
+      </Topic>
+      <Topic id="day" n={3} title={TOPICS.day.title} bridge={TOPICS.day.bridge}>
+        <CaseCard {...TOPICS.day.case} test="case-day" />
+        {op[2] ? <div data-test="u-day">
+          <p><RxS t={S.u[3]!} /></p>
+          {sf('o')}
+          <Note kind="note"><p><RxS t={NOTES.step} /> <SourceChip c={LD.onan} /></p></Note>
+          <Note kind="assume"><p><RxS t={S.dayNote} /> <SourceChip c={LD.riyadh} /> <SourceChip c={LD.loadShape} /></p></Note>
+        </div> : lu(3)}
+      </Topic>
+      <Topic id="ev" n={4} title={TOPICS.ev.title} bridge={TOPICS.ev.bridge}>
+        <CaseCard {...TOPICS.ev.case} test="case-ev" />
+        {op[3] ? <div data-test="u-ev">
+          <p><RxS t={S.u[4]!} /></p>
+          {sf('sev')}
+          <Note kind="note"><p><RxS t={NOTES.evPf} /></p></Note>
+          <Note kind="assume"><p><RxS t={S.evNote} /> <SourceChip c={LD.ev} /></p></Note>
+          <WorkedExample title={S.E3} intro={WORKED.e3} inputs={IN_EV} steps={evSteps()} blank={[2]} />
+        </div> : lu(4)}
+      </Topic>
       <LockedCard need={lu} screens={S.scr} done={screenOpen} onGo={goScr} />
+      <HowTo items={HOWTO} />
     </>
   );
   const check = (
@@ -339,5 +400,5 @@ export default function LoadLab({ go, screen }: LabProps) {
       <p><a href="#/lab/tx"><Rx t={S.toTx} /></a></p>
     </>
   );
-  return <LabShell title={tx(S.title)} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
+  return <LabShell title={tx(S.title)} overview={<LabOverview what={OVERVIEW} syms={SYMS} open={screenOpen} />} fromGame={false} step={step} onStep={setStep} go={go} steps={{ try: tryStep, understand, check }} advanced={advanced} inGrid={inGrid} />;
 }

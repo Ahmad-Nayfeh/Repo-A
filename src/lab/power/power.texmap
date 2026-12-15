@@ -1,6 +1,16 @@
 {
-  "s": "S=P+jQ=V\\,I^{*},\\qquad |S|=\\sqrt{P^2+Q^2}",
-  "pf": "\\mathrm{PF}=\\frac{P}{|S|}=\\cos\\varphi",
-  "i": "I=\\frac{P}{\\sqrt{3}\\,U\\,\\mathrm{PF}}",
-  "qc": "Q_c=P\\,\\left(\\tan\\varphi_1-\\tan\\varphi_2\\right)"
+  "um": "\\st{1}{U_m}=\\sqrt{2}\\,\\st{2}{U}",
+  "x": "\\st{1}{X}=2\\pi\\,\\st{2}{f}\\,\\st{3}{L}",
+  "z": "\\left|\\st{1}{Z}\\right|=\\sqrt{\\st{2}{R}^2+\\st{3}{X}^2}",
+  "i": "\\st{1}{I}=\\frac{\\st{2}{U}}{\\left|\\st{3}{Z}\\right|}",
+  "p": "\\st{1}{P}=\\st{2}{U}\\,\\st{3}{I}\\cos\\st{4}{\\varphi}",
+  "q": "\\st{1}{Q}=\\st{2}{U}\\,\\st{3}{I}\\sin\\st{4}{\\varphi}",
+  "s": "\\left|\\st{1}{S}\\right|=\\sqrt{\\st{2}{P}^2+\\st{3}{Q}^2}",
+  "pf": "\\st{1}{\\mathrm{PF}}=\\frac{\\st{2}{P}}{\\left|\\st{3}{S}\\right|}=\\cos\\st{4}{\\varphi}",
+  "il": "\\st{1}{I_L}=\\frac{\\st{2}{P}}{\\sqrt{3}\\,\\st{3}{U_{LL}}\\,\\st{4}{\\mathrm{PF}}}",
+  "rc": "\\st{1}{R_c}=\\st{2}{r}\\,\\st{3}{\\ell}",
+  "loss": "\\st{1}{P_{loss}}=3\\,\\st{2}{I_L}^2\\,\\st{3}{R_c}",
+  "tan": "\\tan\\st{1}{\\varphi}=\\frac{\\sqrt{1-\\st{2}{\\mathrm{PF}}^2}}{\\st{2}{\\mathrm{PF}}}",
+  "qc": "\\st{1}{Q_c}=\\st{2}{P}\\left(\\tan\\st{3}{\\varphi_1}-\\tan\\st{4}{\\varphi_2}\\right)",
+  "s2": "\\left|\\st{1}{S_2}\\right|=\\frac{\\st{2}{P}}{\\st{3}{\\mathrm{PF}_2}}"
 }

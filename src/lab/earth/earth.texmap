@@ -1,9 +1,9 @@
 {
-  "epr": "\\mathrm{EPR}=I_E\\,R_E",
-  "ie": "I_E=s\\cdot 3I_0",
-  "r0": "R_0=\\frac{\\rho}{2\\pi r_0}",
-  "v": "V(r)=\\frac{\\rho\\,I_E}{2\\pi r}",
-  "ut": "U_T=\\mathrm{EPR}-V(r_0+1)",
-  "us": "U_S=V(r)-V(r+1)",
-  "rod": "R_{rod}=\\frac{\\rho}{2\\pi L}\\left(\\ln\\frac{4L}{a}-1\\right)"
+  "ie": "\\st{1}{I_E}=\\st{2}{s}\\cdot\\st{3}{3I_0}",
+  "epr": "\\st{1}{\\mathrm{EPR}}=\\st{2}{I_E}\\,\\st{3}{R_E}",
+  "r0": "\\st{1}{r_0}=\\frac{\\st{2}{\\rho}}{2\\pi\\,\\st{3}{R_E}}",
+  "v": "\\st{1}{V}(\\st{2}{r})=\\frac{\\st{3}{\\rho}\\,\\st{4}{I_E}}{2\\pi\\,\\st{2}{r}}",
+  "ut": "\\st{1}{U_T}=\\st{2}{\\mathrm{EPR}}-\\st{3}{V}(\\st{4}{r_0}+\\st{5}{d})",
+  "us": "\\st{1}{U_S}=\\st{2}{V}(\\st{3}{r})-\\st{2}{V}(\\st{3}{r}+\\st{4}{d})",
+  "rod": "\\st{1}{R_{rod}}=\\frac{\\st{2}{\\rho}}{2\\pi\\,\\st{3}{L}}\\left(\\ln\\frac{4\\,\\st{3}{L}}{\\st{4}{a}}-1\\right)"
 }
