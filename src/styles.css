@@ -976,7 +976,9 @@ button.wide { width: 100%; }
 .fp-key.bk { border-top: 3px dashed var(--earth); }
 .fp-cap { min-height: 4.5em; }
 .fp-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
-.fp-list { padding-inline-start: 24px; }
+.fp-ctl button[aria-disabled='true'] { opacity: .55; cursor: default; }
+.fp-lg { display: inline-flex; align-items: center; gap: 8px; }
+.fp-list { padding-inline-start: 24px; margin-top: 4px; }
 .fp-list li { padding: 4px 8px; border-radius: var(--r-sm); }
 .fp-list li.cur { background: var(--accent-soft); font-weight: 600; }
 .fp-src { margin-top: 8px; }

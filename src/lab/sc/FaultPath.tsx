@@ -133,7 +133,8 @@ export function FaultPath({ screen, km }: { screen: 1 | 2 | 3; km: number }) {
         {!lvSide && label(U.lbl.flt, 214, y + 4)}
         {!lvSide && screen === 2 && label(U.lbl.earth, 60, y + 54)}
       </svg>
-      <p class="fp-legend small"><span class="fp-key fwd" aria-hidden="true" /> <RxS t={U.legendFwd} /> <span class="fp-key bk" aria-hidden="true" /> <RxS t={U.legendBack} /></p>
+      {/* each key stays on the line of its own label when the legend wraps on a phone */}
+      <p class="fp-legend small"><span class="fp-lg"><span class="fp-key fwd" aria-hidden="true" /> <RxS t={U.legendFwd} /></span> <span class="fp-lg"><span class="fp-key bk" aria-hidden="true" /> <RxS t={U.legendBack} /></span></p>
       <p class="fp-cap" data-test="fp-caption"><b>{tx(fill(U.stepOf, { n: i + 1, of: n }))}</b>{' · '}<RxS t={caption} /></p>
       <span class="sr-only" aria-live="polite">{`${tx(fill(U.stepOf, { n: i + 1, of: n }))}. ${tx(caption)}`}</span>
       <div class="fp-ctl">
