@@ -1,6 +1,6 @@
 # STATUS — read this first
 
-_Last updated: 2026-12-16 (D-107: the journey in daylight and Unit 1's four 3D lessons; not deployed, no version bump. Live: version 1.7.0)_
+_Last updated: 2026-12-16 (D-107: the journey in daylight and Unit 1's four 3D lessons. Live: version 1.8.0)_
 
 **Teaching rules: every page follows docs/TEACHING-RULES.md (D-097).** Read it before writing any lab text.
 
