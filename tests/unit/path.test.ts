@@ -41,9 +41,11 @@ describe('path (D-095, reordered by the concept map in D-106): one ordered path,
     expect(new Set(ids).size).toBe(ids.length);
     // the concept map's order (docs/CONCEPT-MAP.md)
     expect(UNITS.map((u) => u.id)).toEqual(['picture', 'basics', 'parts', 'fault', 'operate', 'plan']);
-    expect(UNITS.map((u) => has3d(u))).toEqual([true, true, false, false, false, false]);
+    expect(UNITS.map((u) => has3d(u))).toEqual([true, true, true, false, false, false]);
     // D-107: Unit 1's four 3D lessons come first in their unit, before the labs that practise them
     expect(UNITS[1]!.stations.map((s) => s.id)).toEqual(['journey:u1-1', 'journey:u1-2', 'journey:u1-3', 'journey:u1-4', 'lab:power', 'lab:3ph', 'check:7']);
+    // D-108: Unit 2's four 3D lessons first, then its exhibits and the transformer lab as practice, then its check
+    expect(UNITS[2]!.stations.map((s) => s.id)).toEqual(['journey:u2-1', 'journey:u2-2', 'journey:u2-3', 'journey:u2-4', 'gallery:substation', 'gallery:rmu', 'gallery:tx', 'lab:tx', 'gallery:cable', 'check:6']);
   });
 
   it('a lab that is not open in the build is left out; its unit keeps the rest', () => {
@@ -74,7 +76,7 @@ describe('path (D-095, reordered by the concept map in D-106): one ordered path,
   it('since D-106 the exhibits and the field procedure are required stations (they teach what later stations use)', () => {
     const all = UNITS.flatMap((u) => u.stations);
     expect(all.filter((s) => s.optional)).toEqual([]);
-    const U1 = ['u0', 'u1-1', 'u1-2', 'u1-3', 'u1-4'];
+    const U1 = ['u0', 'u1-1', 'u1-2', 'u1-3', 'u1-4', 'u2-1', 'u2-2', 'u2-3', 'u2-4'];
     const afterBasics = pathState(ctx({ journeys: U1, ev: { ...tried('power', 3), ...tried('3ph', 3) } }));
     expect(afterBasics.next?.id).toBe('gallery:substation');
     expect(stationHref(afterBasics.next!)).toBe('#/gallery/substation');
@@ -89,6 +91,17 @@ describe('path (D-095, reordered by the concept map in D-106): one ordered path,
     expect(s.next?.id).toBe('journey:u1-1');
     expect(stationHref(s.next!)).toBe('#/journey/u1-1');
     expect(pathState({ ...c, journeys: ['u0', 'u1-1'] }).next?.id).toBe('journey:u1-2');
+  });
+
+  it('D-108: a 1.8.0 learner who saw the exhibits and did the transformer lab keeps them done; the new 3D lessons are offered, nothing is lost', () => {
+    const U1 = ['u0', 'u1-1', 'u1-2', 'u1-3', 'u1-4'];
+    const c = ctx({ journeys: U1, ev: { ...tried('power', 3), ...tried('3ph', 3), ...tried('tx', 3) }, seen: ['gallery:substation', 'gallery:rmu', 'gallery:tx', 'gallery:cable'] });
+    const s = pathState(c);
+    for (const id of ['gallery:substation', 'gallery:rmu', 'gallery:tx', 'lab:tx', 'gallery:cable', 'check:6']) expect(s.done.has(id), id).toBe(true);
+    expect(s.next?.id).toBe('journey:u2-1');
+    expect(stationHref(s.next!)).toBe('#/journey/u2-1');
+    expect(pathState({ ...c, journeys: [...U1, 'u2-1', 'u2-2'] }).next?.id).toBe('journey:u2-3');
+    expect(pathState({ ...c, journeys: [...U1, 'u2-1', 'u2-2', 'u2-3', 'u2-4'] }).next?.id).toBe('lab:sc');
   });
 
   it('skip tests: a passed lab skip marks the lab done; a unit check needs every lab of its new unit proficient', () => {
@@ -118,7 +131,7 @@ describe('path (D-095, reordered by the concept map in D-106): one ordered path,
   it('everything done: no next station, the last unit', () => {
     const ev: Ev = Object.assign({}, ...Object.keys(LAB_SKILLS).map((l) => tried(l, 3)));
     const seen = UNITS.flatMap((u) => u.stations).filter((s) => s.kind === 'gallery' || s.kind === 'field').map((s) => s.id);
-    const s = pathState(ctx({ tutorial: true, done: ['lesson1', 'lesson2', 'lesson3', 'lesson4', 'sld:c1', 'inspect:R1-1'], ev, seen, journeys: ['u0', 'u1-1', 'u1-2', 'u1-3', 'u1-4'] }));
+    const s = pathState(ctx({ tutorial: true, done: ['lesson1', 'lesson2', 'lesson3', 'lesson4', 'sld:c1', 'inspect:R1-1'], ev, seen, journeys: ['u0', 'u1-1', 'u1-2', 'u1-3', 'u1-4', 'u2-1', 'u2-2', 'u2-3', 'u2-4'] }));
     expect(s.next).toBeNull();
     expect(s.count.done).toBe(s.count.total);
     expect(s.unit).toBe(5);

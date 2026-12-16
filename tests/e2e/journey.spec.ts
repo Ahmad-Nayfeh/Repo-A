@@ -95,9 +95,9 @@ test('checks in the scene: a wrong part says why, the right one is marked; finis
   await page.locator('[data-test=jr-to-path]').click();
   await expect(page.locator('li.pt-st.done [data-test=station-journey\\:u0]')).toHaveCount(1);
   await expect(page.locator('[data-test=path-go]')).toHaveAttribute('href', '#/journey/u1-1');
-  // D-107: units 0 and 1 have their 3D lessons; units 2-5 are still marked «قيد البناء»
-  for (const n of [2, 3, 4, 5]) await expect(page.locator(`[data-test=soon3d-${n}]`)).toHaveCount(1);
-  for (const n of [0, 1]) await expect(page.locator(`[data-test=soon3d-${n}]`)).toHaveCount(0);
+  // D-107, D-108: units 0, 1 and 2 have their 3D lessons; units 3-5 are still marked «قيد البناء»
+  for (const n of [3, 4, 5]) await expect(page.locator(`[data-test=soon3d-${n}]`)).toHaveCount(1);
+  for (const n of [0, 1, 2]) await expect(page.locator(`[data-test=soon3d-${n}]`)).toHaveCount(0);
 });
 
 test('without the 3D scene the checks are buttons under the caption (keyboard and screen readers)', async ({ page }) => {
@@ -203,6 +203,9 @@ test('the encyclopedia is for looking things up: an entry links back to the step
 
 // ---------------------------------------------------------------- Unit 1 and the daytime look (D-107)
 const U1 = ['u1-1', 'u1-2', 'u1-3', 'u1-4'];
+// Unit 2 (D-108) and the step count of every lesson the label and caption tests walk through
+const U2 = ['u2-1', 'u2-2', 'u2-3', 'u2-4'];
+const STEPS: Record<string, number> = { u0: 17, 'u1-1': 13, 'u1-2': 13, 'u1-3': 13, 'u1-4': 13, 'u2-1': 13, 'u2-2': 13, 'u2-3': 14, 'u2-4': 13 };
 const all = Object.fromEntries([['gs.journey.u0', '{"step":16,"max":16,"done":true,"updatedAt":1}']]);
 
 test('Unit 1 (D-107): each lesson plays its own steps on the same player; labels stay inside the stage at 360 px; at most 110 draw calls a frame', async ({ browser }) => {
@@ -279,13 +282,13 @@ test('quality tiers: the medium tier draws sun shadows and stays within 110 draw
   expect(await page.evaluate(() => (window as W).__journey!.shadowsOn)).toBe(false);
 });
 
-test('review r2 I-1: under reduced motion (cuts), every label of every Unit 1 step is wholly inside the stage at 360 px, both languages', async ({ browser }) => {
-  test.setTimeout(600_000);
+for (const [unit, ids] of [['Unit 1', U1], ['Unit 2 (D-108)', U2]] as const) test(`review r2 I-1: under reduced motion (cuts), every label of every ${unit} step is wholly inside the stage at 360 px, both languages`, async ({ browser }) => {
+  test.setTimeout(900_000);
   for (const lang of ['ar', 'en'] as const) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     await init(page, { lang, extra: { ...all, 'gs.motion': 'reduce' } });
-    for (const id of U1) for (let st = 1; st <= 13; st++) {
+    for (const id of ids) for (let st = 1; st <= STEPS[id]!; st++) {
       await page.goto(`/#/journey/${id}?s=${st}`);
       await scene(page);
       await page.waitForFunction(() => (window as W).__journey!.stage.idle, null, { timeout: 20_000 });
@@ -300,14 +303,14 @@ test('review r2 I-1: under reduced motion (cuts), every label of every Unit 1 st
   }
 });
 
-test('review r2 I-2: the caption is never under the controls: every Unit 0 and Unit 1 step, both languages, 360 and 412 px', async ({ browser }) => {
-  test.setTimeout(600_000);
+for (const [unit, ids] of [['Unit 0 and Unit 1', ['u0', ...U1]], ['Unit 2 (D-108)', U2]] as const) test(`review r2 I-2: the caption is never under the controls: every ${unit} step, both languages, 360 and 412 px`, async ({ browser }) => {
+  test.setTimeout(900_000);
   for (const [w, h] of [[360, 740], [412, 915]] as const) for (const lang of ['ar', 'en'] as const) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await init(page, { lang, extra: all });
-    for (const id of ['u0', ...U1]) {
-      const n = id === 'u0' ? 17 : 13;
+    for (const id of ids) {
+      const n = STEPS[id]!;
       await page.goto(`/#/journey/${id}?s=1`);
       await scene(page);
       for (let st = 1; st <= n; st++) {
@@ -332,4 +335,92 @@ test('a lesson label reused with other text is rewritten (u1-4: 725 A, then 75.8
   await expect(page.locator('.jr-tag[data-id="t:i"]')).toContainText('725');
   await page.locator('[data-test=jr-next]').click();
   await expect(page.locator('.jr-tag[data-id="t:i"]')).toContainText('75.8');
+});
+
+// ---------------------------------------------------------------- Unit 2: the parts up close (D-108)
+test('Unit 2 (D-108): each lesson plays its close-ups on the same player; labels inside the stage at 360 px; at most 110 draw calls a frame', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await init(page, { extra: all });
+  // a step of each kind: the kiosk, the open set, the LV board; the RMU cut and pulled apart; the transformer cut and
+  // pulled apart, the Dyn11 board; the cable stripped back
+  for (const [id, steps] of [['u2-1', [2, 4, 7]], ['u2-2', [2, 7, 11]], ['u2-3', [2, 3, 7]], ['u2-4', [2, 7]]] as const) {
+    for (const st of steps) {
+      await page.goto(`/#/journey/${id}?s=${st}`);
+      await scene(page);
+      await page.waitForTimeout(700);
+      await expect(page.locator('[data-test=jr-count]')).toHaveText(`الخطوة ${st} من ${STEPS[id]}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const box = (await page.locator('[data-test=jr-stage]').boundingBox())!;
+      const tags = await page.locator('.jr-tag:visible').all();
+      expect(tags.length, `${id} step ${st}: labels shown`).toBeGreaterThan(0);
+      for (const el of tags) {
+        if (await el.evaluate((e) => getComputedStyle(e).visibility === 'hidden')) continue;
+        const b = (await el.boundingBox())!;
+        expect(b.x, `${id} step ${st}: label inside the stage`).toBeGreaterThanOrEqual(box.x - 0.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+        expect(b.y).toBeGreaterThanOrEqual(box.y - 0.5);
+        expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height + 0.5);
+      }
+      expect(await page.evaluate(() => (window as W).__journey!.peakCalls), `${id} step ${st}`).toBeLessThanOrEqual(110);
+    }
+  }
+  expect(errs).toEqual([]);
+  await ctx.close();
+});
+
+test('Unit 2 (D-108) on the medium tier: sun shadows on the close-ups and at most 110 draw calls a frame, shadow pass included', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.addInitScript((a) => { localStorage.setItem('gs.lang', 'ar'); localStorage.setItem('gs.q3d', 'medium'); for (const [k, v] of Object.entries(a)) localStorage.setItem(k, v); }, all);
+  for (const [id, st] of [['u2-1', 4], ['u2-1', 1], ['u2-2', 2], ['u2-2', 11], ['u2-3', 3], ['u2-3', 11], ['u2-4', 2]] as const) {
+    await page.goto(`/#/journey/${id}?s=${st}`);
+    await scene(page);
+    await page.waitForTimeout(900);
+    expect(await page.evaluate(() => (window as W).__journey!.shadowsOn)).toBe(true);
+    expect(await page.evaluate(() => (window as W).__journey!.peakCalls), `${id} step ${st}`).toBeLessThanOrEqual(110);
+  }
+});
+
+test('Unit 2 checks: a wrong part or value says why, the right one is marked; finishing a lesson offers the next; the keys are additive', async ({ page }) => {
+  const u1 = Object.fromEntries(U1.map((k) => [`gs.journey.${k}`, '{"step":12,"max":12,"done":true,"updatedAt":1}']));
+  await init(page, { extra: { ...all, ...u1 } });
+  await page.goto('/#/journey/u2-2?s=12');
+  await scene(page);
+  await page.locator('[data-test=choice-r1]').click();
+  await expect(page.locator('[data-test=jr-said]')).toContainText('تيار الحمل فقط');
+  await page.locator('[data-test=choice-t]').click();
+  await expect(page.locator('[data-test=jr-said]')).toHaveClass(/ok/);
+  await page.locator('[data-test=jr-next]').click();
+  await page.locator('[data-test=choice-direct]').click();
+  await expect(page.locator('[data-test=jr-said]')).toContainText('مباشرة');
+  await page.locator('[data-test=choice-open]').click();
+  await expect(page.locator('[data-test=jr-said]')).toHaveClass(/ok/);
+  await page.locator('[data-test=jr-next]').click();
+  await expect(page.locator('[data-test=jr-end]')).toContainText('المحوّل من الداخل');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.journey.u2-2')!).done)).toBe(true);
+  for (const k of U1) expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(`gs.journey.${k}`)!).done, k)).toBe(true);
+  // the path offers its first gap (this learner has not done the basics labs), never the lesson just finished
+  await expect(page.locator('[data-test=jr-next-station]')).toHaveAttribute('href', '#/lab/power');
+  await page.locator('[data-test=jr-to-path]').click();
+  await expect(page.locator('li.pt-st.done [data-test=station-journey\\:u2-2]')).toHaveCount(1);
+  for (const k of U2) await expect(page.locator(`[data-test=station-journey\\:${k}]`)).toHaveAttribute('href', `#/journey/${k}`);
+  // the exhibits stay on the path as practice, after the lessons
+  await expect(page.locator('[data-test=station-gallery\\:rmu]')).toHaveCount(1);
+});
+
+test('Unit 2 without WebGL: the transformer check runs as buttons, and the cable check says why a wrong value is wrong', async ({ page }) => {
+  await init(page, { extra: all });
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t === 'webgl2' ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a); } as never; });
+  await page.goto('/#/journey/u2-3?s=13');
+  await expect(page.locator('[data-test=jr-nogl]')).toBeVisible();
+  await page.locator('[data-test=answer-p5]').click();
+  await expect(page.locator('[data-test=jr-said]')).toContainText('لفّات أكثر');
+  await page.locator('[data-test=answer-m25]').click();
+  await expect(page.locator('[data-test=answer-m25]')).toHaveClass(/ok/);
+  await page.goto('/#/journey/u2-4?s=13');
+  await page.locator('[data-test=answer-v57]').click();
+  await expect(page.locator('[data-test=jr-said]')).toContainText('√3');
 });

@@ -9,12 +9,13 @@ import { Batch, M4, U, facadeBox, lit } from '../three/kit';
 import { windowAtlas } from '../three/textures';
 import { equipMats, gridStation, rmuKiosk } from '../three/equipment';
 import {
-  FOCUS_HOUSES, KIOSKS, KIOSK_S, PARTS, PLANT, STATION_BULK, STATION_SUB, TOWERS_132, TOWERS_380, VIEW_ALL, VIEW_ALL_TALL, camPos,
-  type FlowId, type LabelId, type PartId, type V3, type View,
+  FOCUS_HOUSES, KIOSKS, KIOSK_S, PARTS, PLANT, STATION_BULK, STATION_SUB, TOWERS_132, TOWERS_380, U2_PROPS, VIEW_ALL, VIEW_ALL_TALL, camPos,
+  type FlowId, type LabelId, type PartId, type PropId, type U2PropId, type V3, type View,
 } from './layout';
 import type { Step, Tag } from './lesson';
 import { VOLT_COLOR, WATER_COLOR, type VoltId } from './palette';
 import { Props, propFlows } from './props';
+import { Closeups, setFlows } from './closeup';
 import { RUN } from '../lab/kit/bidi';
 
 /**
@@ -59,8 +60,9 @@ const VOLT_OF: Partial<Record<LabelId, VoltId>> = { vgen: 'gen', v380: 'v380', v
 /** each flow in its voltage level's colour (the water of the analogy in its own) */
 const FLOW_COLOR: Record<FlowId, string> = {
   gen: VOLT_COLOR.gen, hv380: VOLT_COLOR.v380, hv132: VOLT_COLOR.v132, mv: VOLT_COLOR.v138, lv: VOLT_COLOR.v400,
-  water: WATER_COLOR, bench138: VOLT_COLOR.v138, bench132: VOLT_COLOR.v132,
+  water: WATER_COLOR, bench138: VOLT_COLOR.v138, bench132: VOLT_COLOR.v132, set138: VOLT_COLOR.v138, set400: VOLT_COLOR.v400,
 };
+const isU2 = (p: PropId): p is U2PropId => (U2_PROPS as readonly string[]).includes(p);
 
 /** Sun and sky (D-107): the sun high in the south-west, so the usual cameras (from the south) see lit faces. */
 const SUN = new THREE.Vector3(-0.45, 0.78, 0.43).normalize();
@@ -149,6 +151,11 @@ export class JourneyScene {
   private black: THREE.DataTexture;
   private atlas: { a: THREE.Texture; b: THREE.Texture };
   private props: Props;
+  /** Unit 2's close-up models (D-108) */
+  private close: Closeups;
+  /** the world's shadow casters: switched off while a close-up model shows, so its shadow pass stays small (D-108) */
+  private casters: THREE.Object3D[] = [];
+  private studio = false;
   private maxCalls = 0;
 
   get frames() { return this.stage.frames; }
@@ -185,6 +192,7 @@ export class JourneyScene {
     this.props = new Props((o) => this.std(o));
     this.stage.probe(); // a slow GPU drops one tier before shadows are chosen
     this.setupShadows();
+    this.close = new Closeups(this.shadows);
     this.build();
     this.buildLabels();
 
@@ -285,8 +293,9 @@ export class JourneyScene {
     this.buildRing();
     this.buildHouses();
     this.buildFlows();
+    if (this.shadows) sc.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.castShadow) this.casters.push(o); });
     this.props.group.traverse((o) => { o.castShadow = this.shadows; });
-    sc.add(this.props.group);
+    sc.add(this.props.group, this.close.group);
     // highlight rings (one per focus part, at most two)
     for (let i = 0; i < 2; i++) {
       const m = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffb000, transparent: true, opacity: 0.9, depthWrite: false, fog: false, toneMapped: false }));
@@ -382,7 +391,8 @@ export class JourneyScene {
     while (spots.length < 420) {
       const x = -1300 + rng.next() * 2100, z = -700 + rng.next() * 1300;
       const nearLine = x > -880 && x < -150 && Math.abs(z) < 60, inTown = x > -170 && x < 260 && z > -190 && z < 190, inYard = x > -890 && x < -690 && Math.abs(z) < 120;
-      if (nearLine || inTown || inYard || Math.abs(z + 169) < 14) continue;
+      const onPad = x > -40 && x < 140 && z > 130 && z < 240; // Unit 2's close-up pad (D-108)
+      if (nearLine || inTown || inYard || onPad || Math.abs(z + 169) < 14) continue;
       spots.push(M4(x, 0, z, rng.next() * 6, 0.9 + rng.next() * 2.2));
     }
     const scrub = new THREE.InstancedMesh(bush, this.std({ color: 0x8a8a52, roughness: 1, flatShading: true }), spots.length);
@@ -605,7 +615,7 @@ export class JourneyScene {
     const gsuIn = v(PLANT.gsu[0] - 4, 6, 0);
     // inside the stations, the gantry wires join the west portal to the east portal
     const through = (c: V3) => gantry(c, 'w').map((w, k) => path([w, gantry(c, 'e')[k]!]));
-    const P = propFlows();
+    const P = { ...propFlows(), ...setFlows() };
     // density stands for current: at the same power, current falls as the voltage rises (I = P / V)
     const F = (id: FlowId, paths: Path[], n: number, size: number, speed: number) => this.flows.set(id, { paths, n, size, color: new THREE.Color(FLOW_COLOR[id]), speed });
     F('gen', [path([v(PLANT.hall[0] + 30, 6, 0), gsuIn])], 16, 10, 7);
@@ -616,6 +626,8 @@ export class JourneyScene {
     F('water', P.water!.map(path), 30, 9, 9);
     F('bench138', P.bench138!.map(path), 34, 9, 10);
     F('bench132', P.bench132!.map(path), 4, 9, 10);
+    F('set138', P.set138!.map(path), 16, 9, 7);
+    F('set400', P.set400!.map(path), 18, 8, 5);
     // one point cloud per flow: round dots with a white rim (drawn by the dot shader), of a constant size on screen,
     // so they read on sand and on sky
     const rim = document.createElement('canvas'); rim.width = rim.height = 64;
@@ -754,8 +766,16 @@ export class JourneyScene {
     if (now) this.applyLabels();
     this.on = new Set(s.flows);
     this.ac = !!s.ac;
-    this.props.set(s.props ?? [], s.board ?? null);
+    const ids = s.props ?? [];
+    this.props.set(ids.filter((p) => !isU2(p)), s.board ?? null);
     this.props.group.traverse((o) => { o.castShadow = this.shadows && o instanceof THREE.Mesh && !(o.material instanceof THREE.ShaderMaterial); });
+    // Unit 2's close-ups (D-108): while one shows, only the models cast sun shadows (the world keeps the last map's look
+    // through its contact shadows), so a close view stays within the draw-call budget
+    const u2 = ids.filter(isU2);
+    this.close.set(u2, s.look ?? {}, now);
+    const studio = u2.length > 0;
+    if (studio !== this.studio) { this.studio = studio; for (const o of this.casters) o.castShadow = this.shadows && !studio; }
+    this.close.castShadows(this.shadows);
     if (!this.playing || this.stage.reduced) this.props.tick(this.stage.reduced ? 0.12 : this.flowT / 2);
     this.lights.focus.target = s.lights; this.lights.city.target = s.city;
     if (now) { for (const d of this.dim.values()) d.k = d.target; this.lights.focus.k = s.lights; this.lights.city.k = s.city; for (const c of this.cables) c.k = this.on.has(c.flow) ? 1 : 0; }
@@ -833,8 +853,10 @@ export class JourneyScene {
     for (const r of this.rings) if (r.visible) (r.material as THREE.MeshBasicMaterial).opacity = f.reduced ? 0.9 : 0.6 + 0.3 * (0.5 + 0.5 * Math.sin((f.now / 1000) * 2 * Math.PI * 0.8));
     // particles and models move while playing
     if (moving && (this.on.size || this.props.animated)) { this.flowT += f.dt; this.placeDots(); this.props.tick(this.flowT / 2); busy = true; }
+    const closeBusy = this.close.tick(f.dt, f.reduced, moving, f.now);
+    if (closeBusy) busy = true;
     if (moving && this.rings.some((r) => r.visible)) busy = true;
-    if (this.shadows && (this.view?.dist ?? 1e9) <= SHADOW_DIST && (fl || (moving && this.props.animated))) this.stage.renderer.shadowMap.needsUpdate = true;
+    if (this.shadows && (this.view?.dist ?? 1e9) <= SHADOW_DIST && (fl || closeBusy || (moving && this.props.animated))) this.stage.renderer.shadowMap.needsUpdate = true;
     return busy;
   };
 
@@ -893,6 +915,7 @@ export class JourneyScene {
   private choiceList: { id: string; at: V3; dy?: number }[] = [];
 
   dispose() {
+    this.close.dispose();
     this.overlay.dispose();
     this.stage.dispose(this.scene, [this.black, this.atlas.a, this.atlas.b]);
     U.uLm.value = null; U.uLv.value.fill(1); U.uWinA.value = null; U.uWinB.value = null; U.uGlass.value.set(0.035, 0.045, 0.06);

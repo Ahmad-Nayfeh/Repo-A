@@ -174,13 +174,15 @@ Lab ids (`src/lab/registry.ts`): idmt, sc, 3ph, power, tx, rel, load, cable, pv,
 | path | `src/path/titles.ts` | A station's visible name |
 | journey | `src/journey/JourneyPage.tsx` | The 3D lesson player `#/journey/<id>` (D-106): play, pause, back, next, checks, text list |
 | journey | `src/journey/journeyScene.ts` | The 3D world of the journeys: plant to houses on a bright day (D-107), flights, highlights, flows, labels, shadows by tier (lazy, three.js) |
-| journey | `src/journey/props.ts` | Unit 1's demonstration models and the wave board: water analogy, generator, transformer windings, test cables (D-107; three.js, part of the scene chunk) |
+| journey | `src/journey/props.ts` | Unit 1's demonstration models and the wave board (its Dyn11 clock, D-108): water analogy, generator, transformer windings, test cables (D-107; three.js, part of the scene chunk) |
+| journey | `src/journey/closeup.ts` | Unit 2's close-up models on their pad: the package substation opened, the gallery's RMU baked, the transformer and the MV cable from the gallery's facts, a fuse; cut, pulled apart and lit in the shader (D-108; three.js, part of the scene chunk) |
 | journey | `src/journey/palette.ts` | One accent colour per voltage level, for the in-scene labels and the flows (D-107; pure data) |
-| journey | `src/journey/layout.ts` | Where each part stands, camera views, flow, label, prop and board ids (pure data) |
+| journey | `src/journey/layout.ts` | Where each part stands, camera views, flow, label, prop and board ids, Unit 2's set and how its models stand (`Look`) (pure data) |
 | journey | `src/journey/lesson.ts` | Types of a 3D lesson (steps, checks, a lesson's own labels, props, board) and the autoplay time of a step |
 | journey | `src/journey/lessons.ts` | The 3D lessons by id |
 | journey | `src/journey/u0.ts` | Unit 0 «رحلة الكهرباء»: the journey of electricity, 17 steps |
 | journey | `src/journey/u1.ts` | Unit 1's four 3D lessons (D-107): voltage, current and power; AC and 60 Hz; three phases; why the voltage is raised and lowered (13 steps each) |
+| journey | `src/journey/u2.ts` | Unit 2's four 3D lessons (D-108): the package substation; the RMU from the inside; the transformer from the inside; the MV cable (13 or 14 steps each) |
 | journey | `src/journey/concepts.ts` | The concept map: concepts, prerequisites, units, what each station teaches and uses |
 | journey | `src/journey/progress.ts` | Progress `gs.journey.<id>`, the lessons' titles and step counts for the path |
 | map | `src/map/MapPage.tsx` | «استكشف» map page `#/explore` |

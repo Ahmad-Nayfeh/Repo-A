@@ -31,15 +31,18 @@ encyclopedia entry or glossary term has no place on the map.
 |---|---|---|
 | 0 | The big picture: the journey of electricity from plant to home | `journey:u0` «رحلة الكهرباء» (3D) |
 | 1 | The basics shown in that world: voltage, current and power; alternating current and 60 Hz; three phases; why the voltage is raised and lowered | `journey:u1-1`, `journey:u1-2`, `journey:u1-3`, `journey:u1-4` (3D), then `lab:power`, `lab:3ph` (practice), `check:7` |
-| 2 | The parts up close: package substation, RMU, switching and mechanical interlocks, transformer, cable | `gallery:substation`, `gallery:rmu`, `gallery:tx`, `lab:tx`, `gallery:cable`, `check:6` |
+| 2 | The parts up close: package substation, RMU, switching and mechanical interlocks, transformer, cable | `journey:u2-1`, `journey:u2-2`, `journey:u2-3`, `journey:u2-4` (3D), then `gallery:substation`, `gallery:rmu`, `gallery:tx`, `lab:tx`, `gallery:cable` (practice), `check:6` |
 | 3 | When things go wrong: faults, short circuit, protection (fuse, relay, IDMT, transformer protection) | `lab:sc`, `lab:idmt`, `lab:tprot`, `check:3` |
 | 4 | Operating the network: fault finding, isolation, restoration (the game), safety, interlocking, earthing | `lesson1` … `lesson3`, `field:isolate`, `lesson4`, `lab:ilock`, `lab:earth`, `inspect`, `check:4` |
 | 5 | Planning and growth: cable sizing, transformer loading and heat, EV charging, rooftop PV, reliability | `lab:cable`, `lab:load`, `lab:pv`, `lab:rel`, `review`, `check:5` |
 
 Unit 1 has four 3D lessons (D-107), before its two labs, which become their practice: «الجهد والتيار والقدرة»
 (`u1-1`), «التيار المتردد و60 هرتز» (`u1-2`), «الأطوار الثلاثة» (`u1-3`) and «لماذا نرفع الجهد ونخفّضه» (`u1-4`), each 13
-steps (11 teaching steps, then two checks), in the same world and player as Unit 0. Units 2 to 5 have no 3D lesson yet:
-their stations are unchanged, and the path marks each of these units «درسها ثلاثي الأبعاد قيد البناء». The second field procedure (`#/field/restore`) belongs to `restoration` (unit 4).
+steps (11 teaching steps, then two checks), in the same world and player as Unit 0. Unit 2 has four 3D lessons (D-108),
+before its exhibits and the transformer lab, which become their practice: «محطة التوزيع المدمجة» (`u2-1`), «وحدة الحلقة
+الرئيسية من الداخل» (`u2-2`), «محوّل التوزيع من الداخل» (`u2-3`) and «كابل الجهد المتوسط» (`u2-4`), 11 or 12 teaching
+steps and two checks each, on close-up models beside the same street. Units 3 to 5 have no 3D lesson yet: their stations
+are unchanged, and the path marks each of these units «درسها ثلاثي الأبعاد قيد البناء». The second field procedure (`#/field/restore`) belongs to `restoration` (unit 4).
 The encyclopedia «الموسوعة» stays for looking things up: each big-picture stage and each card links to the station that
 teaches it (`teachingStation()`), for unit 0 to the exact step of the journey (`#/journey/u0?s=<n>`).
 
@@ -56,6 +59,13 @@ teaches it (`teachingStation()`), for unit 0 to the exact step of the journey (`
 | frequency band in normal operation (u1-2) | 59.9 to 60.1 Hz | KSA-03 §2.4.2 |
 | LV network four-wire: three phases and the neutral (u1-3) | 4 conductors | KSA-05 |
 | the GCC interconnection runs at 50 Hz and joins the Saudi 60 Hz grid through back-to-back HVDC (u1-2) | 50 Hz | KSA-19 |
+| package unit: RMU, transformer and LV board in one unit; sizes (u2-1) | 500, 1000, 1500 kVA | KSA-02 §3.7.1(a) |
+| unit substation's LV board for 500 kVA: main breaker, outgoing ways; screened louvres (u2-1) | 800 A; 8 × 300 A | R16-32 (SEC 56-SDMS-07C, 2020) |
+| earth electrode of an MV installation (u2-1) | ≥ 4 rods, 16 mm × 2.4 m | EA-E08 (SEC SDCS-03 Part I §1.5) |
+| RMU: two ring switches and a circuit-breaker tee-off; rated current; interlocks (u2-2) | 400 A | KSA-08 (SEC 32-SDMS-01 Rev.03 §4.1.9, §5.5) |
+| VPIS is an indication, not proof of dead (u2-2) | - | OP-08 |
+| distribution transformer: taps, vector group, uk, loss maxima (u2-3) | ±2 × 2.5 %; Dyn11; uk 5/6/6 %; P0 0.75 kW, Pk 4.7 kW (500 kVA) | T12-01 (SEC 51-SDMS-04) |
+| MV cable 8.7/15 kV, 3 × 300 mm² Al XLPE, Cu screen 25 mm², PVC 3.6 mm; 384 A in soil 30 °C, 0.8 m, 1.2 K·m/W (u2-4) | as listed | AS2-13 (Saudi Cable MV catalogue) |
 
 The generator's own voltage is not given a number (no public Saudi source in the bibliography); the journey calls it
 «جهد المولّد».
@@ -85,6 +95,17 @@ The generator's own voltage is not given a number (no public Saudi source in the
   current. Its prerequisites are now `transformer` and `ac`; `lab:tx` uses it (Dyn11, uk, parallel operation).
 - I²R and the turns ratio were not covered by Unit 0 with numbers (it said "doubling the current makes four times the
   heat" in words), so u1-4 is a lesson of its own rather than a deeper Unit 0.
+
+## Changes of D-108 (Unit 2 in 3D)
+
+- Unit 2's 3D lessons now teach what its exhibits taught: `package`, `lv-board`, `busbar`, `earthing` (u2-1); `lbs`, `cb`,
+  `fuse`, `earthing-switch`, `three-pos`, `mech-interlock`, `vpis`, `sf6`, `rmu-parts` (u2-2); `tx-parts`, `tap`, `dyn11`,
+  `uk`, `tx-losses` (u2-3); `cable-layers`, `cable-screen` (u2-4). The four exhibits teach nothing new any more: they are
+  practice (turn, cut, operate), and their station rows list what they use. `lab:tx` keeps `tx-parallel`.
+- `busbar` and `earthing` move from the RMU exhibit to u2-1: the LV board's busbars and the substation's earthing are the
+  first place a learner meets them, and u2-2 builds on both (busbars inside the RMU, the earthing switch).
+- `lv-board` now reads "each through its own breaker": SEC's 2020 unit-substation specification gives outgoing breakers
+  (MCCBs), not fuses; the fuse is taught in u2-2.
 
 ## Concepts by unit (103)
 
@@ -143,27 +164,27 @@ The generator's own voltage is not given a number (no public Saudi source in the
 
 | id | Arabic | English | one line | prerequisites | taught at | source |
 |---|---|---|---|---|---|---|
-| `package` | محطة التوزيع المدمجة | Package substation | An RMU, a transformer and an LV board in one unit on the pavement: 500, 1000 or 1500 kVA. | `rmu`, `dist-tx`, `lv` | gallery:substation | KSA-02 |
-| `lv-board` | لوحة الجهد المنخفض | LV board | The board the LV cables branch from, each through its own fuse. | `lv`, `lv-cable` | gallery:substation | - |
-| `busbar` | قضيب التوزيع | Busbar | A bar per phase that joins the units of a switchboard. | `three-phase`, `switch` | gallery:rmu | - |
-| `lbs` | مفتاح الفصل تحت الحمل | Load-break switch | A switch that breaks normal load current. | `switch` | gallery:rmu | - |
-| `cb` | القاطع | Circuit breaker | A switch able to break very large currents, far above load current. | `switch`, `lbs` | gallery:rmu | - |
-| `fuse` | المصهر | Fuse | A wire that melts and opens the circuit when the current stays above its limit long enough. | `current` | gallery:rmu | - |
-| `earthing` | التأريض | Earthing | Connecting a metal part or a conductor to the earth through a low-resistance conductor. | `resistance` | gallery:rmu | - |
-| `earthing-switch` | مفتاح التأريض | Earthing switch | Connects the three cable conductors to earth and to each other before work on it. | `earthing`, `switch`, `cable` | gallery:rmu | - |
-| `three-pos` | المفتاح ثلاثي الأوضاع | Three-position switch | Closed, open, earthed; it always passes through open. | `earthing-switch`, `lbs` | gallery:rmu | - |
-| `mech-interlock` | التعشيق الميكانيكي | Mechanical interlock | A lock inside the switchgear that makes a wrong move impossible, such as opening the cable box before earthing. | `three-pos` | gallery:rmu | - |
-| `vpis` | مؤشر وجود الجهد | Voltage presence indicator | Lamps lit while the cable is live; a dark lamp does not prove it dead. | `voltage`, `rmu` | gallery:rmu | - |
-| `sf6` | غاز SF6 | SF6 gas | An insulating gas that fills the RMU tank and quenches the switching arc. | `rmu`, `switch` | gallery:rmu | - |
-| `rmu-parts` | أجزاء الـRMU | Parts of the RMU | The tank, busbars, switches, fuse or breaker, cable box and operating mechanism. | `busbar`, `sf6`, `three-pos`, `cb`, `fuse` | gallery:rmu | - |
-| `tx-parts` | أجزاء المحوّل | Parts of the transformer | Core, windings, oil, tank, bushings, tap changer and conservator. | `dist-tx` | gallery:tx | - |
-| `uk` | جهد القصر النسبي uk | Short-circuit voltage uk | The transformer impedance in per cent; it sets its voltage drop and the fault current behind it. | `impedance`, `ratio`, `vdrop` | lab:tx | - |
-| `tx-losses` | مفاقيد المحوّل وكفاءته | Transformer losses and efficiency | Core losses are fixed; winding losses grow with the square of the load. | `tx-parts`, `i2r` | lab:tx | - |
-| `tap` | مبدّل الجهد | Tap changer | Changes the number of turns used to adjust the output voltage; operated with the transformer off. | `tx-parts` | gallery:tx | - |
-| `dyn11` | Dyn11 | Dyn11 | Delta on 13.8 kV, star with neutral on 400 V, the LV voltages 30° ahead. | `star-delta`, `ratio` | lab:tx | - |
+| `package` | محطة التوزيع المدمجة | Package substation | An RMU, a transformer and an LV board in one unit on the pavement: 500, 1000 or 1500 kVA. | `rmu`, `dist-tx`, `lv` | journey:u2-1 step 2 | KSA-02 |
+| `lv-board` | لوحة الجهد المنخفض | LV board | The board the LV cables branch from, each through its own breaker. | `lv`, `lv-cable` | journey:u2-1 step 7 | - |
+| `busbar` | قضيب التوزيع | Busbar | A bar per phase that joins the units of a switchboard. | `three-phase`, `switch` | journey:u2-1 step 7 | - |
+| `lbs` | مفتاح الفصل تحت الحمل | Load-break switch | A switch that breaks normal load current. | `switch` | journey:u2-2 step 3 | - |
+| `cb` | القاطع | Circuit breaker | A switch able to break very large currents, far above load current. | `switch`, `lbs` | journey:u2-2 step 4 | - |
+| `fuse` | المصهر | Fuse | A wire that melts and opens the circuit when the current stays above its limit long enough. | `current` | journey:u2-2 step 5 | - |
+| `earthing` | التأريض | Earthing | Connecting a metal part or a conductor to the earth through a low-resistance conductor. | `resistance` | journey:u2-1 step 9 | - |
+| `earthing-switch` | مفتاح التأريض | Earthing switch | Connects the three cable conductors to earth and to each other before work on it. | `earthing`, `switch`, `cable` | journey:u2-2 step 6 | - |
+| `three-pos` | المفتاح ثلاثي الأوضاع | Three-position switch | Closed, open, earthed; it always passes through open. | `earthing-switch`, `lbs` | journey:u2-2 step 7 | - |
+| `mech-interlock` | التعشيق الميكانيكي | Mechanical interlock | A lock inside the switchgear that makes a wrong move impossible, such as opening the cable box before earthing. | `three-pos` | journey:u2-2 step 8 | - |
+| `vpis` | مؤشر وجود الجهد | Voltage presence indicator | Lamps lit while the cable is live; a dark lamp does not prove it dead. | `voltage`, `rmu` | journey:u2-2 step 9 | - |
+| `sf6` | غاز SF6 | SF6 gas | An insulating gas that fills the RMU tank and quenches the switching arc. | `rmu`, `switch` | journey:u2-2 step 10 | - |
+| `rmu-parts` | أجزاء الـRMU | Parts of the RMU | The tank, busbars, switches, fuse or breaker, cable box and operating mechanism. | `busbar`, `sf6`, `three-pos`, `cb`, `fuse` | journey:u2-2 step 11 | - |
+| `tx-parts` | أجزاء المحوّل | Parts of the transformer | Core, windings, oil, tank, bushings, tap changer and conservator. | `dist-tx` | journey:u2-3 step 2 | - |
+| `uk` | جهد القصر النسبي uk | Short-circuit voltage uk | The transformer impedance in per cent; it sets its voltage drop and the fault current behind it. | `impedance`, `ratio`, `vdrop` | journey:u2-3 step 9 | - |
+| `tx-losses` | مفاقيد المحوّل وكفاءته | Transformer losses and efficiency | Core losses are fixed; winding losses grow with the square of the load. | `tx-parts`, `i2r` | journey:u2-3 step 11 | - |
+| `tap` | مبدّل الجهد | Tap changer | Changes the number of turns used to adjust the output voltage; operated with the transformer off. | `tx-parts` | journey:u2-3 step 5 | - |
+| `dyn11` | Dyn11 | Dyn11 | Delta on 13.8 kV, star with neutral on 400 V, the LV voltages 30° ahead. | `star-delta`, `ratio` | journey:u2-3 step 7 | - |
 | `tx-parallel` | التشغيل المتوازي | Parallel operation | Two transformers on one busbar share the load when their ratio, uk and connection match. | `uk`, `dyn11` | lab:tx | - |
-| `cable-layers` | طبقات كابل الجهد المتوسط | Layers of an MV cable | Conductor, XLPE insulation between two semiconducting layers, metallic screen, armour and sheath. | `cable`, `mv` | gallery:cable | - |
-| `cable-screen` | الشاشة المعدنية | Metallic screen | The earthed layer around each core’s insulation; it carries earth-fault current. | `cable-layers`, `earthing` | gallery:cable | - |
+| `cable-layers` | طبقات كابل الجهد المتوسط | Layers of an MV cable | Conductor, XLPE insulation between two semiconducting layers, metallic screen, armour and sheath. | `cable`, `mv` | journey:u2-4 step 2 | - |
+| `cable-screen` | الشاشة المعدنية | Metallic screen | The earthed layer around each core’s insulation; it carries earth-fault current. | `cable-layers`, `earthing` | journey:u2-4 step 7 | - |
 
 ### Unit 3 · When things go wrong (14 concepts)
 
@@ -233,11 +254,15 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | 1 | `lab:power` | `impedance`, `pq`, `pf`, `pfc`, `vdrop` | `power-basic`, `cable`, `losses`, `resistance`, `ac`, `frequency`, `rms`, `phase-angle`, `i2r` |
 | 1 | `lab:3ph` | `star-delta`, `power-3ph` | `ac`, `pq`, `lv`, `three-phase`, `line-phase`, `neutral` |
 | 1 | `check:7` | - | `pq`, `power-3ph` |
-| 2 | `gallery:substation` | `package`, `lv-board` | `rmu`, `dist-tx`, `lv-cable`, `ring` |
-| 2 | `gallery:rmu` | `busbar`, `lbs`, `cb`, `fuse`, `earthing`, `earthing-switch`, `three-pos`, `mech-interlock`, `vpis`, `sf6`, `rmu-parts` | `rmu`, `ring`, `three-phase`, `resistance` |
-| 2 | `gallery:tx` | `tx-parts`, `tap` | `dist-tx` |
-| 2 | `lab:tx` | `uk`, `tx-losses`, `dyn11`, `tx-parallel` | `tx-parts`, `impedance`, `vdrop`, `star-delta`, `line-phase`, `ratio` |
-| 2 | `gallery:cable` | `cable-layers`, `cable-screen` | `cable`, `mv`, `earthing` |
+| 2 | `journey:u2-1` (13 steps) | `package`, `lv-board`, `busbar`, `earthing` | `rmu`, `dist-tx`, `ring`, `lv-cable`, `lv`, `power-3ph`, `line-phase`, `cable`, `ratio`, `neutral`, `three-phase`, `resistance`, `current`, `i2r` |
+| 2 | `journey:u2-2` (13 steps) | `lbs`, `cb`, `fuse`, `earthing-switch`, `three-pos`, `mech-interlock`, `vpis`, `sf6`, `rmu-parts` | `rmu`, `ring`, `busbar`, `three-phase`, `switch`, `current`, `earthing`, `cable`, `voltage` |
+| 2 | `journey:u2-3` (14 steps) | `tx-parts`, `tap`, `dyn11`, `uk`, `tx-losses` | `dist-tx`, `package`, `three-phase`, `ratio`, `power-3ph`, `star-delta`, `phase-angle`, `neutral`, `line-phase`, `impedance`, `vdrop`, `i2r` |
+| 2 | `journey:u2-4` (13 steps) | `cable-layers`, `cable-screen` | `ring`, `cable`, `mv`, `three-phase`, `current`, `voltage`, `line-phase`, `earthing`, `i2r` |
+| 2 | `gallery:substation` | - | `package`, `lv-board`, `busbar`, `earthing`, `rmu`, `dist-tx`, `lv-cable`, `ring` |
+| 2 | `gallery:rmu` | - | `rmu-parts`, `busbar`, `lbs`, `cb`, `fuse`, `earthing-switch`, `three-pos`, `mech-interlock`, `vpis`, `sf6`, `ring`, `three-phase` |
+| 2 | `gallery:tx` | - | `tx-parts`, `tap`, `dyn11`, `uk`, `tx-losses`, `dist-tx` |
+| 2 | `lab:tx` | `tx-parallel` | `tx-parts`, `uk`, `tx-losses`, `dyn11`, `tap`, `impedance`, `vdrop`, `star-delta`, `line-phase`, `ratio` |
+| 2 | `gallery:cable` | - | `cable-layers`, `cable-screen`, `cable`, `mv`, `earthing` |
 | 2 | `check:6` | - | `ratio`, `uk`, `tx-losses`, `dyn11` |
 | 3 | `lab:sc` | `fault`, `short-circuit`, `fault-level`, `per-unit`, `earth-fault`, `ner` | `impedance`, `uk`, `three-phase`, `cable-screen`, `star-delta` |
 | 3 | `lab:idmt` | `protection`, `relay`, `idmt`, `grading`, `cti` | `cb`, `fault-level`, `earth-fault` |

@@ -1,4 +1,4 @@
-import type { BoardMode, FlowId, LabelId, PartId, PropId, V3, View } from './layout';
+import type { BoardMode, FlowId, LabelId, Look, PartId, PropId, V3, View } from './layout';
 import type { VoltId } from './palette';
 
 /**
@@ -70,6 +70,9 @@ export interface Step {
   board?: { mode: BoardMode; at: V3; yaw: number };
   /** the dots swing back and forth (alternating current) instead of moving one way */
   ac?: boolean;
+  // ---- optional, added for Unit 2 (D-108)
+  /** how Unit 2's close-up models stand: cut open, pulled apart, a switch's position, a part lit (src/journey/layout.ts) */
+  look?: Look;
 }
 
 export interface Lesson {

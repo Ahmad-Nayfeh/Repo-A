@@ -43,6 +43,9 @@ const BOARD_VS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Positi
  * 0 sine: one voltage · 1 rms: the same with its peak and RMS levels · 2 vi: a voltage and a current that lags it by 30°
  * 3 three: three voltages 120° apart · 4 sum: the three, and their sum (zero at every instant) · 5 phasor: three
  * rotating arrows (left) and the line voltage between two tips, √3 times as long (white), with the three waves (right).
+ * 6 dyn11 (D-108): a still clock diagram: the MV phase voltages A, B, C at 12, 4 and 8 o'clock with the line voltage
+ * from B's tip to A's (white, pointing to 11 o'clock), and the LV phase voltages a, b, c at 11, 3 and 7 o'clock beside
+ * a faint 12 o'clock reference and a 30° arc.
  */
 const BOARD_FS = /* glsl */ `
 precision highp float;
@@ -72,6 +75,7 @@ void main() {
   float w = 0.012, cyc = 2.0, A = 0.36;
   vec2 p = uv;
   float x0 = uMode == 5 ? 0.5 : 0.04, x1 = 0.96;
+  if (uMode == 6) x0 = 2.0;
   float x = (uv.x - x0) / (x1 - x0);
   SPAN = x1 - x0;
   if (x >= 0.0 && x <= 1.0 && uv.y > 0.05 && uv.y < 0.95) {
@@ -97,6 +101,32 @@ void main() {
   }
   // the newest value: a dot at the right edge
   if (uMode <= 2) c = ink(c, cV, length(vec2((uv.x - x1) * ASP, uv.y - 0.5 - wave(1.0, 0.0, A, cyc))), 0.024);
+  if (uMode == 6) {
+    float R = 0.3, D = PI / 180.0;
+    for (int s = 0; s < 2; s++) {
+      vec2 o = s == 0 ? vec2(0.27, 0.5) : vec2(0.73, 0.5), pp = vec2((uv.x - o.x) * ASP, uv.y - o.y);
+      // a clock face: a faint ring and twelve ticks
+      c = ink(c, vec3(0.3, 0.36, 0.45), abs(length(pp) - R * 1.12), 0.004);
+      float a = atan(pp.y, pp.x), k = floor(a / (30.0 * D) + 0.5) * 30.0 * D;
+      if (abs(length(pp) - R * 1.12) < 0.03) c = ink(c, vec3(0.55), length(pp - R * 1.12 * vec2(cos(k), sin(k))), 0.012);
+      float off = s == 0 ? 0.0 : 30.0 * D;
+      vec2 t1 = R * vec2(cos(90.0 * D + off), sin(90.0 * D + off)), t2 = R * vec2(cos(-30.0 * D + off), sin(-30.0 * D + off)), t3 = R * vec2(cos(210.0 * D + off), sin(210.0 * D + off));
+      if (s == 1) {
+        // the 12 o'clock reference (dashed) and the 30° between it and a
+        if (fract(pp.y * 40.0) > 0.5 && pp.y > 0.0) c = ink(c, vec3(0.6), abs(pp.x), 0.004);
+        float ang = atan(pp.y, pp.x);
+        if (ang > 90.0 * D && ang < 120.0 * D) c = ink(c, vec3(1.0), abs(length(pp) - R * 0.42), 0.006);
+      }
+      c = ink(c, cL3, seg(pp, vec2(0.0), t3), w);
+      c = ink(c, cL2, seg(pp, vec2(0.0), t2), w);
+      c = ink(c, cL1, seg(pp, vec2(0.0), t1), w);
+      if (s == 0) c = ink(c, vec3(1.0), seg(pp, t2, t1), w * 1.2);
+      c = ink(c, cL1, length(pp - t1), 0.026);
+      c = ink(c, cL2, length(pp - t2), 0.026);
+      c = ink(c, cL3, length(pp - t3), 0.026);
+      c = ink(c, vec3(0.9), length(pp), 0.02);
+    }
+  }
   if (uMode == 5) {
     // phasors: three arrows from a centre, turning with the cycle; the line voltage between the tips of L1 and L2
     vec2 o = vec2(0.25, 0.5), pp = vec2((uv.x - o.x) * ASP, uv.y - o.y);

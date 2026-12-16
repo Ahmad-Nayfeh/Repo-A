@@ -8,7 +8,8 @@
  *   0 the big picture: the journey of electricity from plant to home (the 3D lesson «رحلة الكهرباء»)
  *   1 basics shown in that world: four 3D lessons (voltage, current and power; AC and 60 Hz; three phases; why the
  *     voltage is raised and lowered), then the power and three-phase labs as practice (D-107)
- *   2 the parts up close: package substation, RMU, switching and its mechanical interlocks, transformer, cable
+ *   2 the parts up close: four 3D lessons (the package substation; the RMU from the inside; the transformer from the
+ *     inside; the MV cable), then the exhibits and the transformer lab as practice (D-108)
  *   3 when things go wrong: faults, short circuit, protection (fuse, relay, IDMT, transformer protection)
  *   4 operating the network: fault finding, isolation, restoration (the game), safety, interlocking, earthing
  *   5 planning and growth: cable sizing, transformer loading and heat, EV charging, rooftop PV, reliability
@@ -79,7 +80,7 @@ export const CONCEPTS: Concept[] = [
 
   // ---- unit 2: the parts up close
   c('package', 2, 'محطة التوزيع المدمجة', 'Package substation', 'RMU ومحوّل ولوحة جهد منخفض في وحدة واحدة على الرصيف: 500 أو 1000 أو 1500 kVA.', 'An RMU, a transformer and an LV board in one unit on the pavement: 500, 1000 or 1500 kVA.', ['rmu', 'dist-tx', 'lv'], 'KSA-02'),
-  c('lv-board', 2, 'لوحة الجهد المنخفض', 'LV board', 'لوحة تتفرّع منها كابلات الجهد المنخفض، ولكل منها مصهر.', 'The board the LV cables branch from, each through its own fuse.', ['lv', 'lv-cable']),
+  c('lv-board', 2, 'لوحة الجهد المنخفض', 'LV board', 'لوحة تتفرّع منها كابلات الجهد المنخفض، ولكل منها قاطع يحميه.', 'The board the LV cables branch from, each through its own breaker.', ['lv', 'lv-cable']),
   c('busbar', 2, 'قضيب التوزيع', 'Busbar', 'قضيب لكل طور يربط وحدات اللوحة.', 'A bar per phase that joins the units of a switchboard.', ['three-phase', 'switch']),
   c('lbs', 2, 'مفتاح الفصل تحت الحمل', 'Load-break switch', 'مفتاح يفصل تيار الحمل العادي.', 'A switch that breaks normal load current.', ['switch']),
   c('cb', 2, 'القاطع', 'Circuit breaker', 'مفتاح يستطيع قطع تيارات كبيرة جدًا، أكبر بكثير من تيار الحمل.', 'A switch able to break very large currents, far above load current.', ['switch', 'lbs']),
@@ -161,11 +162,14 @@ export const STATION_CONCEPTS: Record<string, { teaches: string[]; uses: string[
   'lab:3ph': { teaches: ['star-delta', 'power-3ph'], uses: ['ac', 'pq', 'lv', 'three-phase', 'line-phase', 'neutral'] },
   'check:7': { teaches: [], uses: ['pq', 'power-3ph'] },
   // unit 2
-  'gallery:substation': { teaches: ['package', 'lv-board'], uses: ['rmu', 'dist-tx', 'lv-cable', 'ring'] },
-  'gallery:rmu': { teaches: ['busbar', 'lbs', 'cb', 'fuse', 'earthing', 'earthing-switch', 'three-pos', 'mech-interlock', 'vpis', 'sf6', 'rmu-parts'], uses: ['rmu', 'ring', 'three-phase', 'resistance'] },
-  'gallery:tx': { teaches: ['tx-parts', 'tap'], uses: ['dist-tx'] },
-  'lab:tx': { teaches: ['uk', 'tx-losses', 'dyn11', 'tx-parallel'], uses: ['tx-parts', 'impedance', 'vdrop', 'star-delta', 'line-phase', 'ratio'] },
-  'gallery:cable': { teaches: ['cable-layers', 'cable-screen'], uses: ['cable', 'mv', 'earthing'] },
+  // unit 2: the 3D lessons u2-1 … u2-4 teach the package substation, the LV board and busbars, earthing, the RMU's
+  // switches, fuse, interlock, VPIS and SF6, the transformer's parts, tap changer, Dyn11, uk and losses, and the cable's
+  // layers and screen (D-108); the exhibits and the transformer lab practise them (the lab still teaches parallel operation)
+  'gallery:substation': { teaches: [], uses: ['package', 'lv-board', 'busbar', 'earthing', 'rmu', 'dist-tx', 'lv-cable', 'ring'] },
+  'gallery:rmu': { teaches: [], uses: ['rmu-parts', 'busbar', 'lbs', 'cb', 'fuse', 'earthing-switch', 'three-pos', 'mech-interlock', 'vpis', 'sf6', 'ring', 'three-phase'] },
+  'gallery:tx': { teaches: [], uses: ['tx-parts', 'tap', 'dyn11', 'uk', 'tx-losses', 'dist-tx'] },
+  'lab:tx': { teaches: ['tx-parallel'], uses: ['tx-parts', 'uk', 'tx-losses', 'dyn11', 'tap', 'impedance', 'vdrop', 'star-delta', 'line-phase', 'ratio'] },
+  'gallery:cable': { teaches: [], uses: ['cable-layers', 'cable-screen', 'cable', 'mv', 'earthing'] },
   'check:6': { teaches: [], uses: ['ratio', 'uk', 'tx-losses', 'dyn11'] },
   // unit 3
   'lab:sc': { teaches: ['fault', 'short-circuit', 'fault-level', 'per-unit', 'earth-fault', 'ner'], uses: ['impedance', 'uk', 'three-phase', 'cable-screen', 'star-delta'] },

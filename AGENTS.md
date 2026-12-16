@@ -27,7 +27,7 @@ Capacitor.
 | `src/ui/` | Game screens and app-wide UI: nav bar, settings, glossary, model notes, motion, history. |
 | `src/i18n/` | Main dictionaries (`ar.ts`, `en.ts`) and `i18n.ts` (language, `store`). |
 | `src/path/`, `src/map/`, `src/review/`, `src/why/`, `src/career/` | Home «المسار», the «استكشف» map, spaced review `#/recall`, «لماذا؟» links from the game to a lab, control room and codex. |
-| `src/journey/` | The 3D lessons (D-106): the concept map (`concepts.ts`), the lesson player (`JourneyPage.tsx`), its world (`journeyScene.ts`, lazy, with its demonstration models `props.ts`: the only two files here that import three.js), the voltage colours (`palette.ts`) and one data file per unit (`u<n>.ts`) holding that unit's lessons. |
+| `src/journey/` | The 3D lessons (D-106): the concept map (`concepts.ts`), the lesson player (`JourneyPage.tsx`), its world (`journeyScene.ts`, lazy, with its demonstration models `props.ts` and Unit 2's close-up models `closeup.ts`, D-108: the only three files here that import three.js), the voltage colours (`palette.ts`) and one data file per unit (`u<n>.ts`) holding that unit's lessons; a lesson data file imports only pure data (never three.js), as the path and the encyclopedia read it. |
 | `src/assets/` | Self-hosted fonts (binary; not indexed file by file). |
 | `tests/unit/` | Vitest, one file per feature. |
 | `tests/e2e/` | Playwright, one spec per feature. |
@@ -52,7 +52,7 @@ Capacitor.
   `research/SOURCES.md` by `scripts/merge_sources.py`. Simplification ids `S-Fx-nn` in `docs/design/FIDELITY.md` and
   `src/ui/notes.ts` (checked both ways).
 - **3D lessons:** the lessons of a unit of the concept map live in one data file `src/journey/u<n>.ts`; a unit with one
-  lesson has the id `u<n>` (`u0` = Unit 0), a unit with several numbers them `u<n>-<k>` (`u1-1` … `u1-4`, D-107);
+  lesson has the id `u<n>` (`u0` = Unit 0), a unit with several numbers them `u<n>-<k>` (`u1-1` … `u1-4`, D-107; `u2-1` … `u2-4`, D-108);
   route `#/journey/<id>[?s=<step>]`, path station `journey:<id>`, progress `gs.journey.<id>`; every step lists the
   concept ids it teaches and uses.
 - **Labs:** twelve short lowercase ids (`LabId` in `src/lab/registry.ts`; list in INDEX.md), route `#/lab/<id>`. Every

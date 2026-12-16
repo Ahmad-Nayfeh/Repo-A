@@ -6,6 +6,9 @@ import { BOARD_MODES, FLOW_IDS, PARTS, PROP_IDS, camPos } from '../../src/journe
 import { VOLT_COLOR } from '../../src/journey/palette';
 import { LABELS } from '../../src/journey/strings';
 import { mergeValue } from '../../src/career/merge';
+import { HI_NAMES } from '../../src/journey/closeup';
+import { RMU_FX } from '../../src/journey/u2';
+import { FX, FRONT } from '../../src/three/rmu/parts';
 
 /** The 3D lessons as data (D-106): the player's contract and the teaching rules on every caption. */
 const FLOWS = new Set<string>(FLOW_IDS);
@@ -96,6 +99,63 @@ describe('3D lessons (D-106)', () => {
       for (const [re, src] of need) {
         // a fact first stated here (not a recap) names its source; recaps of an earlier step are allowed without
         if (re.test(s.caption.en) && /^(ksa|socket|vphase|lv4|one|rms|root3)$/.test(s.id)) expect(s.src ?? '', `${l.id}/${s.id}`).toContain(src);
+      }
+    }
+  });
+
+  it('Unit 2 (D-108): four lessons in concept-map order, 8 to 14 steps each, the checks only after the teaching', () => {
+    const u2 = Object.values(LESSONS).filter((l) => l.unit === 2);
+    expect(u2.map((l) => l.id)).toEqual(['u2-1', 'u2-2', 'u2-3', 'u2-4']);
+    for (const l of u2) {
+      expect(l.steps.length, l.id).toBeGreaterThanOrEqual(8);
+      expect(l.steps.length, l.id).toBeLessThanOrEqual(14);
+      const first = l.steps.findIndex((s) => s.ask);
+      expect(first, `${l.id} has a check`).toBeGreaterThan(5);
+      expect(l.steps.slice(first).every((s) => s.ask), `${l.id}: a teaching step after a check`).toBe(true);
+      expect(l.steps.filter((s) => s.ask)).toHaveLength(2);
+      expect(l.done?.ar.length, `${l.id}: its own closing line`).toBeGreaterThan(10);
+      expect(l.notes.some((n) => n.kind === 'note') && l.notes.some((n) => n.kind === 'assume'), l.id).toBe(true);
+    }
+  });
+
+  it('Unit 2: every look is valid (cuts and pulls 0 to 1, a lit part that exists) and every close-up model is a known prop', () => {
+    for (const l of Object.values(LESSONS)) for (const s of l.steps) {
+      const k = s.look;
+      if (!k) continue;
+      for (const v of [k.rmuCut, k.rmuEx, k.txCut, k.txEx, k.cableEx]) if (v !== undefined) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
+      for (const h of k.hi ?? []) expect(HI_NAMES, `${l.id}/${s.id} lights ${h}`).toContain(h);
+      expect((k.hi ?? []).length, `${l.id}/${s.id}: at most four lit parts`).toBeLessThanOrEqual(4);
+      // a look on a model needs that model shown
+      if (k.rmuCut || k.rmuEx || k.sw || k.cover || k.vpis) expect(s.props, `${l.id}/${s.id}`).toContain('rmu');
+      if (k.txCut || k.txEx || k.short) expect(s.props, `${l.id}/${s.id}`).toContain('tx');
+      if (k.cableEx) expect(s.props, `${l.id}/${s.id}`).toContain('cable');
+      for (const h of k.hi ?? []) expect(s.props, `${l.id}/${s.id} lights ${h}`).toContain(h.split('.')[0]);
+    }
+  });
+
+  it('Unit 2: the lessons place labels on the gallery\'s own RMU (its units across x, its front at z = 0.4)', () => {
+    expect(RMU_FX).toEqual(FX);
+    expect(FRONT).toBe(0.4);
+  });
+
+  it('Unit 2: a number first stated in a caption names its source document (rule 5)', () => {
+    const need: [RegExp, string][] = [
+      [/500, 1000 and 1500 kVA/, 'KSA-02'], [/400 A in SEC/, 'KSA-08'], [/800 A|300 A breaker/, 'R16-32'], [/16 mm × 2\.4 m/, 'SEC SDCS-03'],
+      [/\+5, \+2\.5, 0/, 'T12-01'], [/5 % for 500 kVA/, 'T12-01'], [/P0 = 0\.75 kW, and Pk = 4\.7 kW/, 'T12-01'], [/Dyn11 is the vector/, 'T12-01'],
+      [/300 mm² in area/, 'AS2-13'], [/4\.5 mm thick/, 'AS2-13'], [/8\.7\/15 kV:/, 'AS2-13'], [/25 mm² per core/, 'AS2-13'], [/3\.6 mm thick/, 'AS2-13'], [/384 A/, 'AS2-13'],
+    ];
+    for (const l of Object.values(LESSONS).filter((x) => x.unit === 2)) for (const s of l.steps.filter((x) => !x.ask)) {
+      for (const [re, src] of need) if (re.test(s.caption.en)) expect(s.src ?? '', `${l.id}/${s.id}`).toContain(src);
+    }
+  });
+
+  it('Unit 2: a check never shows its answer before it is asked (no caption or label of the lesson gives the check\'s right value first)', () => {
+    for (const l of Object.values(LESSONS).filter((x) => x.unit === 2)) for (const s of l.steps.filter((x) => x.ask && x.ask.kind === 'choose')) {
+      const right = s.ask!.choices.find((c) => c.ok)!.label.en;
+      if (!/\d/.test(right)) continue;
+      for (const t of l.steps.filter((x) => !x.ask)) {
+        expect(t.caption.en, `${l.id}/${t.id} gives ${right}`).not.toContain(right);
+        for (const g of t.tags ?? []) expect(g.text.en, `${l.id}/${t.id} label gives ${right}`).not.toContain(right);
       }
     }
   });
