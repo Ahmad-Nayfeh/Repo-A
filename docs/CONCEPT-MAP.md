@@ -123,7 +123,7 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | `ac` | التيار المتردد | Alternating current | Voltage and current that reverse direction at a fixed rate every second; the transformer works only with it. | `voltage`, `current`, `transformer` | journey:u1-2 step 1 | - |
 | `frequency` | التردد (60 Hz) | Frequency (60 Hz) | The number of full cycles each second; the Saudi grid runs at 60 Hz. | `ac` | journey:u1-2 step 4 | KSA-02, KSA-03 |
 | `rms` | القيمة الفعّالة | RMS value | The steady value of an AC voltage or current that gives the same heating as direct current. | `ac` | journey:u1-2 step 9 | - |
-| `phase-angle` | زاوية الطور | Phase angle | How far the current lags or leads the voltage within the cycle, in degrees. | `ac`, `frequency` | journey:u1-2 step 10 | - |
+| `phase-angle` | زاوية الطور | Phase angle | By how many degrees one wave leads or lags another within the cycle, such as the current against the voltage. | `ac`, `frequency` | journey:u1-2 step 10 | - |
 | `resistance` | المقاومة | Resistance | What opposes current and turns energy into heat, in ohms (Ω). | `current`, `voltage` | journey:u1-1 step 5 | - |
 | `impedance` | الممانعة | Impedance | Resistance and reactance together, opposing alternating current. | `resistance`, `ac` | lab:power | - |
 | `pq` | القدرة الفعّالة وغير الفعّالة والظاهرية | Active, reactive and apparent power | The voltage × current of Unit 0 is S, in VA; P = S × power factor, in W, does the work, and Q swaps energy back and forth. | `power-basic`, `rms`, `phase-angle` | lab:power | - |
