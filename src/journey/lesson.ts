@@ -1,4 +1,5 @@
-import type { FlowId, LabelId, PartId, V3, View } from './layout';
+import type { BoardMode, FlowId, LabelId, PartId, PropId, V3, View } from './layout';
+import type { VoltId } from './palette';
 
 /**
  * A 3D lesson is data (D-106): an ordered list of steps, played by src/journey/JourneyPage.tsx on the scene in
@@ -25,6 +26,19 @@ export interface Choice {
   dy?: number;
 }
 
+/**
+ * A label a lesson places itself (D-107): a value, an analogy's name or a part of a demonstration, at a point of the
+ * world. `volt` gives it the accent colour of that voltage level (src/journey/palette.ts); `kind: 'analogy'` marks a
+ * comparison that is not electricity, so the scene never shows an analogy without saying so.
+ */
+export interface Tag {
+  id: string;
+  at: V3;
+  text: Text;
+  kind?: 'name' | 'value' | 'analogy';
+  volt?: VoltId;
+}
+
 export interface Step {
   id: string;
   view: View;
@@ -47,6 +61,15 @@ export interface Step {
   snippet?: boolean;
   /** an in-scene check: tap the right part, or choose between the options shown in the scene */
   ask?: { kind: 'tap' | 'choose'; choices: Choice[] };
+  // ---- optional, added for Unit 1 (D-107); a step without them is a Unit 0 step as before
+  /** the lesson's own labels (values, analogies, the parts of a demonstration) */
+  tags?: Tag[];
+  /** demonstration models shown in this step (a water tower, a generator, a transformer's windings, two test cables) */
+  props?: PropId[];
+  /** the wave board: what it draws and where it stands (yaw in degrees) */
+  board?: { mode: BoardMode; at: V3; yaw: number };
+  /** the dots swing back and forth (alternating current) instead of moving one way */
+  ac?: boolean;
 }
 
 export interface Lesson {
@@ -59,6 +82,8 @@ export interface Lesson {
   steps: Step[];
   /** assumptions and notes of the lesson, shown with the text list of the steps */
   notes: { kind: 'assume' | 'note'; text: Text }[];
+  /** the line under «أنهيت …» at the end (the player's general line when absent) */
+  done?: Text;
 }
 
 /** Seconds a step stays on screen in autoplay: time to read the caption (about 2.5 words a second) plus the flight. */

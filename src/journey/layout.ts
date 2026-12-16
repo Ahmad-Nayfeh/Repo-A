@@ -45,8 +45,36 @@ export const KIOSK_S = 2;
 export const STREET_Z = 85;
 export const FOCUS_HOUSES: { x: number; z: number }[] = [10, 30, 90, 110, 130, 150].flatMap((x) => [{ x, z: 70 }, { x, z: 100 }]);
 
-/** Flows of particles. The number of dots on a flow stands for its current (more dots, more current). */
-export type FlowId = 'gen' | 'hv380' | 'hv132' | 'mv' | 'lv';
+/**
+ * Flows of particles. The number of dots on a flow stands for its current (more dots, more current). Unit 1 adds the
+ * water of the analogy and the two test cables of the losses demonstration (D-107).
+ */
+export type FlowId = 'gen' | 'hv380' | 'hv132' | 'mv' | 'lv' | 'water' | 'bench138' | 'bench132';
+export const FLOW_IDS: readonly FlowId[] = ['gen', 'hv380', 'hv132', 'mv', 'lv', 'water', 'bench138', 'bench132'];
+
+/**
+ * Demonstration models of Unit 1 (D-107), each on its own pad of sand beside the network, never part of it:
+ *   water  the water analogy (a water tower, a pipe with a narrow part, a wheel), south of the focus street
+ *   gen1   a generator cut open: a magnet turning inside one coil, south of the power plant
+ *   gen3   the same generator with three coils 120° apart
+ *   coils  a transformer's two windings on one iron core, south of the grid substation
+ *   bench  two test cables carrying the same power at 13.8 kV and at 132 kV, south of the 132 kV line
+ */
+export type PropId = 'water' | 'gen1' | 'gen3' | 'coils' | 'bench';
+export const PROP_IDS: readonly PropId[] = ['water', 'gen1', 'gen3', 'coils', 'bench'];
+export const PROP_AT: Record<PropId, V3> = {
+  water: [40, 0, 150],
+  gen1: [-772, 0, 86],
+  gen3: [-772, 0, 86],
+  coils: [-200, 0, 86],
+  bench: [-290, 0, 62],
+};
+/** The wave board (a dark screen on two legs, 24 m × 13.5 m) draws a voltage over time, slowed down. */
+export type BoardMode = 'sine' | 'rms' | 'vi' | 'three' | 'sum' | 'phasor';
+export const BOARD_MODES: readonly BoardMode[] = ['sine', 'rms', 'vi', 'three', 'sum', 'phasor'];
+/** Where the board stands beside the generator (yaw 0 faces south, towards the usual camera). */
+export const BOARD_GEN: V3 = [-738, 0, 86];
+export const BOARD_STREET: V3 = [100, 0, 150];
 /** Labels inside the scene: part names (pre-training) and voltage tags. */
 export type LabelId = PartId | 'v380' | 'v132' | 'v138' | 'v400' | 'vgen';
 
@@ -60,4 +88,10 @@ export function camPos(v: View): V3 {
 }
 
 /** The whole picture, from high in the south: everything from the plant to the houses. */
-export const VIEW_ALL: View = { at: [-345, 0, 15], yaw: -60, pitch: 50, dist: 800 };
+export const VIEW_ALL: View = { at: [-310, 0, 0], yaw: -52, pitch: 34, dist: 700 };
+/**
+ * The same whole picture on a tall (portrait) stage (D-107): from behind the plant, looking along the line, so the
+ * journey runs up the screen from the plant (near) to the houses (far). The scene uses it in place of VIEW_ALL when
+ * the stage is not clearly landscape (width under 1.25 × height); the lessons name VIEW_ALL only.
+ */
+export const VIEW_ALL_TALL: View = { at: [-360, 0, 0], yaw: -80, pitch: 44, dist: 820 };

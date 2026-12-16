@@ -19,6 +19,8 @@ export const U = {
   uWinA: { value: null as THREE.Texture | null },
   uWinB: { value: null as THREE.Texture | null },
   uWinGain: { value: 2.2 },
+  /** window glass colour of an unlit window: near black at night (the city); the daytime journey sets a sky-tinted grey (D-107) */
+  uGlass: { value: new THREE.Vector3(0.035, 0.045, 0.06) },
 };
 
 const LIT_VERT_HEAD = /* glsl */ `
@@ -39,7 +41,7 @@ const LIT_VERT_BODY = /* glsl */ `
 `;
 const LIT_FRAG_HEAD = /* glsl */ `
 uniform sampler2D uLm; uniform vec4 uLmB; uniform float uLmGain;
-uniform sampler2D uWinA; uniform sampler2D uWinB; uniform float uWinGain;
+uniform sampler2D uWinA; uniform sampler2D uWinB; uniform float uWinGain; uniform vec3 uGlass;
 varying vec3 vLmW; varying vec3 vLmN; varying float vLv; varying vec2 vBay;
 `;
 /** street-light map: sample a little outside the surface (walls facing a lit street get its light) */
@@ -67,7 +69,7 @@ if (vBay.y >= 0.0) {
   vec4 fb = texture2D(uWinB, vBay - off);
   fIn = fb.a;
   fOpen = open * (1.0 - fa.a);
-  vec3 glass = vec3(0.035, 0.045, 0.06) + fb.rgb * 0.08;
+  vec3 glass = uGlass + fb.rgb * 0.08;
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 0.35, glass, fIn), fOpen);
   diffuseColor.rgb = mix(diffuseColor.rgb, fa.rgb, fa.a);
   fLit = fb.rgb * fIn * fOpen;

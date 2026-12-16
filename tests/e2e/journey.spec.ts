@@ -8,7 +8,7 @@ import AxeBuilder from '@axe-core/playwright';
  * learner keeps every station; the encyclopedia links back to the step that teaches an entry. SwiftShader draws about
  * one frame a second, so the scene runs at the low tier.
  */
-interface Jr { frames: number; tier: string; reduced: boolean; stage: { idle: boolean; canvas: HTMLCanvasElement } }
+interface Jr { frames: number; tier: string; reduced: boolean; peakCalls: number; shadowsOn: boolean; stage: { idle: boolean; canvas: HTMLCanvasElement } }
 type W = Window & { __journey?: Jr };
 const init = (page: Page, o: { lang?: 'ar' | 'en'; extra?: Record<string, string> } = {}) =>
   page.addInitScript((o) => {
@@ -90,13 +90,14 @@ test('checks in the scene: a wrong part says why, the right one is marked; finis
   await expect(page.locator('[data-test=jr-said]')).toHaveClass(/ok/);
   await page.locator('[data-test=jr-next]').click();
   await expect(page.locator('[data-test=jr-end]')).toBeVisible();
-  await expect(page.locator('[data-test=jr-next-station]')).toHaveAttribute('href', '#/lab/power');
+  await expect(page.locator('[data-test=jr-next-station]')).toHaveAttribute('href', '#/journey/u1-1');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.journey.u0')!).done)).toBe(true);
   await page.locator('[data-test=jr-to-path]').click();
   await expect(page.locator('li.pt-st.done [data-test=station-journey\\:u0]')).toHaveCount(1);
-  await expect(page.locator('[data-test=path-go]')).toHaveAttribute('href', '#/lab/power');
-  for (const n of [1, 2, 3, 4, 5]) await expect(page.locator(`[data-test=soon3d-${n}]`)).toHaveCount(1);
-  await expect(page.locator('[data-test=soon3d-0]')).toHaveCount(0);
+  await expect(page.locator('[data-test=path-go]')).toHaveAttribute('href', '#/journey/u1-1');
+  // D-107: units 0 and 1 have their 3D lessons; units 2-5 are still marked «قيد البناء»
+  for (const n of [2, 3, 4, 5]) await expect(page.locator(`[data-test=soon3d-${n}]`)).toHaveCount(1);
+  for (const n of [0, 1]) await expect(page.locator(`[data-test=soon3d-${n}]`)).toHaveCount(0);
 });
 
 test('without the 3D scene the checks are buttons under the caption (keyboard and screen readers)', async ({ page }) => {
@@ -195,4 +196,82 @@ test('the encyclopedia is for looking things up: an entry links back to the step
   await expect(link).toHaveAttribute('href', /#\/journey\/u0\?s=\d+/);
   await link.click();
   await expect(page.locator('[data-test=jr-caption]')).toContainText('132 kV');
+});
+
+// ---------------------------------------------------------------- Unit 1 and the daytime look (D-107)
+const U1 = ['u1-1', 'u1-2', 'u1-3', 'u1-4'];
+const all = Object.fromEntries([['gs.journey.u0', '{"step":16,"max":16,"done":true,"updatedAt":1}']]);
+
+test('Unit 1 (D-107): each lesson plays its own steps on the same player; labels stay inside the stage at 360 px; at most 110 draw calls a frame', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await init(page, { extra: all });
+  // a step of each kind: the water analogy, the wave board, the three-phase board, the test cables, the windings
+  for (const [id, steps] of [['u1-1', [2, 5, 8]], ['u1-2', [2, 9]], ['u1-3', [6, 8]], ['u1-4', [4, 8]]] as const) {
+    for (const st of steps) {
+      await page.goto(`/#/journey/${id}?s=${st}`);
+      await scene(page);
+      await page.waitForTimeout(700);
+      await expect(page.locator('[data-test=jr-count]')).toHaveText(`الخطوة ${st} من 13`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const box = (await page.locator('[data-test=jr-stage]').boundingBox())!;
+      const tags = await page.locator('.jr-tag:visible').all();
+      expect(tags.length, `${id} step ${st}: labels shown`).toBeGreaterThan(0);
+      for (const el of tags) {
+        if (await el.evaluate((e) => getComputedStyle(e).visibility === 'hidden')) continue;
+        const b = (await el.boundingBox())!;
+        expect(b.x, `${id} step ${st}: label inside the stage`).toBeGreaterThanOrEqual(box.x - 0.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+        expect(b.y).toBeGreaterThanOrEqual(box.y - 0.5);
+        expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height + 0.5);
+      }
+      expect(await page.evaluate(() => (window as W).__journey!.peakCalls), `${id} step ${st}`).toBeLessThanOrEqual(110);
+    }
+  }
+  // an analogy is labelled as one (dashed label) where the water tower shows
+  await page.goto('/#/journey/u1-1?s=2');
+  await scene(page);
+  await expect(page.locator('.jr-tag.analogy:visible')).toHaveCount(1);
+  expect(errs).toEqual([]);
+  await ctx.close();
+});
+
+test('Unit 1 checks: a wrong value says why, the right one is marked; finishing a lesson offers the next lesson', async ({ page }) => {
+  await init(page, { extra: all });
+  await page.goto('/#/journey/u1-2?s=12');
+  await scene(page);
+  await page.locator('[data-test=choice-f50]').click();
+  await expect(page.locator('[data-test=jr-said]')).toContainText('الربط الخليجي');
+  await page.locator('[data-test=choice-f60]').click();
+  await expect(page.locator('[data-test=jr-said]')).toHaveClass(/ok/);
+  await page.locator('[data-test=jr-next]').click();
+  await page.locator('[data-test=choice-rms]').click();
+  await expect(page.locator('[data-test=jr-said]')).toHaveClass(/ok/);
+  await page.locator('[data-test=jr-next]').click();
+  await expect(page.locator('[data-test=jr-end]')).toContainText('قيمته الفعّالة');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.journey.u1-2')!).done)).toBe(true);
+  // the new keys are additive: u0's stays as it was
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gs.journey.u0')!).done)).toBe(true);
+  await expect(page.locator('[data-test=jr-next-station]')).toHaveAttribute('href', '#/journey/u1-1');
+  await page.locator('[data-test=jr-to-path]').click();
+  await expect(page.locator('li.pt-st.done [data-test=station-journey\\:u1-2]')).toHaveCount(1);
+  for (const k of U1) await expect(page.locator(`[data-test=station-journey\\:${k}]`)).toHaveAttribute('href', `#/journey/${k}`);
+});
+
+test('quality tiers: the medium tier draws sun shadows and stays within 110 draw calls; the low tier has none', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => { localStorage.setItem('gs.lang', 'ar'); localStorage.setItem('gs.q3d', 'medium'); localStorage.setItem('gs.journey.u0', '{"step":0,"max":0,"done":false,"updatedAt":1}'); });
+  for (const st of [1, 10, 14]) {
+    await page.goto(`/#/journey/u0?s=${st}`);
+    await scene(page);
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as W).__journey!.shadowsOn)).toBe(true);
+    expect(await page.evaluate(() => (window as W).__journey!.peakCalls), `step ${st}`).toBeLessThanOrEqual(110);
+  }
+  await page.evaluate(() => localStorage.setItem('gs.q3d', 'low'));
+  await page.goto('/#/journey/u0?s=10');
+  await scene(page);
+  expect(await page.evaluate(() => (window as W).__journey!.shadowsOn)).toBe(false);
 });

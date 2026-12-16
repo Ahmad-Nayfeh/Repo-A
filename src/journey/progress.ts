@@ -12,6 +12,11 @@ export interface JourneyProgress { step: number; max: number; done: boolean; upd
 /** The 3D lessons that exist, their titles (for the path) and their step counts (checked against the data by a test). */
 export const JOURNEYS: Record<string, { title: { ar: string; en: string }; steps: number; unit: number }> = {
   u0: { title: { ar: 'رحلة الكهرباء', en: 'The journey of electricity' }, steps: 17, unit: 0 },
+  // Unit 1 (D-107): new keys `gs.journey.u1-1` … `gs.journey.u1-4`, additive like u0's
+  'u1-1': { title: { ar: 'الجهد والتيار والقدرة', en: 'Voltage, current and power' }, steps: 13, unit: 1 },
+  'u1-2': { title: { ar: 'التيار المتردد و60 هرتز', en: 'Alternating current and 60 Hz' }, steps: 13, unit: 1 },
+  'u1-3': { title: { ar: 'الأطوار الثلاثة', en: 'The three phases' }, steps: 13, unit: 1 },
+  'u1-4': { title: { ar: 'لماذا نرفع الجهد ونخفّضه', en: 'Why the voltage is raised and lowered' }, steps: 13, unit: 1 },
 };
 
 export function readJourney(id: string): JourneyProgress | null {

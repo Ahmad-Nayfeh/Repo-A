@@ -133,6 +133,10 @@ test('map: next-step card is the path\'s next station (D-095), never locks', asy
   // the journey finished: the basics come next, in the concept map's order
   await page.evaluate(() => { localStorage.setItem('gs.journey.u0', JSON.stringify({ step: 16, max: 16, done: true, updatedAt: 1 })); });
   await page.reload();
+  await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/journey/u1-1');
+  // Unit 1's 3D lessons finished (D-107): its labs, as practice
+  await page.evaluate(() => { for (const k of ['u1-1', 'u1-2', 'u1-3', 'u1-4']) localStorage.setItem(`gs.journey.${k}`, JSON.stringify({ step: 12, max: 12, done: true, updatedAt: 1 })); });
+  await page.reload();
   await expect(page.locator('[data-test=map-next-go]')).toHaveAttribute('href', '#/lab/power');
   // both basics labs tried: the unit's check comes next (a station, not a lock)
   await page.evaluate(() => { for (const k of ['power.ac', 'power.pq', 'power.cable', 'power.pfc', '3ph.yd', '3ph.neutral', '3ph.power']) localStorage.setItem(`gs.skills.${k}`, JSON.stringify({ streak: 1, ok: 1, n: 1, updatedAt: 1 })); });

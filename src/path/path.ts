@@ -42,7 +42,8 @@ const check = (id: number, unit: number): Station => ({ id: `check:${id}`, kind:
  * out, so a new lab appears in its unit the day it is released. */
 export const UNITS: Unit[] = [
   { n: 0, id: 'picture', stations: [journey('u0')] },
-  { n: 1, id: 'basics', stations: [lab('power'), lab('3ph'), check(7, 1)] },
+  // D-107: Unit 1's four 3D lessons teach the basics; the power and three-phase labs follow them as practice
+  { n: 1, id: 'basics', stations: [journey('u1-1'), journey('u1-2'), journey('u1-3'), journey('u1-4'), lab('power'), lab('3ph'), check(7, 1)] },
   { n: 2, id: 'parts', stations: [gallery('substation'), gallery('rmu'), gallery('tx'), lab('tx'), gallery('cable'), check(6, 2)] },
   { n: 3, id: 'fault', stations: [lab('sc'), lab('idmt'), lab('tprot'), check(3, 3)] },
   { n: 4, id: 'operate', stations: [lesson(1), lesson(2), lesson(3), { id: 'field:isolate', kind: 'field', ref: 'isolate' }, lesson(4), lab('ilock'), lab('earth'), { id: 'inspect', kind: 'inspect', ref: 'R1-1' }, check(4, 4)] },

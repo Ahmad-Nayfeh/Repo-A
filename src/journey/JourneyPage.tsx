@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { lang, store } from '../i18n/i18n';
 import { bidi } from '../lab/kit/bidi';
 import { Icon } from '../ui/icons';
+import { reducedMotion } from '../ui/motion';
 import { PageHead } from '../ui/PageHead';
 import { Tap3D } from '../rmu/Tap3D';
 import { afterPageShown, start3d } from '../rmu/paint';
@@ -76,7 +77,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
     void Promise.all([import('./journeyScene'), afterPageShown()]).then(([m]) => {
       if (!alive || !host.current) return;
       const labels = Object.fromEntries(Object.entries(LABELS).map(([k, v]) => [k, tx(v)])) as Record<LabelId, string>;
-      try { sc = new m.JourneyScene(host.current, { quality: store.get('gs.q3d'), labels, name: tx(lesson.title), onChoice: (c) => chooseRef.current(c) }); }
+      try { sc = new m.JourneyScene(host.current, { quality: store.get('gs.q3d'), labels, lang: L(), name: tx(lesson.title), onChoice: (c) => chooseRef.current(c) }); }
       catch { setState('nogl'); return; }
       (window as unknown as { __journey?: JourneyScene }).__journey = sc;
       setScene(sc); setState('ok');
@@ -115,6 +116,12 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
   }, [playing, live, i, lg, ended]);
 
   useEffect(() => { if (ended) endH.current?.focus(); }, [ended]);
+  // a step change reads like a cut in a video: the caption fades in (D-107); the live region stays the same element
+  const cap = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (reducedMotion()) return;
+    cap.current?.animate?.([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }, [i]);
   const go = (k: number) => { setEnded(false); setI(Math.min(n - 1, Math.max(0, k))); };
   const next = () => { if (i + 1 < n) go(i + 1); else finish(); };
   const finish = () => { saveJourney(id, i, true); setPlaying(false); setEnded(true); };
@@ -146,7 +153,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
       {ended ? (
         <section class="jr-panel jr-end" aria-labelledby="jr-end-h" data-test="jr-end">
           <h2 id="jr-end-h" tabIndex={-1} ref={endH}>{bidi(fill(tx(J.doneH), { t: tx(lesson.title) }))}</h2>
-          <p>{bidi(tx(J.doneP))}</p>
+          <p>{bidi(tx(lesson.done ?? J.doneP))}</p>
           {nextSt && <a class="ds-btn primary jr-next" href={stationHref(nextSt)} data-test="jr-next-station">{bidi(fill(tx(J.nextSt), { t: stationTitle(nextSt) }))} <Icon name="chev" size={18} class="flip-rtl" /></a>}
           <div class="jr-end-row">
             <a class="ds-btn" href="#/" data-test="jr-to-path">{tx(J.toPath)}</a>
@@ -159,7 +166,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
             {lesson.steps.map((x, k) => <i key={`${x.id}-${k === i ? `${i}-${lg}` : ''}`} class={k < i ? 'done' : k === i ? 'now' : ''} style={k === i ? { '--dur': `${dur}s`, '--ps': playing && live && !ask ? 'running' : 'paused' } : undefined} />)}
           </div>
           <p class="jr-count" data-test="jr-count">{fill(tx(J.step), { n: i + 1, t: n })}</p>
-          <p class="jr-cap" aria-live="polite" data-test="jr-caption">{bidi(tx(step.caption))}</p>
+          <p class="jr-cap" ref={cap} aria-live="polite" data-test="jr-caption">{bidi(tx(step.caption))}</p>
           {ask && (state !== 'ok') && (
             <div class="jr-answers" role="group" aria-label={tx(J.answer)} data-test="jr-answers">
               {ask.choices.map((c) => { const m = marks[step.id]?.[c.id]; return <button key={c.id} type="button" class={m ?? ''} aria-pressed={!!m} onClick={() => choose(c.id)} data-test={`answer-${c.id}`}>{bidi(tx(c.label))}</button>; })}

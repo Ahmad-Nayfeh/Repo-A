@@ -12,23 +12,29 @@ import { bollardTex, dangerPlate, rmuPanelTex } from './textures';
  * Everything static is added to a Batch (merged per material across all sites); flags and status lamps are instanced.
  */
 export type EquipMats = ReturnType<typeof equipMats>;
-export function equipMats() {
+/**
+ * `look: 'day'` (the daytime 3D lessons, D-107): the same parts in light, low-metal finishes, readable in sunlight without
+ * an environment map: light grey enclosures and tanks, galvanised steel, pale walls and gravel. The night city keeps
+ * the default.
+ */
+export function equipMats(look: 'night' | 'day' = 'night') {
   const std = (o: THREE.MeshStandardMaterialParameters) => lit(new THREE.MeshStandardMaterial(o));
+  const d = look === 'day';
   return {
-    ral7035: std({ color: 0xb3b6af, metalness: 0.3, roughness: 0.45 }),
-    seam: std({ color: 0x3c3e3c, metalness: 0.3, roughness: 0.7 }),
-    dark: std({ color: 0x141516, roughness: 0.8 }),
-    chrome: std({ color: 0xd8dadc, metalness: 0.9, roughness: 0.25 }),
-    concrete: std({ color: 0x8f8a80, roughness: 0.95 }),
+    ral7035: std(d ? { color: 0xd8dbd4, metalness: 0.1, roughness: 0.55 } : { color: 0xb3b6af, metalness: 0.3, roughness: 0.45 }),
+    seam: std(d ? { color: 0x6f736f, roughness: 0.7 } : { color: 0x3c3e3c, metalness: 0.3, roughness: 0.7 }),
+    dark: std({ color: d ? 0x3a3d41 : 0x141516, roughness: 0.8 }),
+    chrome: std(d ? { color: 0xe4e6e8, metalness: 0.3, roughness: 0.3 } : { color: 0xd8dadc, metalness: 0.9, roughness: 0.25 }),
+    concrete: std({ color: d ? 0xd2cbbd : 0x8f8a80, roughness: 0.95 }),
     plate: std({ map: dangerPlate(), roughness: 0.5 }),
-    panelL: std({ map: rmuPanelTex('L'), metalness: 0.3, roughness: 0.45 }),
-    panelT: std({ map: rmuPanelTex('T'), metalness: 0.3, roughness: 0.45 }),
-    bollard: std({ map: bollardTex(), roughness: 0.45, metalness: 0.2 }),
-    steel: std({ color: 0x7d838a, metalness: 0.7, roughness: 0.45 }),
-    tank: std({ color: 0x7a827d, metalness: 0.45, roughness: 0.5 }),
-    porcelain: std({ color: 0x6b3f2a, roughness: 0.25 }),
-    wall: std({ color: 0xcdbfa2, roughness: 0.9 }),
-    gravel: std({ color: 0x5f5a53, roughness: 1 }),
+    panelL: std({ map: rmuPanelTex('L'), metalness: d ? 0.1 : 0.3, roughness: 0.45 }),
+    panelT: std({ map: rmuPanelTex('T'), metalness: d ? 0.1 : 0.3, roughness: 0.45 }),
+    bollard: std({ map: bollardTex(), roughness: 0.45, metalness: d ? 0 : 0.2 }),
+    steel: std(d ? { color: 0xc0c6cc, metalness: 0.25, roughness: 0.5 } : { color: 0x7d838a, metalness: 0.7, roughness: 0.45 }),
+    tank: std(d ? { color: 0xb9c0c3, metalness: 0.15, roughness: 0.55 } : { color: 0x7a827d, metalness: 0.45, roughness: 0.5 }),
+    porcelain: std({ color: d ? 0x8a5038 : 0x6b3f2a, roughness: 0.25 }),
+    wall: std({ color: d ? 0xeadfc8 : 0xcdbfa2, roughness: 0.9 }),
+    gravel: std({ color: d ? 0xb9ae9c : 0x5f5a53, roughness: 1 }),
     glow: new THREE.MeshBasicMaterial({ color: 0xf2f6ff }),
   };
 }

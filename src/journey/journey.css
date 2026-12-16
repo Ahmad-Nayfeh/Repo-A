@@ -1,15 +1,24 @@
 /* The 3D lesson player (D-106). Phone rules from D-096 / D-098: full-width stage, 48 px controls, no scroll trap. */
 .jr-page { max-width: 980px; gap: var(--sp-3); }
-.jr-stage { position: relative; inline-size: 100%; block-size: clamp(260px, 58svh, 640px); border-radius: 16px; overflow: hidden; background: linear-gradient(#0c1730, #3d4560); }
+.jr-stage { position: relative; inline-size: 100%; block-size: clamp(260px, 58svh, 640px); border-radius: 16px; overflow: hidden; background: linear-gradient(#5a92cf, #dbe6ee 70%, #e7d5ae); }
 .jr-host { position: absolute; inset: 0; }
 .jr-host canvas { display: block; inline-size: 100% !important; block-size: 100% !important; outline: none; }
-.jr-msg { position: absolute; inset: auto 16px 16px; margin: 0; color: #dfe6f2; text-align: center; font-size: var(--fs-2); }
-.jr-stage .rmu-tap3d { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--sp-2); padding: var(--sp-4); text-align: center; color: #dfe6f2; }
+.jr-msg { position: absolute; inset: auto 16px 16px; margin: 0; color: #10203a; text-align: center; font-size: var(--fs-2); }
+.jr-stage .rmu-tap3d { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--sp-2); padding: var(--sp-4); text-align: center; color: #10203a; background: rgb(255 255 255 / 0.55); }
 
-/* labels inside the scene: part names and voltages; the choices of a check are buttons */
-.jr-tag { font: 600 14px/1.3 var(--sans); color: #fff; background: rgb(10 16 30 / 0.74); padding: 4px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid rgb(255 255 255 / 0.28); pointer-events: none; }
-.jr-tag.volt { font-family: var(--mono); color: #ffe08a; }
-.jr-tag.on { background: #ffd27a; color: #1a1205; border-color: #ffd27a; }
+/* labels inside the scene (D-107 daytime look): light chips with dark text; a voltage chip in its level's accent colour
+   (--vc, src/journey/palette.ts) with white text (contrast ≥ 4.5:1); an analogy chip dashed, so a comparison is never
+   mistaken for the network; the part being talked about in dark ink. Each pops in when it appears (not under reduced
+   motion). */
+.jr-tag { font: 600 14px/1.3 var(--sans); color: #10203a; background: rgb(255 255 255 / 0.92); padding: 4px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid rgb(16 32 58 / 0.18); box-shadow: 0 1px 6px rgb(16 32 58 / 0.18); pointer-events: none; animation: jrpop 0.42s cubic-bezier(.2,.7,.2,1) both; }
+.jr-tag.volt { font-family: var(--mono); color: #fff; background: var(--vc, #1864ab); border-color: rgb(255 255 255 / 0.7); }
+.jr-tag.value { font-weight: 700; }
+.jr-tag.analogy { background: #fff8e6; border: 2px dashed #b7791f; color: #4a3305; }
+.jr-tag.on { background: #10203a; color: #fff; border-color: #ffb000; box-shadow: 0 0 0 2px #ffb000; }
+.jr-tag.volt.on { background: var(--vc, #1864ab); box-shadow: 0 0 0 2px #10203a; }
+/* opacity and the separate `scale` property only: `transform` belongs to the CSS2D renderer, which places the label */
+@keyframes jrpop { from { opacity: 0; scale: 0.94; } to { opacity: 1; scale: 1; } }
+:root[data-motion='reduce'] .jr-tag { animation: none; }
 .jr-choice { pointer-events: auto; display: flex; align-items: center; justify-content: center; min-block-size: 48px; min-inline-size: 48px; padding: 0 16px; border-radius: 12px; background: #fff; color: #10203a; border: 2px solid #ffd27a; font: 700 15px/1.2 var(--sans); white-space: nowrap; box-shadow: 0 2px 12px rgb(0 0 0 / 0.4); cursor: pointer; }
 .jr-choice:focus-visible { outline: 3px solid var(--focus, #ffbf47); outline-offset: 2px; }
 .jr-choice.ok { background: #17703e; color: #fff; border-color: #17703e; }

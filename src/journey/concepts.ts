@@ -6,7 +6,8 @@
  *
  * Units (whole, then parts, then whole):
  *   0 the big picture: the journey of electricity from plant to home (the 3D lesson «رحلة الكهرباء»)
- *   1 basics shown in that world: alternating current, 60 Hz, power, three-phase
+ *   1 basics shown in that world: four 3D lessons (voltage, current and power; AC and 60 Hz; three phases; why the
+ *     voltage is raised and lowered), then the power and three-phase labs as practice (D-107)
  *   2 the parts up close: package substation, RMU, switching and its mechanical interlocks, transformer, cable
  *   3 when things go wrong: faults, short circuit, protection (fuse, relay, IDMT, transformer protection)
  *   4 operating the network: fault finding, isolation, restoration (the game), safety, interlocking, earthing
@@ -56,7 +57,7 @@ export const CONCEPTS: Concept[] = [
   c('lv', 0, 'الجهد المنخفض', 'Low voltage', 'الجهد الذي تستعمله البيوت: 400/230 V.', 'The voltage homes use: 400/230 V.', ['dist-tx'], 'KSA-01'),
   c('lv-cable', 0, 'كابل الجهد المنخفض', 'Low-voltage cable', 'يحمل الكهرباء من محوّل التوزيع إلى البيوت.', 'Carries electricity from the distribution transformer to the homes.', ['lv', 'cable']),
 
-  // ---- unit 1: basics (lab:power, lab:3ph)
+  // ---- unit 1: basics (3D lessons u1-1 … u1-4, then lab:power and lab:3ph)
   c('ac', 1, 'التيار المتردد', 'Alternating current', 'جهد وتيار يعكسان اتجاههما بمعدل ثابت كل ثانية؛ المحوّل لا يعمل إلا به.', 'Voltage and current that reverse direction at a fixed rate every second; the transformer works only with it.', ['voltage', 'current', 'transformer']),
   c('frequency', 1, 'التردد (60 Hz)', 'Frequency (60 Hz)', 'عدد الدورات الكاملة في الثانية؛ الشبكة السعودية تعمل على 60 Hz.', 'The number of full cycles each second; the Saudi grid runs at 60 Hz.', ['ac'], 'KSA-02, KSA-03'),
   c('rms', 1, 'القيمة الفعّالة', 'RMS value', 'قيمة ثابتة لجهد أو تيار متردد تعطي حرارة التيار المستمر نفسها.', 'The steady value of an AC voltage or current that gives the same heating as direct current.', ['ac']),
@@ -67,6 +68,8 @@ export const CONCEPTS: Concept[] = [
   c('pf', 1, 'معامل القدرة', 'Power factor', 'P ÷ S: نسبة القدرة التي تؤدي عملًا.', 'P ÷ S: the share of the power that does work.', ['pq']),
   c('pfc', 1, 'تحسين معامل القدرة', 'Power-factor correction', 'مكثّفات تعطي Q محليًا فيقل التيار في الشبكة.', 'Capacitors supply Q locally, so the network current falls.', ['pf']),
   c('i2r', 1, 'خسائر I²R', 'I²R losses', 'الحرارة في موصل = مربع التيار × المقاومة.', 'The heat in a conductor = current squared × resistance.', ['losses', 'resistance']),
+  c('energy', 1, 'الطاقة الكهربائية (kWh)', 'Electrical energy (kWh)', 'القدرة × الزمن؛ عدّاد البيت يعدّها بالكيلوواط ساعة (kWh).', 'Power × time; the home\'s meter counts it in kilowatt-hours (kWh).', ['power-basic']),
+  c('ratio', 1, 'نسبة التحويل', 'Turns ratio', 'في المحوّل المثالي نسبة الجهدين = نسبة لفّات الملفين، والتياران بالنسبة المعكوسة.', 'In an ideal transformer the ratio of the voltages equals the ratio of the turns of its two windings; the currents go by the inverse ratio.', ['transformer', 'ac']),
   c('vdrop', 1, 'هبوط الجهد', 'Voltage drop', 'نقص الجهد على طول الكابل بسبب ممانعته والتيار المار فيه.', 'The fall in voltage along a cable caused by its impedance and its current.', ['impedance']),
   c('three-phase', 1, 'النظام ثلاثي الأطوار', 'Three-phase system', 'ثلاثة جهود متساوية بينها 120° في الدورة، على ثلاثة موصلات.', 'Three equal voltages 120° apart in the cycle, on three conductors.', ['ac', 'phase-angle']),
   c('line-phase', 1, 'جهد الخط وجهد الطور', 'Line and phase voltage', 'جهد الخط = √3 × جهد الطور: 400 V بين طورين و 230 V بين طور والتعادل.', 'Line voltage = √3 × phase voltage: 400 V between two phases and 230 V from a phase to neutral.', ['three-phase', 'lv'], 'KSA-01'),
@@ -89,7 +92,6 @@ export const CONCEPTS: Concept[] = [
   c('sf6', 2, 'غاز SF6', 'SF6 gas', 'غاز عازل يملأ خزان الـRMU ويطفئ قوس الفصل.', 'An insulating gas that fills the RMU tank and quenches the switching arc.', ['rmu', 'switch']),
   c('rmu-parts', 2, 'أجزاء الـRMU', 'Parts of the RMU', 'الخزان والقضبان والمفاتيح والمصهر أو القاطع وحجرة الكابل وآلية التشغيل.', 'The tank, busbars, switches, fuse or breaker, cable box and operating mechanism.', ['busbar', 'sf6', 'three-pos', 'cb', 'fuse']),
   c('tx-parts', 2, 'أجزاء المحوّل', 'Parts of the transformer', 'القلب والملفّات والزيت والخزان والعوازل ومبدّل الجهد وخزان التمدّد.', 'Core, windings, oil, tank, bushings, tap changer and conservator.', ['dist-tx']),
-  c('ratio', 2, 'نسبة التحويل', 'Turns ratio', 'نسبة عدد لفّات الملفّين، وهي نسبة الجهدين.', 'The ratio of the turns of the two windings, which is the ratio of the voltages.', ['tx-parts', 'line-phase']),
   c('uk', 2, 'جهد القصر النسبي uk', 'Short-circuit voltage uk', 'ممانعة المحوّل بنسبة مئوية؛ تحدد هبوط الجهد فيه وتيار العطل خلفه.', 'The transformer impedance in per cent; it sets its voltage drop and the fault current behind it.', ['impedance', 'ratio', 'vdrop']),
   c('tx-losses', 2, 'مفاقيد المحوّل وكفاءته', 'Transformer losses and efficiency', 'مفاقيد القلب ثابتة، ومفاقيد الملفات تكبر مع مربع الحمل.', 'Core losses are fixed; winding losses grow with the square of the load.', ['tx-parts', 'i2r']),
   c('tap', 2, 'مبدّل الجهد', 'Tap changer', 'يغيّر عدد اللفّات المستعملة لضبط الجهد الخارج؛ يُشغَّل والمحوّل مفصول.', 'Changes the number of turns used to adjust the output voltage; operated with the transformer off.', ['tx-parts']),
@@ -153,15 +155,16 @@ export const CONCEPT = new Map(CONCEPTS.map((x) => [x.id, x]));
  * concepts it teaches may build on each other in the lab's own order; everything it uses must come from earlier stations.
  */
 export const STATION_CONCEPTS: Record<string, { teaches: string[]; uses: string[] }> = {
-  // unit 1
-  'lab:power': { teaches: ['ac', 'frequency', 'rms', 'phase-angle', 'resistance', 'impedance', 'pq', 'pf', 'pfc', 'i2r', 'vdrop'], uses: ['power-basic', 'cable', 'losses'] },
-  'lab:3ph': { teaches: ['three-phase', 'line-phase', 'neutral', 'star-delta', 'power-3ph'], uses: ['ac', 'pq', 'lv'] },
+  // unit 1: the 3D lessons u1-1 … u1-4 teach resistance, energy, AC, frequency, RMS, phase angle, three phases, the
+  // neutral, line and phase voltage, I²R and the turns ratio (D-107); the two labs practise them and teach the rest
+  'lab:power': { teaches: ['impedance', 'pq', 'pf', 'pfc', 'vdrop'], uses: ['power-basic', 'cable', 'losses', 'resistance', 'ac', 'frequency', 'rms', 'phase-angle', 'i2r'] },
+  'lab:3ph': { teaches: ['star-delta', 'power-3ph'], uses: ['ac', 'pq', 'lv', 'three-phase', 'line-phase', 'neutral'] },
   'check:7': { teaches: [], uses: ['pq', 'power-3ph'] },
   // unit 2
   'gallery:substation': { teaches: ['package', 'lv-board'], uses: ['rmu', 'dist-tx', 'lv-cable', 'ring'] },
   'gallery:rmu': { teaches: ['busbar', 'lbs', 'cb', 'fuse', 'earthing', 'earthing-switch', 'three-pos', 'mech-interlock', 'vpis', 'sf6', 'rmu-parts'], uses: ['rmu', 'ring', 'three-phase', 'resistance'] },
   'gallery:tx': { teaches: ['tx-parts', 'tap'], uses: ['dist-tx'] },
-  'lab:tx': { teaches: ['ratio', 'uk', 'tx-losses', 'dyn11', 'tx-parallel'], uses: ['tx-parts', 'impedance', 'vdrop', 'star-delta', 'line-phase'] },
+  'lab:tx': { teaches: ['uk', 'tx-losses', 'dyn11', 'tx-parallel'], uses: ['tx-parts', 'impedance', 'vdrop', 'star-delta', 'line-phase', 'ratio'] },
   'gallery:cable': { teaches: ['cable-layers', 'cable-screen'], uses: ['cable', 'mv', 'earthing'] },
   'check:6': { teaches: [], uses: ['ratio', 'uk', 'tx-losses', 'dyn11'] },
   // unit 3

@@ -173,11 +173,14 @@ Lab ids (`src/lab/registry.ts`): idmt, sc, 3ph, power, tx, rel, load, cable, pv,
 | path | `src/path/path.ts` | The learning path: units and stations |
 | path | `src/path/titles.ts` | A station's visible name |
 | journey | `src/journey/JourneyPage.tsx` | The 3D lesson player `#/journey/<id>` (D-106): play, pause, back, next, checks, text list |
-| journey | `src/journey/journeyScene.ts` | The 3D world of the journeys: plant to houses, flights, highlights, flows, labels (lazy, three.js) |
-| journey | `src/journey/layout.ts` | Where each part stands, camera views, flow and label ids (pure data) |
-| journey | `src/journey/lesson.ts` | Types of a 3D lesson (steps, checks) and the autoplay time of a step |
+| journey | `src/journey/journeyScene.ts` | The 3D world of the journeys: plant to houses on a bright day (D-107), flights, highlights, flows, labels, shadows by tier (lazy, three.js) |
+| journey | `src/journey/props.ts` | Unit 1's demonstration models and the wave board: water analogy, generator, transformer windings, test cables (D-107; three.js, part of the scene chunk) |
+| journey | `src/journey/palette.ts` | One accent colour per voltage level, for the in-scene labels and the flows (D-107; pure data) |
+| journey | `src/journey/layout.ts` | Where each part stands, camera views, flow, label, prop and board ids (pure data) |
+| journey | `src/journey/lesson.ts` | Types of a 3D lesson (steps, checks, a lesson's own labels, props, board) and the autoplay time of a step |
 | journey | `src/journey/lessons.ts` | The 3D lessons by id |
 | journey | `src/journey/u0.ts` | Unit 0 «رحلة الكهرباء»: the journey of electricity, 17 steps |
+| journey | `src/journey/u1.ts` | Unit 1's four 3D lessons (D-107): voltage, current and power; AC and 60 Hz; three phases; why the voltage is raised and lowered (13 steps each) |
 | journey | `src/journey/concepts.ts` | The concept map: concepts, prerequisites, units, what each station teaches and uses |
 | journey | `src/journey/progress.ts` | Progress `gs.journey.<id>`, the lessons' titles and step counts for the path |
 | map | `src/map/MapPage.tsx` | «استكشف» map page `#/explore` |
