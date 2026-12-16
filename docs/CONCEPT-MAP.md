@@ -30,14 +30,16 @@ encyclopedia entry or glossary term has no place on the map.
 | unit | what | stations (path order) |
 |---|---|---|
 | 0 | The big picture: the journey of electricity from plant to home | `journey:u0` «رحلة الكهرباء» (3D) |
-| 1 | The basics shown in that world: alternating current, 60 Hz, power, three-phase | `lab:power`, `lab:3ph`, `check:7` |
+| 1 | The basics shown in that world: voltage, current and power; alternating current and 60 Hz; three phases; why the voltage is raised and lowered | `journey:u1-1`, `journey:u1-2`, `journey:u1-3`, `journey:u1-4` (3D), then `lab:power`, `lab:3ph` (practice), `check:7` |
 | 2 | The parts up close: package substation, RMU, switching and mechanical interlocks, transformer, cable | `gallery:substation`, `gallery:rmu`, `gallery:tx`, `lab:tx`, `gallery:cable`, `check:6` |
 | 3 | When things go wrong: faults, short circuit, protection (fuse, relay, IDMT, transformer protection) | `lab:sc`, `lab:idmt`, `lab:tprot`, `check:3` |
 | 4 | Operating the network: fault finding, isolation, restoration (the game), safety, interlocking, earthing | `lesson1` … `lesson3`, `field:isolate`, `lesson4`, `lab:ilock`, `lab:earth`, `inspect`, `check:4` |
 | 5 | Planning and growth: cable sizing, transformer loading and heat, EV charging, rooftop PV, reliability | `lab:cable`, `lab:load`, `lab:pv`, `lab:rel`, `review`, `check:5` |
 
-Units 1 to 5 have no 3D lesson yet: their stations are unchanged, in the new order, and the path marks each of these
-units «درسها ثلاثي الأبعاد قيد البناء». The second field procedure (`#/field/restore`) belongs to `restoration` (unit 4).
+Unit 1 has four 3D lessons (D-107), before its two labs, which become their practice: «الجهد والتيار والقدرة»
+(`u1-1`), «التيار المتردد و60 هرتز» (`u1-2`), «الأطوار الثلاثة» (`u1-3`) and «لماذا نرفع الجهد ونخفّضه» (`u1-4`), each 13
+steps (11 teaching steps, then two checks), in the same world and player as Unit 0. Units 2 to 5 have no 3D lesson yet:
+their stations are unchanged, and the path marks each of these units «درسها ثلاثي الأبعاد قيد البناء». The second field procedure (`#/field/restore`) belongs to `restoration` (unit 4).
 The encyclopedia «الموسوعة» stays for looking things up: each big-picture stage and each card links to the station that
 teaches it (`teachingStation()`), for unit 0 to the exact step of the journey (`#/journey/u0?s=<n>`).
 
@@ -51,6 +53,9 @@ teaches it (`teachingStation()`), for unit 0 to the exact step of the journey (`
 | grid substations | 132/13.8 kV (Riyadh; snippet-only) | KSA-31 |
 | distribution | 13.8 kV rings with RMUs; package substations 500, 1000, 1500 kVA, 13.8/0.4 kV | KSA-02 |
 | low voltage | 400/230 V | KSA-01 |
+| frequency band in normal operation (u1-2) | 59.9 to 60.1 Hz | KSA-03 §2.4.2 |
+| LV network four-wire: three phases and the neutral (u1-3) | 4 conductors | KSA-05 |
+| the GCC interconnection runs at 50 Hz and joins the Saudi 60 Hz grid through back-to-back HVDC (u1-2) | 50 Hz | KSA-19 |
 
 The generator's own voltage is not given a number (no public Saudi source in the bibliography); the journey calls it
 «جهد المولّد».
@@ -69,7 +74,19 @@ The generator's own voltage is not given a number (no public Saudi source in the
 - The game's lessons move to unit 4 (operating the network), as the brief says. Nothing is locked: a learner can still
   open lesson 1 at any time from the path, «استكشف» or the control room.
 
-## Concepts by unit (102)
+## Changes of D-107 (Unit 1 in 3D)
+
+- Unit 1's 3D lessons now teach `resistance` (u1-1, with Ohm's law), `energy` (new concept, u1-1: kWh), `ac`,
+  `frequency`, `rms`, `phase-angle` (u1-2), `three-phase`, `neutral`, `line-phase` (u1-3), `i2r` and `ratio` (u1-4).
+  `lab:power` keeps `impedance`, `pq`, `pf`, `pfc`, `vdrop`; `lab:3ph` keeps `star-delta` and `power-3ph`; both use
+  the rest as practice.
+- `ratio` (the turns ratio) moves from unit 2 (`lab:tx`) to unit 1 (u1-4): Unit 0 named the step-up and step-down
+  transformers but never said how a transformer sets its voltage, and u1-4 needs it to say why stepping down raises the
+  current. Its prerequisites are now `transformer` and `ac`; `lab:tx` uses it (Dyn11, uk, parallel operation).
+- I²R and the turns ratio were not covered by Unit 0 with numbers (it said "doubling the current makes four times the
+  heat" in words), so u1-4 is a lesson of its own rather than a deeper Unit 0.
+
+## Concepts by unit (103)
 
 ### Unit 0 · The big picture (23 concepts)
 
@@ -99,28 +116,30 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | `lv` | الجهد المنخفض | Low voltage | The voltage homes use: 400/230 V. | `dist-tx` | journey:u0 step 13 | KSA-01 |
 | `lv-cable` | كابل الجهد المنخفض | Low-voltage cable | Carries electricity from the distribution transformer to the homes. | `lv`, `cable` | journey:u0 step 14 | - |
 
-### Unit 1 · The basics (16 concepts)
+### Unit 1 · The basics (18 concepts)
 
 | id | Arabic | English | one line | prerequisites | taught at | source |
 |---|---|---|---|---|---|---|
-| `ac` | التيار المتردد | Alternating current | Voltage and current that reverse direction at a fixed rate every second; the transformer works only with it. | `voltage`, `current`, `transformer` | lab:power | - |
-| `frequency` | التردد (60 Hz) | Frequency (60 Hz) | The number of full cycles each second; the Saudi grid runs at 60 Hz. | `ac` | lab:power | KSA-02, KSA-03 |
-| `rms` | القيمة الفعّالة | RMS value | The steady value of an AC voltage or current that gives the same heating as direct current. | `ac` | lab:power | - |
-| `phase-angle` | زاوية الطور | Phase angle | How far the current lags or leads the voltage within the cycle, in degrees. | `ac`, `frequency` | lab:power | - |
-| `resistance` | المقاومة | Resistance | What opposes current and turns energy into heat, in ohms (Ω). | `current`, `voltage` | lab:power | - |
+| `ac` | التيار المتردد | Alternating current | Voltage and current that reverse direction at a fixed rate every second; the transformer works only with it. | `voltage`, `current`, `transformer` | journey:u1-2 step 1 | - |
+| `frequency` | التردد (60 Hz) | Frequency (60 Hz) | The number of full cycles each second; the Saudi grid runs at 60 Hz. | `ac` | journey:u1-2 step 4 | KSA-02, KSA-03 |
+| `rms` | القيمة الفعّالة | RMS value | The steady value of an AC voltage or current that gives the same heating as direct current. | `ac` | journey:u1-2 step 9 | - |
+| `phase-angle` | زاوية الطور | Phase angle | How far the current lags or leads the voltage within the cycle, in degrees. | `ac`, `frequency` | journey:u1-2 step 10 | - |
+| `resistance` | المقاومة | Resistance | What opposes current and turns energy into heat, in ohms (Ω). | `current`, `voltage` | journey:u1-1 step 5 | - |
 | `impedance` | الممانعة | Impedance | Resistance and reactance together, opposing alternating current. | `resistance`, `ac` | lab:power | - |
 | `pq` | القدرة الفعّالة وغير الفعّالة والظاهرية | Active, reactive and apparent power | The voltage × current of Unit 0 is S, in VA; P = S × power factor, in W, does the work, and Q swaps energy back and forth. | `power-basic`, `rms`, `phase-angle` | lab:power | - |
 | `pf` | معامل القدرة | Power factor | P ÷ S: the share of the power that does work. | `pq` | lab:power | - |
 | `pfc` | تحسين معامل القدرة | Power-factor correction | Capacitors supply Q locally, so the network current falls. | `pf` | lab:power | - |
-| `i2r` | خسائر I²R | I²R losses | The heat in a conductor = current squared × resistance. | `losses`, `resistance` | lab:power | - |
+| `i2r` | خسائر I²R | I²R losses | The heat in a conductor = current squared × resistance. | `losses`, `resistance` | journey:u1-4 step 2 | - |
+| `energy` | الطاقة الكهربائية (kWh) | Electrical energy (kWh) | Power × time; the home's meter counts it in kilowatt-hours (kWh). | `power-basic` | journey:u1-1 step 10 | - |
+| `ratio` | نسبة التحويل | Turns ratio | In an ideal transformer the ratio of the voltages equals the ratio of the turns of its two windings; the currents go by the inverse ratio. | `transformer`, `ac` | journey:u1-4 step 7 | - |
 | `vdrop` | هبوط الجهد | Voltage drop | The fall in voltage along a cable caused by its impedance and its current. | `impedance` | lab:power | - |
-| `three-phase` | النظام ثلاثي الأطوار | Three-phase system | Three equal voltages 120° apart in the cycle, on three conductors. | `ac`, `phase-angle` | lab:3ph | - |
-| `line-phase` | جهد الخط وجهد الطور | Line and phase voltage | Line voltage = √3 × phase voltage: 400 V between two phases and 230 V from a phase to neutral. | `three-phase`, `lv` | lab:3ph | KSA-01 |
-| `neutral` | التعادل | Neutral | The common return conductor from the star point. | `three-phase` | lab:3ph | - |
+| `three-phase` | النظام ثلاثي الأطوار | Three-phase system | Three equal voltages 120° apart in the cycle, on three conductors. | `ac`, `phase-angle` | journey:u1-3 step 2 | - |
+| `line-phase` | جهد الخط وجهد الطور | Line and phase voltage | Line voltage = √3 × phase voltage: 400 V between two phases and 230 V from a phase to neutral. | `three-phase`, `lv` | journey:u1-3 step 6 | KSA-01 |
+| `neutral` | التعادل | Neutral | The common return conductor from the star point. | `three-phase` | journey:u1-3 step 4 | - |
 | `star-delta` | نجمة ودلتا | Star and delta | The two ways to connect three windings: to a common point, or end to end in a ring. | `three-phase`, `neutral` | lab:3ph | - |
 | `power-3ph` | القدرة ثلاثية الأطوار | Three-phase power | S = √3 × line voltage × current. | `three-phase`, `line-phase`, `pq` | lab:3ph | - |
 
-### Unit 2 · The parts up close (22 concepts)
+### Unit 2 · The parts up close (21 concepts)
 
 | id | Arabic | English | one line | prerequisites | taught at | source |
 |---|---|---|---|---|---|---|
@@ -138,7 +157,6 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | `sf6` | غاز SF6 | SF6 gas | An insulating gas that fills the RMU tank and quenches the switching arc. | `rmu`, `switch` | gallery:rmu | - |
 | `rmu-parts` | أجزاء الـRMU | Parts of the RMU | The tank, busbars, switches, fuse or breaker, cable box and operating mechanism. | `busbar`, `sf6`, `three-pos`, `cb`, `fuse` | gallery:rmu | - |
 | `tx-parts` | أجزاء المحوّل | Parts of the transformer | Core, windings, oil, tank, bushings, tap changer and conservator. | `dist-tx` | gallery:tx | - |
-| `ratio` | نسبة التحويل | Turns ratio | The ratio of the turns of the two windings, which is the ratio of the voltages. | `tx-parts`, `line-phase` | lab:tx | - |
 | `uk` | جهد القصر النسبي uk | Short-circuit voltage uk | The transformer impedance in per cent; it sets its voltage drop and the fault current behind it. | `impedance`, `ratio`, `vdrop` | lab:tx | - |
 | `tx-losses` | مفاقيد المحوّل وكفاءته | Transformer losses and efficiency | Core losses are fixed; winding losses grow with the square of the load. | `tx-parts`, `i2r` | lab:tx | - |
 | `tap` | مبدّل الجهد | Tap changer | Changes the number of turns used to adjust the output voltage; operated with the transformer off. | `tx-parts` | gallery:tx | - |
@@ -208,13 +226,17 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | unit | station | teaches | uses |
 |---|---|---|---|
 | 0 | `journey:u0` (17 steps) | `grid`, `generation`, `voltage`, `current`, `power-basic`, `transformer`, `step-up`, `hv-current`, `losses`, `hv-why`, `transmission`, `step-down`, `bulk`, `substation`, `mv`, `cable`, `feeder`, `ring`, `switch`, `rmu`, `dist-tx`, `lv`, `lv-cable` | - |
-| 1 | `lab:power` | `ac`, `frequency`, `rms`, `phase-angle`, `resistance`, `impedance`, `pq`, `pf`, `pfc`, `i2r`, `vdrop` | `power-basic`, `cable`, `losses` |
-| 1 | `lab:3ph` | `three-phase`, `line-phase`, `neutral`, `star-delta`, `power-3ph` | `ac`, `pq`, `lv` |
+| 1 | `journey:u1-1` (13 steps) | `resistance`, `energy` | `voltage`, `current`, `power-basic`, `lv`, `lv-cable` |
+| 1 | `journey:u1-2` (13 steps) | `ac`, `frequency`, `rms`, `phase-angle` | `voltage`, `current`, `transformer`, `generation`, `grid` |
+| 1 | `journey:u1-3` (13 steps) | `three-phase`, `neutral`, `line-phase` | `transmission`, `ac`, `phase-angle`, `generation`, `current`, `lv-cable`, `lv`, `mv`, `power-basic` |
+| 1 | `journey:u1-4` (13 steps) | `i2r`, `ratio` | `hv-why`, `step-up`, `step-down`, `losses`, `resistance`, `current`, `power-basic`, `transformer`, `ac`, `substation`, `mv`, `lv` |
+| 1 | `lab:power` | `impedance`, `pq`, `pf`, `pfc`, `vdrop` | `power-basic`, `cable`, `losses`, `resistance`, `ac`, `frequency`, `rms`, `phase-angle`, `i2r` |
+| 1 | `lab:3ph` | `star-delta`, `power-3ph` | `ac`, `pq`, `lv`, `three-phase`, `line-phase`, `neutral` |
 | 1 | `check:7` | - | `pq`, `power-3ph` |
 | 2 | `gallery:substation` | `package`, `lv-board` | `rmu`, `dist-tx`, `lv-cable`, `ring` |
 | 2 | `gallery:rmu` | `busbar`, `lbs`, `cb`, `fuse`, `earthing`, `earthing-switch`, `three-pos`, `mech-interlock`, `vpis`, `sf6`, `rmu-parts` | `rmu`, `ring`, `three-phase`, `resistance` |
 | 2 | `gallery:tx` | `tx-parts`, `tap` | `dist-tx` |
-| 2 | `lab:tx` | `ratio`, `uk`, `tx-losses`, `dyn11`, `tx-parallel` | `tx-parts`, `impedance`, `vdrop`, `star-delta`, `line-phase` |
+| 2 | `lab:tx` | `uk`, `tx-losses`, `dyn11`, `tx-parallel` | `tx-parts`, `impedance`, `vdrop`, `star-delta`, `line-phase`, `ratio` |
 | 2 | `gallery:cable` | `cable-layers`, `cable-screen` | `cable`, `mv`, `earthing` |
 | 2 | `check:6` | - | `ratio`, `uk`, `tx-losses`, `dyn11` |
 | 3 | `lab:sc` | `fault`, `short-circuit`, `fault-level`, `per-unit`, `earth-fault`, `ner` | `impedance`, `uk`, `three-phase`, `cable-screen`, `star-delta` |
