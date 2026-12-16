@@ -39,7 +39,7 @@ export const U1_1: Lesson = {
   unit: 1,
   title: T('الجهد والتيار والقدرة', 'Voltage, current and power'),
   sub: T('ما يعنيه كل منها في شارع واحد، مع تشبيه بالماء.', 'What each one means, in one street, with a water analogy.'),
-  done: T('الجهد يدفع، والتيار يسري، والقدرة هي الطاقة في كل ثانية. الدرس التالي: لماذا يتغيّر اتجاه التيار 60 مرة في الثانية.', 'Voltage pushes, current flows, and power is the energy each second. Next: why the current changes direction 60 times a second.'),
+  done: T('الجهد يدفع، والتيار يسري، والقدرة هي الطاقة في كل ثانية. الدرس التالي: لماذا يعكس التيار اتجاهه 120 مرة في الثانية (60 دورة، وفي كل دورة انعكاسان).', 'Voltage pushes, current flows, and power is the energy each second. Next: why the current reverses 120 times a second (60 cycles, two reversals in each).'),
   notes: [
     { kind: 'assume', text: T('تشبيه الماء للتوضيح فقط: الماء ليس كهرباء، وللتشبيه حدود تقولها الخطوة 6.', 'The water analogy only illustrates: water is not electricity, and the analogy has limits, given in step 6.') },
     { kind: 'assume', text: T('قدرات الأجهزة (غلاية 2000 W، مصباح 10 W، مكواة 2300 W) قيم أمثلة من هذا الدرس. وهنا القدرة = الجهد × التيار، وهي أبسط حالة؛ مختبر «القدرة» يضيف معامل القدرة.', 'The appliance powers (a 2000 W kettle, a 10 W lamp, a 2300 W iron) are example values of this lesson. Here power = voltage × current, the simplest case; the power lab adds the power factor.') },
@@ -60,8 +60,8 @@ export const U1_1: Lesson = {
     }),
     step({
       id: 'pressure', view: { at: [WX + 6, 14, WZ], yaw: 26, pitch: 10, dist: 58 }, props: ['water'], flows: ['water'],
-      tags: [tag('p', [WX, 31, WZ], 'ضغط الماء ↔ الجهد V', 'Water pressure ↔ voltage V', { kind: 'analogy' })],
-      caption: T('الجهد يشبه الضغط: هو الدفع الذي يحرّك الكهرباء، ويُقاس بالفولت (V). بلا جهد لا يسري تيار، كما لا يجري الماء بلا ضغط.', 'Voltage is like the pressure: it is the push that moves electricity, measured in volts (V). With no voltage no current flows, as water does not run without pressure.'),
+      tags: [tag('p', [WX, 31, WZ], 'فرق الضغط ↔ الجهد V', 'Pressure difference ↔ voltage V', { kind: 'analogy' })],
+      caption: T('الجهد يشبه فرق الضغط بين طرفي الأنبوب: هو الدفع الذي يحرّك الكهرباء، ويُقاس بالفولت (V) دائمًا بين نقطتين. بلا فرق في الجهد لا يسري تيار، كما لا يجري الماء بين طرفين ضغطهما واحد.', 'Voltage is like the pressure difference between the two ends of the pipe: it is the push that moves electricity, measured in volts (V) and always between two points. With no difference in voltage no current flows, as water does not run between two ends at the same pressure.'),
       teaches: [], uses: ['voltage'],
     }),
     step({
@@ -118,7 +118,7 @@ export const U1_1: Lesson = {
       ask: {
         kind: 'choose', choices: [
           { id: 'flow', at: [WX + 20, 12, WZ], ok: false, label: T('كمية الماء المارّة', 'The amount of water flowing'), why: T('ليس هذا: كمية الماء المارّة في كل ثانية تقابل التيار.', 'Not this one: the amount of water passing each second matches the current.') },
-          { id: 'pressure', at: [WX, 38, WZ], ok: true, label: T('ضغط الماء', 'The water pressure'), why: T('صحيح: الضغط هو الدفع، كما الجهد هو الدفع الذي يحرّك الكهرباء.', 'Right: pressure is the push, as voltage is the push that moves electricity.') },
+          { id: 'pressure', at: [WX, 38, WZ], ok: true, label: T('فرق ضغط الماء', 'The water pressure difference'), why: T('صحيح: فرق الضغط بين طرفين هو الدفع، كما الجهد بين نقطتين هو الدفع الذي يحرّك الكهرباء.', 'Right: the pressure difference between two ends is the push, as the voltage between two points is the push that moves electricity.') },
           { id: 'narrow', at: [WX + 40, 8, WZ], dy: 40, ok: false, label: T('ضيق الأنبوب', 'The narrow pipe'), why: T('ليس هذا: ضيق الأنبوب يقابل المقاومة.', 'Not this one: the narrow pipe matches resistance.') },
         ],
       },
@@ -143,10 +143,10 @@ export const U1_2: Lesson = {
   id: 'u1-2',
   unit: 1,
   title: T('التيار المتردد و60 هرتز', 'Alternating current and 60 Hz'),
-  sub: T('من أين يأتي التردد، ولماذا 60 Hz في السعودية.', 'Where the frequency comes from, and why 60 Hz in Saudi Arabia.'),
+  sub: T('من أين يأتي التردد، وما تردد الشبكة السعودية.', 'Where the frequency comes from, and the Saudi grid\'s frequency.'),
   done: T('التيار في الشبكة يعكس اتجاهه 120 مرة في الثانية (60 دورة)، و230 V قيمته الفعّالة. الدرس التالي: لماذا ثلاثة أطوار.', 'The current in the grid reverses 120 times a second (60 cycles), and 230 V is its RMS value. Next: why three phases.'),
   notes: [
-    { kind: 'assume', text: T('في الرحلة تحركت النقاط في اتجاه واحد لتسهيل الرسم. في هذا الدرس تتأرجح النقاط ذهابًا وإيابًا، مُبطّأة ومكبّرة لتُرى؛ الإلكترونات الحقيقية تتأرجح مسافة أقصر بكثير.', 'On the journey the dots moved one way to keep the drawing simple. In this lesson they swing back and forth, slowed down and enlarged to show; real electrons swing a far shorter distance.') },
+    { kind: 'assume', text: T('في الرحلة تحركت النقاط في اتجاه واحد لتسهيل الرسم. في هذا الدرس تتأرجح النقاط ذهابًا وإيابًا، مُبطّأة ومكبّرة لتُرى؛ الإلكترونات الحقيقية تتأرجح مسافة أقصر بكثير. وفي وضع الحركة المخففة تبقى النقاط واللوحة والمولّد ثابتة، واللوحة تعرض الموجة كاملة.', 'On the journey the dots moved one way to keep the drawing simple. In this lesson they swing back and forth, slowed down and enlarged to show; real electrons swing a far shorter distance. With reduced motion the dots, the board and the generator stand still, and the board shows the whole wave.') },
     { kind: 'assume', text: T('تأخر التيار 30° على اللوحة قيمة مثال من هذا الدرس.', 'The 30° lag of the current on the board is an example value of this lesson.') },
     { kind: 'note', text: LAW },
     { kind: 'note', text: DRAWN },
@@ -165,7 +165,7 @@ export const U1_2: Lesson = {
     }),
     step({
       id: 'cycle', view: { at: [(GX + BX) / 2 + 6, 9.6, GZ], yaw: 0, pitch: 4, dist: 46 }, props: ['gen1'], board: B('sine'),
-      tags: [tag('v', onBoard(0.06, 0.92), 'الجهد v', 'Voltage v', { kind: 'value' }), tag('t', onBoard(0.86, 0.1), 'الزمن ←', 'time →', { kind: 'value' })],
+      tags: [tag('v', onBoard(0.06, 0.92), 'الجهد v', 'Voltage v', { kind: 'value' }), tag('t', onBoard(0.86, 0.1), 'الزمن →', 'time →', { kind: 'value' })],
       caption: T('في كل دورة للمغناطيس يرتفع الجهد ثم ينخفض ثم ينعكس ثم يعود: هذه دورة كاملة. شكلها على اللوحة يُسمّى موجة جيبية.', 'In each turn of the magnet the voltage rises, falls, reverses and comes back: one full cycle. Its shape on the board is called a sine wave.'),
       teaches: [], uses: ['ac'],
     }),
@@ -207,12 +207,12 @@ export const U1_2: Lesson = {
     step({
       id: 'phase', view: BOARD, props: ['gen1'], board: B('vi'),
       tags: [tag('v', onBoard(0.08, 0.92), 'الجهد v', 'Voltage v', { kind: 'value' }), tag('i', onBoard(0.3, 0.13), 'التيار i', 'Current i', { kind: 'value' }), tag('lag', onBoard(0.72, 0.97), 'يتأخر 30°', 'Lags by 30°', { kind: 'value' })],
-      caption: T('الدورة الكاملة 360 درجة (°)، ومدتها عند 60 Hz هي 1 ÷ 60 ثانية = 16.7 ms (جزء من ألف من الثانية). زاوية الطور تقول بكم درجة يتأخر التيار عن الجهد أو يتقدّم عليه في الدورة: هنا يتأخر 30°.', 'A full cycle is 360 degrees (°), and at 60 Hz it lasts 1 ÷ 60 second = 16.7 ms (thousandths of a second). The phase angle says by how many degrees the current lags or leads the voltage in the cycle: here it lags by 30°.'),
+      caption: T('الدورة الكاملة 360 درجة (°)، ومدتها عند 60 Hz هي 1 ÷ 60 ثانية = 16.7 ms (جزء من ألف من الثانية). زاوية الطور تقول بكم درجة تسبق موجةٌ موجةً أخرى في الدورة أو تتأخر عنها، مثل التيار والجهد: هنا يتأخر التيار 30°.', 'A full cycle is 360 degrees (°), and at 60 Hz it lasts 1 ÷ 60 second = 16.7 ms (thousandths of a second). The phase angle says by how many degrees one wave leads or lags another in the cycle, such as the current and the voltage: here the current lags by 30°.'),
       teaches: ['phase-angle'], uses: ['ac', 'frequency'],
     }),
     step({
       id: 'whole', view: VIEW_ALL, labels: ['plant', 'line380', 'bulk', 'sub', 'homes'], flows: [...ALL], ac: true,
-      caption: T('الشبكة كلها، من المولّد إلى البيوت، تعمل بالتيار المتردد على 60 Hz، ويرفع المحوّلات جهدها ويخفضه لأنه متردد.', 'The whole grid, from the generator to the homes, runs on alternating current at 60 Hz, and its transformers can raise and lower the voltage because it alternates.'),
+      caption: T('الشبكة كلها، من المولّد إلى البيوت، تعمل بالتيار المتردد على 60 Hz، وترفع المحوّلات جهدها وتخفضه لأنه متردد.', 'The whole grid, from the generator to the homes, runs on alternating current at 60 Hz, and its transformers can raise and lower the voltage because it alternates.'),
       teaches: [], uses: ['ac', 'frequency', 'transformer'],
     }),
     step({
@@ -260,13 +260,13 @@ export const U1_3: Lesson = {
     step({
       id: 'wires', view: LINE, labels: ['line380'], flows: ['gen', 'hv380'], ac: true,
       tags: [tag('three', [-630, 44, 0], 'ثلاثة موصلات', 'Three conductors', { kind: 'value' })],
-      caption: T('انظر إلى خط النقل: على كل برج ثلاثة موصلات، لا موصل واحد. وكذلك كل خط وكابل في الشبكة حتى الشارع.', 'Look at the transmission line: each tower carries three conductors, not one. So does every line and cable of the grid, down to the street.'),
+      caption: T('انظر إلى خط النقل: على كل برج ثلاثة موصلات للأطوار، لا موصل واحد. وكذلك كل دائرة في الشبكة حتى الشارع، وكابل الشارع يضيف رابعًا هو التعادل.', 'Look at the transmission line: each tower carries three phase conductors, not one. So does every circuit of the grid down to the street, where the cable adds a fourth, the neutral.'),
       teaches: [], uses: ['transmission', 'ac'],
     }),
     step({
       id: 'gen3', view: GEN, props: ['gen3'], board: B('three'),
       tags: [tag('l1', [GX, 16.4, GZ + 2], 'L1', 'L1', { kind: 'value' }), tag('gen', [GX, 19.5, GZ], 'مولّد ثلاثي الأطوار مفتوح للشرح', 'A three-phase generator, opened to show', { kind: 'analogy' })],
-      caption: T('للمولّد الحقيقي ثلاثة ملفات حول المغناطيس، بين كل ملف والذي يليه ثلث دورة، أي 120°. فيعطي ثلاثة جهود مترددة متساوية تُسمّى الأطوار: L1 وL2 وL3.', 'A real generator has three coils around the magnet, each a third of a turn, 120°, from the next. It gives three equal alternating voltages, called the phases: L1, L2 and L3.'),
+      caption: T('للمولّد الحقيقي ثلاثة ملفات حول المغناطيس، بين كل ملف والذي يليه ثلث دورة، أي 120°. فيعطي ثلاثة جهود مترددة متساوية تُسمّى الأطوار: L1 وL2 وL3، والاسم نفسه لموصل كل منها.', 'A real generator has three coils around the magnet, each a third of a turn, 120°, from the next. It gives three equal alternating voltages, called the phases: L1, L2 and L3, a name also given to each one\'s conductor.'),
       teaches: ['three-phase'], uses: ['ac', 'phase-angle', 'generation'],
     }),
     step({
@@ -308,7 +308,7 @@ export const U1_3: Lesson = {
     step({
       id: 'mv', view: { at: [-40, 3, 40], yaw: 20, pitch: 24, dist: 70 }, labels: ['ring'], flows: ['mv'], ac: true,
       tags: [tag('pe', [-40, 12, 40], '13.8 ÷ 1.732 = 7.97 kV', '13.8 ÷ 1.732 = 7.97 kV', { volt: 'v138' })],
-      caption: T('وفي شبكة 13.8 kV الرقم 13.8 kV جهد خط بين طورين. فجهد كل طور إلى الأرض 13.8 ÷ 1.732 = 7.97 kV.', 'In the 13.8 kV network too, 13.8 kV is the line voltage between two phases. So each phase is 13.8 ÷ 1.732 = 7.97 kV to earth.'),
+      caption: T('وفي شبكة 13.8 kV الرقم 13.8 kV جهد خط بين طورين. ولا تعادل في كابلاتها، فجهد كل طور يُقاس إلى الأرض: 13.8 ÷ 1.732 = 7.97 kV.', 'In the 13.8 kV network too, 13.8 kV is the line voltage between two phases. Its cables carry no neutral, so each phase voltage is taken to earth: 13.8 ÷ 1.732 = 7.97 kV.'),
       teaches: [], uses: ['line-phase', 'mv'],
     }),
     step({
@@ -358,7 +358,7 @@ export const U1_4: Lesson = {
   done: T('رفع الجهد يقسم التيار، ويقسم الخسائر على مربع النسبة؛ والمحوّل يغيّر الجهد بنسبة لفّاته. بعد هذا: مختبرا القدرة والأطوار للتمرين.', 'Raising the voltage divides the current, and the losses by the square of the ratio; a transformer changes the voltage by its turns ratio. Next: the power and three-phase labs, to practise.'),
   notes: [
     { kind: 'assume', text: T('المثال: قدرة 10 MW في موصل مقاومته 2 Ω، قيم من هذا الدرس. وهو يستعمل أبسط حالة، P = V × I لدائرة واحدة؛ في الخط ثلاثي الأطوار يقسم √3 التيار أيضًا (مختبر الأطوار).', 'The example, 10 MW in a conductor of 2 Ω, uses values of this lesson. It takes the simplest case, P = V × I for one circuit; on a three-phase line √3 also divides the current (the three-phase lab).') },
-    { kind: 'assume', text: T('المحوّل المثالي: بلا خسائر. المحوّل الحقيقي يفقد جزءًا صغيرًا من القدرة، ومختبر المحوّل يحسبه.', 'An ideal transformer has no losses. A real one loses part of the power, which the transformer lab calculates.') },
+    { kind: 'assume', text: T('المحوّل المثالي: بلا خسائر. المحوّل الحقيقي يفقد جزءًا من القدرة، ومختبر المحوّل يحسبه.', 'An ideal transformer has no losses. A real one loses part of the power, which the transformer lab calculates.') },
     { kind: 'note', text: T('ملفا المحوّل في المشهد فيهما لفّات أقل بكثير من المحوّل الحقيقي.', 'The windings in the scene have far fewer turns than a real transformer.') },
     { kind: 'note', text: LAW },
     { kind: 'note', text: DRAWN },
@@ -400,7 +400,7 @@ export const U1_4: Lesson = {
       teaches: [], uses: ['i2r', 'hv-why'],
     }),
     step({
-      id: 'coils', view: COILS, props: ['coils'], labels: ['sub'],
+      id: 'coils', view: COILS, props: ['coils'],
       tags: [tag('n1', [CX - 9.5, 9, CZ + 2], 'N1', 'N1', { kind: 'value' }), tag('n2', [CX + 9.5, 9, CZ + 2], 'N2', 'N2', { kind: 'value' }), tag('core', [CX, 18, CZ], 'قلب من الحديد', 'Iron core')],
       caption: T('المحوّل ملفان على قلب من الحديد: الابتدائي فيه N1 لفّة والثانوي N2 لفّة. في المحوّل المثالي (بلا خسائر) نسبة الجهدين = نسبة اللفّات: V1 ÷ V2 = N1 ÷ N2.', 'A transformer is two windings on an iron core: the primary has N1 turns and the secondary N2 turns. In an ideal transformer (no losses) the ratio of the voltages = the ratio of the turns: V1 ÷ V2 = N1 ÷ N2.'),
       teaches: ['ratio'], uses: ['transformer', 'ac'],
@@ -408,7 +408,7 @@ export const U1_4: Lesson = {
     step({
       id: 'example', view: COILS, props: ['coils'],
       tags: [tag('v1', [CX - 9.5, 14, CZ + 2], '132 kV', '132 kV', { volt: 'v132' }), tag('v2', [CX + 9.5, 14, CZ + 2], '13.8 kV', '13.8 kV', { volt: 'v138' }), tag('r', [CX, 2.5, CZ + 4], '132 ÷ 13.8 = 9.57', '132 ÷ 13.8 = 9.57', { kind: 'value' })],
-      caption: T('في محوّل 132/13.8 kV نسبة الجهدين 132 ÷ 13.8 = 9.57. وإذا وُصل ملفاه بالطريقة نفسها على الجانبين فهذه أيضًا نسبة اللفّات N1 ÷ N2.', 'In a 132/13.8 kV transformer the voltage ratio is 132 ÷ 13.8 = 9.57. If its windings are connected the same way on both sides, this is also the turns ratio N1 ÷ N2.'),
+      caption: T('في محوّل 132/13.8 kV نسبة الجهدين 132 ÷ 13.8 = 9.57. وإذا وُصل ملفاه بالطريقة نفسها على الجانبين (طرق التوصيل في مختبر الأطوار) فهذه أيضًا نسبة اللفّات N1 ÷ N2.', 'In a 132/13.8 kV transformer the voltage ratio is 132 ÷ 13.8 = 9.57. If its windings are connected the same way on both sides (the ways of connecting them are in the three-phase lab), this is also the turns ratio N1 ÷ N2.'),
       teaches: [], uses: ['ratio', 'substation'],
     }),
     step({

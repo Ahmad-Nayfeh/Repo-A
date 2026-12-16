@@ -117,8 +117,11 @@ test('reduced motion: steps cut (no flight) and the dots stand still, so the sce
   await page.goto('/#/journey/u0?s=2');
   await scene(page);
   expect(await page.evaluate(() => (window as W).__journey!.reduced)).toBe(true);
+  const f0 = await page.evaluate(() => (window as W).__journey!.frames);
   await page.locator('[data-test=jr-next]').click();
-  await page.waitForFunction(() => (window as W).__journey!.stage.idle, null, { timeout: 20_000 });
+  await expect(page.locator('[data-test=jr-count]')).toHaveText('الخطوة 3 من 17');
+  // the cut is drawn (and one more frame measures its new labels, review r2 I-1), then the loop stops
+  await page.waitForFunction((f) => (window as W).__journey!.frames > f && (window as W).__journey!.stage.idle, f0, { timeout: 20_000 });
   // no loop runs on its own: over three seconds at most one stray frame (a resize or a label), not an animation
   const f = await page.evaluate(() => (window as W).__journey!.frames);
   await page.waitForTimeout(3000);
@@ -274,4 +277,59 @@ test('quality tiers: the medium tier draws sun shadows and stays within 110 draw
   await page.goto('/#/journey/u0?s=10');
   await scene(page);
   expect(await page.evaluate(() => (window as W).__journey!.shadowsOn)).toBe(false);
+});
+
+test('review r2 I-1: under reduced motion (cuts), every label of every Unit 1 step is wholly inside the stage at 360 px, both languages', async ({ browser }) => {
+  test.setTimeout(600_000);
+  for (const lang of ['ar', 'en'] as const) {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await init(page, { lang, extra: { ...all, 'gs.motion': 'reduce' } });
+    for (const id of U1) for (let st = 1; st <= 13; st++) {
+      await page.goto(`/#/journey/${id}?s=${st}`);
+      await scene(page);
+      await page.waitForFunction(() => (window as W).__journey!.stage.idle, null, { timeout: 20_000 });
+      const bad = await page.evaluate(() => {
+        const s = document.querySelector('[data-test=jr-stage]')!.getBoundingClientRect();
+        return [...document.querySelectorAll<HTMLElement>('.jr-tag, .jr-choice')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').map((e) => ({ t: e.textContent, r: e.getBoundingClientRect() }))
+          .filter(({ r }) => r.left < s.left - 0.5 || r.right > s.right + 0.5 || r.top < s.top - 0.5 || r.bottom > s.bottom + 0.5).map((x) => x.t);
+      });
+      expect(bad, `${lang} ${id} step ${st}`).toEqual([]);
+    }
+    await ctx.close();
+  }
+});
+
+test('review r2 I-2: the caption is never under the controls: every Unit 0 and Unit 1 step, both languages, 360 and 412 px', async ({ browser }) => {
+  test.setTimeout(600_000);
+  for (const [w, h] of [[360, 740], [412, 915]] as const) for (const lang of ['ar', 'en'] as const) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await init(page, { lang, extra: all });
+    for (const id of ['u0', ...U1]) {
+      const n = id === 'u0' ? 17 : 13;
+      await page.goto(`/#/journey/${id}?s=1`);
+      await scene(page);
+      for (let st = 1; st <= n; st++) {
+        if (st > 1) await page.locator('[data-test=jr-next]').click();
+        await expect(page.locator('[data-test=jr-count]')).toHaveText(lang === 'ar' ? `الخطوة ${st} من ${n}` : `Step ${st} of ${n}`);
+        const gap = await page.evaluate(() => {
+          const ctl = document.querySelector('.jr-ctl')!.getBoundingClientRect().top;
+          const last = document.querySelector('[data-test=jr-said]') ?? document.querySelector('[data-test=jr-caption]');
+          return ctl - last!.getBoundingClientRect().bottom;
+        });
+        expect(gap, `${w} ${lang} ${id} step ${st}: caption above the controls`).toBeGreaterThanOrEqual(-0.5);
+      }
+    }
+    await ctx.close();
+  }
+});
+
+test('a lesson label reused with other text is rewritten (u1-4: 725 A, then 75.8 A)', async ({ page }) => {
+  await init(page, { extra: all });
+  await page.goto('/#/journey/u1-4?s=4');
+  await scene(page);
+  await expect(page.locator('.jr-tag[data-id="t:i"]')).toContainText('725');
+  await page.locator('[data-test=jr-next]').click();
+  await expect(page.locator('.jr-tag[data-id="t:i"]')).toContainText('75.8');
 });

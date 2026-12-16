@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { lang, store } from '../i18n/i18n';
 import { bidi } from '../lab/kit/bidi';
 import { Icon } from '../ui/icons';
@@ -135,13 +135,32 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
   const chooseRef = useRef(choose);
   chooseRef.current = choose;
 
+  // the text box (caption, and on a check its answer line) is as tall as the tallest one of the lesson: the longest
+  // teaching caption, or a check's question with its longest answer reason (measured once per lesson and language, and
+  // again when the width or the font changes); so on a phone the stage takes what is left, the sticky controls never
+  // cover a caption or an answer (review r2 I-2), and the stage does not resize from step to step
+  const probe = useRef<HTMLDivElement>(null);
+  const [capH, setCapH] = useState(0);
+  const teachMax = lesson ? lesson.steps.filter((x) => !x.ask).reduce((a, x) => (tx(x.caption).length > tx(a.caption).length ? x : a), lesson.steps[0]!) : null;
+  const askMax = lesson?.steps.filter((x) => x.ask).flatMap((x) => x.ask!.choices.map((c) => ({ q: tx(x.caption), a: `${tx(c.why)} ${tx(J.again)}` })))
+    .reduce<{ q: string; a: string } | null>((m, x) => (!m || x.q.length + x.a.length > m.q.length + m.a.length ? x : m), null) ?? null;
+  useLayoutEffect(() => {
+    const el = probe.current;
+    if (!el) return undefined;
+    const read = () => setCapH(Math.ceil(Math.max(...[...el.children].map((c) => c.getBoundingClientRect().height))));
+    read();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(read) : null;
+    for (const c of el.children) ro?.observe(c);
+    return () => ro?.disconnect();
+  }, [id, lg, ended]);
+
   if (!lesson || !step) return <section class="ds-page screen"><PageHead title={tx(J.missing)} /></section>;
   const solved = !!step.ask && Object.values(marks[step.id] ?? {}).includes('ok');
   const nextSt = ended ? pathState(livePathCtx()).next : null;
   const ask = step.ask;
 
   return (
-    <section class="jr-page ds-page screen" data-test="journey">
+    <section class="jr-page ds-page screen" data-test="journey" style={capH ? { '--jr-cap-h': `${capH}px` } : undefined}>
       <PageHead title={bidi(tx(lesson.title))} sub={bidi(tx(lesson.sub))} />
       <div class="jr-stage" dir="ltr" data-test="jr-stage">
         <div class="jr-host" ref={host} />
@@ -166,6 +185,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
             {lesson.steps.map((x, k) => <i key={`${x.id}-${k === i ? `${i}-${lg}` : ''}`} class={k < i ? 'done' : k === i ? 'now' : ''} style={k === i ? { '--dur': `${dur}s`, '--ps': playing && live && !ask ? 'running' : 'paused' } : undefined} />)}
           </div>
           <p class="jr-count" data-test="jr-count">{fill(tx(J.step), { n: i + 1, t: n })}</p>
+          <div class="jr-text">
           <p class="jr-cap" ref={cap} aria-live="polite" data-test="jr-caption">{bidi(tx(step.caption))}</p>
           {ask && (state !== 'ok') && (
             <div class="jr-answers" role="group" aria-label={tx(J.answer)} data-test="jr-answers">
@@ -173,6 +193,11 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
             </div>
           )}
           {ask && <p class={`jr-said${solved ? ' ok' : ''}`} aria-live="polite" data-test="jr-said">{said[step.id] ? bidi(said[step.id]!) : ''}</p>}
+          </div>
+          <div class="jr-probe" ref={probe} aria-hidden="true">
+            {teachMax && <div class="jr-text"><p class="jr-cap">{bidi(tx(teachMax.caption))}</p></div>}
+            {askMax && <div class="jr-text"><p class="jr-cap">{bidi(askMax.q)}</p><p class="jr-said">{bidi(askMax.a)}</p></div>}
+          </div>
           <div class="jr-ctl">
             <button type="button" class="ds-btn" onClick={() => { if (i > 0) go(i - 1); }} aria-disabled={i === 0} data-test="jr-prev"><Icon name="chev" size={18} class="flip-rtl back-chev" /> {tx(J.prev)}</button>
             <button type="button" class="jr-play" onClick={() => { if (!ask) setPlaying(!playing); }} data-playing={playing ? '1' : '0'} aria-label={tx(playing && !ask ? J.pause : J.play)} title={tx(playing && !ask ? J.pause : J.play)} aria-disabled={!!ask} data-test="jr-play"><Icon name={playing && !ask ? 'pause' : 'play'} size={24} /></button>

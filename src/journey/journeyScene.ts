@@ -659,7 +659,8 @@ export class JourneyScene {
     const el = document.createElement('div');
     el.className = `jr-tag${cls}`;
     el.dataset.id = id; el.setAttribute('aria-hidden', 'true'); // the caption and the step list say the same in text
-    el.dir = volt ? 'ltr' : document.documentElement.dir || 'auto';
+    // a pure value («380 kV») reads left to right; a chip with Arabic words keeps the page's direction (review r2 m-1)
+    el.dir = volt && !/[\u0600-\u06FF]/.test(text) ? 'ltr' : document.documentElement.dir || 'auto';
     if (volt) el.style.setProperty('--vc', VOLT_COLOR[volt]);
     isolate(el, text);
     return el;
@@ -673,17 +674,27 @@ export class JourneyScene {
       this.tags.set(id, { el, obj });
     }
   }
-  /** A lesson's own label (D-107), made the first time a step shows it. */
+  /**
+   * A lesson's own label (D-107), made the first time a step shows it. Steps may reuse an id with other text or another
+   * voltage («I = 725 A», then «I = 75.8 A»): the label is then rewritten, never shown stale.
+   */
   private lessonTag(t: Tag) {
-    const key = `t:${t.id}`;
+    const key = `t:${t.id}`, text = t.text[this.opts.lang];
+    const cls = t.volt ? ' volt' : t.kind === 'analogy' ? ' analogy' : t.kind === 'value' ? ' value' : '';
     let x = this.tags.get(key);
     if (!x) {
-      const cls = t.volt ? ' volt' : t.kind === 'analogy' ? ' analogy' : t.kind === 'value' ? ' value' : '';
-      const el = this.tagEl(key, t.text[this.opts.lang], cls, t.volt);
+      const el = this.tagEl(key, text, cls, t.volt);
       const obj = new CSS2DObject(el); obj.visible = false;
       this.overlay.group.add(obj);
       x = { el, obj }; this.tags.set(key, x);
+    } else if (x.el.dataset.text !== text || x.el.dataset.cls !== cls + (t.volt ?? '')) {
+      x.el.className = `jr-tag${cls}`;
+      x.el.dir = t.volt && !/[\u0600-\u06FF]/.test(text) ? 'ltr' : document.documentElement.dir || 'auto';
+      if (t.volt) x.el.style.setProperty('--vc', VOLT_COLOR[t.volt]); else x.el.style.removeProperty('--vc');
+      isolate(x.el, text);
+      this.widths.delete(key);
     }
+    x.el.dataset.text = text; x.el.dataset.cls = cls + (t.volt ?? '');
     x.obj.position.set(...t.at);
     return key;
   }
@@ -782,8 +793,9 @@ export class JourneyScene {
       if (this.shadows && (this.view?.dist ?? 0) <= SHADOW_DIST) this.fitShadow(this.target, this.view!.dist);
       if (k >= 0.72 && this.pending) this.applyLabels();
       if (k >= 1) { this.flight = null; this.applyLabels(); } else busy = true;
-    } else if (this.view && moving) {
-      // a slow drift on the view (±2.5° of yaw over 26 s), as a filmed shot keeps moving
+    } else if (this.view && moving && this.stage.tier !== 'low') {
+      // a slow drift on the view (±2.5° of yaw over 26 s), as a filmed shot keeps moving; not on the low tier, where
+      // ambient motion is off to save the battery (src/three/tiers.ts; review r2 m-11)
       this.drift += f.dt;
       this.place(this.view, 2.5 * Math.sin((this.drift / 26) * 2 * Math.PI));
       busy = true;
@@ -791,6 +803,7 @@ export class JourneyScene {
     this.camera.lookAt(this.target);
     this.camera.updateMatrixWorld();
     this.declutter();
+    if (this.unmeasured) { this.retries++; busy = true; } else this.retries = 0;
     // fade and light levels ease towards their targets (about 0.6 s)
     const ease = (o: { k: number; target: number }) => { const d = o.target - o.k; if (Math.abs(d) < 0.01) { o.k = o.target; return false; } o.k += d * Math.min(1, f.dt * 5); return true; };
     for (const [id, d] of this.dim) {
@@ -831,7 +844,11 @@ export class JourneyScene {
    */
   private widths = new Map<string, number>();
   private order: string[] = [];
+  /** a shown label had no width yet (CSS2D displays it on the next render): one more frame places it (review r2 I-1) */
+  private unmeasured = false;
+  private retries = 0;
   private declutter() {
+    this.unmeasured = false;
     const { w: W, h: H } = this.stage.size(), placed: [number, number, number, number][] = [], p = v(0, 0, 0);
     // the step's own order is the priority: a label that still collides after one nudge upwards is hidden, so a label
     // never drifts away from its part (spatial contiguity)
@@ -840,7 +857,7 @@ export class JourneyScene {
       p.copy(t.obj.position).project(this.camera);
       const behind = p.z > 1;
       let wd = this.widths.get(id) ?? 0;
-      if (!wd) { wd = t.el.offsetWidth; if (wd) this.widths.set(id, wd); }
+      if (!wd) { wd = t.el.offsetWidth; if (wd) this.widths.set(id, wd); else if (!behind && p.z >= -1 && this.retries < 3) this.unmeasured = true; }
       const hw = (wd || 100) / 2 + 3, hh = 17;
       // a label near an edge slides inwards (it stays whole on a phone); one behind the camera hides
       // both axes (review r1 I-3): a label at the bottom of a whole view stays whole too
