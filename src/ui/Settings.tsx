@@ -4,6 +4,7 @@ import { t, lang, setLang, digits, setDigits, store, fmt } from '../i18n/i18n';
 import { isMuted, setMuted, isVoiceOn, setVoiceOn } from '../audio/synth';
 import { ENGINE_VERSION } from '../engine/version';
 import { webglOk } from '../three/gpu';
+import { diagText, fallbackLevel, readDiag, setFallbackLevel } from '../three/diag';
 import { Icon } from './icons';
 import { PageHead } from './PageHead';
 import { motionPref, setMotionPref, type MotionPref } from './motion';
@@ -78,6 +79,8 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
           options={[{ v: 'auto', label: t('q_auto') }, { v: 'low', label: t('q_low') }, { v: 'medium', label: t('q_medium') }, { v: 'high', label: t('q_high') }]} />
       </Group>}
 
+      <Diag3dBlock />
+
       <Transfer />
 
       <Group title={t('st_about')} icon="info">
@@ -90,6 +93,30 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
         <p dir="auto">{t('title')} · {t('st_version', { v: String(ENGINE_VERSION) })}</p>
       </footer>
     </div>
+  );
+}
+
+/**
+ * «تشخيص العرض ثلاثي الأبعاد» (D-108): the last self-check of the 3D lesson scene (src/three/diag.ts): the GPU as the
+ * browser names it, the quality tier, the fallback the scene stepped down to and any shader error, with a copy button so a
+ * report is one tap; and a button that tries the full 3D again.
+ */
+function Diag3dBlock() {
+  const [d] = useState(readDiag);
+  const [lv, setLv] = useState(fallbackLevel);
+  const [copied, setCopied] = useState(false);
+  const text = diagText(d, lv);
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { (document.getElementById('st-diag') as HTMLTextAreaElement | null)?.select(); } };
+  return (
+    <section class="set-group" data-test="diag3d">
+      <h2 class="set-h"><Icon name="cube" size={16} /> {t('st_diag')}</h2>
+      <p class="set-note">{lv > 0 ? t('st_diagFallback', { n: String(lv) }) : t('st_diagOk')}</p>
+      <textarea id="st-diag" class="set-diag" readOnly rows={5} dir="ltr" value={text} aria-label={t('st_diag')} />
+      <div class="set-row">
+        <button type="button" class="ds-btn" onClick={copy} data-test="diag-copy">{copied ? t('st_diagCopied') : t('st_diagCopy')}</button>
+        {lv > 0 && <button type="button" class="ds-btn" onClick={() => { setFallbackLevel(0); setLv(0); }} data-test="diag-reset">{t('st_diagReset')}</button>}
+      </div>
+    </section>
   );
 }
 

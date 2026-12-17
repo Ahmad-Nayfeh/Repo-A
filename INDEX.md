@@ -107,6 +107,7 @@ Lab ids (`src/lab/registry.ts`): idmt, sc, 3ph, power, tx, rel, load, cable, pv,
 | 3D | `src/three/overlay.ts` | HTML label overlay |
 | 3D | `src/three/tiers.ts` | GPU quality tiers, `gs.q3d` override |
 | 3D | `src/three/gpu.ts` | Renderer facts without three.js (entry-safe) |
+| 3D | `src/three/diag.ts` | 3D self-check report and fallback level (`gs.diag3d`, `gs.q3dFallback`; D-108), entry-safe, shown in Settings |
 | 3D | `src/three/anim.ts` | Photosensitive-safe time effects |
 | 3D | `src/three/declutter.ts` | Hotspot declutter rule (pure) |
 | 3D | `src/three/spots.ts` | Numbered part pins shared by the exhibits |

@@ -15,6 +15,7 @@ import { readJourney, saveJourney } from './progress';
 import { J, LABELS } from './strings';
 import type { LabelId } from './layout';
 import type { JourneyScene } from './journeyScene';
+import { MAX_FALLBACK, fallbackLevel, setFallbackLevel, writeDiag } from '../three/diag';
 import './journey.css';
 
 /**
@@ -54,6 +55,8 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
   const [scene, setScene] = useState<JourneyScene | null>(null);
   const [start, setStart] = useState(() => start3d() !== 'tap');
   const [state, setState] = useState<'loading' | 'ok' | 'nogl' | 'tap'>('loading');
+  // the device's 3D fallback level (src/three/diag.ts): the scene checks itself and steps down when it draws nothing
+  const [fb, setFb] = useState(fallbackLevel);
   const host = useRef<HTMLDivElement>(null);
   const shown = useRef<JourneyScene | null>(null);
   const endH = useRef<HTMLHeadingElement>(null);
@@ -70,14 +73,20 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
   // the scene: its chunk loads at once, it is built once the page is on screen (D-084)
   useEffect(() => {
     if (!lesson) return undefined;
-    if (!glOk()) { setState('nogl'); return undefined; }
+    if (!glOk() || fb >= MAX_FALLBACK) { setState('nogl'); return undefined; }
     if (!start) { setState('tap'); return undefined; }
     setState('loading');
     let alive = true, sc: JourneyScene | null = null;
     void Promise.all([import('./journeyScene'), afterPageShown()]).then(([m]) => {
       if (!alive || !host.current) return;
       const labels = Object.fromEntries(Object.entries(LABELS).map(([k, v]) => [k, tx(v)])) as Record<LabelId, string>;
-      try { sc = new m.JourneyScene(host.current, { quality: store.get('gs.q3d'), labels, lang: L(), name: tx(lesson.title), onChoice: (c) => chooseRef.current(c) }); }
+      const failBelow = Number(store.get('gs.dev.q3dFail') ?? NaN);
+      const onHealth = (ok: boolean, d: Parameters<typeof writeDiag>[0]) => {
+        writeDiag(ok ? d : { ...d, note: [d.note, `stepped down to fallback level ${fb + 1}`].filter(Boolean).join('; ') });
+        if (ok || !alive) return;
+        setFallbackLevel(fb + 1); setFb(fb + 1);
+      };
+      try { sc = new m.JourneyScene(host.current, { quality: store.get('gs.q3d'), labels, lang: L(), name: tx(lesson.title), onChoice: (c) => chooseRef.current(c), fallback: fb, onHealth, failBelow: Number.isFinite(failBelow) ? failBelow : undefined }); }
       catch { setState('nogl'); return; }
       (window as unknown as { __journey?: JourneyScene }).__journey = sc;
       setScene(sc); setState('ok');
@@ -87,7 +96,7 @@ export function JourneyPage({ id, s }: { id: string; s: string | null; go: (h: s
       const w = window as unknown as { __journey?: JourneyScene };
       if (sc && w.__journey === sc) delete w.__journey;
     };
-  }, [lg, start]);
+  }, [lg, start, fb]);
 
   // the scene follows the step (the first step on a new scene is a cut)
   useEffect(() => {

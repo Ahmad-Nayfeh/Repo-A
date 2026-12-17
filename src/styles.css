@@ -736,6 +736,8 @@ table.settings tr.hi th { color: var(--warn); }
 .set-h { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: var(--fs-2); font-weight: 700; color: var(--text); }
 .set-h .ico { color: var(--accent); }
 :root[lang='en'] .set-h { letter-spacing: .06em; text-transform: uppercase; }
+.set-note { margin: 0; color: var(--muted); font-size: var(--fs-2); }
+.set-diag { inline-size: 100%; box-sizing: border-box; font: 13px/1.45 var(--mono); color: var(--text); background: var(--panel); border: 1px solid var(--line2); border-radius: 10px; padding: var(--sp-2); resize: vertical; }
 .set-card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--card-r); box-shadow: var(--card-shadow); overflow: hidden; }
 .set-card.pad { padding: 16px; }
 .set-row {

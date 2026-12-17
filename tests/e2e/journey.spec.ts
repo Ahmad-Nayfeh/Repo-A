@@ -427,3 +427,50 @@ test('Unit 2 without WebGL: the transformer check runs as buttons, and the cable
   await page.locator('[data-test=answer-v57]').click();
   await expect(page.locator('[data-test=jr-said]')).toContainText('√3');
 });
+
+// ---------------------------------------------------------------- the 3D self-check and fallback (D-108)
+test('a GPU that fails a shader: the scene steps down by itself, still draws the world, and Settings shows a copyable report', async ({ page }) => {
+  test.setTimeout(180_000);
+  // pretend every program fails at level 0 only (developer switch): the scene must rebuild at level 1 and pass
+  await init(page, { extra: { ...all, 'gs.dev.q3dFail': '0' } });
+  await page.goto('/#/journey/u0?s=6');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('gs.q3dFallback')), { timeout: 90_000 }).toBe('1');
+  await page.waitForFunction(() => { const j = (window as W).__journey as unknown as { level: number; health: { pixels: string } | null; frames: number } | undefined; return !!j && j.level === 1 && !!j.health && j.frames > 0; }, null, { timeout: 90_000 });
+  expect(await page.evaluate(() => (window as W).__journey!.shadowsOn)).toBe(false);
+  const d = await page.evaluate(() => JSON.parse(localStorage.getItem('gs.diag3d')!));
+  expect(d.fallback).toBe(1);
+  expect(d.pixels).toBe('ok');
+  expect(d.errors).toEqual([]);
+  await page.goto('/#/settings');
+  await expect(page.locator('[data-test=diag3d]')).toContainText('1');
+  await expect(page.locator('#st-diag')).toHaveValue(/fallback level used: 1/);
+  await page.locator('[data-test=diag-reset]').click();
+  expect(await page.evaluate(() => localStorage.getItem('gs.q3dFallback'))).toBeNull();
+});
+
+test('a GPU that fails at every level: the lesson runs as text with its checks as buttons, never an empty scene', async ({ page }) => {
+  test.setTimeout(240_000);
+  await init(page, { extra: { ...all, 'gs.dev.q3dFail': '2' } });
+  await page.goto('/#/journey/u0?s=17');
+  await expect(page.locator('[data-test=jr-nogl]')).toBeVisible({ timeout: 200_000 });
+  expect(await page.evaluate(() => localStorage.getItem('gs.q3dFallback'))).toBe('3');
+  await page.locator('[data-test=answer-v400]').click();
+  await expect(page.locator('[data-test=answer-v400]')).toHaveClass(/ok/);
+});
+
+test('high tier on a desktop, playing through flights (the owner\'s 1.8.0 report): the world stays drawn, no fallback, within 110 draw calls', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { localStorage.setItem('gs.lang', 'ar'); localStorage.setItem('gs.theme', 'dark'); localStorage.setItem('gs.q3d', 'high'); localStorage.setItem('gs.journey.u0', '{"step":0,"max":0,"done":false,"updatedAt":1}'); });
+  await page.goto('/#/journey/u0');
+  await scene(page);
+  for (let i = 0; i < 3; i++) { await page.locator('[data-test=jr-next]').click(); await page.waitForTimeout(4500); }
+  const r = await page.evaluate(() => { const j = (window as W).__journey as unknown as { level: number; health: { pixels: string; errors: string[] } | null; peakCalls: number }; return { level: j.level, health: j.health, peak: j.peakCalls }; });
+  expect(r.level).toBe(0);
+  expect(r.health?.pixels).toBe('ok');
+  expect(r.health?.errors).toEqual([]);
+  expect(r.peak).toBeLessThanOrEqual(110);
+  expect(await page.evaluate(() => localStorage.getItem('gs.q3dFallback'))).toBeNull();
+  await ctx.close();
+});

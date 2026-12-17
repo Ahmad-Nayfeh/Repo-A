@@ -17,6 +17,7 @@ import { VOLT_COLOR, WATER_COLOR, type VoltId } from './palette';
 import { Props, propFlows } from './props';
 import { Closeups, setFlows } from './closeup';
 import { RUN } from '../lab/kit/bidi';
+import { flatPicture, type Diag3d } from '../three/diag';
 
 /**
  * The 3D world of the journeys (D-106; daytime look D-107): plant, step-up transformer, 380 kV line, bulk supply
@@ -26,7 +27,7 @@ import { RUN } from '../lab/kit/bidi';
  * its equipment models in their light day finish (`equipMats('day')`, `gridStation`, `rmuKiosk`).
  *
  * Look (D-107): a sky gradient with a warm sun and a matching haze; a hemisphere fill; soft sun shadows only where the
- * tier affords them (high: 2048² soft, medium: 1024², low: none) and a soft contact shadow under every building on
+ * tier affords them (high: 2048², PCF with a wider radius; medium: 1024²; low: none) and a soft contact shadow under every building on
  * every tier (one draw call); a light sand ground with a fine grain, paved district, asphalt roads with markings,
  * walled house plots and palms (instanced). One accent colour per voltage level (src/journey/palette.ts) on the
  * labels, the moving dots and the underground cables, which are drawn on the surface so they show.
@@ -49,6 +50,12 @@ export interface JourneyOpts {
   /** accessible name of the canvas */
   name: string;
   onChoice: (id: string) => void;
+  /** the fallback level to build at (src/three/diag.ts: 0 all, 1 no shadows or room light, 2 also plain materials) */
+  fallback?: number;
+  /** the self-check after the first landing (shader programs linked, picture not flat); `ok: false` asks the player to step down */
+  onHealth?: (ok: boolean, d: Diag3d) => void;
+  /** developer and test switch: pretend a shader failed at this level and below (`gs.dev.q3dFail`) */
+  failBelow?: number;
 }
 
 const LABEL_AT: Record<LabelId, V3> = {
@@ -70,7 +77,7 @@ const HAZE = new THREE.Color(0xdbe6ee);
 /** the fade of a part that is not in focus: towards the haze, so the world stays light (not darkened) */
 const FADE = 0.62;
 /** views farther than this keep the last shadow map (D-107) */
-const SHADOW_DIST = 420;
+const SHADOW_DIST = 260; // D-108: 420 let a wide desktop view refresh shadows over the whole line (127 draw calls on high)
 
 type P3 = THREE.Vector3;
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -165,6 +172,62 @@ export class JourneyScene {
   get calls() { return this.stage.renderer.info.render.calls; }
   get peakCalls() { return this.maxCalls; }
   get shadowsOn() { return this.shadows; }
+  /** the fallback level this scene was built at */
+  get level() { return Math.max(0, Math.floor(this.opts?.fallback ?? 0)); } // `opts` is not set yet while class fields initialise (footing)
+  /** the last self-check (null until the first landing) */
+  get health(): Diag3d | null { return this.report; }
+  private shaderErrors: string[] = [];
+  private report: Diag3d | null = null;
+  private checkAt = 0;
+  /** landings checked so far: the first three are (the first sun-shadow pass comes after the first landing) */
+  private checks = 0;
+  private checkDue = true;
+
+  /** Level 2: every material the city kit patched (lit(): window shader, street-light map, height fog) goes back to plain three.js. */
+  private plain() {
+    const base = THREE.Material.prototype;
+    this.scene.traverse((o) => {
+      const ms = (o as THREE.Mesh).material;
+      for (const m of (Array.isArray(ms) ? ms : ms ? [ms] : []) as THREE.Material[]) {
+        if (m.onBeforeCompile === base.onBeforeCompile || !String(m.customProgramCacheKey()).startsWith('lit')) continue;
+        m.onBeforeCompile = base.onBeforeCompile; m.customProgramCacheKey = base.customProgramCacheKey; m.needsUpdate = true;
+      }
+    });
+  }
+
+  /**
+   * After the first landing (no flight, a few frames drawn): did every program link, and is the lower half of the
+   * picture more than one flat colour? Read right after the render, so no preserved drawing buffer is needed. Runs once.
+   */
+  private selfCheck() {
+    if (!this.checkDue || this.flight || this.stage.frames < 3) return;
+    if (!this.checkAt) { this.checkAt = this.stage.frames; return; }
+    if (this.stage.frames < this.checkAt + 1) return;
+    this.checkDue = false; this.checkAt = 0; this.checks++;
+    const r = this.stage.renderer, gl = r.getContext();
+    const bad = r.info.programs?.filter((p) => (p as unknown as { diagnostics?: { runnable: boolean } }).diagnostics?.runnable === false).length ?? 0;
+    const fake = (this.opts.failBelow ?? -1) >= this.level;
+    const errors = [...this.shaderErrors, ...(fake ? ['simulated shader failure (gs.dev.q3dFail)'] : [])];
+    let pixels: Diag3d['pixels'] = 'skipped';
+    try {
+      const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(4 * 40), one = new Uint8Array(4);
+      let k = 0;
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) {
+        gl.readPixels(Math.floor(((i + 0.5) / 8) * W), Math.floor(((j + 0.5) / 5) * H * 0.42), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
+        px.set(one, 4 * k++);
+      }
+      pixels = flatPicture(px) ? 'flat' : 'ok';
+    } catch { pixels = 'skipped'; }
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    this.report = {
+      at: new Date().toISOString(), renderer: String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), tier: this.stage.tier,
+      fallback: this.level, errors, pixels, calls: this.maxCalls,
+      note: bad ? `${bad} shader program(s) not runnable` : undefined,
+    };
+    const ok = !errors.length && !bad && pixels !== 'flat';
+    if (!ok) this.checks = 99; // one failure is enough: the player rebuilds one level down
+    this.opts.onHealth?.(ok, this.report);
+  }
 
   constructor(host: HTMLElement, private opts: JourneyOpts) {
     this.stage = new Stage(host, { quality: opts.quality, toneMapping: THREE.NeutralToneMapping, exposure: 1.0 });
@@ -194,12 +257,20 @@ export class JourneyScene {
     this.setupShadows();
     this.close = new Closeups(this.shadows);
     this.build();
+    if (this.level >= 2) this.plain();
     this.buildLabels();
 
+    // shader errors are recorded (three's default only logs them): a failed program draws nothing, which is how a GPU can
+    // show an empty, hazy world (D-108)
+    this.stage.renderer.debug.onShaderError = (gl, prog, vs, fs) => {
+      const log = [gl.getProgramInfoLog(prog), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)].filter(Boolean).join(' | ').trim();
+      this.shaderErrors.push(log || 'program did not link');
+    };
     this.stage.draw = () => {
       this.stage.renderer.render(this.scene, this.camera);
       this.maxCalls = Math.max(this.maxCalls, this.stage.renderer.info.render.calls);
       this.overlay.render(this.scene, this.camera);
+      this.selfCheck();
     };
     this.stage.onResize = (W, H) => { this.fitFov(W, H); this.sizeDots(); this.camera.updateProjectionMatrix(); this.overlay.setSize(W, H); if (this.step && !this.flight) { this.view = this.fit(this.step.view); this.place(this.view, 0); } };
     this.stage.onFrame(this.tick);
@@ -209,22 +280,25 @@ export class JourneyScene {
   /** Sun shadows only where the tier affords them: soft 2048² on high, 1024² on medium, none on low (D-107). */
   private setupShadows() {
     const r = this.stage.renderer, t = this.stage.tier;
-    this.shadows = t !== 'low';
+    this.shadows = t !== 'low' && this.level < 1;
     r.shadowMap.enabled = this.shadows;
     if (!this.shadows) return;
-    r.shadowMap.type = t === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    // PCF on every tier, softened by `radius` on high. three r187 removed PCFSoftShadowMap: asking for it made the first
+    // shadow pass switch the type and recompile every material in the middle of a flight, after which the world drew
+    // as empty haze on real GPUs (the owner's 1.8.0 report, reproduced on Mesa lavapipe; D-108)
+    r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false;
     const s = t === 'high' ? 2048 : 1024;
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(s, s);
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.6;
-    this.sun.shadow.radius = 3;
+    this.sun.shadow.radius = t === 'high' ? 3 : 1;
     this.sun.shadow.camera.near = 1; this.sun.shadow.camera.far = 3000;
   }
 
   /**
    * The shadow camera covers the area around what the camera looks at (sized by the view), snapped to texels. Only
-   * views closer than 420 m refresh it: shadows read there, and a far view keeps the last (still correct) map instead of
+   * views closer than SHADOW_DIST (260 m) refresh it: shadows read there, and a far view keeps the last (still correct) map instead of
    * one shadow pass over the whole world, which would double that frame's draw calls.
    */
   private fitShadow(t: P3, dist: number) {
@@ -250,12 +324,13 @@ export class JourneyScene {
     const a = w / Math.max(1, h);
     this.camera.aspect = a;
     const hf = (64 * Math.PI) / 180;
-    this.camera.fov = Math.min(82, Math.max(38, (2 * Math.atan(Math.tan(hf / 2) / a) * 180) / Math.PI));
+    // landscape (desktop) stages keep at least 48° vertically: tall models were cut at the top at 38° (D-108 desktop QA)
+    this.camera.fov = Math.min(82, Math.max(a > 1 ? 48 : 38, (2 * Math.atan(Math.tan(hf / 2) / a) * 180) / Math.PI));
     this.camera.updateProjectionMatrix();
   }
 
   // ---------------------------------------------------------------- the world
-  private std(o: THREE.MeshStandardMaterialParameters) { return lit(new THREE.MeshStandardMaterial(o)); }
+  private std(o: THREE.MeshStandardMaterialParameters) { const m = new THREE.MeshStandardMaterial(o); return this.level >= 2 ? m : lit(m); }
   private look(id: PartId, mats: Iterable<THREE.Material>) {
     const L: PartLook = this.parts.get(id) ?? { mats: [], base: new Map() };
     for (const m of mats) {
@@ -279,7 +354,7 @@ export class JourneyScene {
     sc.add(this.sky());
     sc.add(new THREE.HemisphereLight(0xd8e9ff, 0xcdb48c, 1.35));
     sc.add(this.sun, this.sun.target);
-    if (this.stage.tier !== 'low') this.stage.roomEnv(sc, 0.3);
+    if (this.stage.tier !== 'low' && this.level < 1) this.stage.roomEnv(sc, 0.3);
 
     this.buildGround();
     this.buildPlant();
@@ -741,6 +816,7 @@ export class JourneyScene {
   private step: Step | null = null;
   show(s: Step, cut = false) {
     this.step = s;
+    if (this.checks < 3) { this.checkDue = true; this.checkAt = 0; }
     this.view = this.fit(s.view); this.drift = 0;
     const now = cut || this.stage.reduced || this.stage.frames === 0;
     // camera: an eased flight on an arc (longer flights rise higher), a cut under reduced motion or when asked
@@ -754,7 +830,8 @@ export class JourneyScene {
     this.rings.forEach((r, i) => {
       const id = s.focus[i];
       r.visible = !!id;
-      if (id) { const P = PARTS[id]; r.position.set(P.at[0], 0.6, P.at[2]); r.scale.setScalar(P.r); }
+      // the ring stays a marker, not a crater: at most 18 % of the view's distance (it was the part's whole radius, very large on a desktop; D-108)
+      if (id) { const P = PARTS[id]; r.position.set(P.at[0], 0.6, P.at[2]); r.scale.setScalar(Math.min(P.r * 0.75, vw.dist * 0.18)); }
     });
     for (const [id, d] of this.dim) d.target = !s.focus.length || s.focus.includes(id) || (s.focus.includes('rmu') && id === 'dtx') || (s.focus.includes('dtx') && id === 'rmu') ? 0 : 1;
     // labels: the part names and voltages of the step, then the lesson's own labels; shown as the flight lands
@@ -783,7 +860,7 @@ export class JourneyScene {
     this.lights.focus.target = s.lights; this.lights.city.target = s.city;
     if (now) { for (const d of this.dim.values()) d.k = d.target; this.lights.focus.k = s.lights; this.lights.city.k = s.city; for (const c of this.cables) c.k = this.on.has(c.flow) ? 1 : 0; }
     this.placeDots();
-    if (this.shadows && vw.dist <= SHADOW_DIST) this.stage.renderer.shadowMap.needsUpdate = true;
+    if (this.shadows && now && vw.dist <= SHADOW_DIST) this.stage.renderer.shadowMap.needsUpdate = true; // a flight refreshes near its end (tick)
     this.stage.wake();
   }
 
@@ -814,7 +891,9 @@ export class JourneyScene {
       const k = Math.min(1, (f.now - fl.s) / fl.ms), e = smooth(k);
       this.camera.position.lerpVectors(fl.p0, fl.p1, e); this.camera.position.y += fl.lift * Math.sin(Math.PI * e);
       this.target.lerpVectors(fl.t0, fl.t1, e);
-      if (this.shadows && (this.view?.dist ?? 0) <= SHADOW_DIST) this.fitShadow(this.target, this.view!.dist);
+      // shadows follow the flight only near its end: mid-flight the camera still sees the wide world, and a shadow pass on
+      // top of that went over the frame budget on a desktop (D-108)
+      if (this.shadows && (this.view?.dist ?? 0) <= SHADOW_DIST && k >= 0.7) this.fitShadow(this.target, this.view!.dist);
       if (k >= 0.72 && this.pending) this.applyLabels();
       if (k >= 1) { this.flight = null; this.applyLabels(); } else busy = true;
     } else if (this.view && moving && this.stage.tier !== 'low') {
@@ -860,7 +939,10 @@ export class JourneyScene {
     const closeBusy = this.close.tick(f.dt, f.reduced, moving, f.now);
     if (closeBusy) busy = true;
     if (moving && this.rings.some((r) => r.visible)) busy = true;
-    if (this.shadows && (this.view?.dist ?? 1e9) <= SHADOW_DIST && (fl || closeBusy || (moving && this.props.animated))) this.stage.renderer.shadowMap.needsUpdate = true;
+    const landed = !fl || Math.min(1, (f.now - fl.s) / fl.ms) >= 0.7;
+    if (this.shadows && landed && (this.view?.dist ?? 1e9) <= SHADOW_DIST && (fl || closeBusy || (moving && this.props.animated))) this.stage.renderer.shadowMap.needsUpdate = true;
+    // the self-check needs two frames after a landing (D-108)
+    if (this.checkDue) busy = true;
     return busy;
   };
 

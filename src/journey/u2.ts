@@ -319,7 +319,7 @@ export const U2_3: Lesson = {
       teaches: ['tx-parts'], uses: ['dist-tx', 'three-phase'],
     }),
     step({
-      id: 'currents', view: { at: [TXX, 11, SZ], yaw: -10, pitch: 8, dist: 24 }, props: ['tx'], look: { txEx: 1, hi: ['tx.lvWinding', 'tx.hvWinding'] },
+      id: 'currents', view: { at: [TXX, 13, SZ], yaw: -10, pitch: 8, dist: 27 }, props: ['tx'], look: { txEx: 1, hi: ['tx.lvWinding', 'tx.hvWinding'] },
       tags: [tag('hv', XE('hvWinding', -0.55, 0.62, 0.18), 'خط 13.8 kV: 20.9 A', '13.8 kV line: 20.9 A', { volt: 'v138', keep: true }), tag('lv', XE('lvWinding', 0.55, 0.62, 0.14), '400 V: 722 A', '400 V: 722 A', { volt: 'v400', keep: true }), tag('c', XE('core', -0.55, 0.62, 0.1), 'القلب', 'Core')],
       caption: T('ملفّ 13.8 kV لفّات كثيرة من سلك رفيع، وملفّ 400 V لفّات قليلة من موصل غليظ لأن تياره أكبر. مثال (S = 500 kVA، V1 = 13 800 V، V2 = 400 V): تيار الخط I1 = S ÷ (√3 × V1) = 20.9 A، وفي ملفّ الدلتا I1 ÷ √3 = 12.1 A؛ وI2 = S ÷ (√3 × V2) = 722 A.', 'The 13.8 kV winding is many turns of thin wire and the 400 V winding few turns of a heavy conductor, as its current is larger. Example (S = 500 kVA, V1 = 13 800 V, V2 = 400 V): the line current I1 = S ÷ (√3 × V1) = 20.9 A, in the delta winding I1 ÷ √3 = 12.1 A; I2 = S ÷ (√3 × V2) = 722 A.'),
       teaches: [], uses: ['tx-parts', 'ratio', 'power-3ph'], src: 'T12-01 (SEC 51-SDMS-04: 500 kVA, 13.8 kV / 400 V)',

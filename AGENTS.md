@@ -68,8 +68,8 @@ Capacitor.
   exhibit; the app's glossary data is `src/ui/glossary.ts`.
 - **Storage:** every localStorage key starts with `gs.` (transfer and merge in `src/career/` rely on it): lab progress
   `gs.lab<id>.open.<n>`, `gs.lab<id>.done.<n>`, `gs.lab<id>.chain` (the power lab uses `gs.labpow`); evidence
-  `gs.skills.<skill>` and `gs.evItems`; 3D lessons `gs.journey.<id>`; path visits `gs.path.seen`; settings `gs.lang`, `gs.theme`, `gs.motion`, `gs.digits`, `gs.q3d`; game
-  `gs.best.<difficulty>`, `gs.daily.<date>`, `gs.training.<n>`, `gs.grading.<seed>`; developer flag `gs.dev.labs`.
+  `gs.skills.<skill>` and `gs.evItems`; 3D lessons `gs.journey.<id>`; path visits `gs.path.seen`; settings `gs.lang`, `gs.theme`, `gs.motion`, `gs.digits`, `gs.q3d`; the 3D self-check `gs.q3dFallback` and `gs.diag3d` (D-108); game
+  `gs.best.<difficulty>`, `gs.daily.<date>`, `gs.training.<n>`, `gs.grading.<seed>`; developer flags `gs.dev.labs` and `gs.dev.q3dFail` (pretend a shader failure at that fallback level and below, for tests).
 - **Tests:** `tests/unit/<feature>.test.ts` and `tests/e2e/<feature>.spec.ts` share the feature name: a lab is
   `<id>-lab`, a 3D exhibit `<exhibit>3d` (`tx3d`, `sub3d`, `cable3d`, `explode3d`).
 - **Strings:** the main dictionaries hold only what the entry chunk needs; a lazy area keeps its own `strings.ts`
