@@ -1,6 +1,6 @@
 # STATUS — read this first
 
-_Last updated: 2026-12-16 (D-108: Unit 2's four 3D lessons, the parts up close. Live: version 1.8.0)_
+_Last updated: 2026-12-17 (D-108: Unit 2's four 3D lessons, the desktop 3D fix and self-check. Live: version 1.9.0)_
 
 **Teaching rules: every page follows docs/TEACHING-RULES.md (D-097).** Read it before writing any lab text.
 
