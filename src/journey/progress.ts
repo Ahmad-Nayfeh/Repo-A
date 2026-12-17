@@ -19,7 +19,7 @@ export const JOURNEYS: Record<string, { title: { ar: string; en: string }; steps
   'u1-4': { title: { ar: 'لماذا نرفع الجهد ونخفّضه', en: 'Why the voltage is raised and lowered' }, steps: 13, unit: 1 },
   // Unit 2 (D-108): new keys `gs.journey.u2-1` … `gs.journey.u2-4`, additive like the others
   'u2-1': { title: { ar: 'محطة التوزيع المدمجة', en: 'The package substation' }, steps: 13, unit: 2 },
-  'u2-2': { title: { ar: 'وحدة الحلقة الرئيسية من الداخل', en: 'The ring main unit from the inside' }, steps: 13, unit: 2 },
+  'u2-2': { title: { ar: 'وحدة الحلقة الرئيسية من الداخل', en: 'The ring main unit from the inside' }, steps: 14, unit: 2 },
   'u2-3': { title: { ar: 'محوّل التوزيع من الداخل', en: 'The distribution transformer from the inside' }, steps: 14, unit: 2 },
   'u2-4': { title: { ar: 'كابل الجهد المتوسط', en: 'The medium-voltage cable' }, steps: 13, unit: 2 },
 };

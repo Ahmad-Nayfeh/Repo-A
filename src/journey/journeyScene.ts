@@ -758,7 +758,10 @@ export class JourneyScene {
     });
     for (const [id, d] of this.dim) d.target = !s.focus.length || s.focus.includes(id) || (s.focus.includes('rmu') && id === 'dtx') || (s.focus.includes('dtx') && id === 'rmu') ? 0 : 1;
     // labels: the part names and voltages of the step, then the lesson's own labels; shown as the flight lands
-    const order = [...s.labels.filter((id) => this.tags.has(id)), ...(s.tags ?? []).map((t) => this.lessonTag(t))];
+    // a label the caption names (`keep`) is placed first, so the others yield to it (review r3 I-1)
+    const tg = (s.tags ?? []).map((t) => ({ t, key: this.lessonTag(t) }));
+    const order = [...tg.filter((x) => x.t.keep).map((x) => x.key), ...s.labels.filter((id) => this.tags.has(id)), ...tg.filter((x) => !x.t.keep).map((x) => x.key)];
+    this.keep = new Set(tg.filter((x) => x.t.keep).map((x) => x.key));
     const focus = [...(s.focus as string[]), ...(s.tags ?? []).filter((t) => t.kind === 'value').map((t) => `t:${t.id}`)];
     this.pending = { order, focus };
     for (const t of this.tags.values()) t.obj.visible = false;
@@ -793,6 +796,7 @@ export class JourneyScene {
       const show = p.order.includes(id);
       t.obj.visible = show;
       t.el.classList.toggle('on', show && p.focus.includes(id));
+      t.el.toggleAttribute('data-keep', show && this.keep.has(id));
     }
     this.widths.clear();
   }
@@ -866,6 +870,8 @@ export class JourneyScene {
    */
   private widths = new Map<string, number>();
   private order: string[] = [];
+  /** labels of the step that never yield (the caption names them) */
+  private keep = new Set<string>();
   /** a shown label had no width yet (CSS2D displays it on the next render): one more frame places it (review r2 I-1) */
   private unmeasured = false;
   private retries = 0;
@@ -883,18 +889,25 @@ export class JourneyScene {
       const hw = (wd || 100) / 2 + 3, hh = 17;
       // a label near an edge slides inwards (it stays whole on a phone); one behind the camera hides
       // both axes (review r1 I-3): a label at the bottom of a whole view stays whole too
-      const x0 = ((p.x + 1) / 2) * W, x = Math.min(W - hw - 2, Math.max(hw + 2, x0));
+      const x0 = ((p.x + 1) / 2) * W, xb = Math.min(W - hw - 2, Math.max(hw + 2, x0));
       const y0 = ((1 - p.y) / 2) * H, y = Math.min(H - hh - 2, Math.max(hh + 2, y0));
+      const yo = Math.round(y - y0);
+      const hit = (x: number, dy: number) => placed.some(([x0, y0, x1, y1]) => x + hw > x0 && x - hw < x1 && y + dy + hh > y0 && y + dy - hh < y1);
+      // one nudge up, else one down, and only while the label stays wholly inside the stage
+      const fits = ([x, dy]: [number, number]) => x - hw >= 2 && x + hw <= W - 2 && y + dy - hh >= 2 && y + dy + hh <= H - 2 && !hit(x, dy);
+      // a label the caption names (`keep`, review r3 I-1) also tries two more rows each way and a shift sideways by its
+      // own width; it is never hidden (at worst it stays where its part is)
+      const R = 2 * hh + 2, S = 2 * hw + 4;
+      const tries: [number, number][] = this.keep.has(id)
+        ? [0, -1, 1, -2, 2, -3, 3].flatMap((k) => [[xb, k * R], [xb - S, k * R], [xb + S, k * R]] as [number, number][])
+        : [[xb, 0], [xb, -R], [xb, R]];
+      const pick = behind ? null : tries.find(fits) ?? (this.keep.has(id) ? ([xb, 0] as [number, number]) : null);
+      const vis = pick === null ? 'hidden' : '';
+      if (t.el.style.visibility !== vis) t.el.style.visibility = vis;
+      if (pick === null) continue;
+      const [x, dy] = pick;
       const ml = `${Math.round(x - x0)}px`;
       if (t.el.style.marginLeft !== ml) t.el.style.marginLeft = ml;
-      const yo = Math.round(y - y0);
-      const hit = (dy: number) => placed.some(([x0, y0, x1, y1]) => x + hw > x0 && x - hw < x1 && y + dy + hh > y0 && y + dy - hh < y1);
-      // one nudge up, else one down, and only while the label stays wholly inside the stage
-      const fits = (dy: number) => y + dy - hh >= 2 && y + dy + hh <= H - 2 && !hit(dy);
-      const dy = behind ? null : [0, -2 * hh - 2, 2 * hh + 2].find(fits) ?? null;
-      const vis = dy === null ? 'hidden' : '';
-      if (t.el.style.visibility !== vis) t.el.style.visibility = vis;
-      if (dy === null) continue;
       placed.push([x - hw, y + dy - hh, x + hw, y + dy + hh]);
       const m = `${dy + yo}px`;
       if (t.el.style.marginTop !== m) t.el.style.marginTop = m;

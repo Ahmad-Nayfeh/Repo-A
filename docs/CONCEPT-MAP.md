@@ -60,6 +60,7 @@ teaches it (`teachingStation()`), for unit 0 to the exact step of the journey (`
 | LV network four-wire: three phases and the neutral (u1-3) | 4 conductors | KSA-05 |
 | the GCC interconnection runs at 50 Hz and joins the Saudi 60 Hz grid through back-to-back HVDC (u1-2) | 50 Hz | KSA-19 |
 | package unit: RMU, transformer and LV board in one unit; sizes (u2-1) | 500, 1000, 1500 kVA | KSA-02 §3.7.1(a) |
+| MV cable rating in SEC's planning conditions (35 °C, 2.0 K·m/W, 1.0 m) (u2-4) | 300 A | KSA-02 Table 1.5 |
 | unit substation's LV board for 500 kVA: main breaker, outgoing ways; screened louvres (u2-1) | 800 A; 8 × 300 A | R16-32 (SEC 56-SDMS-07C, 2020) |
 | earth electrode of an MV installation (u2-1) | ≥ 4 rods, 16 mm × 2.4 m | EA-E08 (SEC SDCS-03 Part I §1.5) |
 | RMU: two ring switches and a circuit-breaker tee-off; rated current; interlocks (u2-2) | 400 A | KSA-08 (SEC 32-SDMS-01 Rev.03 §4.1.9, §5.5) |
@@ -176,7 +177,7 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | `mech-interlock` | التعشيق الميكانيكي | Mechanical interlock | A lock inside the switchgear that makes a wrong move impossible, such as opening the cable box before earthing. | `three-pos` | journey:u2-2 step 8 | - |
 | `vpis` | مؤشر وجود الجهد | Voltage presence indicator | Lamps lit while the cable is live; a dark lamp does not prove it dead. | `voltage`, `rmu` | journey:u2-2 step 9 | - |
 | `sf6` | غاز SF6 | SF6 gas | An insulating gas that fills the RMU tank and quenches the switching arc. | `rmu`, `switch` | journey:u2-2 step 10 | - |
-| `rmu-parts` | أجزاء الـRMU | Parts of the RMU | The tank, busbars, switches, fuse or breaker, cable box and operating mechanism. | `busbar`, `sf6`, `three-pos`, `cb`, `fuse` | journey:u2-2 step 11 | - |
+| `rmu-parts` | أجزاء الـRMU | Parts of the RMU | The tank, busbars, switches, fuse or breaker, cable box and operating mechanism. | `busbar`, `sf6`, `three-pos`, `cb`, `fuse` | journey:u2-2 step 12 | - |
 | `tx-parts` | أجزاء المحوّل | Parts of the transformer | Core, windings, oil, tank, bushings, tap changer and conservator. | `dist-tx` | journey:u2-3 step 2 | - |
 | `uk` | جهد القصر النسبي uk | Short-circuit voltage uk | The transformer impedance in per cent; it sets its voltage drop and the fault current behind it. | `impedance`, `ratio`, `vdrop` | journey:u2-3 step 9 | - |
 | `tx-losses` | مفاقيد المحوّل وكفاءته | Transformer losses and efficiency | Core losses are fixed; winding losses grow with the square of the load. | `tx-parts`, `i2r` | journey:u2-3 step 11 | - |
@@ -254,8 +255,8 @@ The generator's own voltage is not given a number (no public Saudi source in the
 | 1 | `lab:power` | `impedance`, `pq`, `pf`, `pfc`, `vdrop` | `power-basic`, `cable`, `losses`, `resistance`, `ac`, `frequency`, `rms`, `phase-angle`, `i2r` |
 | 1 | `lab:3ph` | `star-delta`, `power-3ph` | `ac`, `pq`, `lv`, `three-phase`, `line-phase`, `neutral` |
 | 1 | `check:7` | - | `pq`, `power-3ph` |
-| 2 | `journey:u2-1` (13 steps) | `package`, `lv-board`, `busbar`, `earthing` | `rmu`, `dist-tx`, `ring`, `lv-cable`, `lv`, `power-3ph`, `line-phase`, `cable`, `ratio`, `neutral`, `three-phase`, `resistance`, `current`, `i2r` |
-| 2 | `journey:u2-2` (13 steps) | `lbs`, `cb`, `fuse`, `earthing-switch`, `three-pos`, `mech-interlock`, `vpis`, `sf6`, `rmu-parts` | `rmu`, `ring`, `busbar`, `three-phase`, `switch`, `current`, `earthing`, `cable`, `voltage` |
+| 2 | `journey:u2-1` (13 steps) | `package`, `lv-board`, `busbar`, `earthing` | `rmu`, `dist-tx`, `ring`, `lv-cable`, `lv`, `power-3ph`, `line-phase`, `pq`, `cable`, `ratio`, `neutral`, `three-phase`, `resistance`, `current`, `i2r` |
+| 2 | `journey:u2-2` (14 steps) | `lbs`, `cb`, `fuse`, `earthing-switch`, `three-pos`, `mech-interlock`, `vpis`, `sf6`, `rmu-parts` | `rmu`, `ring`, `busbar`, `three-phase`, `switch`, `current`, `earthing`, `cable`, `voltage` |
 | 2 | `journey:u2-3` (14 steps) | `tx-parts`, `tap`, `dyn11`, `uk`, `tx-losses` | `dist-tx`, `package`, `three-phase`, `ratio`, `power-3ph`, `star-delta`, `phase-angle`, `neutral`, `line-phase`, `impedance`, `vdrop`, `i2r` |
 | 2 | `journey:u2-4` (13 steps) | `cable-layers`, `cable-screen` | `ring`, `cable`, `mv`, `three-phase`, `current`, `voltage`, `line-phase`, `earthing`, `i2r` |
 | 2 | `gallery:substation` | - | `package`, `lv-board`, `busbar`, `earthing`, `rmu`, `dist-tx`, `lv-cable`, `ring` |

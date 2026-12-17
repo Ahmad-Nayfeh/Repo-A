@@ -121,6 +121,8 @@ const smooth = (k: number) => k * k * (3 - 2 * k);
 // ---------------------------------------------------------------- keys of the parts that a step can light
 /** RMU parts: the exploded-view groups of the gallery (src/three/rmu/explode.ts); `cb` is the tee-off's breaker. */
 const RMU_KEY: Record<string, number> = Object.fromEntries(RMU_EX_ORDER.map((g, i) => [g === 'fuse' ? 'cb' : g, i]));
+/** ring switch 2's own shaft (the demonstration switch), lit apart from the other switches (review r3 m-10) */
+RMU_KEY.sw2 = RMU_EX_ORDER.length;
 const TX_KEYS = ['tank', 'core', 'lvWinding', 'hvWinding', 'cover', 'conservator', 'tap', 'hv', 'lv', 'oil', 'leads', 'short', 'pad'] as const;
 const TX_KEY = Object.fromEntries(TX_KEYS.map((k, i) => [k, i])) as Record<(typeof TX_KEYS)[number], number>;
 const SET_KEYS = ['walls', 'lvboard', 'earth', 'mvcable', 'lvcable', 'louvre', 'main', 'ways', 'busbars'] as const;
@@ -345,6 +347,7 @@ export class Closeups {
       s.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) gs.push(prep(x.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, x.matrixWorld)), (x.material as THREE.MeshStandardMaterial).color ?? 0xcccccc, { key: RMU_KEY.switch })); });
       // the blades drawn a little thicker than the gallery's, so their three positions read from a few metres away
       for (const px of PX) gs.push(prep(box(0.026, 0.034, PIVOT.len + 0.01, px, 0, PIVOT.len / 2), 0xe6e8ea, { key: RMU_KEY.switch }));
+      if (fn === 'r2') for (const g of gs) (g.getAttribute('aKey') as THREE.BufferAttribute).array.fill(RMU_KEY.sw2!);
       const piv = new THREE.Group(); piv.position.copy(s.position); unit.add(piv);
       this.mesh(m, mergeGeometries(gs), vcMat({ roughness: 0.35, metalness: 0.3 }), piv);
       this.shafts.push(piv); this.exObjs.push({ o: piv, z0: s.position.z, g: 'switch' });

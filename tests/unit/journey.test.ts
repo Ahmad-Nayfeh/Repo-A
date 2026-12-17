@@ -141,7 +141,7 @@ describe('3D lessons (D-106)', () => {
   it('Unit 2: a number first stated in a caption names its source document (rule 5)', () => {
     const need: [RegExp, string][] = [
       [/500, 1000 and 1500 kVA/, 'KSA-02'], [/400 A in SEC/, 'KSA-08'], [/800 A|300 A breaker/, 'R16-32'], [/16 mm × 2\.4 m/, 'SEC SDCS-03'],
-      [/\+5, \+2\.5, 0/, 'T12-01'], [/5 % for 500 kVA/, 'T12-01'], [/P0 = 0\.75 kW, and Pk = 4\.7 kW/, 'T12-01'], [/Dyn11 is the vector/, 'T12-01'],
+      [/\+5, \+2\.5, 0/, 'T12-01'], [/5 % for 500 kVA/, 'T12-01'], [/P0 = 0\.75 kW, and Pk = 4\.7 kW/, 'T12-01'], [/Dyn11 is the vector/, 'T12-01'], [/300 A in the planning/, 'KSA-02'],
       [/300 mm² in area/, 'AS2-13'], [/4\.5 mm thick/, 'AS2-13'], [/8\.7\/15 kV:/, 'AS2-13'], [/25 mm² per core/, 'AS2-13'], [/3\.6 mm thick/, 'AS2-13'], [/384 A/, 'AS2-13'],
     ];
     for (const l of Object.values(LESSONS).filter((x) => x.unit === 2)) for (const s of l.steps.filter((x) => !x.ask)) {

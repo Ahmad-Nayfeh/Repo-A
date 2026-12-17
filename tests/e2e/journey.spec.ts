@@ -205,7 +205,7 @@ test('the encyclopedia is for looking things up: an entry links back to the step
 const U1 = ['u1-1', 'u1-2', 'u1-3', 'u1-4'];
 // Unit 2 (D-108) and the step count of every lesson the label and caption tests walk through
 const U2 = ['u2-1', 'u2-2', 'u2-3', 'u2-4'];
-const STEPS: Record<string, number> = { u0: 17, 'u1-1': 13, 'u1-2': 13, 'u1-3': 13, 'u1-4': 13, 'u2-1': 13, 'u2-2': 13, 'u2-3': 14, 'u2-4': 13 };
+const STEPS: Record<string, number> = { u0: 17, 'u1-1': 13, 'u1-2': 13, 'u1-3': 13, 'u1-4': 13, 'u2-1': 13, 'u2-2': 14, 'u2-3': 14, 'u2-4': 13 };
 const all = Object.fromEntries([['gs.journey.u0', '{"step":16,"max":16,"done":true,"updatedAt":1}']]);
 
 test('Unit 1 (D-107): each lesson plays its own steps on the same player; labels stay inside the stage at 360 px; at most 110 draw calls a frame', async ({ browser }) => {
@@ -298,6 +298,9 @@ for (const [unit, ids] of [['Unit 1', U1], ['Unit 2 (D-108)', U2]] as const) tes
           .filter(({ r }) => r.left < s.left - 0.5 || r.right > s.right + 0.5 || r.top < s.top - 0.5 || r.bottom > s.bottom + 0.5).map((x) => x.t);
       });
       expect(bad, `${lang} ${id} step ${st}`).toEqual([]);
+      // review r3 I-1: a label the caption names (`keep`) is never the one hidden to make room
+      const lost = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.jr-tag[data-keep]')].filter((e) => getComputedStyle(e).visibility === 'hidden').map((e) => e.textContent));
+      expect(lost, `${lang} ${id} step ${st}: kept labels hidden`).toEqual([]);
     }
     await ctx.close();
   }
@@ -387,7 +390,7 @@ test('Unit 2 (D-108) on the medium tier: sun shadows on the close-ups and at mos
 test('Unit 2 checks: a wrong part or value says why, the right one is marked; finishing a lesson offers the next; the keys are additive', async ({ page }) => {
   const u1 = Object.fromEntries(U1.map((k) => [`gs.journey.${k}`, '{"step":12,"max":12,"done":true,"updatedAt":1}']));
   await init(page, { extra: { ...all, ...u1 } });
-  await page.goto('/#/journey/u2-2?s=12');
+  await page.goto('/#/journey/u2-2?s=13');
   await scene(page);
   await page.locator('[data-test=choice-r1]').click();
   await expect(page.locator('[data-test=jr-said]')).toContainText('تيار الحمل فقط');

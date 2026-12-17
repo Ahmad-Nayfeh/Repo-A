@@ -37,6 +37,8 @@ export interface Tag {
   text: Text;
   kind?: 'name' | 'value' | 'analogy';
   volt?: VoltId;
+  /** the caption names it (D-108, review r3 I-1): placed first and never hidden to make room for another label */
+  keep?: boolean;
 }
 
 export interface Step {
